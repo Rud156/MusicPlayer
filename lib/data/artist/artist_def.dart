@@ -1,4 +1,4 @@
-import 'package:idk_some_flutter_app/data/image_def.dart';
+import 'package:idk_some_flutter_app/data/common/image_def.dart';
 
 class ArtistDef {
   final int id;

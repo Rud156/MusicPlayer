@@ -1,4 +1,4 @@
-class PlaylistOwnerDef {
+class OwnerLiteDef {
   final String id;
   final String displayName;
 
@@ -8,5 +8,5 @@ class PlaylistOwnerDef {
   String detailsUrl = "";
   List<String> externalUrls = [];
 
-  PlaylistOwnerDef({required this.id, required this.displayName});
+  OwnerLiteDef({required this.id, required this.displayName});
 }

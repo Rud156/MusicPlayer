@@ -1,4 +1,4 @@
-import 'package:idk_some_flutter_app/data/track_lite_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 
 class AlbumTracksDef {
   final String additionalTrackDetailsUrl;

@@ -1,5 +1,5 @@
-import 'package:idk_some_flutter_app/data/album_lite_def.dart';
-import 'package:idk_some_flutter_app/data/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 
 class TrackDef {
   final String id;
