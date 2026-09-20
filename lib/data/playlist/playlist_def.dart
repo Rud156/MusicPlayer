@@ -1,5 +1,5 @@
 import 'package:idk_some_flutter_app/data/common/image_def.dart';
-import 'package:idk_some_flutter_app/data/common/owner_lite_def.dart';
+import 'package:idk_some_flutter_app/data/user/user_lite_def.dart';
 import 'package:idk_some_flutter_app/data/playlist/playlist_tracks_def.dart';
 
 class PlaylistDef {
@@ -15,7 +15,7 @@ class PlaylistDef {
   bool isPublic = false;
 
   // Owner
-  final OwnerLiteDef owner;
+  final UserLiteDef owner;
 
   // Tracks
   final PlaylistTracksDef tracks;

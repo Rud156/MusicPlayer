@@ -1,4 +1,4 @@
-class OwnerLiteDef {
+class UserLiteDef {
   final String id;
   final String displayName;
 
@@ -8,5 +8,5 @@ class OwnerLiteDef {
   String detailsUrl = "";
   List<String> externalUrls = [];
 
-  OwnerLiteDef({required this.id, required this.displayName});
+  UserLiteDef({required this.id, required this.displayName});
 }
