@@ -1,7 +1,7 @@
 import 'package:idk_some_flutter_app/data/common/image_def.dart';
 
 class UserDef {
-  final String accountId;
+  final String id;
   final String displayName;
   final String email;
   final ImageDef profileImage;
@@ -10,7 +10,7 @@ class UserDef {
   String uid = "";
 
   UserDef({
-    required this.accountId,
+    required this.id,
     required this.displayName,
     required this.email,
     required this.profileImage,

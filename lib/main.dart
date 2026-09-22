@@ -1,6 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:idk_some_flutter_app/services/storage_service.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 
-void main() {
+Future<void> main() async {
+  // Load Environment File
+  await dotenv.load(fileName: ".env");
+
+  // Create All Services
+  final StorageService storageService = StorageService();
+  final TokenService tokenService = TokenService();
+
+  // Initialize All Services
+  storageService.initialize();
+  tokenService.initialize(storageService: storageService);
+
+  // Run The App
   runApp(const MyApp());
 }
 
@@ -28,7 +43,7 @@ class MyApp extends StatelessWidget {
         //
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
@@ -105,11 +120,8 @@ class _MyHomePageState extends State<MyHomePage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const Text("This is some new Data")
+            Text('$_counter', style: Theme.of(context).textTheme.headlineMedium),
+            const Text("This is some new Data"),
           ],
         ),
       ),
