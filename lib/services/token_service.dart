@@ -11,9 +11,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 class TokenService {
   // Token Storage Constants
-  static const String _accessTokenStore = "AccessToken";
-  static const String _expiresIn = "ExpiresIn";
-  static const String _refreshTokenStore = "RefreshToken";
+  static const String _AccessTokenStore = "AccessToken";
+  static const String _ExpiresIn = "ExpiresIn";
+  static const String _RefreshTokenStore = "RefreshToken";
 
   // Spotify Configs...
   final String _spotifyClientId = dotenv.get(EnvDef.spotifyClientId);
@@ -61,9 +61,9 @@ class TokenService {
       final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(
         response.data,
       );
-      _storageService.setKey(_accessTokenStore, tokenResponse.accessToken);
-      _storageService.setKeyAsInt(_expiresIn, tokenResponse.expiresIn);
-      _storageService.setKey(_refreshTokenStore, tokenResponse.refreshToken);
+      _storageService.setKey(_AccessTokenStore, tokenResponse.accessToken);
+      _storageService.setKeyAsInt(_ExpiresIn, tokenResponse.expiresIn);
+      _storageService.setKey(_RefreshTokenStore, tokenResponse.refreshToken);
 
       // TODO: Do something with the Token Response...
     } else {
@@ -93,9 +93,9 @@ class TokenService {
       final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(
         response.data,
       );
-      _storageService.setKey(_accessTokenStore, tokenResponse.accessToken);
-      _storageService.setKeyAsInt(_expiresIn, tokenResponse.expiresIn);
-      _storageService.setKey(_refreshTokenStore, tokenResponse.refreshToken);
+      _storageService.setKey(_AccessTokenStore, tokenResponse.accessToken);
+      _storageService.setKeyAsInt(_ExpiresIn, tokenResponse.expiresIn);
+      _storageService.setKey(_RefreshTokenStore, tokenResponse.refreshToken);
 
       // TODO: Do something with the Token Response...
     } else {
