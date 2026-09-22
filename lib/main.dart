@@ -12,7 +12,7 @@ Future<void> main() async {
   final TokenService tokenService = TokenService();
 
   // Initialize All Services
-  storageService.initialize();
+  await storageService.initialize();
   tokenService.initialize(storageService: storageService);
 
   // Run The App

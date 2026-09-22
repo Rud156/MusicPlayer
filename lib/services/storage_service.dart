@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class StorageService {
   late final SharedPreferencesAsync _prefs;
 
-  void initialize() async {
+  Future<void> initialize() async {
     _prefs = SharedPreferencesAsync();
   }
 
@@ -11,7 +11,7 @@ class StorageService {
     await _prefs.setString(key, value);
   }
 
-  void setKeyAsInt(String key, int value) async {
+  Future<void> setKeyAsInt(String key, int value) async {
     await _prefs.setInt(key, value);
   }
 
