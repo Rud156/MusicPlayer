@@ -13,13 +13,13 @@ class SpotifyAccessTokenResponse {
     required this.refreshToken,
   });
 
-  factory SpotifyAccessTokenResponse.fromJson(Map<String, dynamic> json) {
+  factory SpotifyAccessTokenResponse.fromJson(Map<String, Object> json) {
     if (json case {
-      'access_token': final String accessToken,
-      'token_type': final String tokenType,
-      'scope': final String scope,
-      'expires_in': final int expiresIn,
-      'refresh_token': final String refreshToken,
+      "access_token": final String accessToken,
+      "token_type": final String tokenType,
+      "scope": final String scope,
+      "expires_in": final int expiresIn,
+      "refresh_token": final String refreshToken,
     }) {
       return SpotifyAccessTokenResponse(
         accessToken: accessToken,
