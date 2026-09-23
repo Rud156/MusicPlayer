@@ -14,12 +14,24 @@ class SpotifyAccessTokenResponse {
   });
 
   factory SpotifyAccessTokenResponse.fromJson(Map<String, dynamic> json) {
-    return SpotifyAccessTokenResponse(
-      accessToken: json['access_token'] as String,
-      tokenType: json['token_type'] as String,
-      scope: json['scope'] as String,
-      expiresIn: json['expires_in'] as int,
-      refreshToken: json['refresh_token'] as String,
-    );
+    if (json case {
+      'access_token': final String accessToken,
+      'token_type': final String tokenType,
+      'scope': final String scope,
+      'expires_in': final int expiresIn,
+      'refresh_token': final String refreshToken,
+    }) {
+      return SpotifyAccessTokenResponse(
+        accessToken: accessToken,
+        tokenType: tokenType,
+        scope: scope,
+        expiresIn: expiresIn,
+        refreshToken: refreshToken,
+      );
+    } else {
+      throw FormatException(
+        "Invalid JSON format for SpotifyAccessTokenResponse",
+      );
+    }
   }
 }
