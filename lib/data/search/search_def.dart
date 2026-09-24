@@ -19,10 +19,12 @@ class SearchDef {
       "playlists": final Map<String, Object> jPlaylists,
     }) {
       final SearchDef searchDef = SearchDef();
+
       searchDef.tracks = TrackSearchDef.fromSpotifyJson(jTracks);
       searchDef.albums = AlbumSearchDef.fromSpotifyJson(jAlbums);
       searchDef.artists = ArtistSearchDef.fromSpotifyJson(jArtists);
       searchDef.playlists = PlaylistSearchDef.fromSpotifyJson(jPlaylists);
+
       return searchDef;
     } else {
       throw FormatException("Invalid JSON format for SearchDef");
