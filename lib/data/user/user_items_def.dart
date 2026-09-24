@@ -4,7 +4,6 @@ import 'package:json_annotation/json_annotation.dart';
 
 @JsonSerializable(createJsonSchema: true)
 class UserItemsDef {
-
   @JsonKey(name: "href", required: true)
   final String additionalItemDetailsUrl;
 

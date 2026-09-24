@@ -1,32 +1,24 @@
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'album_search_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class AlbumSearchDef {
+  @JsonKey(name: "href", required: true)
   final String additionalAlbumDetailsUrl;
+  @JsonKey(name: "next", defaultValue: "")
   String nextPageAdditionalAlbumDetailsUrl = "";
+  @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalAlbumDetailsUrl = "";
+  @JsonKey(name: "items", required: true)
   final List<AlbumLiteDef> albums;
 
   AlbumSearchDef({required this.additionalAlbumDetailsUrl, required this.albums});
 
-  factory AlbumSearchDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "href": final String jAdditionalAlbumDetailsUrl,
-      "next": final String? jNextPageAdditionalAlbumDetailsUrl,
-      "previous": final String? jPreviousPageAdditionalAlbumDetailsUrl,
-      "items": final List<Map<String, Object>> jAlbums,
-    }) {
-      final AlbumSearchDef albumSearchDef = AlbumSearchDef(
-        additionalAlbumDetailsUrl: jAdditionalAlbumDetailsUrl,
-        albums: jAlbums.map((albumJson) => AlbumLiteDef.fromSpotifyJson(albumJson)).toList(),
-      );
+  factory AlbumSearchDef.fromJson(Map<String, dynamic> json) => _$AlbumSearchDefFromJson(json);
 
-      albumSearchDef.nextPageAdditionalAlbumDetailsUrl = jNextPageAdditionalAlbumDetailsUrl ?? "";
-      albumSearchDef.previousPageAdditionalAlbumDetailsUrl =
-          jPreviousPageAdditionalAlbumDetailsUrl ?? "";
+  Map<String, dynamic> toJson() => _$AlbumSearchDefToJson(this);
 
-      return albumSearchDef;
-    } else {
-      throw FormatException("Invalid JSON format for AlbumSearchDef");
-    }
-  }
+  static const String jsonSchema = _$AlbumSearchDefJsonSchema;
 }

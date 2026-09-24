@@ -1,32 +1,24 @@
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'track_search_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class TrackSearchDef {
+  @JsonKey(name: "href", required: true)
   final String additionalTrackDetailsUrl;
+  @JsonKey(name: "next", defaultValue: "")
   String nextPageAdditionalTrackDetailsUrl = "";
+  @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalTrackDetailsUrl = "";
+  @JsonKey(name: "items", required: true)
   final List<TrackDef> tracks;
 
   TrackSearchDef({required this.additionalTrackDetailsUrl, required this.tracks});
 
-  factory TrackSearchDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "href": final String jAdditionalTrackDetailsUrl,
-      "next": final String? jNextPageAdditionalTrackDetailsUrl,
-      "previous": final String? jPreviousPageAdditionalTrackDetailsUrl,
-      "items": final List<Map<String, Object>> jTracks,
-    }) {
-      final TrackSearchDef trackSearchDef = TrackSearchDef(
-        additionalTrackDetailsUrl: jAdditionalTrackDetailsUrl,
-        tracks: jTracks.map((trackJson) => TrackDef.fromSpotifyJson(trackJson)).toList(),
-      );
+  factory TrackSearchDef.fromJson(Map<String, dynamic> json) => _$TrackSearchDefFromJson(json);
 
-      trackSearchDef.nextPageAdditionalTrackDetailsUrl = jNextPageAdditionalTrackDetailsUrl ?? "";
-      trackSearchDef.previousPageAdditionalTrackDetailsUrl =
-          jPreviousPageAdditionalTrackDetailsUrl ?? "";
+  Map<String, dynamic> toJson() => _$TrackSearchDefToJson(this);
 
-      return trackSearchDef;
-    } else {
-      throw FormatException("Invalid JSON format for TrackSearchDef");
-    }
-  }
+  static const Map<String, dynamic> jsonSchema = _$TrackSearchDefJsonSchema;
 }

@@ -25,6 +25,8 @@ class PlayerActionDef {
   @JsonKey(name: "transferring_playback", defaultValue: true)
   bool canTransferPlayback = true;
 
+  PlayerActionDef();
+
   factory PlayerActionDef.fromJson(Map<String, dynamic> json) => _$PlayerActionDefFromJson(json);
 
   Map<String, dynamic> toJson() => _$PlayerActionDefToJson(this);

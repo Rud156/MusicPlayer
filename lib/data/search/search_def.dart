@@ -2,32 +2,26 @@ import 'package:idk_some_flutter_app/data/search/album_search_def.dart';
 import 'package:idk_some_flutter_app/data/search/artist_search_def.dart';
 import 'package:idk_some_flutter_app/data/search/playlist_search_def.dart';
 import 'package:idk_some_flutter_app/data/search/track_search_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'search_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class SearchDef {
+  @JsonKey(name: "tracks")
   TrackSearchDef? tracks;
+  @JsonKey(name: "albums")
   AlbumSearchDef? albums;
+  @JsonKey(name: "artists")
   ArtistSearchDef? artists;
+  @JsonKey(name: "playlists")
   PlaylistSearchDef? playlists;
 
   SearchDef();
 
-  factory SearchDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "tracks": final Map<String, Object> jTracks,
-      "albums": final Map<String, Object> jAlbums,
-      "artists": final Map<String, Object> jArtists,
-      "playlists": final Map<String, Object> jPlaylists,
-    }) {
-      final SearchDef searchDef = SearchDef();
+  factory SearchDef.fromJson(Map<String, dynamic> json) => _$SearchDefFromJson(json);
 
-      searchDef.tracks = TrackSearchDef.fromSpotifyJson(jTracks);
-      searchDef.albums = AlbumSearchDef.fromSpotifyJson(jAlbums);
-      searchDef.artists = ArtistSearchDef.fromSpotifyJson(jArtists);
-      searchDef.playlists = PlaylistSearchDef.fromSpotifyJson(jPlaylists);
+  Map<String, dynamic> toJson() => _$SearchDefToJson(this);
 
-      return searchDef;
-    } else {
-      throw FormatException("Invalid JSON format for SearchDef");
-    }
-  }
+  static const Map<String, dynamic> jsonSchema = _$SearchDefJsonSchema;
 }
