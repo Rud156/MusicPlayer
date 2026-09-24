@@ -2,6 +2,4 @@ import 'package:idk_some_flutter_app/services/application_service.dart';
 
 class AlbumService {
   static const String _SpotifyAlbumUrl = "${ApplicationService.spotifyUrlBase}/albums";
-
-
 }

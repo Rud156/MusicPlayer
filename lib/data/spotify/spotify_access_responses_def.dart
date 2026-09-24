@@ -29,9 +29,7 @@ class SpotifyAccessTokenResponse {
         refreshToken: refreshToken,
       );
     } else {
-      throw FormatException(
-        "Invalid JSON format for SpotifyAccessTokenResponse",
-      );
+      throw FormatException("Invalid JSON format for SpotifyAccessTokenResponse");
     }
   }
 }

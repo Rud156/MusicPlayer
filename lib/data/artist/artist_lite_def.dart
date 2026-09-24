@@ -14,18 +14,16 @@ class ArtistLiteDef {
       "id": final String jId,
       "name": final String jName,
       "uri": final String jUri,
-      "external_urls": final Map<String, Object> jExternalUrls,
+      "external_urls": final Map<String, String> jExternalUrls,
       "href": final String jHref,
     }) {
-      final ArtistLiteDef artist = ArtistLiteDef(id: jId, name: jName);
+      final ArtistLiteDef artistLiteDef = ArtistLiteDef(id: jId, name: jName);
 
-      artist.uri = jUri;
-      artist.detailsUrl = jHref;
-      artist.externalUrls = jExternalUrls.map(
-        (key, value) => MapEntry(key, value.toString()),
-      );
+      artistLiteDef.uri = jUri;
+      artistLiteDef.detailsUrl = jHref;
+      artistLiteDef.externalUrls = jExternalUrls;
 
-      return artist;
+      return artistLiteDef;
     } else {
       throw FormatException("Invalid JSON format for ArtistLiteDef");
     }

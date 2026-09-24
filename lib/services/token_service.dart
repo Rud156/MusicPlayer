@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/data/common/env_def.dart';
-import 'package:idk_some_flutter_app/data/spotify/spotify_responses_def.dart';
+import 'package:idk_some_flutter_app/data/spotify/spotify_access_responses_def.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:url_launcher/url_launcher.dart';

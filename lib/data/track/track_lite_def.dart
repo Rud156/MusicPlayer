@@ -1,4 +1,5 @@
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/restriction_reason_type.dart';
 
 class TrackLiteDef {
   final String id;
@@ -14,8 +15,8 @@ class TrackLiteDef {
   bool explicit = false;
   bool isPlayable = true;
   String uri = "";
-  String restrictedReason = "";
-  List<String> externalUrls = [];
+  RestrictionReasonType restrictedReason = RestrictionReasonType.None;
+  Map<String, String> externalUrls = {};
   String detailsUrl = "";
 
   TrackLiteDef({
@@ -37,17 +38,15 @@ class TrackLiteDef {
       "explicit": final bool jExplicit,
       "is_playable": final bool jIsPlayable,
       "uri": final String jUri,
-      "restrictions": final Map<String, Object>? jRestrictions,
-      "external_urls": final Map<String, Object> jExternalUrls,
+      "restrictions": final Map<String, String>? jRestrictions,
+      "external_urls": final Map<String, String> jExternalUrls,
       "href": final String jHref,
     }) {
       final TrackLiteDef trackLiteDef = TrackLiteDef(
         id: jId,
         name: jName,
         trackNumber: jTrackNumber,
-        artists: jArtists
-            .map((artistJson) => ArtistLiteDef.fromSpotifyJson(artistJson))
-            .toList(),
+        artists: jArtists.map((artistJson) => ArtistLiteDef.fromSpotifyJson(artistJson)).toList(),
         durationMs: jDurationMs,
       );
 
@@ -56,13 +55,8 @@ class TrackLiteDef {
       trackLiteDef.isPlayable = jIsPlayable;
       trackLiteDef.uri = jUri;
       trackLiteDef.detailsUrl = jHref;
-
-      trackLiteDef.restrictedReason =
-          jRestrictions?["reason"]?.toString() ?? "";
-
-      trackLiteDef.externalUrls = jExternalUrls.values
-          .map((value) => value.toString())
-          .toList();
+      trackLiteDef.restrictedReason = RestrictionReasonType.fromSpotifyJson(jRestrictions);
+      trackLiteDef.externalUrls = jExternalUrls;
 
       return trackLiteDef;
     } else {

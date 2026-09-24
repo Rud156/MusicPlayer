@@ -17,23 +17,19 @@ class ArtistDef {
       "id": final String jId,
       "name": final String jName,
       "images": final List<Map<String, Object>> jImages,
-      "external_urls": final Map<String, Object> jExternalUrls,
+      "external_urls": final Map<String, String> jExternalUrls,
       "href": final String jHref,
       "uri": final String jUri,
     }) {
       final ArtistDef artistDef = ArtistDef(
         id: int.parse(jId),
         name: jName,
-        images: jImages
-            .map((imageJson) => ImageDef.fromJson(imageJson))
-            .toList(),
+        images: jImages.map((imageJson) => ImageDef.fromSpotifyJson(imageJson)).toList(),
       );
 
       artistDef.detailsUrl = jHref;
       artistDef.uri = jUri;
-      artistDef.externalUrls = jExternalUrls.map(
-        (key, value) => MapEntry(key, value.toString()),
-      );
+      artistDef.externalUrls = jExternalUrls;
 
       return artistDef;
     } else {
