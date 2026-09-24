@@ -21,5 +21,5 @@ class PlaylistSearchDef {
 
   Map<String, dynamic> toJson() => _$PlaylistSearchDefToJson(this);
 
-  static const String jsonSchema = _$PlaylistSearchDefJsonSchema;
+  static const Map<String, Object> jsonSchema = _$PlaylistSearchDefJsonSchema;
 }

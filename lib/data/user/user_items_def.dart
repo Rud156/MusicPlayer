@@ -18,7 +18,7 @@ class UserItemsDef {
 
   UserItemsDef({required this.additionalItemDetailsUrl});
 
-  factory UserItemsDef.fromSpotifyJson({required Map<String, Object> json, required bool isTrack}) {
+  factory UserItemsDef.fromJson({required Map<String, Object> json, required bool isTrack}) {
     if (json case {
       "href": final String jAdditionalItemDetailsUrl,
       "next": final String jNextPageAdditionalItemDetailsUrl,
@@ -33,9 +33,9 @@ class UserItemsDef {
       userItemsDef.previousPageAdditionalItemDetailsUrl = jPreviousPageAdditionalItemDetailsUrl;
 
       if (isTrack) {
-        userItemsDef.tracks = jItems.map((item) => TrackDef.fromSpotifyJson(item)).toList();
+        userItemsDef.tracks = jItems.map((item) => TrackDef.fromJson(item)).toList();
       } else {
-        userItemsDef.artists = jItems.map((item) => ArtistDef.fromSpotifyJson(item)).toList();
+        userItemsDef.artists = jItems.map((item) => ArtistDef.fromJson(item)).toList();
       }
 
       return userItemsDef;

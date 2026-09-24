@@ -33,7 +33,7 @@ class DeviceDef {
     required this.supportsVolume,
   });
 
-  factory DeviceDef.fromSpotifyJson(Map<String, dynamic> json) => _$DeviceDefFromJson(json);
+  factory DeviceDef.fromJson(Map<String, dynamic> json) => _$DeviceDefFromJson(json);
 
   Map<String, dynamic> toJson() => _$DeviceDefToJson(this);
 

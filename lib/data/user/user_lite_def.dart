@@ -18,7 +18,7 @@ class UserLiteDef {
 
   UserLiteDef({required this.id, required this.displayName});
 
-  factory UserLiteDef.fromSpotifyJson(Map<String, dynamic> json) => _$UserLiteDefFromJson(json);
+  factory UserLiteDef.fromJson(Map<String, dynamic> json) => _$UserLiteDefFromJson(json);
 
   Map<String, dynamic> toSpotifyJson() => _$UserLiteDefToJson(this);
 

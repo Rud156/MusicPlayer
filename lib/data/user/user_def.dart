@@ -19,7 +19,7 @@ class UserDef {
 
   UserDef({required this.id, required this.displayName, required this.profileImage});
 
-  factory UserDef.fromSpotifyJson(Map<String, Object> json) => _$UserDefFromJson(json);
+  factory UserDef.fromJson(Map<String, Object> json) => _$UserDefFromJson(json);
 
   Map<String, dynamic> toJson() => _$UserDefToJson(this);
 

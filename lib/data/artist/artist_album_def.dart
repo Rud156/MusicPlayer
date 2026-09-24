@@ -1,31 +1,24 @@
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'artist_album_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class ArtistAlbumDef {
+  @JsonKey(name: "href", required: true)
   final String additionalAlbumDetailsUrl;
+  @JsonKey(name: "next", defaultValue: "")
   String nextPageAdditionalAlbumDetailsUrl = "";
+  @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalAlbumDetailsUrl = "";
+  @JsonKey(name: "items", required: true)
   final List<AlbumLiteDef> albums;
 
   ArtistAlbumDef({required this.additionalAlbumDetailsUrl, required this.albums});
 
-  factory ArtistAlbumDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "href": final String jAdditionalAlbumDetailsUrl,
-      "next": final String jNextPageAdditionalAlbumDetailsUrl,
-      "previous": final String jPreviousPageAdditionalAlbumDetailsUrl,
-      "albums": final List<Map<String, Object>> jAlbums,
-    }) {
-      final ArtistAlbumDef artistAlbumDef = ArtistAlbumDef(
-        additionalAlbumDetailsUrl: jAdditionalAlbumDetailsUrl,
-        albums: jAlbums.map((album) => AlbumLiteDef.fromSpotifyJson(album)).toList(),
-      );
+  factory ArtistAlbumDef.fromJson(Map<String, dynamic> json) => _$ArtistAlbumDefFromJson(json);
 
-      artistAlbumDef.nextPageAdditionalAlbumDetailsUrl = jNextPageAdditionalAlbumDetailsUrl;
-      artistAlbumDef.previousPageAdditionalAlbumDetailsUrl = jPreviousPageAdditionalAlbumDetailsUrl;
+  Map<String, dynamic> toJson() => _$ArtistAlbumDefToJson(this);
 
-      return artistAlbumDef;
-    } else {
-      throw FormatException("Invalid JSON format for ArtistAlbumDef");
-    }
-  }
+  static const Map<String, Object> jsonSchema = _$ArtistAlbumDefJsonSchema;
 }

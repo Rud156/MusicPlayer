@@ -20,5 +20,5 @@ class AlbumSearchDef {
 
   Map<String, dynamic> toJson() => _$AlbumSearchDefToJson(this);
 
-  static const String jsonSchema = _$AlbumSearchDefJsonSchema;
+  static const Map<String, Object> jsonSchema = _$AlbumSearchDefJsonSchema;
 }

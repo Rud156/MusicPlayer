@@ -1,3 +1,4 @@
+import 'package:idk_some_flutter_app/data/common/spotify_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_action_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
@@ -5,7 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'player_state_def.g.dart';
 
-@JsonSerializable(explicitToJson: true)
+@JsonSerializable(createJsonSchema: true)
 class PlayerStateDef {
   @JsonKey(name: "device", required: true)
   DeviceDef device;
@@ -19,8 +20,8 @@ class PlayerStateDef {
   int progressMs;
   @JsonKey(name: "is_playing", required: true)
   bool isPlaying;
-  @JsonKey(name: "item")
-  TrackDef? track;
+  @JsonKey(name: "item", fromJson: playerStateTrackFromJson, toJson: playerStateTrackToJson)
+  TrackDef track;
 
   // Allowed Actions
   @JsonKey(name: "actions", required: true)
@@ -32,6 +33,7 @@ class PlayerStateDef {
     required this.shuffle,
     required this.progressMs,
     required this.isPlaying,
+    required this.track,
     required this.actions,
   });
 
@@ -40,6 +42,17 @@ class PlayerStateDef {
   Map<String, dynamic> toJson() => _$PlayerStateDefToJson(this);
 
   static const Map<String, Object> jsonSchema = _$PlayerStateDefJsonSchema;
+
+  // Custom Json Parsers
+  static TrackDef playerStateTrackFromJson(Map<String, dynamic> json) {
+    if (json["type"] == SpotifyTypesDef.Track) {
+      return TrackDef.fromJson(json);
+    }
+
+    throw FormatException("Invalid JSON format for PlayerStateDef");
+  }
+
+  static Map<String, dynamic>? playerStateTrackToJson(TrackDef item) => item.toJson();
 }
 
 @JsonEnum(valueField: "repeatState")

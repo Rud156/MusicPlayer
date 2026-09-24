@@ -11,7 +11,7 @@ class CopyrightDef {
 
   CopyrightDef({required this.copyrightDetails, required this.copyrightType});
 
-  factory CopyrightDef.fromSpotifyJson(Map<String, dynamic> json) => _$CopyrightDefFromJson(json);
+  factory CopyrightDef.fromJson(Map<String, dynamic> json) => _$CopyrightDefFromJson(json);
 
   Map<String, dynamic> toJson() => _$CopyrightDefToJson(this);
 

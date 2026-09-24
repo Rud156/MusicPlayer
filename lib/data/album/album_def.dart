@@ -4,33 +4,54 @@ import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/common/image_def.dart';
 import 'package:idk_some_flutter_app/data/common/restrictions_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'album_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class AlbumDef {
+  @JsonKey(name: "id", required: true)
   final String id;
 
   // Album Details
+  @JsonKey(name: "name", required: true)
   final String name;
+  @JsonKey(name: "album_type", required: true)
   final AlbumType albumType;
+  @JsonKey(name: "images", required: true)
   final List<ImageDef> images;
+  @JsonKey(name: "total_tracks", required: true)
   final int trackCount;
+  @JsonKey(name: "release_date", required: true)
   final DateTime releaseDate;
+  @JsonKey(name: "artists", required: true)
   final List<ArtistLiteDef> artists;
-  RestrictionReasonType restrictionReason = RestrictionReasonType.None;
+
+  @JsonKey(name: "restrictions")
+  RestrictionsDef? restrictions;
+  @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
 
   // Tracks
+  @JsonKey(name: "tracks", required: true)
   final AlbumTracksDef tracks;
 
   // Copyright
+  @JsonKey(name: "copyrights", defaultValue: [])
   List<CopyrightDef> copyrights = [];
 
   // External Music IDs
+  @JsonKey(name: "isrc", readValue: _readExternalId, defaultValue: "")
   String isrc = "";
+  @JsonKey(name: "ean", readValue: _readExternalId, defaultValue: "")
   String ean = "";
+  @JsonKey(name: "upc", readValue: _readExternalId, defaultValue: "")
   String upc = "";
 
   // Additional Details
+  @JsonKey(name: "href", defaultValue: "")
   String detailsUrl = "";
+  @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
 
   AlbumDef({
@@ -44,52 +65,15 @@ class AlbumDef {
     required this.tracks,
   });
 
-  factory AlbumDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "album_type": final String jAlbumType,
-      "total_tracks": final int jTrackCount,
-      "external_urls": final Map<String, String> jExternalUrls,
-      "href": final String jHref,
-      "id": final String jId,
-      "images": final List<Map<String, Object>> jImages,
-      "name": final String jName,
-      "release_date": final String jReleaseDate,
-      "restrictions": final Map<String, String>? jRestrictions,
-      "uri": final String jUri,
-      "artists": final List<Map<String, Object>> jArtists,
-      "tracks": final Map<String, Object> jTracks,
-      "copyrights": final List<Map<String, String>> jCopyrights,
-      "external_ids": {
-        "isrc": final String? jIsrc,
-        "ean": final String? jEan,
-        "upc": final String? jUpc,
-      },
-    }) {
-      final AlbumDef albumDef = AlbumDef(
-        id: jId,
-        albumType: AlbumType.fromSpotifyJson(jAlbumType),
-        name: jName,
-        images: jImages.map((imageJson) => ImageDef.fromJson(imageJson)).toList(),
-        trackCount: jTrackCount,
-        releaseDate: DateTime.parse(jReleaseDate),
-        artists: jArtists.map((artistJson) => ArtistLiteDef.fromSpotifyJson(artistJson)).toList(),
-        tracks: AlbumTracksDef.fromSpotifyJson(jTracks),
-      );
+  factory AlbumDef.fromJson(Map<String, dynamic> json) => _$AlbumDefFromJson(json);
 
-      albumDef.restrictionReason = RestrictionReasonType.fromSpotifyJson(jRestrictions);
-      albumDef.uri = jUri;
-      albumDef.copyrights = jCopyrights
-          .map((copyright) => CopyrightDef.fromSpotifyJson(copyright))
-          .toList();
-      albumDef.externalUrls = jExternalUrls;
+  Map<String, dynamic> toJson() => _$AlbumDefToJson(this);
 
-      albumDef.isrc = jIsrc ?? "";
-      albumDef.ean = jEan ?? "";
-      albumDef.upc = jUpc ?? "";
+  static const Map<String, Object> jsonSchema = _$AlbumDefJsonSchema;
 
-      return albumDef;
-    } else {
-      throw FormatException("Invalid JSON format for AlbumDef");
-    }
+  static Object? _readExternalId(Map json, String key) {
+    final externalIds = json['external_ids'];
+
+    return externalIds is Map ? externalIds[key] : null;
   }
 }

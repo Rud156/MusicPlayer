@@ -1,22 +1,38 @@
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/restrictions_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'track_lite_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class TrackLiteDef {
+  @JsonKey(name: "id", required: true)
   final String id;
 
   // Track Display Details
+  @JsonKey(name: "name", required: true)
   final String name;
+  @JsonKey(name: "disc_number", defaultValue: 0)
   int discNumber = 0;
+  @JsonKey(name: "track_number", required: true)
   final int trackNumber;
+  @JsonKey(name: "artists", required: true)
   final List<ArtistLiteDef> artists;
 
   // Track Data
+  @JsonKey(name: "duration_ms", required: true)
   final int durationMs;
+  @JsonKey(name: "explicit", defaultValue: false)
   bool explicit = false;
+  @JsonKey(name: "is_playable", defaultValue: true)
   bool isPlayable = true;
+  @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
-  RestrictionReasonType restrictedReason = RestrictionReasonType.None;
+  @JsonKey(name: "restrictions")
+  RestrictionsDef? restrictions;
+  @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
+  @JsonKey(name: "href", defaultValue: "")
   String detailsUrl = "";
 
   TrackLiteDef({
@@ -27,40 +43,9 @@ class TrackLiteDef {
     required this.durationMs,
   });
 
-  factory TrackLiteDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "id": final String jId,
-      "name": final String jName,
-      "disc_number": final int jDiscNumber,
-      "track_number": final int jTrackNumber,
-      "artists": final List<Map<String, Object>> jArtists,
-      "duration_ms": final int jDurationMs,
-      "explicit": final bool jExplicit,
-      "is_playable": final bool jIsPlayable,
-      "uri": final String jUri,
-      "restrictions": final Map<String, String>? jRestrictions,
-      "external_urls": final Map<String, String> jExternalUrls,
-      "href": final String jHref,
-    }) {
-      final TrackLiteDef trackLiteDef = TrackLiteDef(
-        id: jId,
-        name: jName,
-        trackNumber: jTrackNumber,
-        artists: jArtists.map((artistJson) => ArtistLiteDef.fromSpotifyJson(artistJson)).toList(),
-        durationMs: jDurationMs,
-      );
+  factory TrackLiteDef.fromJson(Map<String, dynamic> json) => _$TrackLiteDefFromJson(json);
 
-      trackLiteDef.discNumber = jDiscNumber;
-      trackLiteDef.explicit = jExplicit;
-      trackLiteDef.isPlayable = jIsPlayable;
-      trackLiteDef.uri = jUri;
-      trackLiteDef.detailsUrl = jHref;
-      trackLiteDef.restrictedReason = RestrictionReasonType.fromSpotifyJson(jRestrictions);
-      trackLiteDef.externalUrls = jExternalUrls;
+  Map<String, dynamic> toJson() => _$TrackLiteDefToJson(this);
 
-      return trackLiteDef;
-    } else {
-      throw FormatException("Invalid JSON format for TrackLiteDef");
-    }
-  }
+  static const Map<String, Object> jsonSchema = _$TrackLiteDefJsonSchema;
 }

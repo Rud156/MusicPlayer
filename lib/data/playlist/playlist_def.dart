@@ -1,29 +1,44 @@
 import 'package:idk_some_flutter_app/data/common/image_def.dart';
 import 'package:idk_some_flutter_app/data/playlist/playlist_tracks_def.dart';
 import 'package:idk_some_flutter_app/data/user/user_lite_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'playlist_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class PlaylistDef {
+  @JsonKey(name: "id", required: true)
   final String id;
 
   // Playlist Display Details
+  @JsonKey(name: "name", required: true)
   final String name;
+  @JsonKey(name: "description", defaultValue: "")
   String description = "";
   final List<ImageDef> images;
 
   // Playlist Settings
+  @JsonKey(name: "collaborative", defaultValue: false)
   bool isCollaborative = false;
+  @JsonKey(name: "public", defaultValue: false)
   bool isPublic = false;
 
   // Owner
+  @JsonKey(name: "owner", required: true)
   final UserLiteDef owner;
 
   // Tracks
+  @JsonKey(name: "items", required: true)
   final PlaylistTracksDef tracks;
 
   // Additional Details
+  @JsonKey(name: "snapshot_id", defaultValue: "")
   String versionId = "";
+  @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
+  @JsonKey(name: "href", defaultValue: "")
   String detailsUrl = "";
+  @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
 
   PlaylistDef({
@@ -34,40 +49,9 @@ class PlaylistDef {
     required this.tracks,
   });
 
-  factory PlaylistDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "id": final String jId,
-      "name": final String jName,
-      "description": final String? jDescription,
-      "images": final List<Map<String, Object>> jImages,
-      "owner": final Map<String, Object> jOwner,
-      "collaborative": final bool jIsCollaborative,
-      "public": final bool jIsPublic,
-      "version_id": final String jVersionId,
-      "uri": final String jUri,
-      "href": final String jHref,
-      "external_urls": final Map<String, String> jExternalUrls,
-      "items": final Map<String, Object> jItems,
-    }) {
-      final PlaylistDef playlistDef = PlaylistDef(
-        id: jId,
-        name: jName,
-        images: jImages.map((imageJson) => ImageDef.fromJson(imageJson)).toList(),
-        owner: UserLiteDef.fromSpotifyJson(jOwner),
-        tracks: PlaylistTracksDef.fromSpotifyJson(jItems),
-      );
+  factory PlaylistDef.fromJson(Map<String, dynamic> json) => _$PlaylistDefFromJson(json);
 
-      playlistDef.description = jDescription ?? "";
-      playlistDef.isCollaborative = jIsCollaborative;
-      playlistDef.isPublic = jIsPublic;
-      playlistDef.versionId = jVersionId;
-      playlistDef.uri = jUri;
-      playlistDef.detailsUrl = jHref;
-      playlistDef.externalUrls = jExternalUrls;
+  Map<String, dynamic> toJson() => _$PlaylistDefToJson(this);
 
-      return playlistDef;
-    } else {
-      throw FormatException("Invalid JSON format for PlaylistDef");
-    }
-  }
+  static const Map<String, Object> jsonSchema = _$PlaylistDefJsonSchema;
 }

@@ -1,22 +1,38 @@
 import 'package:idk_some_flutter_app/data/album/album_type.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/image_def.dart';
 import 'package:idk_some_flutter_app/data/common/restrictions_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'album_lite_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class AlbumLiteDef {
+  @JsonKey(name: "id", required: true)
   final String id;
 
   // Album Details
+  @JsonKey(name: "name", required: true)
   final String name;
+  @JsonKey(name: "album_type", required: true)
   final AlbumType albumType;
-  final List<String> images;
+  @JsonKey(name: "images", required: true)
+  final List<ImageDef> images;
+  @JsonKey(name: "total_tracks", required: true)
   final int trackCount;
+  @JsonKey(name: "release_date", required: true)
   final DateTime releaseDate;
+  @JsonKey(name: "artists", required: true)
   final List<ArtistLiteDef> artists;
 
   // Additional Details
-  RestrictionReasonType restrictedReason = RestrictionReasonType.None;
+  @JsonKey(name: "restrictions")
+  RestrictionsDef? restrictions;
+  @JsonKey(name: "href", defaultValue: "")
   String detailsUrl = "";
+  @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
+  @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
 
   AlbumLiteDef({
@@ -29,38 +45,9 @@ class AlbumLiteDef {
     required this.artists,
   });
 
-  factory AlbumLiteDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "id": final String jId,
-      "name": final String jName,
-      "album_type": final String jAlbumType,
-      "images": final List<Map<String, Object>> jImages,
-      "total_tracks": final int jTotalTracks,
-      "release_date": final String jReleaseDate,
-      "artists": final List<Map<String, Object>> jArtists,
-      "uri": final String jUri,
-      "external_urls": final Map<String, String> jExternalUrls,
-      "href": final String jHref,
-      "restrictions": final Map<String, String>? jRestrictions,
-    }) {
-      final AlbumLiteDef albumLiteDef = AlbumLiteDef(
-        id: jId,
-        name: jName,
-        albumType: AlbumType.fromSpotifyJson(jAlbumType),
-        images: jImages.map((e) => e.toString()).toList(),
-        trackCount: jTotalTracks,
-        releaseDate: DateTime.parse(jReleaseDate),
-        artists: jArtists.map((artist) => ArtistLiteDef.fromSpotifyJson(artist)).toList(),
-      );
+  factory AlbumLiteDef.fromJson(Map<String, dynamic> json) => _$AlbumLiteDefFromJson(json);
 
-      albumLiteDef.uri = jUri;
-      albumLiteDef.detailsUrl = jHref;
-      albumLiteDef.externalUrls = jExternalUrls;
-      albumLiteDef.restrictedReason = RestrictionReasonType.fromSpotifyJson(jRestrictions);
+  Map<String, dynamic> toJson() => _$AlbumLiteDefToJson(this);
 
-      return albumLiteDef;
-    } else {
-      throw FormatException("Invalid JSON format for AlbumLiteDef");
-    }
-  }
+  static const Map<String, Object> jsonSchema = _$AlbumLiteDefJsonSchema;
 }

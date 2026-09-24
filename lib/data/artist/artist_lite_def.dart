@@ -19,7 +19,7 @@ class ArtistLiteDef {
 
   ArtistLiteDef({required this.id, required this.name});
 
-  factory ArtistLiteDef.fromSpotifyJson(Map<String, Object> json) => _$ArtistLiteDefFromJson(json);
+  factory ArtistLiteDef.fromJson(Map<String, dynamic> json) => _$ArtistLiteDefFromJson(json);
 
   Map<String, dynamic> toJson() => _$ArtistLiteDefToJson(this);
 

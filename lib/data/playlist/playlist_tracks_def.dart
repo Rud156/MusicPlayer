@@ -1,73 +1,59 @@
+import 'package:idk_some_flutter_app/data/common/spotify_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'playlist_tracks_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class PlaylistTracksDef {
+  @JsonKey(name: "href", required: true)
   final String additionalTrackDetailsUrl;
+  @JsonKey(name: "next", defaultValue: "")
   String nextPageAdditionalTrackDetailsUrl = "";
+  @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalTrackDetailsUrl = "";
+  @JsonKey(name: "items", required: true)
   final List<PlaylistTrackDef> tracks;
 
   PlaylistTracksDef({required this.additionalTrackDetailsUrl, required this.tracks});
 
-  factory PlaylistTracksDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "href": final String jAdditionalTrackDetailsUrl,
-      "next": final String jNextPageAdditionalTrackDetailsUrl,
-      "previous": final String jPreviousPageAdditionalTracakDetailsUrl,
-      "items": final List<Map<String, Object>> jItems,
-    }) {
-      final List<PlaylistTrackDef> tracks = jItems
-          .map((item) => PlaylistTrackDef.jsonSpotifyJson(item))
-          .toList();
+  factory PlaylistTracksDef.fromJson(Map<String, dynamic> json) =>
+      _$PlaylistTracksDefFromJson(json);
 
-      final PlaylistTracksDef playlistTracksDef = PlaylistTracksDef(
-        additionalTrackDetailsUrl: jAdditionalTrackDetailsUrl,
-        tracks: tracks,
-      );
+  Map<String, dynamic> toJson() => _$PlaylistTracksDefToJson(this);
 
-      playlistTracksDef.nextPageAdditionalTrackDetailsUrl = jNextPageAdditionalTrackDetailsUrl;
-      playlistTracksDef.previousPageAdditionalTrackDetailsUrl =
-          jPreviousPageAdditionalTracakDetailsUrl;
-
-      return playlistTracksDef;
-    } else {
-      throw FormatException("Invalid JSON format for PlaylistTracksDef");
-    }
-  }
+  static const Map<String, Object> jsonSchema = _$PlaylistTracksDefJsonSchema;
 }
 
+@JsonSerializable(createJsonSchema: true)
 class PlaylistTrackDef {
-  TrackDef? track;
+  @JsonKey(name: "item", fromJson: playlistItemFromJson, toJson: playlistItemToJson)
+  TrackDef track;
 
   // Track Addition Details
+  @JsonKey(name: "added_at", defaultValue: null)
   DateTime? addedAt;
+  @JsonKey(name: "added_by", defaultValue: "")
   String addedById = "";
+  @JsonKey(name: "is_local", defaultValue: false)
   bool isLocal = false;
 
-  PlaylistTrackDef();
+  PlaylistTrackDef({required this.track});
 
-  factory PlaylistTrackDef.jsonSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "item": final Map<String, Object> jTrack,
-      "added_at": final String? jAddedAt,
-      "added_by": final Map<String, Object> jAddedBy,
-      "is_local": final bool jIsLocal,
-    }) {
-      TrackDef? trackDef;
-      try {
-        trackDef = TrackDef.fromSpotifyJson(jTrack);
-      } on FormatException catch (_) {
-        // This means this is an episode...
-      }
+  factory PlaylistTrackDef.fromJson(Map<String, dynamic> json) => _$PlaylistTrackDefFromJson(json);
 
-      final PlaylistTrackDef playlistTrackDef = PlaylistTrackDef();
-      playlistTrackDef.track = trackDef;
-      playlistTrackDef.addedAt = jAddedAt != null ? DateTime.parse(jAddedAt) : null;
-      playlistTrackDef.addedById = jAddedBy["id"] as String? ?? "";
-      playlistTrackDef.isLocal = jIsLocal;
+  Map<String, dynamic> toJson() => _$PlaylistTrackDefToJson(this);
 
-      return playlistTrackDef;
-    } else {
-      throw FormatException("Invalid JSON format for PlaylistTrackDef");
+  static const Map<String, Object> jsonSchema = _$PlaylistTrackDefJsonSchema;
+
+  // Custom Json Parsers
+  static TrackDef playlistItemFromJson(Map<String, dynamic> json) {
+    if (json["type"] == SpotifyTypesDef.Track) {
+      return TrackDef.fromJson(json);
     }
+
+    throw FormatException("Invalid JSON format for PlaylistTrackDef");
   }
+
+  static Map<String, dynamic>? playlistItemToJson(TrackDef item) => item.toJson();
 }

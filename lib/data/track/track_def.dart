@@ -1,28 +1,49 @@
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/restrictions_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'track_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class TrackDef {
+  @JsonKey(name: "id", required: true)
   final String id;
 
   // Track Display Details
+  @JsonKey(name: "name", required: true)
   final String name;
+  @JsonKey(name: "disc_number", defaultValue: 0)
   int discNumber = 0;
+
+  @JsonKey(name: "track_number", required: true)
   final int trackNumber;
+
+  @JsonKey(name: "artists", required: true)
   final List<ArtistLiteDef> artists;
+  @JsonKey(name: "album", required: true)
   final AlbumLiteDef album;
 
   // Track Data
+  @JsonKey(name: "duration_ms", required: true)
   final int durationMs;
+  @JsonKey(name: "explicit", defaultValue: false)
   bool explicit = false;
+  @JsonKey(name: "is_playable", defaultValue: true)
   bool isPlayable = true;
+  @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
-  RestrictionReasonType restrictedReason = RestrictionReasonType.None;
+  @JsonKey(name: "restrictions")
+  RestrictionsDef? restrictions;
 
   // External Music IDs
+  @JsonKey(name: "isrc", readValue: _readExternalId, defaultValue: "")
   String isrc = "";
+  @JsonKey(name: "ean", readValue: _readExternalId, defaultValue: "")
   String ean = "";
+  @JsonKey(name: "upc", readValue: _readExternalId, defaultValue: "")
   String upc = "";
+  @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
 
   TrackDef({
@@ -34,49 +55,15 @@ class TrackDef {
     required this.durationMs,
   });
 
-  factory TrackDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "album": final Map<String, Object> jAlbum,
-      "artists": final List<Map<String, Object>> jArtists,
-      "disc_number": final int jDiscNumber,
-      "duration_ms": final int jDurationMs,
-      "explicit": final bool jExplicit,
-      "external_ids": {
-        "isrc": final String jIsrc,
-        "ean": final String jEan,
-        "upc": final String jUpc,
-      },
-      "external_urls": final Map<String, String> jExternalUrls,
-      "href": final String jHref,
-      "id": final String jId,
-      "is_playable": final bool jIsPlayable,
-      "restrictions": final Map<String, String>? jRestrictions,
-      "name": final String jName,
-      "track_number": final int jTrackNumber,
-      "uri": final String jUri,
-    }) {
-      final TrackDef trackDef = TrackDef(
-        id: jId,
-        name: jName,
-        trackNumber: jTrackNumber,
-        artists: jArtists.map((artist) => ArtistLiteDef.fromSpotifyJson(artist)).toList(),
-        album: AlbumLiteDef.fromSpotifyJson(jAlbum),
-        durationMs: jDurationMs,
-      );
+  factory TrackDef.fromJson(Map<String, dynamic> json) => _$TrackDefFromJson(json);
 
-      trackDef.discNumber = jDiscNumber;
-      trackDef.explicit = jExplicit;
-      trackDef.isPlayable = jIsPlayable;
-      trackDef.uri = jUri;
-      trackDef.isrc = jIsrc;
-      trackDef.ean = jEan;
-      trackDef.upc = jUpc;
-      trackDef.externalUrls = jExternalUrls;
-      trackDef.restrictedReason = RestrictionReasonType.fromSpotifyJson(jRestrictions);
+  Map<String, dynamic> toJson() => _$TrackDefToJson(this);
 
-      return trackDef;
-    } else {
-      throw FormatException("Invalid JSON format for TrackDef");
-    }
+  static const Map<String, Object> jsonSchema = _$TrackDefJsonSchema;
+
+  static Object? _readExternalId(Map json, String key) {
+    final externalIds = json['external_ids'];
+
+    return externalIds is Map ? externalIds[key] : null;
   }
 }
