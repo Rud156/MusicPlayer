@@ -1,5 +1,5 @@
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
-import 'package:idk_some_flutter_app/data/common/restriction_reason_type.dart';
+import 'package:idk_some_flutter_app/data/common/restrictions_def.dart';
 
 class TrackLiteDef {
   final String id;

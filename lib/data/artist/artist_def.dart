@@ -1,39 +1,30 @@
 import 'package:idk_some_flutter_app/data/common/image_def.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'artist_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class ArtistDef {
-  final int id;
+  @JsonKey(name: "id")
+  final String id;
+  @JsonKey(name: "name")
   final String name;
+  @JsonKey(name: "images")
   final List<ImageDef> images;
 
   // Additional Details
+  @JsonKey(name: "href", defaultValue: "")
   String detailsUrl = "";
+  @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
+  @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
 
   ArtistDef({required this.id, required this.name, required this.images});
 
-  factory ArtistDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "id": final String jId,
-      "name": final String jName,
-      "images": final List<Map<String, Object>> jImages,
-      "external_urls": final Map<String, String> jExternalUrls,
-      "href": final String jHref,
-      "uri": final String jUri,
-    }) {
-      final ArtistDef artistDef = ArtistDef(
-        id: int.parse(jId),
-        name: jName,
-        images: jImages.map((imageJson) => ImageDef.fromSpotifyJson(imageJson)).toList(),
-      );
+  factory ArtistDef.fromJson(Map<String, dynamic> json) => _$ArtistDefFromJson(json);
 
-      artistDef.detailsUrl = jHref;
-      artistDef.uri = jUri;
-      artistDef.externalUrls = jExternalUrls;
+  Map<String, dynamic> toJson() => _$ArtistDefToJson(this);
 
-      return artistDef;
-    } else {
-      throw FormatException("Invalid JSON format for ArtistDef");
-    }
-  }
+  static const Map<String, Object> jsonSchema = _$ArtistDefJsonSchema;
 }

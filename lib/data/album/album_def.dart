@@ -3,7 +3,7 @@ import 'package:idk_some_flutter_app/data/album/album_type.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/common/image_def.dart';
-import 'package:idk_some_flutter_app/data/common/restriction_reason_type.dart';
+import 'package:idk_some_flutter_app/data/common/restrictions_def.dart';
 
 class AlbumDef {
   final String id;
@@ -69,7 +69,7 @@ class AlbumDef {
         id: jId,
         albumType: AlbumType.fromSpotifyJson(jAlbumType),
         name: jName,
-        images: jImages.map((imageJson) => ImageDef.fromSpotifyJson(imageJson)).toList(),
+        images: jImages.map((imageJson) => ImageDef.fromJson(imageJson)).toList(),
         trackCount: jTrackCount,
         releaseDate: DateTime.parse(jReleaseDate),
         artists: jArtists.map((artistJson) => ArtistLiteDef.fromSpotifyJson(artistJson)).toList(),

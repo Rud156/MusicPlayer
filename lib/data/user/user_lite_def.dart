@@ -1,28 +1,26 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'user_lite_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class UserLiteDef {
+  @JsonKey(name: "id", required: true)
   final String id;
+  @JsonKey(name: "display_name", defaultValue: "", required: false)
   final String displayName;
 
   // Additional Details
+
+  @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
+  @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
 
   UserLiteDef({required this.id, required this.displayName});
 
-  factory UserLiteDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "external_urls": final Map<String, String> jExternalUrls,
-      "id": final String jId,
-      "display_name": final String jDisplayName,
-      "uri": final String jUri,
-    }) {
-      final UserLiteDef userLiteDef = UserLiteDef(id: jId, displayName: jDisplayName);
+  factory UserLiteDef.fromSpotifyJson(Map<String, dynamic> json) => _$UserLiteDefFromJson(json);
 
-      userLiteDef.uri = jUri;
-      userLiteDef.externalUrls = jExternalUrls;
+  Map<String, dynamic> toSpotifyJson() => _$UserLiteDefToJson(this);
 
-      return userLiteDef;
-    } else {
-      throw FormatException("Invalid JSON format for UserLiteDef");
-    }
-  }
+  static const Map<String, Object> spotifyJsonSchema = _$UserLiteDefJsonSchema;
 }

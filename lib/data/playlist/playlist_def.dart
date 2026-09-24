@@ -52,7 +52,7 @@ class PlaylistDef {
       final PlaylistDef playlistDef = PlaylistDef(
         id: jId,
         name: jName,
-        images: jImages.map((imageJson) => ImageDef.fromSpotifyJson(imageJson)).toList(),
+        images: jImages.map((imageJson) => ImageDef.fromJson(imageJson)).toList(),
         owner: UserLiteDef.fromSpotifyJson(jOwner),
         tracks: PlaylistTracksDef.fromSpotifyJson(jItems),
       );

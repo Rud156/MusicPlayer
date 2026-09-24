@@ -1,31 +1,27 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'artist_lite_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class ArtistLiteDef {
+  @JsonKey(name: "id", required: true)
   final String id;
+  @JsonKey(name: "name", required: true)
   final String name;
 
   // Additional Details
+  @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
+  @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
+  @JsonKey(name: "href", defaultValue: "")
   String detailsUrl = "";
 
   ArtistLiteDef({required this.id, required this.name});
 
-  factory ArtistLiteDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "id": final String jId,
-      "name": final String jName,
-      "uri": final String jUri,
-      "external_urls": final Map<String, String> jExternalUrls,
-      "href": final String jHref,
-    }) {
-      final ArtistLiteDef artistLiteDef = ArtistLiteDef(id: jId, name: jName);
+  factory ArtistLiteDef.fromSpotifyJson(Map<String, Object> json) => _$ArtistLiteDefFromJson(json);
 
-      artistLiteDef.uri = jUri;
-      artistLiteDef.detailsUrl = jHref;
-      artistLiteDef.externalUrls = jExternalUrls;
+  Map<String, dynamic> toJson() => _$ArtistLiteDefToJson(this);
 
-      return artistLiteDef;
-    } else {
-      throw FormatException("Invalid JSON format for ArtistLiteDef");
-    }
-  }
+  static const Map<String, Object> jsonSchema = _$ArtistLiteDefJsonSchema;
 }

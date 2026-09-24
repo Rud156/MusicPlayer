@@ -1,15 +1,28 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'device_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class DeviceDef {
+  @JsonKey(name: "id", defaultValue: "")
   final String id;
+  @JsonKey(name: "name", defaultValue: "")
   final String name;
+  @JsonKey(name: "type", defaultValue: "")
   final String type;
+  @JsonKey(name: "is_active", defaultValue: true)
   final bool isActive;
 
   // Volume
+  @JsonKey(name: "supports_volume", defaultValue: true)
   final bool supportsVolume;
+  @JsonKey(name: "volume_percent", defaultValue: 100)
   int volumePercent = 100;
 
   // Additional Details
+  @JsonKey(name: "is_private_session", defaultValue: false)
   bool isPrivateSession = false;
+  @JsonKey(name: "is_restricted", defaultValue: false)
   bool isRestricted = false;
 
   DeviceDef({
@@ -20,32 +33,9 @@ class DeviceDef {
     required this.supportsVolume,
   });
 
-  factory DeviceDef.fromSpotifyJson(Map<String, Object> json) {
-    if (json case {
-      "id": final String? jId,
-      "is_active": final bool jIsActive,
-      "is_private_session": final bool jIsPrivateSession,
-      "is_restricted": final bool jIsRestricted,
-      "name": final String jName,
-      "type": final String jType,
-      "volume_percent": final int jVolumePercent,
-      "supports_volume": final bool jSupportsVolume,
-    }) {
-      final DeviceDef deviceDef = DeviceDef(
-        id: jId ?? jName,
-        isActive: jIsActive,
-        name: jName,
-        type: jType,
-        supportsVolume: jSupportsVolume,
-      );
+  factory DeviceDef.fromSpotifyJson(Map<String, dynamic> json) => _$DeviceDefFromJson(json);
 
-      deviceDef.volumePercent = jVolumePercent;
-      deviceDef.isPrivateSession = jIsPrivateSession;
-      deviceDef.isRestricted = jIsRestricted;
+  Map<String, dynamic> toJson() => _$DeviceDefToJson(this);
 
-      return deviceDef;
-    } else {
-      throw FormatException("Invalid JSON format for DeviceDef");
-    }
-  }
+  static const Map<String, Object> jsonSchema = _$DeviceDefJsonSchema;
 }

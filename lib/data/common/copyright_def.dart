@@ -1,21 +1,24 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'copyright_def.g.dart';
+
+@JsonSerializable(createJsonSchema: true)
 class CopyrightDef {
+  @JsonKey(name: "text", required: true)
   final String copyrightDetails;
+  @JsonKey(name: "type", required: true)
   final CopyRightType copyrightType;
 
   CopyrightDef({required this.copyrightDetails, required this.copyrightType});
 
-  factory CopyrightDef.fromSpotifyJson(Map<String, String> json) {
-    if (json case ({"text": final String copyrightDetails, "type": final String copyrightType})) {
-      return CopyrightDef(
-        copyrightDetails: copyrightDetails,
-        copyrightType: CopyRightType.fromSpotifyJson(copyrightType),
-      );
-    } else {
-      throw ArgumentError("Invalid JSON format for CopyrightDef");
-    }
-  }
+  factory CopyrightDef.fromSpotifyJson(Map<String, dynamic> json) => _$CopyrightDefFromJson(json);
+
+  Map<String, dynamic> toJson() => _$CopyrightDefToJson(this);
+
+  static final Map<String, Object> jsonSchema = _$CopyrightDefJsonSchema;
 }
 
+@JsonEnum(valueField: "copyrightType")
 enum CopyRightType {
   CopyRight("C"),
   Performance("P");
@@ -23,12 +26,4 @@ enum CopyRightType {
   final String copyrightType;
 
   const CopyRightType(this.copyrightType);
-
-  factory CopyRightType.fromSpotifyJson(String json) {
-    return switch (json) {
-      "C" => CopyRightType.CopyRight,
-      "P" => CopyRightType.Performance,
-      _ => throw ArgumentError("Unknown copyright type: $json"),
-    };
-  }
 }

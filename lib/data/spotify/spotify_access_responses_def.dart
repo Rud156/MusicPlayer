@@ -4,19 +4,15 @@ part 'spotify_access_responses_def.g.dart';
 
 @JsonSerializable(createJsonSchema: true)
 class SpotifyAccessTokenResponse {
-  @JsonKey(name: "access_token")
+  @JsonKey(name: "access_token", required: true)
   final String accessToken;
-
-  @JsonKey(name: "token_type")
+  @JsonKey(name: "token_type", required: true)
   final String tokenType;
-
-  @JsonKey(name: "scope")
+  @JsonKey(name: "scope", required: true)
   final String scope;
-
-  @JsonKey(name: "expires_in")
+  @JsonKey(name: "expires_in", required: true)
   final int expiresIn;
-
-  @JsonKey(name: "refresh_token")
+  @JsonKey(name: "refresh_token", required: true)
   final String refreshToken;
 
   SpotifyAccessTokenResponse({
@@ -31,4 +27,6 @@ class SpotifyAccessTokenResponse {
       _$SpotifyAccessTokenResponseFromJson(json);
 
   Map<String, dynamic> toJson() => _$SpotifyAccessTokenResponseToJson(this);
+
+  static const Map<String, Object> jsonSchema = _$SpotifyAccessTokenResponseJsonSchema;
 }

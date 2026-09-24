@@ -8,13 +8,25 @@ part of 'spotify_access_responses_def.dart';
 
 SpotifyAccessTokenResponse _$SpotifyAccessTokenResponseFromJson(
   Map<String, dynamic> json,
-) => SpotifyAccessTokenResponse(
-  accessToken: json['access_token'] as String,
-  tokenType: json['token_type'] as String,
-  scope: json['scope'] as String,
-  expiresIn: (json['expires_in'] as num).toInt(),
-  refreshToken: json['refresh_token'] as String,
-);
+) {
+  $checkKeys(
+    json,
+    requiredKeys: const [
+      'access_token',
+      'token_type',
+      'scope',
+      'expires_in',
+      'refresh_token',
+    ],
+  );
+  return SpotifyAccessTokenResponse(
+    accessToken: json['access_token'] as String,
+    tokenType: json['token_type'] as String,
+    scope: json['scope'] as String,
+    expiresIn: (json['expires_in'] as num).toInt(),
+    refreshToken: json['refresh_token'] as String,
+  );
+}
 
 Map<String, dynamic> _$SpotifyAccessTokenResponseToJson(
   SpotifyAccessTokenResponse instance,
