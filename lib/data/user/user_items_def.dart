@@ -1,9 +1,9 @@
-import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
-import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-@JsonSerializable(createJsonSchema: true)
-class UserItemsDef {
+part 'user_items_def.g.dart';
+
+@JsonSerializable(genericArgumentFactories: true)
+class UserItemsDef<T> {
   @JsonKey(name: "href", required: true)
   final String additionalItemDetailsUrl;
 
@@ -13,34 +13,14 @@ class UserItemsDef {
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalItemDetailsUrl = "";
 
-  List<ArtistDef> artists = [];
-  List<TrackDef> tracks = [];
+  @JsonKey(name: "items", required: true)
+  final List<T> items;
 
-  UserItemsDef({required this.additionalItemDetailsUrl});
+  UserItemsDef({required this.additionalItemDetailsUrl, required this.items});
 
-  factory UserItemsDef.fromJson({required Map<String, Object> json, required bool isTrack}) {
-    if (json case {
-      "href": final String jAdditionalItemDetailsUrl,
-      "next": final String jNextPageAdditionalItemDetailsUrl,
-      "previous": final String jPreviousPageAdditionalItemDetailsUrl,
-      "items": final List<Map<String, Object>> jItems,
-    }) {
-      final UserItemsDef userItemsDef = UserItemsDef(
-        additionalItemDetailsUrl: jAdditionalItemDetailsUrl,
-      );
+  factory UserItemsDef.fromJson(Map<String, dynamic> json, T Function(Object? json) fromJsonT) =>
+      _$UserItemsDefFromJson(json, fromJsonT);
 
-      userItemsDef.nextPageAdditionalItemDetailsUrl = jNextPageAdditionalItemDetailsUrl;
-      userItemsDef.previousPageAdditionalItemDetailsUrl = jPreviousPageAdditionalItemDetailsUrl;
-
-      if (isTrack) {
-        userItemsDef.tracks = jItems.map((item) => TrackDef.fromJson(item)).toList();
-      } else {
-        userItemsDef.artists = jItems.map((item) => ArtistDef.fromJson(item)).toList();
-      }
-
-      return userItemsDef;
-    } else {
-      throw FormatException("Invalid JSON format for UserItemsDef");
-    }
-  }
+  Map<String, dynamic> toJson(Object? Function(T value) toJsonT) =>
+      _$UserItemsDefToJson(this, toJsonT);
 }
