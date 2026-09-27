@@ -19,7 +19,7 @@ Future<void> main() async {
   // Initialize All Services
   rpcService.initialize();
   storageService.initialize();
-  await tokenService.initialize(storageService: storageService);
+  await tokenService.initialize(storageService: storageService, rpcService: rpcService);
   loginServerService.initialize(tokenService: tokenService);
 
   // Run The App

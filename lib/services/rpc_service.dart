@@ -23,7 +23,6 @@ class RpcService {
 
   void queue({required RpcData rpcData}) {
     _rpcQueue.add(rpcData);
-
     _checkAndFireRequests();
   }
 
@@ -50,9 +49,11 @@ class RpcService {
       }
 
       if (_rpcQueue.isNotEmpty) {
+        // If it is not empty we cannot blast requests, so we will queue them for the next time we are allowed to fire requests...
         _nextExecutionTime = DateTime.now().add(_NextDuration);
         Timer(_NextDuration, _checkAndFireRequests);
       } else {
+        // We don't have requests in Queue. So if someone calls queue() again, we can fire off requests immediately...
         _nextExecutionTime = DateTime.now();
       }
     }
@@ -82,7 +83,14 @@ class RpcData {
 
   ValueChanged<Response<dynamic>>? finishedCallback;
 
-  RpcData({required this.rpcType, required this.url, required this.urlOptions});
+  RpcData({
+    required this.rpcType,
+    required this.url,
+    required this.urlOptions,
+    this.formData,
+    this.jsonData,
+    this.finishedCallback,
+  });
 }
 
 enum RpcEnum { GET, POST }
