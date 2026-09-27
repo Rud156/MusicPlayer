@@ -5,11 +5,13 @@ import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 
 class LoginServerService {
-  // Server Constants
+  // Constants
   static const int _ServerPort = 3000;
 
-  // Services
+  // Server
   late final HttpServer _server;
+
+  // Services
   late final TokenService _tokenService;
 
   void initialize({required TokenService tokenService}) {
