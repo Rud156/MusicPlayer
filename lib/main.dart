@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 
@@ -10,10 +11,13 @@ Future<void> main() async {
   // Create All Services
   final StorageService storageService = StorageService();
   final TokenService tokenService = TokenService();
+  final LoginServerService loginServerService = LoginServerService();
 
+  // TODO: Will have to move these to an _Init screen so that we can back out if needed...
   // Initialize All Services
-  await storageService.initialize();
-  tokenService.initialize(storageService: storageService);
+  storageService.initialize();
+  await tokenService.initialize(storageService: storageService);
+  loginServerService.initialize(tokenService: tokenService);
 
   // Run The App
   runApp(const MyApp());
