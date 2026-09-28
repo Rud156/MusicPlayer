@@ -33,13 +33,6 @@ class TokenService {
   late final DateTime _expiresIn;
   late final String _state;
 
-  // Properties
-  String get accessToken => _accessToken;
-
-  String get refreshToken => _refreshToken;
-
-  DateTime get expiresIn => _expiresIn;
-
   Future<void> initialize({
     required StorageService storageService,
     required RpcService rpcService,

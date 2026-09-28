@@ -1,5 +1,5 @@
 class SpotifyUrlService {
-  static const String _ApiBase = "https://api.spotify.com/v1/";
+  static const String ApiBase = "https://api.spotify.com/v1/";
 
   static String getAccessCodeUrl(String clientId, String scope, String redirectUri, String state) {
     return "https://accounts.spotify.com/authorize?response_type=code&"
