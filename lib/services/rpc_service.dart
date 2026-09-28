@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 
 class RpcService {
   // Constants
@@ -10,15 +10,27 @@ class RpcService {
   static const Duration _NextDuration = Duration(seconds: _MinSecondsDelayBetweenRequests);
   static const int _MaxRequestsPerBatch = 5;
 
+  // Services
+  late final TokenService _tokenService;
+
   // Data
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
   late final DateTime _nextExecutionTime;
 
-  void initialize() {
+  void initialize({required TokenService tokenService}) {
+    _tokenService = tokenService;
+
     _dio = Dio();
     _rpcQueue = Queue<RpcData>();
     _nextExecutionTime = DateTime.now();
+  }
+
+  Options getDefaultSpotifyHeader() {
+    return Options(
+      contentType: Headers.jsonContentType,
+      headers: {"Authorization": "Basic ${_tokenService.accessToken}"},
+    );
   }
 
   void queue({required RpcData rpcData}) {
@@ -81,7 +93,7 @@ class RpcData {
   Map<String, Object>? jsonData;
   final Options urlOptions;
 
-  ValueChanged<Response<dynamic>>? finishedCallback;
+  void Function(Response<dynamic>)? finishedCallback;
 
   RpcData({
     required this.rpcType,

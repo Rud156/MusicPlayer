@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -27,11 +28,16 @@ class TokenService {
   late final StorageService _storageService;
   late final RpcService _rpcService;
 
+  // Timers
+  Timer? _refreshTokenTimer;
+
   // Data
   late final String _accessToken;
   late final String _refreshToken;
   late final DateTime _expiresIn;
   late final String _state;
+
+  String get accessToken => _accessToken;
 
   Future<void> initialize({
     required StorageService storageService,
@@ -137,6 +143,17 @@ class TokenService {
     }
   }
 
+  void _startRefreshTokenTimer(DateTime expiresIn) {
+    if (_refreshTokenTimer != null) {
+      _refreshTokenTimer!.cancel();
+    }
+
+    final Duration duration = expiresIn.difference(DateTime.now());
+    _refreshTokenTimer = Timer(duration, () {
+      executeSpotifyRefreshTokenRequest(refreshToken: _refreshToken);
+    });
+  }
+
   Future<void> _loadTokenData() async {
     final accessToken = await _storageService.getKey(_AccessTokenStore);
     final expiresIn = await _storageService.getKeyAsInt(_ExpiresInStore);
@@ -148,6 +165,8 @@ class TokenService {
       _accessToken = accessToken;
       _expiresIn = DateTime.now().add(Duration(seconds: expiresIn));
       _refreshToken = refreshToken;
+
+      _startRefreshTokenTimer(_expiresIn);
     }
   }
 
@@ -159,5 +178,7 @@ class TokenService {
     _accessToken = accessToken;
     _expiresIn = DateTime.now().add(Duration(seconds: expiresIn));
     _refreshToken = refreshToken;
+
+    _startRefreshTokenTimer(_expiresIn);
   }
 }

@@ -1,5 +1,49 @@
+import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
 class AlbumService {
   static const String _SpotifyAlbumUrl = "${SpotifyUrlService.ApiBase}/albums";
+
+  late final RpcService _rpcService;
+
+  void initialize({required RpcService rpcService}) {
+    _rpcService = rpcService;
+  }
+
+  void getAlbumDetails(String albumId, void Function(Response<dynamic>)? finishedCallback) {
+    final String albumDetailsUrl = "$_SpotifyAlbumUrl/$albumId";
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.GET,
+      url: albumDetailsUrl,
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
+  void getMultipleAlbums(
+    List<String> albumIds,
+    void Function(Response<dynamic>)? finishedCallback,
+  ) {
+    final String multipleAlbumsUrl = "$_SpotifyAlbumUrl?ids=${albumIds.join(',')}";
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.GET,
+      url: multipleAlbumsUrl,
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
+  void getAlbumTracks(String albumId, void Function(Response<dynamic>)? finishedCallback) {
+    final String albumTracksUrl = "$_SpotifyAlbumUrl/$albumId/tracks";
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.GET,
+      url: albumTracksUrl,
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
 }
