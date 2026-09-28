@@ -113,7 +113,7 @@ class TokenService {
         "grant_type": "refresh_token",
         "client_id": _spotifyClientId,
       }),
-      finishedCallback: _handleRefreshTokenResponse,
+      finishedCallback: _handleAccessTokenResponse,
     );
 
     _rpcService.queue(rpcData: rpcData);
@@ -134,24 +134,6 @@ class TokenService {
     } else {
       // TODO: Ask the User to relogin again...
       // Tell them it failed then click a button to go back to home...
-    }
-  }
-
-  void _handleRefreshTokenResponse(Response response) {
-    if (response.statusCode == HttpStatus.ok) {
-      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(
-        response.data,
-      );
-      _saveTokenData(
-        tokenResponse.accessToken,
-        tokenResponse.expiresIn,
-        tokenResponse.refreshToken,
-      );
-
-      // TODO: Do something with the Token Response...
-    } else {
-      // TODO: Try again a couple of times if still fails relogin...
-      // Preferably show a toast with an action button to login before the timer runs out...
     }
   }
 
