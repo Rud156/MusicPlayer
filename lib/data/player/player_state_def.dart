@@ -1,4 +1,4 @@
-import 'package:idk_some_flutter_app/data/common/spotify_types_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_action_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
@@ -45,7 +45,7 @@ class PlayerStateDef {
 
   // Custom Json Parsers
   static TrackDef playerStateTrackFromJson(Map<String, dynamic> json) {
-    if (json["type"] == SpotifyTypesDef.Track) {
+    if (json["type"] == SpotifyItemTypesDef.Track) {
       return TrackDef.fromJson(json);
     }
 

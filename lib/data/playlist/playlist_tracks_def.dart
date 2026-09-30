@@ -1,4 +1,4 @@
-import 'package:idk_some_flutter_app/data/common/spotify_types_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -48,7 +48,7 @@ class PlaylistTrackDef {
 
   // Custom Json Parsers
   static TrackDef playlistItemFromJson(Map<String, dynamic> json) {
-    if (json["type"] == SpotifyTypesDef.Track) {
+    if (json["type"] == SpotifyItemTypesDef.Track) {
       return TrackDef.fromJson(json);
     }
 

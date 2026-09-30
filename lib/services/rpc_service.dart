@@ -57,6 +57,9 @@ class RpcService {
           case RpcEnum.POST:
             _firePostRequest(rpcData);
             break;
+          case RpcEnum.PUT:
+            _firePutRequest(rpcData);
+            break;
         }
       }
 
@@ -84,6 +87,15 @@ class RpcService {
     );
     rpcData.finishedCallback?.call(response);
   }
+
+  void _firePutRequest(RpcData rpcData) async {
+    final Response response = await _dio.put(
+      rpcData.url,
+      data: rpcData.formData ?? rpcData.jsonData,
+      options: rpcData.urlOptions,
+    );
+    rpcData.finishedCallback?.call(response);
+  }
 }
 
 class RpcData {
@@ -105,4 +117,4 @@ class RpcData {
   });
 }
 
-enum RpcEnum { GET, POST }
+enum RpcEnum { GET, POST, PUT }
