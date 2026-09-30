@@ -1,25 +1,25 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_ce_flutter/adapters.dart';
 
 class StorageService {
-  late final SharedPreferencesAsync _prefs;
+  static const String _PreferencesBox = "PreferencesBox";
 
-  void initialize() {
-    _prefs = SharedPreferencesAsync();
+  late final Box _prefs;
+
+  Future<void> initialize() async {
+    await Hive.initFlutter();
+    await Hive.openBox(_PreferencesBox);
+    _prefs = Hive.box(_PreferencesBox);
   }
 
-  void setKey(String key, String value) async {
-    await _prefs.setString(key, value);
+  Future<void> setKey(String key, String value) async {
+    await _prefs.put(key, value);
   }
 
-  Future<void> setKeyAsInt(String key, int value) async {
-    await _prefs.setInt(key, value);
+  int? getKeyAsInt(String key) {
+    return _prefs.get(key) as int?;
   }
 
-  Future<int?> getKeyAsInt(String key) async {
-    return await _prefs.getInt(key);
-  }
-
-  Future<String?> getKey(String key) async {
-    return await _prefs.getString(key);
+  String? getKey(String key) {
+    return _prefs.get(key) as String?;
   }
 }

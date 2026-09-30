@@ -18,8 +18,8 @@ Future<void> main() async {
   // TODO: Will have to move these to an _Init screen so that we can back out if needed...
   // Initialize All Services
   rpcService.initialize(tokenService: tokenService);
-  storageService.initialize();
-  await tokenService.initialize(storageService: storageService, rpcService: rpcService);
+  await storageService.initialize();
+  tokenService.initialize(storageService: storageService, rpcService: rpcService);
   loginServerService.initialize(tokenService: tokenService);
 
   // Run The App

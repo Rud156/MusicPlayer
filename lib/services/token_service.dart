@@ -39,10 +39,7 @@ class TokenService {
 
   String get accessToken => _accessToken;
 
-  Future<void> initialize({
-    required StorageService storageService,
-    required RpcService rpcService,
-  }) async {
+  void initialize({required StorageService storageService, required RpcService rpcService}) {
     _storageService = storageService;
     _rpcService = rpcService;
 
@@ -50,7 +47,7 @@ class TokenService {
     final Digest nowEncodedData = sha256.convert(utf8.encode(now));
     _state = nowEncodedData.toString();
 
-    await _loadTokenData();
+    _loadTokenData();
   }
 
   void executeSpotifyAccessCodeLaunch() async {
@@ -81,7 +78,7 @@ class TokenService {
     }
   }
 
-  void executeSpotifyAccessTokenRequest(String code) async {
+  void executeSpotifyAccessTokenRequest(String code) {
     final String authString = "$_spotifyClientId:$_spotifyClientSecret";
     final String encodedAuthString = base64.encode(utf8.encode(authString));
 
@@ -103,7 +100,7 @@ class TokenService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void executeSpotifyRefreshTokenRequest({required String refreshToken}) async {
+  void executeSpotifyRefreshTokenRequest({required String refreshToken}) {
     final String authString = "$_spotifyClientId:$_spotifyClientSecret";
     final String encodedAuthString = base64.encode(utf8.encode(authString));
 
@@ -132,9 +129,9 @@ class TokenService {
       );
 
       _saveTokenData(
-        tokenResponse.accessToken,
-        tokenResponse.expiresIn,
-        tokenResponse.refreshToken,
+        accessToken: tokenResponse.accessToken,
+        expiresInSeconds: tokenResponse.expiresIn,
+        refreshToken: tokenResponse.refreshToken,
       );
       // TODO: Do something with the Token Response...
     } else {
@@ -143,42 +140,49 @@ class TokenService {
     }
   }
 
-  void _startRefreshTokenTimer(DateTime expiresIn) {
+  void _startRefreshTokenTimer(DateTime tokenExpireDateTime) {
     if (_refreshTokenTimer != null) {
       _refreshTokenTimer!.cancel();
     }
 
-    final Duration duration = expiresIn.difference(DateTime.now());
+    final Duration duration = tokenExpireDateTime.difference(DateTime.now());
     _refreshTokenTimer = Timer(duration, () {
       executeSpotifyRefreshTokenRequest(refreshToken: _refreshToken);
     });
   }
 
-  Future<void> _loadTokenData() async {
-    final accessToken = await _storageService.getKey(_AccessTokenStore);
-    final expiresIn = await _storageService.getKeyAsInt(_ExpiresInStore);
-    final refreshToken = await _storageService.getKey(_RefreshTokenStore);
+  void _loadTokenData() {
+    final accessToken = _storageService.getKey(_AccessTokenStore);
+    final tokenExpireEpochMilliseconds = _storageService.getKeyAsInt(_ExpiresInStore);
+    final refreshToken = _storageService.getKey(_RefreshTokenStore);
 
-    if (accessToken == null || expiresIn == null || refreshToken == null) {
+    if (accessToken == null || tokenExpireEpochMilliseconds == null || refreshToken == null) {
       // TODO: Ask the user to login again...
     } else {
       _accessToken = accessToken;
-      _expiresIn = DateTime.now().add(Duration(seconds: expiresIn));
+      _expiresIn = DateTime.fromMillisecondsSinceEpoch(tokenExpireEpochMilliseconds);
       _refreshToken = refreshToken;
 
       _startRefreshTokenTimer(_expiresIn);
     }
   }
 
-  void _saveTokenData(String accessToken, int expiresIn, String refreshToken) {
+  void _saveTokenData({
+    required String accessToken,
+    required int expiresInSeconds,
+    required String refreshToken,
+  }) {
     _storageService.setKey(_AccessTokenStore, accessToken);
-    _storageService.setKeyAsInt(_ExpiresInStore, expiresIn);
     _storageService.setKey(_RefreshTokenStore, refreshToken);
 
+    // Since we are sent the seconds from now when the Token will expire, we need to convert it
+    DateTime tokenExpireDateTime = DateTime.now().add(Duration(seconds: expiresInSeconds));
+    _storageService.setKey(_ExpiresInStore, tokenExpireDateTime.millisecondsSinceEpoch.toString());
+
     _accessToken = accessToken;
-    _expiresIn = DateTime.now().add(Duration(seconds: expiresIn));
+    _expiresIn = tokenExpireDateTime;
     _refreshToken = refreshToken;
 
-    _startRefreshTokenTimer(_expiresIn);
+    _startRefreshTokenTimer(tokenExpireDateTime);
   }
 }
