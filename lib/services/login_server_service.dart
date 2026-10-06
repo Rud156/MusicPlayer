@@ -1,4 +1,4 @@
-import 'dart:developer' as developer;
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
@@ -19,10 +19,16 @@ class LoginServerService {
   }
 
   void startServer() async {
-    _server = await HttpServer.bind(InternetAddress.loopbackIPv4, _ServerPort);
-    developer.log("Login Server started on: ${_server.address.host}:${_server.port}");
+    try {
+      _server = await HttpServer.bind(InternetAddress.loopbackIPv4, _ServerPort);
+      log("Login Server started on: ${_server.address.host}:${_server.port}");
 
-    _listenForCallback();
+      _listenForCallback();
+    } catch (exception) {
+      log("Error starting Login Server: $exception");
+      // TODO: Handle restarting the server or letting the user know the port is in use
+      // Also display the error message since we will need the UI to display something on it...
+    }
   }
 
   void _listenForCallback() async {
@@ -45,6 +51,6 @@ class LoginServerService {
 
   void _shutdownServer() async {
     await _server.close(force: true);
-    developer.log("Shut down the Login Server");
+    log("Shut down the Login Server");
   }
 }
