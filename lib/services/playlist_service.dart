@@ -90,6 +90,31 @@ class PlaylistService {
     _rpcService.queue(rpcData: rpcData);
   }
 
+  void updatePlaylistItems(
+    String playlistId,
+    int rangeStart,
+    int insertBefore,
+    int rangeLength,
+    String snapshotId,
+    void Function(Response<dynamic>)? finishedCallback,
+  ) {
+    final String playlistItemsUrl = "$_SpotifyPlaylistUrl/$playlistId/items";
+
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.PUT,
+      url: playlistItemsUrl,
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      jsonData: {
+        "range_start": rangeStart,
+        "insert_before": insertBefore,
+        "range_length": rangeLength,
+        "snapshot_id": snapshotId,
+      },
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
   void removePlaylistItems(
     String playlistId,
     List<String> trackIds,
@@ -104,7 +129,7 @@ class PlaylistService {
       rpcType: RpcEnum.DELETE,
       url: playlistItemsUrl,
       urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      jsonData: {"tracks": itemsList, "snapshot_id": snapshotId},
+      jsonData: {"items": itemsList, "snapshot_id": snapshotId},
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
