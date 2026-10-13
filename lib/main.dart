@@ -14,7 +14,7 @@ import 'package:idk_some_flutter_app/services/track_service.dart';
 
 Future<void> main() async {
   // Load Environment File
-  await dotenv.load(fileName: "..env");
+  await dotenv.load(fileName: ".env");
 
   // Create All Services
   final RpcService rpcService = RpcService();
