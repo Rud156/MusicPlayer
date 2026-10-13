@@ -60,6 +60,9 @@ class RpcService {
           case RpcEnum.PUT:
             _firePutRequest(rpcData);
             break;
+          case RpcEnum.DELETE:
+            _fireDeleteRequest(rpcData);
+            break;
         }
       }
 
@@ -96,6 +99,15 @@ class RpcService {
     );
     rpcData.finishedCallback?.call(response);
   }
+
+  void _fireDeleteRequest(RpcData rpcData) async {
+    final Response response = await _dio.delete(
+      rpcData.url,
+      data: rpcData.formData ?? rpcData.jsonData,
+      options: rpcData.urlOptions,
+    );
+    rpcData.finishedCallback?.call(response);
+  }
 }
 
 class RpcData {
@@ -117,4 +129,4 @@ class RpcData {
   });
 }
 
-enum RpcEnum { GET, POST, PUT }
+enum RpcEnum { GET, POST, PUT, DELETE }

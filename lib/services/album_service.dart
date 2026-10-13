@@ -4,6 +4,7 @@ import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
 class AlbumService {
   static const String _SpotifyAlbumUrl = "${SpotifyUrlService.ApiBase}/albums";
+  static const String _SpotifyNewReleasesUrl = "${SpotifyUrlService.ApiBase}/browse/new-releases";
 
   // Services
   late final RpcService _rpcService;
@@ -42,6 +43,17 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: albumTracksUrl,
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
+  // NOTE: This is deprecated but still works for now...
+  void getNewReleases(void Function(Response<dynamic>)? finishedCallback) {
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.GET,
+      url: _SpotifyNewReleasesUrl,
       urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );

@@ -5,6 +5,7 @@ import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
 class UserService {
   static const String _SpotifyUserUrl = "${SpotifyUrlService.ApiBase}/me";
+  static const String _SpotifyLibraryUrl = "$_SpotifyUserUrl/library";
   static const String _SpotifyUserPlaylistsUrl = "${SpotifyUrlService.ApiBase}/users";
 
   // Services
@@ -24,6 +25,10 @@ class UserService {
     _rpcService.queue(rpcData: rpcData);
   }
 
+  //=======================================================
+  // Common Library Actions
+  //=======================================================
+
   void getTopItems(String type, void Function(Response<dynamic>)? finishedCallback) {
     final String userTopItemsUrl = "$_SpotifyUserUrl/top/$type";
     final RpcData rpcData = RpcData(
@@ -34,6 +39,89 @@ class UserService {
     );
     _rpcService.queue(rpcData: rpcData);
   }
+
+  // Note: This does not allow different types just for sanity sake
+  // The Spotify URL does allow multiple types in one request but here I have restricted it...
+  void checkItemsInLibrary(
+    String type,
+    List<String> itemIds,
+    void Function(Response<dynamic>)? finishedCallback,
+  ) {
+    // Setup Query Params here...
+    final StringBuffer queryParams = StringBuffer();
+    queryParams.write("uris=");
+    queryParams.write(itemIds.map((itemId) => "spotify:$type:$itemId").join(','));
+
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.GET,
+      url: "$_SpotifyLibraryUrl/contains?${queryParams.toString()}",
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
+  // Note: This does not allow different types just for sanity sake
+  // The Spotify URL does allow multiple types in one request but here I have restricted it...
+  void saveItemsToLibrary(
+    String type,
+    List<String> itemIds,
+    void Function(Response<dynamic>)? finishedCallback,
+  ) {
+    // Setup Query Params here...
+    final StringBuffer queryParams = StringBuffer();
+    queryParams.write("uris=");
+    queryParams.write(itemIds.map((itemId) => "spotify:$type:$itemId").join(','));
+
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.PUT,
+      url: "$_SpotifyLibraryUrl?${queryParams.toString()}",
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
+  // Note: This does not allow different types just for sanity sake
+  // The Spotify URL does allow multiple types in one request but here I have restricted it...
+  void removeItemsFromLibrary(
+    String type,
+    List<String> itemIds,
+    void Function(Response<dynamic>)? finishedCallback,
+  ) {
+    // Setup Query Params here...
+    final StringBuffer queryParams = StringBuffer();
+    queryParams.write("uris=");
+    queryParams.write(itemIds.map((itemId) => "spotify:$type:$itemId").join(','));
+
+    // Final URL String...
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.DELETE,
+      url: "$_SpotifyLibraryUrl?${queryParams.toString()}",
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
+  //=======================================================
+  // Albums
+  //=======================================================
+
+  void getUserSavedAlbums(void Function(Response<dynamic>)? finishedCallback) {
+    final String savedAlbumsUrl = "$_SpotifyUserUrl/albums";
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.GET,
+      url: savedAlbumsUrl,
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
+  //=======================================================
+  // Artists
+  //=======================================================
 
   void getFollowedArtists(void Function(Response<dynamic>)? finishedCallback) {
     final String followedArtistUrl =
@@ -48,6 +136,10 @@ class UserService {
     _rpcService.queue(rpcData: rpcData);
   }
 
+  //=======================================================
+  // Tracks
+  //=======================================================
+
   void getSavedTracks(void Function(Response<dynamic>)? finishedCallback) {
     final String savedTracksUrl = "$_SpotifyUserUrl/tracks";
     final RpcData rpcData = RpcData(
@@ -58,6 +150,10 @@ class UserService {
     );
     _rpcService.queue(rpcData: rpcData);
   }
+
+  //=======================================================
+  // Playlists
+  //=======================================================
 
   void getPlaylists(void Function(Response<dynamic>)? finishedCallback) {
     final String savedPlaylistsUrl = "$_SpotifyUserUrl/playlists";
