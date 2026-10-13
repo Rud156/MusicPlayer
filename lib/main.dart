@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
+import 'package:idk_some_flutter_app/services/playlist_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
   final AlbumService albumService = AlbumService();
   final ArtistService artistService = ArtistService();
   final TrackService trackService = TrackService();
+  final PlaylistService playlistService = PlaylistService();
 
   // TODO: Will have to move these to an _Init screen so that we can back out if needed...
   // Initialize All Services
@@ -30,6 +32,7 @@ Future<void> main() async {
   albumService.initialize(rpcService: rpcService);
   artistService.initialize(rpcService: rpcService);
   trackService.initialize(rpcService: rpcService);
+  playlistService.initialize(rpcService: rpcService);
 
   // Run The App
   runApp(const MyApp());

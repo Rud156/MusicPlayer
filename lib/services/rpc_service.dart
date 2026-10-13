@@ -33,6 +33,13 @@ class RpcService {
     );
   }
 
+  Options getCustomSpotifyHeader({required String contentType}) {
+    return Options(
+      contentType: contentType,
+      headers: {"Authorization": "Basic ${_tokenService.accessToken}"},
+    );
+  }
+
   void queue({required RpcData rpcData}) {
     _rpcQueue.add(rpcData);
     _checkAndFireRequests();
@@ -85,7 +92,7 @@ class RpcService {
   void _firePostRequest(RpcData rpcData) async {
     final Response response = await _dio.post(
       rpcData.url,
-      data: rpcData.formData ?? rpcData.jsonData,
+      data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
       options: rpcData.urlOptions,
     );
     rpcData.finishedCallback?.call(response);
@@ -94,7 +101,7 @@ class RpcService {
   void _firePutRequest(RpcData rpcData) async {
     final Response response = await _dio.put(
       rpcData.url,
-      data: rpcData.formData ?? rpcData.jsonData,
+      data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
       options: rpcData.urlOptions,
     );
     rpcData.finishedCallback?.call(response);
@@ -103,7 +110,7 @@ class RpcService {
   void _fireDeleteRequest(RpcData rpcData) async {
     final Response response = await _dio.delete(
       rpcData.url,
-      data: rpcData.formData ?? rpcData.jsonData,
+      data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
       options: rpcData.urlOptions,
     );
     rpcData.finishedCallback?.call(response);
@@ -115,6 +122,7 @@ class RpcData {
   final String url;
   FormData? formData;
   Map<String, Object>? jsonData;
+  String? data;
   final Options urlOptions;
 
   void Function(Response<dynamic>)? finishedCallback;
@@ -125,6 +133,7 @@ class RpcData {
     required this.urlOptions,
     this.formData,
     this.jsonData,
+    this.data,
     this.finishedCallback,
   });
 }

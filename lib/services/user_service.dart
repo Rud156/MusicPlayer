@@ -6,7 +6,8 @@ import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 class UserService {
   static const String _SpotifyUserUrl = "${SpotifyUrlService.ApiBase}/me";
   static const String _SpotifyLibraryUrl = "$_SpotifyUserUrl/library";
-  static const String _SpotifyUserPlaylistsUrl = "${SpotifyUrlService.ApiBase}/users";
+  static const String _SpotifyUsersUrl = "${SpotifyUrlService.ApiBase}/users";
+  static const String _SpotifyUserPlaylistsUrl = "${SpotifyUrlService.ApiBase}/playlists";
 
   // Services
   late final RpcService _rpcService;
@@ -71,7 +72,7 @@ class UserService {
     // Setup Query Params here...
     final StringBuffer queryParams = StringBuffer();
     queryParams.write("uris=");
-    queryParams.write(itemIds.map((itemId) => "spotify:$type:$itemId").join(','));
+    queryParams.write(itemIds.map((itemId) => "spotify:$type:$itemId").join(","));
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
@@ -92,7 +93,7 @@ class UserService {
     // Setup Query Params here...
     final StringBuffer queryParams = StringBuffer();
     queryParams.write("uris=");
-    queryParams.write(itemIds.map((itemId) => "spotify:$type:$itemId").join(','));
+    queryParams.write(itemIds.map((itemId) => "spotify:$type:$itemId").join(","));
 
     // Final URL String...
     final RpcData rpcData = RpcData(
@@ -155,11 +156,32 @@ class UserService {
   // Playlists
   //=======================================================
 
+  void createPlaylist(
+    String name,
+    String description,
+    bool isPublic,
+    bool isCollaborative,
+    void Function(Response<dynamic>)? finishedCallback,
+  ) {
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.POST,
+      url: _SpotifyUserPlaylistsUrl,
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      jsonData: {
+        "name": name,
+        "description": description,
+        "public": isPublic,
+        "collaborative": isCollaborative,
+      },
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
   void getPlaylists(void Function(Response<dynamic>)? finishedCallback) {
-    final String savedPlaylistsUrl = "$_SpotifyUserUrl/playlists";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
-      url: savedPlaylistsUrl,
+      url: _SpotifyUserPlaylistsUrl,
       urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
@@ -167,7 +189,7 @@ class UserService {
   }
 
   void getPlaylistsWithUserId(String userId, void Function(Response<dynamic>)? finishedCallback) {
-    final String savedPlaylistsUrl = "$_SpotifyUserPlaylistsUrl/$userId/playlists";
+    final String savedPlaylistsUrl = "$_SpotifyUsersUrl/$userId/playlists";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: savedPlaylistsUrl,
