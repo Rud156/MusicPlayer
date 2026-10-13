@@ -26,7 +26,7 @@ class LoginServerService {
       _listenForCallback();
     } catch (exception) {
       log("Error starting Login Server: $exception");
-      // TODO: Handle restarting the server or letting the user know the port is in use
+      // TODO: Handle restarting the server and letting the user know the port is in use
       // Also display the error message since we will need the UI to display something on it...
     }
   }

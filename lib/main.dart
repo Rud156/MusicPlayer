@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:idk_some_flutter_app/services/album_service.dart';
+import 'package:idk_some_flutter_app/services/artist_service.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
+import 'package:idk_some_flutter_app/services/track_service.dart';
 
 Future<void> main() async {
   // Load Environment File
@@ -14,6 +17,9 @@ Future<void> main() async {
   final StorageService storageService = StorageService();
   final TokenService tokenService = TokenService();
   final LoginServerService loginServerService = LoginServerService();
+  final AlbumService albumService = AlbumService();
+  final ArtistService artistService = ArtistService();
+  final TrackService trackService = TrackService();
 
   // TODO: Will have to move these to an _Init screen so that we can back out if needed...
   // Initialize All Services
@@ -21,6 +27,9 @@ Future<void> main() async {
   await storageService.initialize();
   tokenService.initialize(storageService: storageService, rpcService: rpcService);
   loginServerService.initialize(tokenService: tokenService);
+  albumService.initialize(rpcService: rpcService);
+  artistService.initialize(rpcService: rpcService);
+  trackService.initialize(rpcService: rpcService);
 
   // Run The App
   runApp(const MyApp());
