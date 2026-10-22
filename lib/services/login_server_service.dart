@@ -5,6 +5,18 @@ import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 
 class LoginServerService {
+  // Singleton
+  static LoginServerService? _instance;
+
+  // Private Constructor
+  LoginServerService._();
+
+  // Factory Constructor
+  factory LoginServerService() {
+    _instance ??= LoginServerService._();
+    return _instance!;
+  }
+
   // Constants
   static const int _ServerPort = 3000;
 

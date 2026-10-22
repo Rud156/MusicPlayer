@@ -5,6 +5,18 @@ import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 
 class RpcService {
+  // Singleton
+  static RpcService? _instance;
+
+  // Private Constructor
+  RpcService._();
+
+  // Factory Constructor
+  factory RpcService() {
+    _instance ??= RpcService._();
+    return _instance!;
+  }
+
   // Constants
   static const int _MinSecondsDelayBetweenRequests = 5;
   static const Duration _NextDuration = Duration(seconds: _MinSecondsDelayBetweenRequests);

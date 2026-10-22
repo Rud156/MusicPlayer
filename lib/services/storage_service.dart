@@ -1,8 +1,22 @@
 import 'package:hive_ce_flutter/adapters.dart';
 
 class StorageService {
+  // Singleton
+  static StorageService? _instance;
+
+  // Private Constructor
+  StorageService._();
+
+  // Factory Constructor
+  factory StorageService() {
+    _instance ??= StorageService._();
+    return _instance!;
+  }
+
+  // Constants
   static const String _PreferencesBox = "PreferencesBox";
 
+  // Data
   late final Box _prefs;
 
   Future<void> initialize() async {

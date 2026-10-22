@@ -4,6 +4,19 @@ import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
 class SearchService {
+  // Singleton
+  static SearchService? _instance;
+
+  // Private Constructor
+  SearchService._();
+
+  // Factory Constructor
+  factory SearchService() {
+    _instance ??= SearchService._();
+    return _instance!;
+  }
+
+  // Constants
   static const String _SpotifySearchUrl = "${SpotifyUrlService.ApiBase}/search";
 
   // Services

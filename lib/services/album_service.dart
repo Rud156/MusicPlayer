@@ -3,6 +3,19 @@ import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
 class AlbumService {
+  // Singleton
+  static AlbumService? _instance;
+
+  // Private Constructor
+  AlbumService._();
+
+  // Factory Constructor
+  factory AlbumService() {
+    _instance ??= AlbumService._();
+    return _instance!;
+  }
+
+  // Constants
   static const String _SpotifyAlbumUrl = "${SpotifyUrlService.ApiBase}/albums";
   static const String _SpotifyNewReleasesUrl = "${SpotifyUrlService.ApiBase}/browse/new-releases";
 

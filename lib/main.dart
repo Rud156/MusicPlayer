@@ -29,7 +29,6 @@ Future<void> main() async {
   final SearchService searchService = SearchService();
   final LastFmService lastFmService = LastFmService();
 
-  // TODO: Will have to move these to an _Init screen so that we can back out if needed...
   // Initialize All Services
   rpcService.initialize(tokenService: tokenService);
   await storageService.initialize();

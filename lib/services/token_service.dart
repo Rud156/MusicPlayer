@@ -13,6 +13,18 @@ import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TokenService {
+  // Singleton
+  static TokenService? _instance;
+
+  // Private Constructor
+  TokenService._();
+
+  // Factory Constructor
+  factory TokenService() {
+    _instance ??= TokenService._();
+    return _instance!;
+  }
+
   // Token Storage Constants
   static const String _AccessTokenStore = "AccessToken";
   static const String _ExpiresInStore = "ExpiresIn";
@@ -43,14 +55,12 @@ class TokenService {
     _storageService = storageService;
     _rpcService = rpcService;
 
-    final String now = DateTime.now().toIso8601String();
-    final Digest nowEncodedData = sha256.convert(utf8.encode(now));
-    _state = nowEncodedData.toString();
-
     _loadTokenData();
   }
 
   void executeSpotifyAccessCodeLaunch() async {
+    _refreshStateData();
+
     final Uri url = Uri.parse(
       SpotifyUrlService.getAccessCodeUrl(
         _spotifyClientId,
@@ -184,5 +194,11 @@ class TokenService {
     _refreshToken = refreshToken;
 
     _startRefreshTokenTimer(tokenExpireDateTime);
+  }
+
+  void _refreshStateData() {
+    final String now = DateTime.now().toIso8601String();
+    final Digest nowEncodedData = sha256.convert(utf8.encode(now));
+    _state = nowEncodedData.toString();
   }
 }

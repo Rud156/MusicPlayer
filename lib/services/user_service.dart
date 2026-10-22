@@ -4,6 +4,19 @@ import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
 class UserService {
+  // Singleton
+  static UserService? _instance;
+
+  // Private Constructor
+  UserService._();
+
+  // Factory Constructor
+  factory UserService() {
+    _instance ??= UserService._();
+    return _instance!;
+  }
+
+  // Constants
   static const String _SpotifyUserUrl = "${SpotifyUrlService.ApiBase}/me";
   static const String _SpotifyLibraryUrl = "$_SpotifyUserUrl/library";
   static const String _SpotifyUsersUrl = "${SpotifyUrlService.ApiBase}/users";

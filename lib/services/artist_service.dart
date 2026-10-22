@@ -3,6 +3,19 @@ import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
 class ArtistService {
+  // Singleton
+  static ArtistService? _instance;
+
+  // Private Constructor
+  ArtistService._();
+
+  // Factory Constructor
+  factory ArtistService() {
+    _instance ??= ArtistService._();
+    return _instance!;
+  }
+
+  // Constants
   static const String _SpotifyArtistUrl = "${SpotifyUrlService.ApiBase}/artists";
 
   // Services
