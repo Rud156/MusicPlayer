@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
@@ -44,20 +46,58 @@ Future<void> main() async {
   lastFmService.initialize(rpcService: rpcService);
 
   // Run The App
-  runApp(const MyApp());
+  runApp(
+    MusicPlayerApp(
+      onExit: () async {
+        lastFmService.deinitialize();
+        searchService.deinitialize();
+        playerService.deinitialize();
+        playlistService.deinitialize();
+        trackService.deinitialize();
+        artistService.deinitialize();
+        albumService.deinitialize();
+        loginServerService.deinitialize();
+        tokenService.deinitialize();
+        await storageService.deinitialize();
+        rpcService.deinitialize();
+      },
+    ),
+  );
+}
 
-  // Deinitialize All Services
-  lastFmService.deinitialize();
-  searchService.deinitialize();
-  playerService.deinitialize();
-  playlistService.deinitialize();
-  trackService.deinitialize();
-  artistService.deinitialize();
-  albumService.deinitialize();
-  loginServerService.deinitialize();
-  tokenService.deinitialize();
-  await storageService.deinitialize();
-  rpcService.deinitialize();
+class MusicPlayerApp extends StatefulWidget {
+  final Future<void> Function() onExit;
+
+  const MusicPlayerApp({super.key, required this.onExit});
+
+  @override
+  State<MusicPlayerApp> createState() => _MusicPlayerAppState();
+}
+
+class _MusicPlayerAppState extends State<MusicPlayerApp> {
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(
+      onExitRequested: () async {
+        await widget.onExit();
+        return AppExitResponse.exit;
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const MyApp();
+  }
 }
 
 class MyApp extends StatelessWidget {
