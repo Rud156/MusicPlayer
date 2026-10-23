@@ -14,9 +14,13 @@ class LastFmService {
   }
 
   // Services
-  late RpcService _rpcService;
+  RpcService? _rpcService;
 
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
+  }
+
+  void deinitialize() {
+    _rpcService = null;
   }
 }

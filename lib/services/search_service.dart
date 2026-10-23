@@ -20,10 +20,14 @@ class SearchService {
   static const String _SpotifySearchUrl = "${SpotifyUrlService.ApiBase}/search";
 
   // Services
-  late final RpcService _rpcService;
+  RpcService? _rpcService;
 
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
+  }
+
+  void deinitialize() {
+    _rpcService = null;
   }
 
   void search(String query, void Function(Response<dynamic>)? finishedCallback) {
@@ -36,9 +40,9 @@ class SearchService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: "$_SpotifySearchUrl?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 }

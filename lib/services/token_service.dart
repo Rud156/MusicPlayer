@@ -38,7 +38,7 @@ class TokenService {
 
   // Services
   late final StorageService _storageService;
-  late final RpcService _rpcService;
+  RpcService? _rpcService;
 
   // Timers
   Timer? _refreshTokenTimer;
@@ -56,6 +56,10 @@ class TokenService {
     _rpcService = rpcService;
 
     _loadTokenData();
+  }
+
+  void deinitialize() {
+    _rpcService = null;
   }
 
   void executeSpotifyAccessCodeLaunch() async {
@@ -107,7 +111,7 @@ class TokenService {
       finishedCallback: _handleAccessTokenResponse,
     );
 
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   void executeSpotifyRefreshTokenRequest({required String refreshToken}) {
@@ -129,7 +133,7 @@ class TokenService {
       finishedCallback: _handleAccessTokenResponse,
     );
 
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   void _handleAccessTokenResponse(Response response) {

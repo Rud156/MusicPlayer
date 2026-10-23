@@ -33,6 +33,7 @@ Future<void> main() async {
   rpcService.initialize(tokenService: tokenService);
   await storageService.initialize();
   tokenService.initialize(storageService: storageService, rpcService: rpcService);
+  // Now we can initialize all the other services
   loginServerService.initialize(tokenService: tokenService);
   albumService.initialize(rpcService: rpcService);
   artistService.initialize(rpcService: rpcService);
@@ -44,6 +45,19 @@ Future<void> main() async {
 
   // Run The App
   runApp(const MyApp());
+
+  // Deinitialize All Services
+  lastFmService.deinitialize();
+  searchService.deinitialize();
+  playerService.deinitialize();
+  playlistService.deinitialize();
+  trackService.deinitialize();
+  artistService.deinitialize();
+  albumService.deinitialize();
+  loginServerService.deinitialize();
+  tokenService.deinitialize();
+  await storageService.deinitialize();
+  rpcService.deinitialize();
 }
 
 class MyApp extends StatelessWidget {

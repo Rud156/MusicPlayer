@@ -23,20 +23,24 @@ class UserService {
   static const String _SpotifyUserPlaylistsUrl = "${SpotifyUrlService.ApiBase}/playlists";
 
   // Services
-  late final RpcService _rpcService;
+  RpcService? _rpcService;
 
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
+  }
+
+  void deinitialize() {
+    _rpcService = null;
   }
 
   void getProfile(void Function(Response<dynamic>)? finishedCallback) {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifyUserUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   //=======================================================
@@ -48,10 +52,10 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: userTopItemsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   // Note: This does not allow different types just for sanity sake
@@ -69,10 +73,10 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: "$_SpotifyLibraryUrl/contains?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   // Note: This does not allow different types just for sanity sake
@@ -90,10 +94,10 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
       url: "$_SpotifyLibraryUrl?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   // Note: This does not allow different types just for sanity sake
@@ -112,10 +116,10 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.DELETE,
       url: "$_SpotifyLibraryUrl?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   //=======================================================
@@ -127,10 +131,10 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: savedAlbumsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   //=======================================================
@@ -144,10 +148,10 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: followedArtistUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   //=======================================================
@@ -159,10 +163,10 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: savedTracksUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   //=======================================================
@@ -179,7 +183,7 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: _SpotifyUserPlaylistsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       jsonData: {
         "name": name,
         "description": description,
@@ -188,17 +192,17 @@ class UserService {
       },
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   void getPlaylists(void Function(Response<dynamic>)? finishedCallback) {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifyUserPlaylistsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   void getPlaylistsWithUserId(String userId, void Function(Response<dynamic>)? finishedCallback) {
@@ -206,9 +210,9 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: savedPlaylistsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 }

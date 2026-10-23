@@ -19,10 +19,14 @@ class TrackService {
   static const String _SpotifyTrackUrl = "${SpotifyUrlService.ApiBase}/tracks";
 
   // Services
-  late final RpcService _rpcService;
+  RpcService? _rpcService;
 
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
+  }
+
+  void deinitialize() {
+    _rpcService = null;
   }
 
   void getTrackDetails(String trackId, void Function(Response<dynamic>)? finishedCallback) {
@@ -30,10 +34,10 @@ class TrackService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: trackDetailsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   // NOTE: This is deprecated but still works for now...
@@ -53,9 +57,9 @@ class TrackService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: "$trackRecommendationsUrl?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 }

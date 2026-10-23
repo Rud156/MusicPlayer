@@ -25,6 +25,10 @@ class StorageService {
     _prefs = Hive.box(_PreferencesBox);
   }
 
+  Future<void> deinitialize() async {
+    await _prefs.close();
+  }
+
   Future<void> setKey(String key, String value) async {
     await _prefs.put(key, value);
   }

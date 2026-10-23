@@ -20,10 +20,14 @@ class AlbumService {
   static const String _SpotifyNewReleasesUrl = "${SpotifyUrlService.ApiBase}/browse/new-releases";
 
   // Services
-  late final RpcService _rpcService;
+  RpcService? _rpcService;
 
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
+  }
+
+  void deinitialize() {
+    _rpcService = null;
   }
 
   void getAlbumDetails(String albumId, void Function(Response<dynamic>)? finishedCallback) {
@@ -31,10 +35,10 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: albumDetailsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   void getMultipleAlbums(
@@ -45,10 +49,10 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: multipleAlbumsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   void getAlbumTracks(String albumId, void Function(Response<dynamic>)? finishedCallback) {
@@ -56,10 +60,10 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: albumTracksUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   // NOTE: This is deprecated but still works for now...
@@ -67,9 +71,9 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifyNewReleasesUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService.queue(rpcData: rpcData);
+    _rpcService!.queue(rpcData: rpcData);
   }
 }

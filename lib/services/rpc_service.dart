@@ -23,10 +23,10 @@ class RpcService {
   static const int _MaxRequestsPerBatch = 5;
 
   // Services
-  late final TokenService _tokenService;
+  TokenService? _tokenService;
 
   // Data
-  late final Dio _dio;
+  Dio? _dio;
   late final Queue<RpcData> _rpcQueue;
   late final DateTime _nextExecutionTime;
 
@@ -38,17 +38,24 @@ class RpcService {
     _nextExecutionTime = DateTime.now();
   }
 
+  void deinitialize() {
+    _tokenService = null;
+
+    _dio = null;
+    _rpcQueue.clear();
+  }
+
   Options getDefaultSpotifyHeader() {
     return Options(
       contentType: Headers.jsonContentType,
-      headers: {"Authorization": "Basic ${_tokenService.accessToken}"},
+      headers: {"Authorization": "Basic ${_tokenService!.accessToken}"},
     );
   }
 
   Options getCustomSpotifyHeader({required String contentType}) {
     return Options(
       contentType: contentType,
-      headers: {"Authorization": "Basic ${_tokenService.accessToken}"},
+      headers: {"Authorization": "Basic ${_tokenService!.accessToken}"},
     );
   }
 
@@ -97,12 +104,12 @@ class RpcService {
   }
 
   void _fireGetRequest(RpcData rpcData) async {
-    final Response response = await _dio.get(rpcData.url, options: rpcData.urlOptions);
+    final Response response = await _dio!.get(rpcData.url, options: rpcData.urlOptions);
     rpcData.finishedCallback?.call(response);
   }
 
   void _firePostRequest(RpcData rpcData) async {
-    final Response response = await _dio.post(
+    final Response response = await _dio!.post(
       rpcData.url,
       data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
       options: rpcData.urlOptions,
@@ -111,7 +118,7 @@ class RpcService {
   }
 
   void _firePutRequest(RpcData rpcData) async {
-    final Response response = await _dio.put(
+    final Response response = await _dio!.put(
       rpcData.url,
       data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
       options: rpcData.urlOptions,
@@ -120,7 +127,7 @@ class RpcService {
   }
 
   void _fireDeleteRequest(RpcData rpcData) async {
-    final Response response = await _dio.delete(
+    final Response response = await _dio!.delete(
       rpcData.url,
       data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
       options: rpcData.urlOptions,

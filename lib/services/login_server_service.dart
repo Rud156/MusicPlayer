@@ -21,19 +21,23 @@ class LoginServerService {
   static const int _ServerPort = 3000;
 
   // Server
-  late final HttpServer _server;
+  HttpServer? _server;
 
   // Services
-  late final TokenService _tokenService;
+  TokenService? _tokenService;
 
   void initialize({required TokenService tokenService}) {
     _tokenService = tokenService;
   }
 
+  void deinitialize() {
+    _tokenService = null;
+  }
+
   void startServer() async {
     try {
       _server = await HttpServer.bind(InternetAddress.loopbackIPv4, _ServerPort);
-      log("Login Server started on: ${_server.address.host}:${_server.port}");
+      log("Login Server started on: ${_server!.address.host}:${_server!.port}");
 
       _listenForCallback();
     } catch (exception) {
@@ -44,7 +48,7 @@ class LoginServerService {
   }
 
   void _listenForCallback() async {
-    await for (HttpRequest request in _server) {
+    await for (HttpRequest request in _server!) {
       final String path = request.uri.path;
 
       if (path == SpotifyUrlService.loginPath) {
@@ -52,7 +56,7 @@ class LoginServerService {
         final String? code = queryParams[SpotifyUrlService.accessCodeParam];
         final String? state = queryParams[SpotifyUrlService.stateParam];
         final String? error = queryParams[SpotifyUrlService.errorParam];
-        _tokenService.spotifyTokenReceivedCallback(code, state, error);
+        _tokenService!.spotifyTokenReceivedCallback(code, state, error);
 
         // We only need the server for the time when we have the callback
         // Since that is now done. Just shut it down...
@@ -62,7 +66,8 @@ class LoginServerService {
   }
 
   void _shutdownServer() async {
-    await _server.close(force: true);
+    await _server!.close(force: true);
+    _server = null;
     log("Shut down the Login Server");
   }
 }
