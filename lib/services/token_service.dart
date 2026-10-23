@@ -37,7 +37,7 @@ class TokenService {
   final String _spotifyScope = dotenv.get(EnvDef.spotifyScope);
 
   // Services
-  late final StorageService _storageService;
+  StorageService? _storageService;
   RpcService? _rpcService;
 
   // Timers
@@ -59,6 +59,7 @@ class TokenService {
   }
 
   void deinitialize() {
+    _storageService = null;
     _rpcService = null;
   }
 
@@ -166,9 +167,9 @@ class TokenService {
   }
 
   void _loadTokenData() {
-    final accessToken = _storageService.getKey(_AccessTokenStore);
-    final tokenExpireEpochMilliseconds = _storageService.getKeyAsInt(_ExpiresInStore);
-    final refreshToken = _storageService.getKey(_RefreshTokenStore);
+    final accessToken = _storageService!.getKey(_AccessTokenStore);
+    final tokenExpireEpochMilliseconds = _storageService!.getKeyAsInt(_ExpiresInStore);
+    final refreshToken = _storageService!.getKey(_RefreshTokenStore);
 
     if (accessToken == null || tokenExpireEpochMilliseconds == null || refreshToken == null) {
       // TODO: Ask the user to login again...
@@ -186,12 +187,12 @@ class TokenService {
     required int expiresInSeconds,
     required String refreshToken,
   }) {
-    _storageService.setKey(_AccessTokenStore, accessToken);
-    _storageService.setKey(_RefreshTokenStore, refreshToken);
+    _storageService!.setKey(_AccessTokenStore, accessToken);
+    _storageService!.setKey(_RefreshTokenStore, refreshToken);
 
     // Since we are sent the seconds from now when the Token will expire, we need to convert it
     DateTime tokenExpireDateTime = DateTime.now().add(Duration(seconds: expiresInSeconds));
-    _storageService.setKey(_ExpiresInStore, tokenExpireDateTime.millisecondsSinceEpoch.toString());
+    _storageService!.setKey(_ExpiresInStore, tokenExpireDateTime.millisecondsSinceEpoch.toString());
 
     _accessToken = accessToken;
     _expiresIn = tokenExpireDateTime;
