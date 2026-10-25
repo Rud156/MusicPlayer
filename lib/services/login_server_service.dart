@@ -60,12 +60,12 @@ class LoginServerService {
 
         // We only need the server for the time when we have the callback
         // Since that is now done. Just shut it down...
-        _shutdownServer();
+        await _shutdownServer();
       }
     }
   }
 
-  void _shutdownServer() async {
+  Future<void> _shutdownServer() async {
     await _server!.close(force: true);
     _server = null;
     log("Shut down the Login Server");
