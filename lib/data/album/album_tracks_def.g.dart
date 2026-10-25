@@ -18,12 +18,13 @@ AlbumTracksDef _$AlbumTracksDefFromJson(Map<String, dynamic> json) {
     ..previousPageAdditionalTrackDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$AlbumTracksDefToJson(AlbumTracksDef instance) => <String, dynamic>{
-  'href': instance.additionalTrackDetailsUrl,
-  'next': instance.nextPageAdditionalTrackDetailsUrl,
-  'previous': instance.previousPageAdditionalTrackDetailsUrl,
-  'items': instance.tracks,
-};
+Map<String, dynamic> _$AlbumTracksDefToJson(AlbumTracksDef instance) =>
+    <String, dynamic>{
+      'href': instance.additionalTrackDetailsUrl,
+      'next': instance.nextPageAdditionalTrackDetailsUrl,
+      'previous': instance.previousPageAdditionalTrackDetailsUrl,
+      'items': instance.tracks,
+    };
 
 const _$AlbumTracksDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -57,7 +58,10 @@ const _$AlbumTracksDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },

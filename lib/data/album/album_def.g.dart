@@ -1,4 +1,4 @@
-// GENERATED CODE - DO NOT MODIFY BY HAND
+//dart run build_runner build  GENERATED CODE - DO NOT MODIFY BY HAND
 
 part of 'album_def.dart';
 
@@ -48,7 +48,9 @@ AlbumDef _$AlbumDefFromJson(Map<String, dynamic> json) {
     ..upc = AlbumDef._readExternalId(json, 'upc') as String? ?? ''
     ..detailsUrl = json['href'] as String? ?? ''
     ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ??
+        (json['external_urls'] as Map<String, dynamic>?)?.map(
+          (k, e) => MapEntry(k, e as String),
+        ) ??
         {};
 }
 
@@ -77,7 +79,9 @@ const _$AlbumDefJsonSchema = {
   'properties': {
     'id': {'type': 'string'},
     'name': {'type': 'string'},
-    'album_type': {'type': 'object'},
+    'album_type': {
+      'enum': ['album', 'single', 'compilation'],
+    },
     'images': {
       'type': 'array',
       'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -144,7 +148,10 @@ const _$AlbumDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },
@@ -190,7 +197,9 @@ const _$AlbumDefJsonSchema = {
       'type': 'object',
       'properties': {
         'text': {'type': 'string'},
-        'type': {'type': 'object'},
+        'type': {
+          'enum': ['C', 'P'],
+        },
       },
       'required': ['text', 'type'],
     },

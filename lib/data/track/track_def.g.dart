@@ -9,7 +9,14 @@ part of 'track_def.dart';
 TrackDef _$TrackDefFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    requiredKeys: const ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
+    requiredKeys: const [
+      'id',
+      'name',
+      'track_number',
+      'artists',
+      'album',
+      'duration_ms',
+    ],
   );
   return TrackDef(
       id: json['id'] as String,
@@ -32,7 +39,9 @@ TrackDef _$TrackDefFromJson(Map<String, dynamic> json) {
     ..ean = TrackDef._readExternalId(json, 'ean') as String? ?? ''
     ..upc = TrackDef._readExternalId(json, 'upc') as String? ?? ''
     ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ??
+        (json['external_urls'] as Map<String, dynamic>?)?.map(
+          (k, e) => MapEntry(k, e as String),
+        ) ??
         {};
 }
 
@@ -110,7 +119,10 @@ const _$TrackDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },
@@ -119,7 +131,9 @@ const _$TrackDefJsonSchema = {
       'properties': {
         'id': {'type': 'string'},
         'name': {'type': 'string'},
-        'album_type': {'type': 'object'},
+        'album_type': {
+          'enum': ['album', 'single', 'compilation'],
+        },
         'images': {
           'type': 'array',
           'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -139,7 +153,15 @@ const _$TrackDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
+      'required': [
+        'id',
+        'name',
+        'album_type',
+        'images',
+        'total_tracks',
+        'release_date',
+        'artists',
+      ],
     },
   },
 };

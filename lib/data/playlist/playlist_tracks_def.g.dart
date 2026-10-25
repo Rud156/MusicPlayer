@@ -18,12 +18,13 @@ PlaylistTracksDef _$PlaylistTracksDefFromJson(Map<String, dynamic> json) {
     ..previousPageAdditionalTrackDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$PlaylistTracksDefToJson(PlaylistTracksDef instance) => <String, dynamic>{
-  'href': instance.additionalTrackDetailsUrl,
-  'next': instance.nextPageAdditionalTrackDetailsUrl,
-  'previous': instance.previousPageAdditionalTrackDetailsUrl,
-  'items': instance.tracks,
-};
+Map<String, dynamic> _$PlaylistTracksDefToJson(PlaylistTracksDef instance) =>
+    <String, dynamic>{
+      'href': instance.additionalTrackDetailsUrl,
+      'next': instance.nextPageAdditionalTrackDetailsUrl,
+      'previous': instance.previousPageAdditionalTrackDetailsUrl,
+      'items': instance.tracks,
+    };
 
 const _$PlaylistTracksDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -66,7 +67,10 @@ const _$PlaylistTracksDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },
@@ -75,7 +79,9 @@ const _$PlaylistTracksDefJsonSchema = {
       'properties': {
         'id': {'type': 'string'},
         'name': {'type': 'string'},
-        'album_type': {'type': 'object'},
+        'album_type': {
+          'enum': ['album', 'single', 'compilation'],
+        },
         'images': {
           'type': 'array',
           'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -95,7 +101,15 @@ const _$PlaylistTracksDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
+      'required': [
+        'id',
+        'name',
+        'album_type',
+        'images',
+        'total_tracks',
+        'release_date',
+        'artists',
+      ],
     },
     'TrackDef': {
       'type': 'object',
@@ -123,7 +137,14 @@ const _$PlaylistTracksDefJsonSchema = {
           'default': {},
         },
       },
-      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
+      'required': [
+        'id',
+        'name',
+        'track_number',
+        'artists',
+        'album',
+        'duration_ms',
+      ],
     },
     'PlaylistTrackDef': {
       'type': 'object',
@@ -140,18 +161,23 @@ const _$PlaylistTracksDefJsonSchema = {
 
 PlaylistTrackDef _$PlaylistTrackDefFromJson(Map<String, dynamic> json) =>
     PlaylistTrackDef(
-        track: PlaylistTrackDef.playlistItemFromJson(json['item'] as Map<String, dynamic>),
+        track: PlaylistTrackDef.playlistItemFromJson(
+          json['item'] as Map<String, dynamic>,
+        ),
       )
-      ..addedAt = json['added_at'] == null ? null : DateTime.parse(json['added_at'] as String)
+      ..addedAt = json['added_at'] == null
+          ? null
+          : DateTime.parse(json['added_at'] as String)
       ..addedById = json['added_by'] as String? ?? ''
       ..isLocal = json['is_local'] as bool? ?? false;
 
-Map<String, dynamic> _$PlaylistTrackDefToJson(PlaylistTrackDef instance) => <String, dynamic>{
-  'item': PlaylistTrackDef.playlistItemToJson(instance.track),
-  'added_at': instance.addedAt?.toIso8601String(),
-  'added_by': instance.addedById,
-  'is_local': instance.isLocal,
-};
+Map<String, dynamic> _$PlaylistTrackDefToJson(PlaylistTrackDef instance) =>
+    <String, dynamic>{
+      'item': PlaylistTrackDef.playlistItemToJson(instance.track),
+      'added_at': instance.addedAt?.toIso8601String(),
+      'added_by': instance.addedById,
+      'is_local': instance.isLocal,
+    };
 
 const _$PlaylistTrackDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -191,7 +217,10 @@ const _$PlaylistTrackDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },
@@ -200,7 +229,9 @@ const _$PlaylistTrackDefJsonSchema = {
       'properties': {
         'id': {'type': 'string'},
         'name': {'type': 'string'},
-        'album_type': {'type': 'object'},
+        'album_type': {
+          'enum': ['album', 'single', 'compilation'],
+        },
         'images': {
           'type': 'array',
           'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -220,7 +251,15 @@ const _$PlaylistTrackDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
+      'required': [
+        'id',
+        'name',
+        'album_type',
+        'images',
+        'total_tracks',
+        'release_date',
+        'artists',
+      ],
     },
     'TrackDef': {
       'type': 'object',
@@ -248,7 +287,14 @@ const _$PlaylistTrackDefJsonSchema = {
           'default': {},
         },
       },
-      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
+      'required': [
+        'id',
+        'name',
+        'track_number',
+        'artists',
+        'album',
+        'duration_ms',
+      ],
     },
   },
 };

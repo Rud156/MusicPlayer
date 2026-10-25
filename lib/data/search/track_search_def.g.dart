@@ -18,12 +18,13 @@ TrackSearchDef _$TrackSearchDefFromJson(Map<String, dynamic> json) {
     ..previousPageAdditionalTrackDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$TrackSearchDefToJson(TrackSearchDef instance) => <String, dynamic>{
-  'href': instance.additionalTrackDetailsUrl,
-  'next': instance.nextPageAdditionalTrackDetailsUrl,
-  'previous': instance.previousPageAdditionalTrackDetailsUrl,
-  'items': instance.tracks,
-};
+Map<String, dynamic> _$TrackSearchDefToJson(TrackSearchDef instance) =>
+    <String, dynamic>{
+      'href': instance.additionalTrackDetailsUrl,
+      'next': instance.nextPageAdditionalTrackDetailsUrl,
+      'previous': instance.previousPageAdditionalTrackDetailsUrl,
+      'items': instance.tracks,
+    };
 
 const _$TrackSearchDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -66,7 +67,10 @@ const _$TrackSearchDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },
@@ -75,7 +79,9 @@ const _$TrackSearchDefJsonSchema = {
       'properties': {
         'id': {'type': 'string'},
         'name': {'type': 'string'},
-        'album_type': {'type': 'object'},
+        'album_type': {
+          'enum': ['album', 'single', 'compilation'],
+        },
         'images': {
           'type': 'array',
           'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -95,7 +101,15 @@ const _$TrackSearchDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
+      'required': [
+        'id',
+        'name',
+        'album_type',
+        'images',
+        'total_tracks',
+        'release_date',
+        'artists',
+      ],
     },
     'TrackDef': {
       'type': 'object',
@@ -123,7 +137,14 @@ const _$TrackSearchDefJsonSchema = {
           'default': {},
         },
       },
-      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
+      'required': [
+        'id',
+        'name',
+        'track_number',
+        'artists',
+        'album',
+        'duration_ms',
+      ],
     },
   },
 };

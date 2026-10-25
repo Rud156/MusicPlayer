@@ -37,24 +37,27 @@ AlbumLiteDef _$AlbumLiteDefFromJson(Map<String, dynamic> json) {
         : RestrictionsDef.fromJson(json['restrictions'] as Map<String, dynamic>)
     ..detailsUrl = json['href'] as String? ?? ''
     ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ??
+        (json['external_urls'] as Map<String, dynamic>?)?.map(
+          (k, e) => MapEntry(k, e as String),
+        ) ??
         {}
     ..uri = json['uri'] as String? ?? '';
 }
 
-Map<String, dynamic> _$AlbumLiteDefToJson(AlbumLiteDef instance) => <String, dynamic>{
-  'id': instance.id,
-  'name': instance.name,
-  'album_type': _$AlbumTypeEnumMap[instance.albumType]!,
-  'images': instance.images,
-  'total_tracks': instance.trackCount,
-  'release_date': instance.releaseDate.toIso8601String(),
-  'artists': instance.artists,
-  'restrictions': instance.restrictions,
-  'href': instance.detailsUrl,
-  'external_urls': instance.externalUrls,
-  'uri': instance.uri,
-};
+Map<String, dynamic> _$AlbumLiteDefToJson(AlbumLiteDef instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'album_type': _$AlbumTypeEnumMap[instance.albumType]!,
+      'images': instance.images,
+      'total_tracks': instance.trackCount,
+      'release_date': instance.releaseDate.toIso8601String(),
+      'artists': instance.artists,
+      'restrictions': instance.restrictions,
+      'href': instance.detailsUrl,
+      'external_urls': instance.externalUrls,
+      'uri': instance.uri,
+    };
 
 const _$AlbumLiteDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -62,7 +65,9 @@ const _$AlbumLiteDefJsonSchema = {
   'properties': {
     'id': {'type': 'string'},
     'name': {'type': 'string'},
-    'album_type': {'type': 'object'},
+    'album_type': {
+      'enum': ['album', 'single', 'compilation'],
+    },
     'images': {
       'type': 'array',
       'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -82,7 +87,15 @@ const _$AlbumLiteDefJsonSchema = {
     },
     'uri': {'type': 'string', 'default': ''},
   },
-  'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
+  'required': [
+    'id',
+    'name',
+    'album_type',
+    'images',
+    'total_tracks',
+    'release_date',
+    'artists',
+  ],
   r'$defs': {
     'ImageDef': {
       'type': 'object',
@@ -111,7 +124,10 @@ const _$AlbumLiteDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },

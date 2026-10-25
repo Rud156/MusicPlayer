@@ -9,7 +9,13 @@ part of 'player_state_def.dart';
 PlayerStateDef _$PlayerStateDefFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    requiredKeys: const ['device', 'repeat_state', 'shuffle_state', 'is_playing', 'actions'],
+    requiredKeys: const [
+      'device',
+      'repeat_state',
+      'shuffle_state',
+      'is_playing',
+      'actions',
+    ],
   );
   return PlayerStateDef(
     device: DeviceDef.fromJson(json['device'] as Map<String, dynamic>),
@@ -17,34 +23,46 @@ PlayerStateDef _$PlayerStateDefFromJson(Map<String, dynamic> json) {
     shuffle: json['shuffle_state'] as bool,
     progressMs: (json['progress_ms'] as num?)?.toInt() ?? 0,
     isPlaying: json['is_playing'] as bool,
-    track: PlayerStateDef.playerStateTrackFromJson(json['item'] as Map<String, dynamic>),
+    track: PlayerStateDef.playerStateTrackFromJson(
+      json['item'] as Map<String, dynamic>,
+    ),
     actions: PlayerActionDef.fromJson(json['actions'] as Map<String, dynamic>),
   );
 }
 
-Map<String, dynamic> _$PlayerStateDefToJson(PlayerStateDef instance) => <String, dynamic>{
-  'device': instance.device,
-  'repeat_state': _$RepeatStateEnumMap[instance.repeatState]!,
-  'shuffle_state': instance.shuffle,
-  'progress_ms': instance.progressMs,
-  'is_playing': instance.isPlaying,
-  'item': PlayerStateDef.playerStateTrackToJson(instance.track),
-  'actions': instance.actions,
-};
+Map<String, dynamic> _$PlayerStateDefToJson(PlayerStateDef instance) =>
+    <String, dynamic>{
+      'device': instance.device,
+      'repeat_state': _$RepeatStateEnumMap[instance.repeatState]!,
+      'shuffle_state': instance.shuffle,
+      'progress_ms': instance.progressMs,
+      'is_playing': instance.isPlaying,
+      'item': PlayerStateDef.playerStateTrackToJson(instance.track),
+      'actions': instance.actions,
+    };
 
 const _$PlayerStateDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
   'type': 'object',
   'properties': {
     'device': {r'$ref': r'#/$defs/DeviceDef'},
-    'repeat_state': {'type': 'object'},
+    'repeat_state': {
+      'enum': ['off', 'track', 'context'],
+    },
     'shuffle_state': {'type': 'boolean'},
     'progress_ms': {'type': 'integer', 'default': 0},
     'is_playing': {'type': 'boolean'},
     'item': {r'$ref': r'#/$defs/TrackDef'},
     'actions': {r'$ref': r'#/$defs/PlayerActionDef'},
   },
-  'required': ['device', 'repeat_state', 'shuffle_state', 'is_playing', 'item', 'actions'],
+  'required': [
+    'device',
+    'repeat_state',
+    'shuffle_state',
+    'is_playing',
+    'item',
+    'actions',
+  ],
   r'$defs': {
     'DeviceDef': {
       'type': 'object',
@@ -86,7 +104,10 @@ const _$PlayerStateDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },
@@ -95,7 +116,9 @@ const _$PlayerStateDefJsonSchema = {
       'properties': {
         'id': {'type': 'string'},
         'name': {'type': 'string'},
-        'album_type': {'type': 'object'},
+        'album_type': {
+          'enum': ['album', 'single', 'compilation'],
+        },
         'images': {
           'type': 'array',
           'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -115,7 +138,15 @@ const _$PlayerStateDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
+      'required': [
+        'id',
+        'name',
+        'album_type',
+        'images',
+        'total_tracks',
+        'release_date',
+        'artists',
+      ],
     },
     'TrackDef': {
       'type': 'object',
@@ -143,7 +174,14 @@ const _$PlayerStateDefJsonSchema = {
           'default': {},
         },
       },
-      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
+      'required': [
+        'id',
+        'name',
+        'track_number',
+        'artists',
+        'album',
+        'duration_ms',
+      ],
     },
     'PlayerActionDef': {
       'type': 'object',

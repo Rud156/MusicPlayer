@@ -7,7 +7,16 @@ part of 'track_lite_def.dart';
 // **************************************************************************
 
 TrackLiteDef _$TrackLiteDefFromJson(Map<String, dynamic> json) {
-  $checkKeys(json, requiredKeys: const ['id', 'name', 'track_number', 'artists', 'duration_ms']);
+  $checkKeys(
+    json,
+    requiredKeys: const [
+      'id',
+      'name',
+      'track_number',
+      'artists',
+      'duration_ms',
+    ],
+  );
   return TrackLiteDef(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -25,25 +34,28 @@ TrackLiteDef _$TrackLiteDefFromJson(Map<String, dynamic> json) {
         ? null
         : RestrictionsDef.fromJson(json['restrictions'] as Map<String, dynamic>)
     ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ??
+        (json['external_urls'] as Map<String, dynamic>?)?.map(
+          (k, e) => MapEntry(k, e as String),
+        ) ??
         {}
     ..detailsUrl = json['href'] as String? ?? '';
 }
 
-Map<String, dynamic> _$TrackLiteDefToJson(TrackLiteDef instance) => <String, dynamic>{
-  'id': instance.id,
-  'name': instance.name,
-  'disc_number': instance.discNumber,
-  'track_number': instance.trackNumber,
-  'artists': instance.artists,
-  'duration_ms': instance.durationMs,
-  'explicit': instance.explicit,
-  'is_playable': instance.isPlayable,
-  'uri': instance.uri,
-  'restrictions': instance.restrictions,
-  'external_urls': instance.externalUrls,
-  'href': instance.detailsUrl,
-};
+Map<String, dynamic> _$TrackLiteDefToJson(TrackLiteDef instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'disc_number': instance.discNumber,
+      'track_number': instance.trackNumber,
+      'artists': instance.artists,
+      'duration_ms': instance.durationMs,
+      'explicit': instance.explicit,
+      'is_playable': instance.isPlayable,
+      'uri': instance.uri,
+      'restrictions': instance.restrictions,
+      'external_urls': instance.externalUrls,
+      'href': instance.detailsUrl,
+    };
 
 const _$TrackLiteDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -89,7 +101,10 @@ const _$TrackLiteDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },

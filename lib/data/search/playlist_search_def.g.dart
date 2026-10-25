@@ -15,15 +15,17 @@ PlaylistSearchDef _$PlaylistSearchDefFromJson(Map<String, dynamic> json) {
           .toList(),
     )
     ..nextPageAdditionalPlaylistDetailsUrl = json['next'] as String? ?? ''
-    ..previousPageAdditionalPlaylistDetailsUrl = json['previous'] as String? ?? '';
+    ..previousPageAdditionalPlaylistDetailsUrl =
+        json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$PlaylistSearchDefToJson(PlaylistSearchDef instance) => <String, dynamic>{
-  'href': instance.additionalPlaylistDetailsUrl,
-  'next': instance.nextPageAdditionalPlaylistDetailsUrl,
-  'previous': instance.previousPageAdditionalPlaylistDetailsUrl,
-  'items': instance.playlist,
-};
+Map<String, dynamic> _$PlaylistSearchDefToJson(PlaylistSearchDef instance) =>
+    <String, dynamic>{
+      'href': instance.additionalPlaylistDetailsUrl,
+      'next': instance.nextPageAdditionalPlaylistDetailsUrl,
+      'previous': instance.previousPageAdditionalPlaylistDetailsUrl,
+      'items': instance.playlist,
+    };
 
 const _$PlaylistSearchDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -80,7 +82,10 @@ const _$PlaylistSearchDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },
@@ -89,7 +94,9 @@ const _$PlaylistSearchDefJsonSchema = {
       'properties': {
         'id': {'type': 'string'},
         'name': {'type': 'string'},
-        'album_type': {'type': 'object'},
+        'album_type': {
+          'enum': ['album', 'single', 'compilation'],
+        },
         'images': {
           'type': 'array',
           'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -109,7 +116,15 @@ const _$PlaylistSearchDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
+      'required': [
+        'id',
+        'name',
+        'album_type',
+        'images',
+        'total_tracks',
+        'release_date',
+        'artists',
+      ],
     },
     'TrackDef': {
       'type': 'object',
@@ -137,7 +152,14 @@ const _$PlaylistSearchDefJsonSchema = {
           'default': {},
         },
       },
-      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
+      'required': [
+        'id',
+        'name',
+        'track_number',
+        'artists',
+        'album',
+        'duration_ms',
+      ],
     },
     'PlaylistTrackDef': {
       'type': 'object',

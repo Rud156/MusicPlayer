@@ -15,15 +15,19 @@ RestrictionsDef _$RestrictionsDefFromJson(Map<String, dynamic> json) {
   );
 }
 
-Map<String, dynamic> _$RestrictionsDefToJson(RestrictionsDef instance) => <String, dynamic>{
-  'reason': _$RestrictionReasonTypeEnumMap[instance.reason]!,
-};
+Map<String, dynamic> _$RestrictionsDefToJson(RestrictionsDef instance) =>
+    <String, dynamic>{
+      'reason': _$RestrictionReasonTypeEnumMap[instance.reason]!,
+    };
 
 const _$RestrictionsDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
   'type': 'object',
   'properties': {
-    'reason': {'type': 'object'},
+    'reason': {
+      'enum': ['none', 'market', 'product', 'explicit'],
+      'default': 'none',
+    },
   },
   'required': ['reason'],
 };

@@ -18,12 +18,13 @@ AlbumSearchDef _$AlbumSearchDefFromJson(Map<String, dynamic> json) {
     ..previousPageAdditionalAlbumDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$AlbumSearchDefToJson(AlbumSearchDef instance) => <String, dynamic>{
-  'href': instance.additionalAlbumDetailsUrl,
-  'next': instance.nextPageAdditionalAlbumDetailsUrl,
-  'previous': instance.previousPageAdditionalAlbumDetailsUrl,
-  'items': instance.albums,
-};
+Map<String, dynamic> _$AlbumSearchDefToJson(AlbumSearchDef instance) =>
+    <String, dynamic>{
+      'href': instance.additionalAlbumDetailsUrl,
+      'next': instance.nextPageAdditionalAlbumDetailsUrl,
+      'previous': instance.previousPageAdditionalAlbumDetailsUrl,
+      'items': instance.albums,
+    };
 
 const _$AlbumSearchDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -66,7 +67,10 @@ const _$AlbumSearchDefJsonSchema = {
     'RestrictionsDef': {
       'type': 'object',
       'properties': {
-        'reason': {'type': 'object'},
+        'reason': {
+          'enum': ['none', 'market', 'product', 'explicit'],
+          'default': 'none',
+        },
       },
       'required': ['reason'],
     },
@@ -75,7 +79,9 @@ const _$AlbumSearchDefJsonSchema = {
       'properties': {
         'id': {'type': 'string'},
         'name': {'type': 'string'},
-        'album_type': {'type': 'object'},
+        'album_type': {
+          'enum': ['album', 'single', 'compilation'],
+        },
         'images': {
           'type': 'array',
           'items': {r'$ref': r'#/$defs/ImageDef'},
@@ -95,7 +101,15 @@ const _$AlbumSearchDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
+      'required': [
+        'id',
+        'name',
+        'album_type',
+        'images',
+        'total_tracks',
+        'release_date',
+        'artists',
+      ],
     },
   },
 };
