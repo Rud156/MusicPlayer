@@ -167,7 +167,8 @@ class TokenService with ChangeNotifier {
     final refreshToken = _storageService!.getKey(_RefreshTokenStore);
 
     if (accessToken == null || tokenExpireEpochMilliseconds == null || refreshToken == null) {
-      // TODO: Ask the user to login again...
+      _clearTokenData();
+      notifyListeners();
     } else {
       _accessToken = accessToken;
       _expiresIn = DateTime.fromMillisecondsSinceEpoch(tokenExpireEpochMilliseconds);
