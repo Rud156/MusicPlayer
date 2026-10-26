@@ -35,7 +35,7 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   void dispose() {
-    _crossFadeImageTimer?.cancel();
+    _crossFadeImageTimer!.cancel();
     _crossFadeImageTimer = null;
     super.dispose();
   }
@@ -43,12 +43,12 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(ColorValues.SpotifyGray_1),
+      backgroundColor: ColorValues.SpotifyGray_1,
       body: Stack(
         fit: StackFit.expand,
         children: [
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: StyleValues.AnimDurationLong),
+            duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
             switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
             switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
             child: Image.asset(
@@ -67,13 +67,13 @@ class _LoaderViewState extends State<LoaderView> {
                 fit: StackFit.expand,
                 children: [
                   CircularProgressIndicator(
-                    color: const Color(ColorValues.SpotifyMainColor),
-                    backgroundColor: const Color(ColorValues.SpotifyGray_1),
+                    color: ColorValues.SpotifyMainColor,
+                    backgroundColor: ColorValues.SpotifyGray_1,
                     strokeWidth: _ProgressIndicatorStrokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(StyleValues.Space200),
+                    padding: const EdgeInsets.all(StyleValues.Space100),
                     child: Image.asset("assets/images/SpotifyIcon.png", semanticLabel: "Spotify Icon"),
                   ),
                 ],
