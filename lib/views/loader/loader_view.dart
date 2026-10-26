@@ -45,12 +45,12 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(ColorValues.SpotifyGray_1),
+      backgroundColor: const Color(ColorValues.SpotifyGray_1),
       body: Stack(
         fit: StackFit.expand,
         children: [
           AnimatedSwitcher(
-            duration: Duration(milliseconds: StyleValues.AnimDurationLong),
+            duration: const Duration(milliseconds: StyleValues.AnimDurationLong),
             switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
             switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
             child: Image.asset(
@@ -70,13 +70,13 @@ class _LoaderViewState extends State<LoaderView> {
                 fit: StackFit.expand,
                 children: [
                   CircularProgressIndicator(
-                    color: Color(ColorValues.SpotifyMainColor),
-                    backgroundColor: Color(ColorValues.SpotifyGray_1),
+                    color: const Color(ColorValues.SpotifyMainColor),
+                    backgroundColor: const Color(ColorValues.SpotifyGray_1),
                     strokeWidth: _ProgressIndicatorStrokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),
                   Padding(
-                    padding: EdgeInsets.all(StyleValues.Space200),
+                    padding: const EdgeInsets.all(StyleValues.Space200),
                     child: Image.asset(
                       "assets/images/SpotifyIcon.png",
                       semanticLabel: "Spotify Icon",
