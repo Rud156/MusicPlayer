@@ -9,23 +9,13 @@ part of 'album_lite_def.dart';
 AlbumLiteDef _$AlbumLiteDefFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    requiredKeys: const [
-      'id',
-      'name',
-      'album_type',
-      'images',
-      'total_tracks',
-      'release_date',
-      'artists',
-    ],
+    requiredKeys: const ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
   );
   return AlbumLiteDef(
       id: json['id'] as String,
       name: json['name'] as String,
       albumType: $enumDecode(_$AlbumTypeEnumMap, json['album_type']),
-      images: (json['images'] as List<dynamic>)
-          .map((e) => ImageDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      images: (json['images'] as List<dynamic>).map((e) => ImageDef.fromJson(e as Map<String, dynamic>)).toList(),
       trackCount: (json['total_tracks'] as num).toInt(),
       releaseDate: DateTime.parse(json['release_date'] as String),
       artists: (json['artists'] as List<dynamic>)
@@ -36,28 +26,23 @@ AlbumLiteDef _$AlbumLiteDefFromJson(Map<String, dynamic> json) {
         ? null
         : RestrictionsDef.fromJson(json['restrictions'] as Map<String, dynamic>)
     ..detailsUrl = json['href'] as String? ?? ''
-    ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map(
-          (k, e) => MapEntry(k, e as String),
-        ) ??
-        {}
+    ..externalUrls = (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ?? {}
     ..uri = json['uri'] as String? ?? '';
 }
 
-Map<String, dynamic> _$AlbumLiteDefToJson(AlbumLiteDef instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'name': instance.name,
-      'album_type': _$AlbumTypeEnumMap[instance.albumType]!,
-      'images': instance.images,
-      'total_tracks': instance.trackCount,
-      'release_date': instance.releaseDate.toIso8601String(),
-      'artists': instance.artists,
-      'restrictions': instance.restrictions,
-      'href': instance.detailsUrl,
-      'external_urls': instance.externalUrls,
-      'uri': instance.uri,
-    };
+Map<String, dynamic> _$AlbumLiteDefToJson(AlbumLiteDef instance) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
+  'album_type': _$AlbumTypeEnumMap[instance.albumType]!,
+  'images': instance.images,
+  'total_tracks': instance.trackCount,
+  'release_date': instance.releaseDate.toIso8601String(),
+  'artists': instance.artists,
+  'restrictions': instance.restrictions,
+  'href': instance.detailsUrl,
+  'external_urls': instance.externalUrls,
+  'uri': instance.uri,
+};
 
 const _$AlbumLiteDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -87,15 +72,7 @@ const _$AlbumLiteDefJsonSchema = {
     },
     'uri': {'type': 'string', 'default': ''},
   },
-  'required': [
-    'id',
-    'name',
-    'album_type',
-    'images',
-    'total_tracks',
-    'release_date',
-    'artists',
-  ],
+  'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
   r'$defs': {
     'ImageDef': {
       'type': 'object',
@@ -134,8 +111,4 @@ const _$AlbumLiteDefJsonSchema = {
   },
 };
 
-const _$AlbumTypeEnumMap = {
-  AlbumType.Album: 'album',
-  AlbumType.Single: 'single',
-  AlbumType.Compilation: 'compilation',
-};
+const _$AlbumTypeEnumMap = {AlbumType.Album: 'album', AlbumType.Single: 'single', AlbumType.Compilation: 'compilation'};

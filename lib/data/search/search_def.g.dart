@@ -7,15 +7,9 @@ part of 'search_def.dart';
 // **************************************************************************
 
 SearchDef _$SearchDefFromJson(Map<String, dynamic> json) => SearchDef()
-  ..tracks = json['tracks'] == null
-      ? null
-      : TrackSearchDef.fromJson(json['tracks'] as Map<String, dynamic>)
-  ..albums = json['albums'] == null
-      ? null
-      : AlbumSearchDef.fromJson(json['albums'] as Map<String, dynamic>)
-  ..artists = json['artists'] == null
-      ? null
-      : ArtistSearchDef.fromJson(json['artists'] as Map<String, dynamic>)
+  ..tracks = json['tracks'] == null ? null : TrackSearchDef.fromJson(json['tracks'] as Map<String, dynamic>)
+  ..albums = json['albums'] == null ? null : AlbumSearchDef.fromJson(json['albums'] as Map<String, dynamic>)
+  ..artists = json['artists'] == null ? null : ArtistSearchDef.fromJson(json['artists'] as Map<String, dynamic>)
   ..playlists = json['playlists'] == null
       ? null
       : PlaylistSearchDef.fromJson(json['playlists'] as Map<String, dynamic>);
@@ -98,15 +92,7 @@ const _$SearchDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': [
-        'id',
-        'name',
-        'album_type',
-        'images',
-        'total_tracks',
-        'release_date',
-        'artists',
-      ],
+      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
     },
     'TrackDef': {
       'type': 'object',
@@ -134,14 +120,7 @@ const _$SearchDefJsonSchema = {
           'default': {},
         },
       },
-      'required': [
-        'id',
-        'name',
-        'track_number',
-        'artists',
-        'album',
-        'duration_ms',
-      ],
+      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
     },
     'TrackSearchDef': {
       'type': 'object',

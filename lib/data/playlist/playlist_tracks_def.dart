@@ -17,8 +17,7 @@ class PlaylistTracksDef {
 
   PlaylistTracksDef({required this.additionalTrackDetailsUrl, required this.tracks});
 
-  factory PlaylistTracksDef.fromJson(Map<String, dynamic> json) =>
-      _$PlaylistTracksDefFromJson(json);
+  factory PlaylistTracksDef.fromJson(Map<String, dynamic> json) => _$PlaylistTracksDefFromJson(json);
 
   Map<String, dynamic> toJson() => _$PlaylistTracksDefToJson(this);
 

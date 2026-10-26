@@ -23,8 +23,7 @@ class SpotifyAccessTokenResponse {
     required this.refreshToken,
   });
 
-  factory SpotifyAccessTokenResponse.fromJson(Map<String, dynamic> json) =>
-      _$SpotifyAccessTokenResponseFromJson(json);
+  factory SpotifyAccessTokenResponse.fromJson(Map<String, dynamic> json) => _$SpotifyAccessTokenResponseFromJson(json);
 
   Map<String, dynamic> toJson() => _$SpotifyAccessTokenResponseToJson(this);
 

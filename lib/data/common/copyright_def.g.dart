@@ -14,11 +14,10 @@ CopyrightDef _$CopyrightDefFromJson(Map<String, dynamic> json) {
   );
 }
 
-Map<String, dynamic> _$CopyrightDefToJson(CopyrightDef instance) =>
-    <String, dynamic>{
-      'text': instance.copyrightDetails,
-      'type': _$CopyRightTypeEnumMap[instance.copyrightType]!,
-    };
+Map<String, dynamic> _$CopyrightDefToJson(CopyrightDef instance) => <String, dynamic>{
+  'text': instance.copyrightDetails,
+  'type': _$CopyRightTypeEnumMap[instance.copyrightType]!,
+};
 
 const _$CopyrightDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -32,7 +31,4 @@ const _$CopyrightDefJsonSchema = {
   'required': ['text', 'type'],
 };
 
-const _$CopyRightTypeEnumMap = {
-  CopyRightType.CopyRight: 'C',
-  CopyRightType.Performance: 'P',
-};
+const _$CopyRightTypeEnumMap = {CopyRightType.CopyRight: 'C', CopyRightType.Performance: 'P'};

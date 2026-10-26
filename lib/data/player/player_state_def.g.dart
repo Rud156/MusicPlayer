@@ -7,39 +7,27 @@ part of 'player_state_def.dart';
 // **************************************************************************
 
 PlayerStateDef _$PlayerStateDefFromJson(Map<String, dynamic> json) {
-  $checkKeys(
-    json,
-    requiredKeys: const [
-      'device',
-      'repeat_state',
-      'shuffle_state',
-      'is_playing',
-      'actions',
-    ],
-  );
+  $checkKeys(json, requiredKeys: const ['device', 'repeat_state', 'shuffle_state', 'is_playing', 'actions']);
   return PlayerStateDef(
     device: DeviceDef.fromJson(json['device'] as Map<String, dynamic>),
     repeatState: $enumDecode(_$RepeatStateEnumMap, json['repeat_state']),
     shuffle: json['shuffle_state'] as bool,
     progressMs: (json['progress_ms'] as num?)?.toInt() ?? 0,
     isPlaying: json['is_playing'] as bool,
-    track: PlayerStateDef.playerStateTrackFromJson(
-      json['item'] as Map<String, dynamic>,
-    ),
+    track: PlayerStateDef.playerStateTrackFromJson(json['item'] as Map<String, dynamic>),
     actions: PlayerActionDef.fromJson(json['actions'] as Map<String, dynamic>),
   );
 }
 
-Map<String, dynamic> _$PlayerStateDefToJson(PlayerStateDef instance) =>
-    <String, dynamic>{
-      'device': instance.device,
-      'repeat_state': _$RepeatStateEnumMap[instance.repeatState]!,
-      'shuffle_state': instance.shuffle,
-      'progress_ms': instance.progressMs,
-      'is_playing': instance.isPlaying,
-      'item': PlayerStateDef.playerStateTrackToJson(instance.track),
-      'actions': instance.actions,
-    };
+Map<String, dynamic> _$PlayerStateDefToJson(PlayerStateDef instance) => <String, dynamic>{
+  'device': instance.device,
+  'repeat_state': _$RepeatStateEnumMap[instance.repeatState]!,
+  'shuffle_state': instance.shuffle,
+  'progress_ms': instance.progressMs,
+  'is_playing': instance.isPlaying,
+  'item': PlayerStateDef.playerStateTrackToJson(instance.track),
+  'actions': instance.actions,
+};
 
 const _$PlayerStateDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -55,14 +43,7 @@ const _$PlayerStateDefJsonSchema = {
     'item': {r'$ref': r'#/$defs/TrackDef'},
     'actions': {r'$ref': r'#/$defs/PlayerActionDef'},
   },
-  'required': [
-    'device',
-    'repeat_state',
-    'shuffle_state',
-    'is_playing',
-    'item',
-    'actions',
-  ],
+  'required': ['device', 'repeat_state', 'shuffle_state', 'is_playing', 'item', 'actions'],
   r'$defs': {
     'DeviceDef': {
       'type': 'object',
@@ -138,15 +119,7 @@ const _$PlayerStateDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': [
-        'id',
-        'name',
-        'album_type',
-        'images',
-        'total_tracks',
-        'release_date',
-        'artists',
-      ],
+      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
     },
     'TrackDef': {
       'type': 'object',
@@ -174,14 +147,7 @@ const _$PlayerStateDefJsonSchema = {
           'default': {},
         },
       },
-      'required': [
-        'id',
-        'name',
-        'track_number',
-        'artists',
-        'album',
-        'duration_ms',
-      ],
+      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
     },
     'PlayerActionDef': {
       'type': 'object',
@@ -201,8 +167,4 @@ const _$PlayerStateDefJsonSchema = {
   },
 };
 
-const _$RepeatStateEnumMap = {
-  RepeatState.Off: 'off',
-  RepeatState.Track: 'track',
-  RepeatState.Context: 'context',
-};
+const _$RepeatStateEnumMap = {RepeatState.Off: 'off', RepeatState.Track: 'track', RepeatState.Context: 'context'};

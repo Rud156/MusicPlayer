@@ -60,11 +60,7 @@ class UserService {
 
   // Note: This does not allow different types just for sanity sake
   // The Spotify URL does allow multiple types in one request but here I have restricted it...
-  void checkItemsInLibrary(
-    String type,
-    List<String> itemIds,
-    void Function(Response<dynamic>)? finishedCallback,
-  ) {
+  void checkItemsInLibrary(String type, List<String> itemIds, void Function(Response<dynamic>)? finishedCallback) {
     // Setup Query Params here...
     final StringBuffer queryParams = StringBuffer();
     queryParams.write("uris=");
@@ -81,11 +77,7 @@ class UserService {
 
   // Note: This does not allow different types just for sanity sake
   // The Spotify URL does allow multiple types in one request but here I have restricted it...
-  void saveItemsToLibrary(
-    String type,
-    List<String> itemIds,
-    void Function(Response<dynamic>)? finishedCallback,
-  ) {
+  void saveItemsToLibrary(String type, List<String> itemIds, void Function(Response<dynamic>)? finishedCallback) {
     // Setup Query Params here...
     final StringBuffer queryParams = StringBuffer();
     queryParams.write("uris=");
@@ -102,11 +94,7 @@ class UserService {
 
   // Note: This does not allow different types just for sanity sake
   // The Spotify URL does allow multiple types in one request but here I have restricted it...
-  void removeItemsFromLibrary(
-    String type,
-    List<String> itemIds,
-    void Function(Response<dynamic>)? finishedCallback,
-  ) {
+  void removeItemsFromLibrary(String type, List<String> itemIds, void Function(Response<dynamic>)? finishedCallback) {
     // Setup Query Params here...
     final StringBuffer queryParams = StringBuffer();
     queryParams.write("uris=");
@@ -142,8 +130,7 @@ class UserService {
   //=======================================================
 
   void getFollowedArtists(void Function(Response<dynamic>)? finishedCallback) {
-    final String followedArtistUrl =
-        "$_SpotifyUserUrl/following?type=${SpotifyItemTypesDef.Artist}";
+    final String followedArtistUrl = "$_SpotifyUserUrl/following?type=${SpotifyItemTypesDef.Artist}";
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -184,12 +171,7 @@ class UserService {
       rpcType: RpcEnum.POST,
       url: _SpotifyUserPlaylistsUrl,
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
-      jsonData: {
-        "name": name,
-        "description": description,
-        "public": isPublic,
-        "collaborative": isCollaborative,
-      },
+      jsonData: {"name": name, "description": description, "public": isPublic, "collaborative": isCollaborative},
       finishedCallback: finishedCallback,
     );
     _rpcService!.queue(rpcData: rpcData);

@@ -16,8 +16,7 @@ class PlaylistSearchDef {
 
   PlaylistSearchDef({required this.additionalPlaylistDetailsUrl, required this.playlist});
 
-  factory PlaylistSearchDef.fromJson(Map<String, dynamic> json) =>
-      _$PlaylistSearchDefFromJson(json);
+  factory PlaylistSearchDef.fromJson(Map<String, dynamic> json) => _$PlaylistSearchDefFromJson(json);
 
   Map<String, dynamic> toJson() => _$PlaylistSearchDefToJson(this);
 

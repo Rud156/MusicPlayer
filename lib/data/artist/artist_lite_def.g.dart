@@ -10,22 +10,17 @@ ArtistLiteDef _$ArtistLiteDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['id', 'name']);
   return ArtistLiteDef(id: json['id'] as String, name: json['name'] as String)
     ..uri = json['uri'] as String? ?? ''
-    ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map(
-          (k, e) => MapEntry(k, e as String),
-        ) ??
-        {}
+    ..externalUrls = (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ?? {}
     ..detailsUrl = json['href'] as String? ?? '';
 }
 
-Map<String, dynamic> _$ArtistLiteDefToJson(ArtistLiteDef instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'name': instance.name,
-      'uri': instance.uri,
-      'external_urls': instance.externalUrls,
-      'href': instance.detailsUrl,
-    };
+Map<String, dynamic> _$ArtistLiteDefToJson(ArtistLiteDef instance) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
+  'uri': instance.uri,
+  'external_urls': instance.externalUrls,
+  'href': instance.detailsUrl,
+};
 
 const _$ArtistLiteDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',

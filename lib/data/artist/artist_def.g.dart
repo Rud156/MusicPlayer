@@ -10,17 +10,11 @@ ArtistDef _$ArtistDefFromJson(Map<String, dynamic> json) =>
     ArtistDef(
         id: json['id'] as String,
         name: json['name'] as String,
-        images: (json['images'] as List<dynamic>)
-            .map((e) => ImageDef.fromJson(e as Map<String, dynamic>))
-            .toList(),
+        images: (json['images'] as List<dynamic>).map((e) => ImageDef.fromJson(e as Map<String, dynamic>)).toList(),
       )
       ..detailsUrl = json['href'] as String? ?? ''
       ..uri = json['uri'] as String? ?? ''
-      ..externalUrls =
-          (json['external_urls'] as Map<String, dynamic>?)?.map(
-            (k, e) => MapEntry(k, e as String),
-          ) ??
-          {};
+      ..externalUrls = (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ?? {};
 
 Map<String, dynamic> _$ArtistDefToJson(ArtistDef instance) => <String, dynamic>{
   'id': instance.id,

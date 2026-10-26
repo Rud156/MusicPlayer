@@ -12,10 +12,7 @@ UserDef _$UserDefFromJson(Map<String, dynamic> json) {
       id: json['account_id'] as String,
       displayName: json['display_name'] as String? ?? '',
       profileImage:
-          (json['images'] as List<dynamic>?)
-              ?.map((e) => ImageDef.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          [],
+          (json['images'] as List<dynamic>?)?.map((e) => ImageDef.fromJson(e as Map<String, dynamic>)).toList() ?? [],
     )
     ..uri = json['uri'] as String? ?? ''
     ..uid = json['id'] as String? ?? '';

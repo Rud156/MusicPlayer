@@ -6,19 +6,8 @@ part of 'spotify_access_responses_def.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-SpotifyAccessTokenResponse _$SpotifyAccessTokenResponseFromJson(
-  Map<String, dynamic> json,
-) {
-  $checkKeys(
-    json,
-    requiredKeys: const [
-      'access_token',
-      'token_type',
-      'scope',
-      'expires_in',
-      'refresh_token',
-    ],
-  );
+SpotifyAccessTokenResponse _$SpotifyAccessTokenResponseFromJson(Map<String, dynamic> json) {
+  $checkKeys(json, requiredKeys: const ['access_token', 'token_type', 'scope', 'expires_in', 'refresh_token']);
   return SpotifyAccessTokenResponse(
     accessToken: json['access_token'] as String,
     tokenType: json['token_type'] as String,
@@ -28,9 +17,7 @@ SpotifyAccessTokenResponse _$SpotifyAccessTokenResponseFromJson(
   );
 }
 
-Map<String, dynamic> _$SpotifyAccessTokenResponseToJson(
-  SpotifyAccessTokenResponse instance,
-) => <String, dynamic>{
+Map<String, dynamic> _$SpotifyAccessTokenResponseToJson(SpotifyAccessTokenResponse instance) => <String, dynamic>{
   'access_token': instance.accessToken,
   'token_type': instance.tokenType,
   'scope': instance.scope,
@@ -48,11 +35,5 @@ const _$SpotifyAccessTokenResponseJsonSchema = {
     'expires_in': {'type': 'integer'},
     'refresh_token': {'type': 'string'},
   },
-  'required': [
-    'access_token',
-    'token_type',
-    'scope',
-    'expires_in',
-    'refresh_token',
-  ],
+  'required': ['access_token', 'token_type', 'scope', 'expires_in', 'refresh_token'],
 };

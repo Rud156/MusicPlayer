@@ -7,17 +7,7 @@ part of 'track_def.dart';
 // **************************************************************************
 
 TrackDef _$TrackDefFromJson(Map<String, dynamic> json) {
-  $checkKeys(
-    json,
-    requiredKeys: const [
-      'id',
-      'name',
-      'track_number',
-      'artists',
-      'album',
-      'duration_ms',
-    ],
-  );
+  $checkKeys(json, requiredKeys: const ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms']);
   return TrackDef(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -38,11 +28,7 @@ TrackDef _$TrackDefFromJson(Map<String, dynamic> json) {
     ..isrc = TrackDef._readExternalId(json, 'isrc') as String? ?? ''
     ..ean = TrackDef._readExternalId(json, 'ean') as String? ?? ''
     ..upc = TrackDef._readExternalId(json, 'upc') as String? ?? ''
-    ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map(
-          (k, e) => MapEntry(k, e as String),
-        ) ??
-        {};
+    ..externalUrls = (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ?? {};
 }
 
 Map<String, dynamic> _$TrackDefToJson(TrackDef instance) => <String, dynamic>{
@@ -153,15 +139,7 @@ const _$TrackDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': [
-        'id',
-        'name',
-        'album_type',
-        'images',
-        'total_tracks',
-        'release_date',
-        'artists',
-      ],
+      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
     },
   },
 };

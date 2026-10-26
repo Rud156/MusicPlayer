@@ -6,10 +6,7 @@ part of 'user_items_def.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-UserItemsDef<T> _$UserItemsDefFromJson<T>(
-  Map<String, dynamic> json,
-  T Function(Object? json) fromJsonT,
-) {
+UserItemsDef<T> _$UserItemsDefFromJson<T>(Map<String, dynamic> json, T Function(Object? json) fromJsonT) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return UserItemsDef<T>(
       additionalItemDetailsUrl: json['href'] as String,
@@ -19,12 +16,10 @@ UserItemsDef<T> _$UserItemsDefFromJson<T>(
     ..previousPageAdditionalItemDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$UserItemsDefToJson<T>(
-  UserItemsDef<T> instance,
-  Object? Function(T value) toJsonT,
-) => <String, dynamic>{
-  'href': instance.additionalItemDetailsUrl,
-  'next': instance.nextPageAdditionalItemDetailsUrl,
-  'previous': instance.previousPageAdditionalItemDetailsUrl,
-  'items': instance.items.map(toJsonT).toList(),
-};
+Map<String, dynamic> _$UserItemsDefToJson<T>(UserItemsDef<T> instance, Object? Function(T value) toJsonT) =>
+    <String, dynamic>{
+      'href': instance.additionalItemDetailsUrl,
+      'next': instance.nextPageAdditionalItemDetailsUrl,
+      'previous': instance.previousPageAdditionalItemDetailsUrl,
+      'items': instance.items.map(toJsonT).toList(),
+    };

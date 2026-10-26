@@ -53,12 +53,7 @@ class PlaylistService {
       rpcType: RpcEnum.PUT,
       url: playlistDetailsUrl,
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
-      jsonData: {
-        "name": name,
-        "description": description,
-        "public": isPublic,
-        "collaborative": isCollaborative,
-      },
+      jsonData: {"name": name, "description": description, "public": isPublic, "collaborative": isCollaborative},
       finishedCallback: finishedCallback,
     );
     _rpcService!.queue(rpcData: rpcData);
@@ -75,11 +70,7 @@ class PlaylistService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void addPlaylistItems(
-    String playlistId,
-    List<String> trackIds,
-    void Function(Response<dynamic>)? finishedCallback,
-  ) {
+  void addPlaylistItems(String playlistId, List<String> trackIds, void Function(Response<dynamic>)? finishedCallback) {
     final String playlistItemsUrl = "$_SpotifyPlaylistUrl/$playlistId/items";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,

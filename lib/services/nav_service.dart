@@ -10,6 +10,4 @@ class NavService {
     _instance ??= NavService._();
     return _instance!;
   }
-
-
 }

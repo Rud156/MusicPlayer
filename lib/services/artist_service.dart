@@ -52,11 +52,7 @@ class ArtistService {
   }
 
   // NOTE: This is deprecated but still works for now...
-  void getArtistTopTracks(
-    String artistId,
-    String countryCode,
-    void Function(Response<dynamic>)? finishedCallback,
-  ) {
+  void getArtistTopTracks(String artistId, String countryCode, void Function(Response<dynamic>)? finishedCallback) {
     final String artistTopTracksUrl = "$_SpotifyArtistUrl/$artistId/top-tracks";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -68,10 +64,7 @@ class ArtistService {
   }
 
   // NOTE: This is deprecated but still works for now...
-  void getArtistRelatedArtists(
-    String artistId,
-    void Function(Response<dynamic>)? finishedCallback,
-  ) {
+  void getArtistRelatedArtists(String artistId, void Function(Response<dynamic>)? finishedCallback) {
     final String artistRelatedArtistsUrl = "$_SpotifyArtistUrl/$artistId/related-artists";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,

@@ -10,22 +10,18 @@ ArtistSearchDef _$ArtistSearchDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return ArtistSearchDef(
       additionalArtistDetailsUrl: json['href'] as String,
-      artists: (json['items'] as List<dynamic>)
-          .map((e) => ArtistDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      artists: (json['items'] as List<dynamic>).map((e) => ArtistDef.fromJson(e as Map<String, dynamic>)).toList(),
     )
     ..nextPageAdditionalArtistDetailsUrl = json['next'] as String? ?? ''
-    ..previousPageAdditionalArtistDetailsUrl =
-        json['previous'] as String? ?? '';
+    ..previousPageAdditionalArtistDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$ArtistSearchDefToJson(ArtistSearchDef instance) =>
-    <String, dynamic>{
-      'href': instance.additionalArtistDetailsUrl,
-      'next': instance.nextPageAdditionalArtistDetailsUrl,
-      'previous': instance.previousPageAdditionalArtistDetailsUrl,
-      'items': instance.artists,
-    };
+Map<String, dynamic> _$ArtistSearchDefToJson(ArtistSearchDef instance) => <String, dynamic>{
+  'href': instance.additionalArtistDetailsUrl,
+  'next': instance.nextPageAdditionalArtistDetailsUrl,
+  'previous': instance.previousPageAdditionalArtistDetailsUrl,
+  'items': instance.artists,
+};
 
 const _$ArtistSearchDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',

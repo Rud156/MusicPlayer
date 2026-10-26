@@ -11,9 +11,7 @@ PlaylistDef _$PlaylistDefFromJson(Map<String, dynamic> json) {
   return PlaylistDef(
       id: json['id'] as String,
       name: json['name'] as String,
-      images: (json['images'] as List<dynamic>)
-          .map((e) => ImageDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      images: (json['images'] as List<dynamic>).map((e) => ImageDef.fromJson(e as Map<String, dynamic>)).toList(),
       owner: UserLiteDef.fromJson(json['owner'] as Map<String, dynamic>),
       tracks: PlaylistTracksDef.fromJson(json['items'] as Map<String, dynamic>),
     )
@@ -23,28 +21,23 @@ PlaylistDef _$PlaylistDefFromJson(Map<String, dynamic> json) {
     ..versionId = json['snapshot_id'] as String? ?? ''
     ..uri = json['uri'] as String? ?? ''
     ..detailsUrl = json['href'] as String? ?? ''
-    ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map(
-          (k, e) => MapEntry(k, e as String),
-        ) ??
-        {};
+    ..externalUrls = (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ?? {};
 }
 
-Map<String, dynamic> _$PlaylistDefToJson(PlaylistDef instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'name': instance.name,
-      'description': instance.description,
-      'images': instance.images,
-      'collaborative': instance.isCollaborative,
-      'public': instance.isPublic,
-      'owner': instance.owner,
-      'items': instance.tracks,
-      'snapshot_id': instance.versionId,
-      'uri': instance.uri,
-      'href': instance.detailsUrl,
-      'external_urls': instance.externalUrls,
-    };
+Map<String, dynamic> _$PlaylistDefToJson(PlaylistDef instance) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
+  'description': instance.description,
+  'images': instance.images,
+  'collaborative': instance.isCollaborative,
+  'public': instance.isPublic,
+  'owner': instance.owner,
+  'items': instance.tracks,
+  'snapshot_id': instance.versionId,
+  'uri': instance.uri,
+  'href': instance.detailsUrl,
+  'external_urls': instance.externalUrls,
+};
 
 const _$PlaylistDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -147,15 +140,7 @@ const _$PlaylistDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': [
-        'id',
-        'name',
-        'album_type',
-        'images',
-        'total_tracks',
-        'release_date',
-        'artists',
-      ],
+      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
     },
     'TrackDef': {
       'type': 'object',
@@ -183,14 +168,7 @@ const _$PlaylistDefJsonSchema = {
           'default': {},
         },
       },
-      'required': [
-        'id',
-        'name',
-        'track_number',
-        'artists',
-        'album',
-        'duration_ms',
-      ],
+      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
     },
     'PlaylistTrackDef': {
       'type': 'object',

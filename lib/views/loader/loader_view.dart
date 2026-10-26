@@ -23,9 +23,7 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   void initState() {
-    _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (
-      _,
-    ) {
+    _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
       setState(() {
         _crossFadeIndex += 1;
         _crossFadeIndex %= _MaxBackgroundImages;
@@ -59,8 +57,7 @@ class _LoaderViewState extends State<LoaderView> {
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,
-              semanticLabel:
-                  "Background Image: $_BackgroundImagePath${_crossFadeIndex + 1}$_BackgroundImageExtension",
+              semanticLabel: "Background Image: $_BackgroundImagePath${_crossFadeIndex + 1}$_BackgroundImageExtension",
             ),
           ),
           Center(
@@ -77,10 +74,7 @@ class _LoaderViewState extends State<LoaderView> {
                   ),
                   Padding(
                     padding: const EdgeInsets.all(StyleValues.Space200),
-                    child: Image.asset(
-                      "assets/images/SpotifyIcon.png",
-                      semanticLabel: "Spotify Icon",
-                    ),
+                    child: Image.asset("assets/images/SpotifyIcon.png", semanticLabel: "Spotify Icon"),
                   ),
                 ],
               ),

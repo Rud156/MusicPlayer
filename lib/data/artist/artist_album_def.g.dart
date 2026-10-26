@@ -10,21 +10,18 @@ ArtistAlbumDef _$ArtistAlbumDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return ArtistAlbumDef(
       additionalAlbumDetailsUrl: json['href'] as String,
-      albums: (json['items'] as List<dynamic>)
-          .map((e) => AlbumLiteDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      albums: (json['items'] as List<dynamic>).map((e) => AlbumLiteDef.fromJson(e as Map<String, dynamic>)).toList(),
     )
     ..nextPageAdditionalAlbumDetailsUrl = json['next'] as String? ?? ''
     ..previousPageAdditionalAlbumDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$ArtistAlbumDefToJson(ArtistAlbumDef instance) =>
-    <String, dynamic>{
-      'href': instance.additionalAlbumDetailsUrl,
-      'next': instance.nextPageAdditionalAlbumDetailsUrl,
-      'previous': instance.previousPageAdditionalAlbumDetailsUrl,
-      'items': instance.albums,
-    };
+Map<String, dynamic> _$ArtistAlbumDefToJson(ArtistAlbumDef instance) => <String, dynamic>{
+  'href': instance.additionalAlbumDetailsUrl,
+  'next': instance.nextPageAdditionalAlbumDetailsUrl,
+  'previous': instance.previousPageAdditionalAlbumDetailsUrl,
+  'items': instance.albums,
+};
 
 const _$ArtistAlbumDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -101,15 +98,7 @@ const _$ArtistAlbumDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': [
-        'id',
-        'name',
-        'album_type',
-        'images',
-        'total_tracks',
-        'release_date',
-        'artists',
-      ],
+      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
     },
   },
 };

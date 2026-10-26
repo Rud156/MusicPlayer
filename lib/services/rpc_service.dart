@@ -53,10 +53,7 @@ class RpcService {
   }
 
   Options getCustomSpotifyHeader({required String contentType}) {
-    return Options(
-      contentType: contentType,
-      headers: {"Authorization": "Basic ${_tokenService!.accessToken}"},
-    );
+    return Options(contentType: contentType, headers: {"Authorization": "Basic ${_tokenService!.accessToken}"});
   }
 
   void queue({required RpcData rpcData}) {

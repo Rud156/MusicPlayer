@@ -10,21 +10,18 @@ TrackSearchDef _$TrackSearchDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return TrackSearchDef(
       additionalTrackDetailsUrl: json['href'] as String,
-      tracks: (json['items'] as List<dynamic>)
-          .map((e) => TrackDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      tracks: (json['items'] as List<dynamic>).map((e) => TrackDef.fromJson(e as Map<String, dynamic>)).toList(),
     )
     ..nextPageAdditionalTrackDetailsUrl = json['next'] as String? ?? ''
     ..previousPageAdditionalTrackDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$TrackSearchDefToJson(TrackSearchDef instance) =>
-    <String, dynamic>{
-      'href': instance.additionalTrackDetailsUrl,
-      'next': instance.nextPageAdditionalTrackDetailsUrl,
-      'previous': instance.previousPageAdditionalTrackDetailsUrl,
-      'items': instance.tracks,
-    };
+Map<String, dynamic> _$TrackSearchDefToJson(TrackSearchDef instance) => <String, dynamic>{
+  'href': instance.additionalTrackDetailsUrl,
+  'next': instance.nextPageAdditionalTrackDetailsUrl,
+  'previous': instance.previousPageAdditionalTrackDetailsUrl,
+  'items': instance.tracks,
+};
 
 const _$TrackSearchDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -101,15 +98,7 @@ const _$TrackSearchDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': [
-        'id',
-        'name',
-        'album_type',
-        'images',
-        'total_tracks',
-        'release_date',
-        'artists',
-      ],
+      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
     },
     'TrackDef': {
       'type': 'object',
@@ -137,14 +126,7 @@ const _$TrackSearchDefJsonSchema = {
           'default': {},
         },
       },
-      'required': [
-        'id',
-        'name',
-        'track_number',
-        'artists',
-        'album',
-        'duration_ms',
-      ],
+      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
     },
   },
 };

@@ -10,22 +10,18 @@ PlaylistSearchDef _$PlaylistSearchDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return PlaylistSearchDef(
       additionalPlaylistDetailsUrl: json['href'] as String,
-      playlist: (json['items'] as List<dynamic>)
-          .map((e) => PlaylistDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      playlist: (json['items'] as List<dynamic>).map((e) => PlaylistDef.fromJson(e as Map<String, dynamic>)).toList(),
     )
     ..nextPageAdditionalPlaylistDetailsUrl = json['next'] as String? ?? ''
-    ..previousPageAdditionalPlaylistDetailsUrl =
-        json['previous'] as String? ?? '';
+    ..previousPageAdditionalPlaylistDetailsUrl = json['previous'] as String? ?? '';
 }
 
-Map<String, dynamic> _$PlaylistSearchDefToJson(PlaylistSearchDef instance) =>
-    <String, dynamic>{
-      'href': instance.additionalPlaylistDetailsUrl,
-      'next': instance.nextPageAdditionalPlaylistDetailsUrl,
-      'previous': instance.previousPageAdditionalPlaylistDetailsUrl,
-      'items': instance.playlist,
-    };
+Map<String, dynamic> _$PlaylistSearchDefToJson(PlaylistSearchDef instance) => <String, dynamic>{
+  'href': instance.additionalPlaylistDetailsUrl,
+  'next': instance.nextPageAdditionalPlaylistDetailsUrl,
+  'previous': instance.previousPageAdditionalPlaylistDetailsUrl,
+  'items': instance.playlist,
+};
 
 const _$PlaylistSearchDefJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
@@ -116,15 +112,7 @@ const _$PlaylistSearchDefJsonSchema = {
         },
         'uri': {'type': 'string', 'default': ''},
       },
-      'required': [
-        'id',
-        'name',
-        'album_type',
-        'images',
-        'total_tracks',
-        'release_date',
-        'artists',
-      ],
+      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
     },
     'TrackDef': {
       'type': 'object',
@@ -152,14 +140,7 @@ const _$PlaylistSearchDefJsonSchema = {
           'default': {},
         },
       },
-      'required': [
-        'id',
-        'name',
-        'track_number',
-        'artists',
-        'album',
-        'duration_ms',
-      ],
+      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
     },
     'PlaylistTrackDef': {
       'type': 'object',

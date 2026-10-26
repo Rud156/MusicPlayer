@@ -9,24 +9,13 @@ part of 'album_def.dart';
 AlbumDef _$AlbumDefFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    requiredKeys: const [
-      'id',
-      'name',
-      'album_type',
-      'images',
-      'total_tracks',
-      'release_date',
-      'artists',
-      'tracks',
-    ],
+    requiredKeys: const ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists', 'tracks'],
   );
   return AlbumDef(
       id: json['id'] as String,
       albumType: $enumDecode(_$AlbumTypeEnumMap, json['album_type']),
       name: json['name'] as String,
-      images: (json['images'] as List<dynamic>)
-          .map((e) => ImageDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      images: (json['images'] as List<dynamic>).map((e) => ImageDef.fromJson(e as Map<String, dynamic>)).toList(),
       trackCount: (json['total_tracks'] as num).toInt(),
       releaseDate: DateTime.parse(json['release_date'] as String),
       artists: (json['artists'] as List<dynamic>)
@@ -39,19 +28,13 @@ AlbumDef _$AlbumDefFromJson(Map<String, dynamic> json) {
         : RestrictionsDef.fromJson(json['restrictions'] as Map<String, dynamic>)
     ..uri = json['uri'] as String? ?? ''
     ..copyrights =
-        (json['copyrights'] as List<dynamic>?)
-            ?.map((e) => CopyrightDef.fromJson(e as Map<String, dynamic>))
-            .toList() ??
+        (json['copyrights'] as List<dynamic>?)?.map((e) => CopyrightDef.fromJson(e as Map<String, dynamic>)).toList() ??
         []
     ..isrc = AlbumDef._readExternalId(json, 'isrc') as String? ?? ''
     ..ean = AlbumDef._readExternalId(json, 'ean') as String? ?? ''
     ..upc = AlbumDef._readExternalId(json, 'upc') as String? ?? ''
     ..detailsUrl = json['href'] as String? ?? ''
-    ..externalUrls =
-        (json['external_urls'] as Map<String, dynamic>?)?.map(
-          (k, e) => MapEntry(k, e as String),
-        ) ??
-        {};
+    ..externalUrls = (json['external_urls'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ?? {};
 }
 
 Map<String, dynamic> _$AlbumDefToJson(AlbumDef instance) => <String, dynamic>{
@@ -110,16 +93,7 @@ const _$AlbumDefJsonSchema = {
       'default': {},
     },
   },
-  'required': [
-    'id',
-    'name',
-    'album_type',
-    'images',
-    'total_tracks',
-    'release_date',
-    'artists',
-    'tracks',
-  ],
+  'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists', 'tracks'],
   r'$defs': {
     'ImageDef': {
       'type': 'object',
@@ -206,8 +180,4 @@ const _$AlbumDefJsonSchema = {
   },
 };
 
-const _$AlbumTypeEnumMap = {
-  AlbumType.Album: 'album',
-  AlbumType.Single: 'single',
-  AlbumType.Compilation: 'compilation',
-};
+const _$AlbumTypeEnumMap = {AlbumType.Album: 'album', AlbumType.Single: 'single', AlbumType.Compilation: 'compilation'};

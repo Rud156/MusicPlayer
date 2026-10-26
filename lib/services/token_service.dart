@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/data/common/env_def.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_access_responses_def.dart';
@@ -12,7 +13,7 @@ import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class TokenService {
+class TokenService with ChangeNotifier {
   // Singleton
   static TokenService? _instance;
 
@@ -44,12 +45,12 @@ class TokenService {
   Timer? _refreshTokenTimer;
 
   // Data
-  late final String _accessToken;
-  late final String _refreshToken;
-  late final DateTime _expiresIn;
+  String? _accessToken;
+  String? _refreshToken;
+  DateTime? _expiresIn;
   late final String _state;
 
-  String get accessToken => _accessToken;
+  String? get accessToken => _accessToken;
 
   void initialize({required StorageService storageService, required RpcService rpcService}) {
     _storageService = storageService;
@@ -67,12 +68,7 @@ class TokenService {
     _refreshStateData();
 
     final Uri url = Uri.parse(
-      SpotifyUrlService.getAccessCodeUrl(
-        _spotifyClientId,
-        _spotifyScope,
-        _spotifyRedirectUri,
-        _state,
-      ),
+      SpotifyUrlService.getAccessCodeUrl(_spotifyClientId, _spotifyScope, _spotifyRedirectUri, _state),
     );
     if (!await launchUrl(url)) {
       throw 'Could not launch $url';
@@ -81,12 +77,12 @@ class TokenService {
 
   void spotifyTokenReceivedCallback(String? code, String? state, String? error) {
     if (error != null || state != _state) {
-      // TODO: Ask the User to relogin again...
-      // Tell them it failed then click a button to go back to home...
+      _clearTokenData();
+      notifyListeners();
     } else {
       if (code == null) {
-        // TODO: Ask the User to relogin again...
-        // Tell them it failed then click a button to go back to home...
+        _clearTokenData();
+        notifyListeners();
       } else {
         executeSpotifyAccessTokenRequest(code);
       }
@@ -139,19 +135,18 @@ class TokenService {
 
   void _handleAccessTokenResponse(Response response) {
     if (response.statusCode == HttpStatus.ok) {
-      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(
-        response.data,
-      );
+      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
 
       _saveTokenData(
         accessToken: tokenResponse.accessToken,
         expiresInSeconds: tokenResponse.expiresIn,
         refreshToken: tokenResponse.refreshToken,
       );
-      // TODO: Do something with the Token Response...
+      notifyListeners();
     } else {
-      // TODO: Ask the User to relogin again...
-      // Tell them it failed then click a button to go back to home...
+      // TODO: Add a Toast Notification telling the User the Auth failed and they need to login again...
+      _clearTokenData();
+      notifyListeners();
     }
   }
 
@@ -162,7 +157,7 @@ class TokenService {
 
     final Duration duration = tokenExpireDateTime.difference(DateTime.now());
     _refreshTokenTimer = Timer(duration, () {
-      executeSpotifyRefreshTokenRequest(refreshToken: _refreshToken);
+      executeSpotifyRefreshTokenRequest(refreshToken: _refreshToken!);
     });
   }
 
@@ -178,15 +173,11 @@ class TokenService {
       _expiresIn = DateTime.fromMillisecondsSinceEpoch(tokenExpireEpochMilliseconds);
       _refreshToken = refreshToken;
 
-      _startRefreshTokenTimer(_expiresIn);
+      _startRefreshTokenTimer(_expiresIn!);
     }
   }
 
-  void _saveTokenData({
-    required String accessToken,
-    required int expiresInSeconds,
-    required String refreshToken,
-  }) {
+  void _saveTokenData({required String accessToken, required int expiresInSeconds, required String refreshToken}) {
     _storageService!.setKey(_AccessTokenStore, accessToken);
     _storageService!.setKey(_RefreshTokenStore, refreshToken);
 
@@ -199,6 +190,21 @@ class TokenService {
     _refreshToken = refreshToken;
 
     _startRefreshTokenTimer(tokenExpireDateTime);
+  }
+
+  void _clearTokenData() {
+    _storageService!.removeKey(_AccessTokenStore);
+    _storageService!.removeKey(_ExpiresInStore);
+    _storageService!.removeKey(_RefreshTokenStore);
+
+    _accessToken = null;
+    _expiresIn = null;
+    _refreshToken = null;
+
+    if (_refreshTokenTimer != null) {
+      _refreshTokenTimer!.cancel();
+      _refreshTokenTimer = null;
+    }
   }
 
   void _refreshStateData() {

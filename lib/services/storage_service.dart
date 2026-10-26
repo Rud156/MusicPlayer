@@ -33,6 +33,10 @@ class StorageService {
     await _prefs.put(key, value);
   }
 
+  Future<void> removeKey(String key) async {
+    await _prefs.delete(key);
+  }
+
   int? getKeyAsInt(String key) {
     return _prefs.get(key) as int?;
   }

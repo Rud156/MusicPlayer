@@ -41,13 +41,7 @@ class PlaylistDef {
   @JsonKey(name: "external_urls", defaultValue: {})
   Map<String, String> externalUrls = {};
 
-  PlaylistDef({
-    required this.id,
-    required this.name,
-    required this.images,
-    required this.owner,
-    required this.tracks,
-  });
+  PlaylistDef({required this.id, required this.name, required this.images, required this.owner, required this.tracks});
 
   factory PlaylistDef.fromJson(Map<String, dynamic> json) => _$PlaylistDefFromJson(json);
 

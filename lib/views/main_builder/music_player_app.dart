@@ -1,6 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 
 class MusicPlayerApp extends StatefulWidget {
@@ -14,21 +16,26 @@ class MusicPlayerApp extends StatefulWidget {
 
 class _MusicPlayerAppState extends State<MusicPlayerApp> {
   late final AppLifecycleListener _listener;
+  final GoRouter _router = AppRoutes.getRoutesData();
 
   @override
   void initState() {
     super.initState();
+
     _listener = AppLifecycleListener(
       onExitRequested: () async {
         await widget.onExit();
         return AppExitResponse.exit;
       },
     );
+    TokenService().addListener(_router.refresh);
   }
 
   @override
   void dispose() {
     _listener.dispose();
+    TokenService().removeListener(_router.refresh);
+
     super.dispose();
   }
 
@@ -37,7 +44,7 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
     return MaterialApp.router(
       title: "Music Player",
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple)),
-      routerConfig: AppRoutes.getRoutesData(),
+      routerConfig: _router,
     );
   }
 }
