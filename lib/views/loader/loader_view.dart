@@ -16,7 +16,7 @@ class _LoaderViewState extends State<LoaderView> {
   static const String _BackgroundImageExtension = ".jpg";
   static const int _MaxBackgroundImages = 5;
   static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
-  static const int _ProgressIndicatorStrokeWidth = 2;
+  static const double _ProgressIndicatorStrokeWidth = 2;
 
   int _crossFadeIndex = 0;
   Timer? _crossFadeImageTimer;
@@ -30,9 +30,6 @@ class _LoaderViewState extends State<LoaderView> {
         _crossFadeIndex += 1;
         _crossFadeIndex %= _MaxBackgroundImages;
       });
-    });
-    setState(() {
-      _crossFadeIndex = 0;
     });
 
     super.initState();
@@ -62,23 +59,24 @@ class _LoaderViewState extends State<LoaderView> {
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,
-              semanticLabel: "Background Image: ${_crossFadeIndex + 1}",
+              semanticLabel:
+                  "Background Image: $_BackgroundImagePath${_crossFadeIndex + 1}$_BackgroundImageExtension",
             ),
           ),
           Center(
             child: SizedBox.square(
-              dimension: StyleValues.ItemSize.toDouble(),
+              dimension: StyleValues.ItemSize,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   CircularProgressIndicator(
                     color: Color(ColorValues.SpotifyMainColor),
                     backgroundColor: Color(ColorValues.SpotifyGray_1),
-                    strokeWidth: _ProgressIndicatorStrokeWidth.toDouble(),
+                    strokeWidth: _ProgressIndicatorStrokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),
                   Padding(
-                    padding: EdgeInsets.all(StyleValues.Space200.toDouble()),
+                    padding: EdgeInsets.all(StyleValues.Space200),
                     child: Image.asset(
                       "assets/images/SpotifyIcon.png",
                       semanticLabel: "Spotify Icon",

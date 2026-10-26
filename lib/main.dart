@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
@@ -13,7 +11,7 @@ import 'package:idk_some_flutter_app/services/search_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/track_service.dart';
-import 'package:idk_some_flutter_app/views/loader/loader_view.dart';
+import 'package:idk_some_flutter_app/views/main_builder/music_player_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -66,43 +64,4 @@ Future<void> main() async {
       },
     ),
   );
-}
-
-class MusicPlayerApp extends StatefulWidget {
-  final Future<void> Function() onExit;
-
-  const MusicPlayerApp({super.key, required this.onExit});
-
-  @override
-  State<MusicPlayerApp> createState() => _MusicPlayerAppState();
-}
-
-class _MusicPlayerAppState extends State<MusicPlayerApp> {
-  late final AppLifecycleListener _listener;
-
-  @override
-  void initState() {
-    super.initState();
-    _listener = AppLifecycleListener(
-      onExitRequested: () async {
-        await widget.onExit();
-        return AppExitResponse.exit;
-      },
-    );
-  }
-
-  @override
-  void dispose() {
-    _listener.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "Music Player",
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple)),
-      home: const LoaderView(),
-    );
-  }
 }
