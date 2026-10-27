@@ -1,4 +1,4 @@
-class StyleValues {
+sealed class StyleValues {
   // Default Dimensions
   static const double ItemSize = 100;
 

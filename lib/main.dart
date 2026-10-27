@@ -13,8 +13,13 @@ import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/track_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/music_player_app.dart';
 
+class MusicWidgetsBinding extends WidgetsFlutterBinding {
+  @override
+  ImageCache createImageCache() => ImageCache();
+}
+
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  MusicWidgetsBinding();
 
   // Load Environment File
   await dotenv.load();

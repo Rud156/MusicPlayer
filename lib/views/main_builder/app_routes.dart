@@ -9,15 +9,15 @@ class AppRoutes {
   static GoRouter getRoutesData() => GoRouter(
     initialLocation: "/",
     redirect: (BuildContext context, GoRouterState state) {
-      TokenService tokenService = TokenService();
-      if (tokenService.accessToken == null) {
-        return "/login";
-      } else {
-        // Redirect back to the same place where the user was...
-        // Ideally this should never happen...
-        assert(false, "User has an access token but is being redirected.");
-        return state.path;
-      }
+      // TokenService tokenService = TokenService();
+      // if (tokenService.accessToken == null) {
+      //   return "/login";
+      // } else {
+      //   // Redirect back to the same place where the user was...
+      //   // Ideally this should never happen...
+      //   assert(false, "User has an access token but is being redirected.");
+      //   return state.path;
+      // }
     },
     routes: <RouteBase>[
       GoRoute(

@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-class ColorValues {
+sealed class ColorValues {
   static const Color SpotifyMainColor = Color(0xFF1DB954);
   static const Color SpotifyGray_1 = Color(0xFF212121);
   static const Color SpotifyGray_2 = Color(0xFF121212);
