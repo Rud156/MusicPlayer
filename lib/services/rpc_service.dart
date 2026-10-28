@@ -41,7 +41,9 @@ class RpcService {
   void deinitialize() {
     _tokenService = null;
 
+    _dio!.close(force: true);
     _dio = null;
+
     _rpcQueue.clear();
   }
 

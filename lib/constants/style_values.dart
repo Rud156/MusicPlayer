@@ -63,6 +63,9 @@ sealed class StyleValues {
   // Border
   static const double StokeWidth = 2;
 
+  // Blur
+  static const double BlurAmountDefault = 5;
+
   // Animation Durations
   static const int AnimDurationXShort = 100;
   static const int AnimDurationShort = 200;

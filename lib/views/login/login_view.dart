@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -22,7 +23,6 @@ class _LoginViewState extends State<LoginView> {
   // Crossfade Images
   int _crossFadeIndex = 0;
   Timer? _crossFadeImageTimer;
-  bool _allImagesPreCached = false;
 
   // Loading State
   bool _isLoading = false;
@@ -34,23 +34,6 @@ class _LoginViewState extends State<LoginView> {
     TokenService().addListener(_handleLoginRedirect);
 
     _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
-      // The timer runs for the first time after _BackgroundSwitchDelay
-      // So we need to ensure to cache _crossFadeIndex = 0 as well
-      // So basically we cache like this. Assuming there are 4 images...
-      // _crossFadeIndex = 1, 2
-      // _crossFadeIndex = 2, 3
-      // _crossFadeIndex = 3, 0 -> _allImagesPreCached = true
-      if (!_allImagesPreCached) {
-        if (_crossFadeIndex == AssetValues.BackgroundImagePaths.length - 1) {
-          _allImagesPreCached = true;
-        }
-
-        int currentImageIndex = (_crossFadeIndex + 1) % AssetValues.BackgroundImagePaths.length;
-        int nextImageIndex = (_crossFadeIndex + 2) % AssetValues.BackgroundImagePaths.length;
-        precacheImage(AssetImage(AssetValues.BackgroundImagePaths[currentImageIndex]), context);
-        precacheImage(AssetImage(AssetValues.BackgroundImagePaths[nextImageIndex]), context);
-      }
-
       setState(() {
         _crossFadeIndex += 1;
         _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
@@ -103,19 +86,26 @@ class _LoginViewState extends State<LoginView> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
-            switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-            switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-            child: Image.asset(
-              AssetValues.BackgroundImagePaths[_crossFadeIndex],
-              key: ValueKey(_crossFadeIndex),
-              width: double.infinity,
-              height: double.infinity,
-              fit: BoxFit.cover,
-              semanticLabel: "Background Image: ${AssetValues.BackgroundImagePaths[_crossFadeIndex]}",
+          ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(
+              sigmaX: StyleValues.BlurAmountDefault,
+              sigmaY: StyleValues.BlurAmountDefault,
+            ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
+              switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
+              switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
+              child: Image.asset(
+                AssetValues.BackgroundImagePaths[_crossFadeIndex],
+                key: ValueKey(_crossFadeIndex),
+                width: double.infinity,
+                height: double.infinity,
+                fit: BoxFit.cover,
+                semanticLabel: "Background Image: ${AssetValues.BackgroundImagePaths[_crossFadeIndex]}",
+              ),
             ),
           ),
+
           Center(
             child: Column(
               spacing: StyleValues.Space400,

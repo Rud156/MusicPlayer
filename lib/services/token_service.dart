@@ -62,6 +62,10 @@ class TokenService with ChangeNotifier {
   void deinitialize() {
     _storageService = null;
     _rpcService = null;
+
+    if (_refreshTokenTimer != null) {
+      _refreshTokenTimer!.cancel();
+    }
   }
 
   void executeSpotifyAccessCodeLaunch() async {
