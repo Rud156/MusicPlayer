@@ -82,8 +82,8 @@ class _LoginViewState extends State<LoginView> {
     LoginServerService loginServerService = LoginServerService();
 
     // Setup the required login data
-    tokenService.executeSpotifyAccessCodeLaunch();
     loginServerService.startServer();
+    tokenService.executeSpotifyAccessCodeLaunch();
   }
 
   void _handleLoginRedirect() => context.go("/home");
