@@ -133,9 +133,9 @@ class _LoginViewState extends State<LoginView> {
                     ],
                     borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
                   ),
-                  child: ClipRRect(
+                  child: const ClipRRect(
                     borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
-                    child: Image.asset(AssetValues.SpotifyHeroImagePath, width: StyleValues.Size900),
+                    child: Image(image: AssetImage(AssetValues.SpotifyHeroImagePath), width: StyleValues.Size900),
                   ),
                 ),
 

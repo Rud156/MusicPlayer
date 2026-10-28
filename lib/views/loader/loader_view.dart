@@ -76,7 +76,7 @@ class _LoaderViewState extends State<LoaderView> {
               semanticLabel: "Background Image: ${AssetValues.BackgroundImagePaths[_crossFadeIndex]}",
             ),
           ),
-          Center(
+          const Center(
             child: SizedBox.square(
               dimension: StyleValues.ItemSize,
               child: Stack(
@@ -89,8 +89,8 @@ class _LoaderViewState extends State<LoaderView> {
                     semanticsLabel: "Loading Infinitely",
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(StyleValues.Space100),
-                    child: Image.asset(AssetValues.SpotifyLogoPath, semanticLabel: "Spotify Icon"),
+                    padding: EdgeInsets.all(StyleValues.Space100),
+                    child: Image(image: AssetImage(AssetValues.SpotifyLogoPath), semanticLabel: "Spotify Icon"),
                   ),
                 ],
               ),

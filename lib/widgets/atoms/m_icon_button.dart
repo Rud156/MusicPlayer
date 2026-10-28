@@ -13,14 +13,13 @@ class MIconButton extends StatelessWidget {
 
   // Text Display
   final String label;
-  final double fontSize;
+  final TextStyle labelStyle;
 
   // Pressed Functions
   final void Function() onPressed;
 
-  // Styles
+  // Global Styles
   final ButtonStyle buttonStyle;
-  final Color labelColor;
 
   const MIconButton({
     super.key,
@@ -32,12 +31,11 @@ class MIconButton extends StatelessWidget {
     this.isLoading = false,
 
     required this.label,
-    this.fontSize = FontValues.TextSize50,
+    this.labelStyle = const TextStyle(color: Colors.black, fontSize: FontValues.TextSize50),
 
     required this.onPressed,
 
     this.buttonStyle = const ButtonStyle(),
-    this.labelColor = Colors.black,
   });
 
   @override
@@ -65,13 +63,18 @@ class MIconButton extends StatelessWidget {
                   border: Border.all(color: Colors.black, width: StyleValues.StokeWidth),
                   shape: BoxShape.circle,
                 ),
-                child: Image.asset(iconPath!, semanticLabel: "Icon: $iconPath", width: iconSize, height: iconSize),
+                child: Image(
+                  image: AssetImage(iconPath!),
+                  semanticLabel: "Icon: $iconPath",
+                  width: iconSize,
+                  height: iconSize,
+                ),
               ),
 
             if (isLoading)
               SizedBox.square(
                 dimension: iconSize,
-                child: CircularProgressIndicator(
+                child: const CircularProgressIndicator(
                   color: Colors.black,
                   backgroundColor: ColorValues.SpotifyMainColor,
                   strokeWidth: StyleValues.StokeWidth,
@@ -79,10 +82,7 @@ class MIconButton extends StatelessWidget {
                 ),
               ),
 
-            Text(
-              label,
-              style: TextStyle(color: labelColor, fontSize: fontSize),
-            ),
+            Text(label, style: labelStyle),
           ],
         ),
       ),
