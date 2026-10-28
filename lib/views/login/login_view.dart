@@ -82,8 +82,16 @@ class _LoginViewState extends State<LoginView> {
     LoginServerService loginServerService = LoginServerService();
 
     // Setup the required login data
-    loginServerService.startServer();
+    loginServerService.startServer(onSeverStartError: _handleServerStartError);
     tokenService.executeSpotifyAccessCodeLaunch();
+  }
+
+  void _handleServerStartError() {
+    // TODO: Add a Toast Notification to tell the user that it failed...
+    // Also update the screen to make it look nicer...
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   void _handleLoginRedirect() => context.go("/home");

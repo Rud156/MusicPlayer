@@ -34,7 +34,7 @@ class LoginServerService {
     _tokenService = null;
   }
 
-  void startServer() async {
+  void startServer({required void Function() onSeverStartError}) async {
     try {
       _server = await HttpServer.bind(InternetAddress.loopbackIPv4, _ServerPort);
       log("Login Server started on: ${_server!.address.host}:${_server!.port}");
@@ -42,8 +42,7 @@ class LoginServerService {
       _listenForCallback();
     } catch (exception) {
       log("Error starting Login Server: $exception");
-      // TODO: Handle restarting the server and letting the user know the port is in use
-      // Also display the error message since we will need the UI to display something on it...
+      onSeverStartError();
     }
   }
 
