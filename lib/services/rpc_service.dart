@@ -9,7 +9,7 @@ class RpcService {
   static RpcService? _instance;
 
   // Private Constructor
-  RpcService._();
+  RpcService._() : _nextExecutionTime = DateTime.now();
 
   // Factory Constructor
   factory RpcService() {
@@ -28,7 +28,7 @@ class RpcService {
   // Data
   Dio? _dio;
   late final Queue<RpcData> _rpcQueue;
-  late final DateTime _nextExecutionTime;
+  DateTime _nextExecutionTime;
 
   void initialize({required TokenService tokenService}) {
     _tokenService = tokenService;

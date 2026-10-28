@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/services/login_server_service.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/m_icon_button.dart';
 
 class LoginView extends StatefulWidget {
@@ -16,9 +18,13 @@ class LoginView extends StatefulWidget {
 class _LoginViewState extends State<LoginView> {
   static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
 
+  // Crossfade Images
   int _crossFadeIndex = 0;
   Timer? _crossFadeImageTimer;
   bool _allImagesPreCached = false;
+
+  // Loading State
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -56,6 +62,24 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
+  void _handleSpotifyLogin() {
+    if (_isLoading) {
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    // Fetch the required services...
+    TokenService tokenService = TokenService();
+    LoginServerService loginServerService = LoginServerService();
+
+    // Setup the required login data
+    tokenService.executeSpotifyAccessCodeLaunch();
+    loginServerService.startServer();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -78,7 +102,7 @@ class _LoginViewState extends State<LoginView> {
           ),
           Center(
             child: Column(
-              spacing: StyleValues.Space200,
+              spacing: StyleValues.Space400,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
@@ -91,6 +115,7 @@ class _LoginViewState extends State<LoginView> {
                         blurRadius: StyleValues.Space200,
                       ),
                     ],
+                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
@@ -102,7 +127,8 @@ class _LoginViewState extends State<LoginView> {
                   size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
                   child: MIconButton(
                     label: "Login To Spotify",
-                    onPressed: () {},
+                    onPressed: _handleSpotifyLogin,
+                    isLoading: _isLoading,
                     iconPath: AssetValues.SpotifyLogoPath,
                     iconColor: Colors.white,
                     buttonStyle: ElevatedButton.styleFrom(

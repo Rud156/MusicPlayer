@@ -14,8 +14,8 @@ class LoaderView extends StatefulWidget {
 
 class _LoaderViewState extends State<LoaderView> {
   static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
-  static const double _ProgressIndicatorStrokeWidth = 2;
 
+  // Crossfade Images
   int _crossFadeIndex = 0;
   Timer? _crossFadeImageTimer;
   bool _allImagesPreCached = false;
@@ -85,7 +85,7 @@ class _LoaderViewState extends State<LoaderView> {
                   CircularProgressIndicator(
                     color: ColorValues.SpotifyMainColor,
                     backgroundColor: ColorValues.SpotifyGray_1,
-                    strokeWidth: _ProgressIndicatorStrokeWidth,
+                    strokeWidth: StyleValues.StokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),
                   Padding(
