@@ -18,6 +18,8 @@ class MIconButton extends StatelessWidget {
   // Button
   final void Function() onPressed;
   final ButtonStyle buttonStyle;
+  final Color? hoverBackgroundColor;
+  final Color? hoverForegroundColor;
 
   const MIconButton({
     super.key,
@@ -34,12 +36,52 @@ class MIconButton extends StatelessWidget {
     required this.onPressed,
 
     this.buttonStyle = const ButtonStyle(),
+    this.hoverBackgroundColor,
+    this.hoverForegroundColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      style: buttonStyle,
+      style: hoverBackgroundColor == null
+          ? buttonStyle
+          : buttonStyle.copyWith(
+              backgroundBuilder: (context, states, child) {
+                final active = states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
+                return TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: active ? 1 : 0),
+                  duration: Duration(
+                    milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : StyleValues.AnimDurationMedium,
+                  ),
+                  curve: Curves.easeInOutCubic,
+                  child: child,
+                  builder: (context, progress, child) => Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            widthFactor: progress,
+                            heightFactor: 1,
+                            child: ColoredBox(color: hoverBackgroundColor!),
+                          ),
+                        ),
+                      ),
+                      DefaultTextStyle.merge(
+                        style: TextStyle(
+                          color: Color.lerp(
+                            labelStyle.color ?? Theme.of(context).colorScheme.onPrimary,
+                            hoverForegroundColor ?? labelStyle.color ?? Theme.of(context).colorScheme.onPrimary,
+                            progress,
+                          ),
+                        ),
+                        child: child!,
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
       onPressed: onPressed,
       child: Center(
         child: Row(
@@ -72,15 +114,24 @@ class MIconButton extends StatelessWidget {
             if (isLoading)
               SizedBox.square(
                 dimension: iconSize,
-                child: const CircularProgressIndicator(
-                  color: Colors.black,
-                  backgroundColor: ColorValues.SpotifyMainColor,
-                  strokeWidth: StyleValues.StokeWidth,
-                  semanticsLabel: "Loading Infinitely",
+                child: Builder(
+                  builder: (context) => CircularProgressIndicator(
+                    color: hoverBackgroundColor == null ? iconColor : DefaultTextStyle.of(context).style.color,
+                    backgroundColor: ColorValues.SpotifyMainColor,
+                    strokeWidth: StyleValues.StokeWidth,
+                    semanticsLabel: "Loading Infinitely",
+                  ),
                 ),
               ),
 
-            Text(label, style: labelStyle),
+            Builder(
+              builder: (context) => Text(
+                label,
+                style: hoverBackgroundColor == null
+                    ? labelStyle
+                    : labelStyle.copyWith(color: DefaultTextStyle.of(context).style.color),
+              ),
+            ),
           ],
         ),
       ),

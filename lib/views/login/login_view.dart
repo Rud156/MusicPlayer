@@ -135,6 +135,8 @@ class _LoginViewState extends State<LoginView> {
                   size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
 
                   child: MIconButton(
+                    hoverBackgroundColor: Colors.black,
+                    hoverForegroundColor: ColorValues.SpotifyMainColor,
                     // Label
                     label: "Login To Spotify",
                     labelStyle: GoogleFonts.cherryBombOne(
@@ -150,6 +152,9 @@ class _LoginViewState extends State<LoginView> {
                     onPressed: _handleSpotifyLogin,
                     buttonStyle: ElevatedButton.styleFrom(
                       backgroundColor: ColorValues.SpotifyMainColor,
+                      overlayColor: Colors.transparent,
+                      elevation: 0,
+                      side: const BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StokeWidth),
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
                       ),
