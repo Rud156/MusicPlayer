@@ -1,4 +1,9 @@
 sealed class FontValues {
+  // Font Names
+  // Fredoka
+  // Nunito
+  // Cherry Bomb One
+
   static const double TextSize25 = 16;
   static const double TextSize50 = 18;
   static const double TextSize100 = 20;

@@ -3,8 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
@@ -131,12 +133,21 @@ class _LoginViewState extends State<LoginView> {
 
                 SizedBox.fromSize(
                   size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
+
                   child: MIconButton(
+                    // Label
                     label: "Login To Spotify",
-                    onPressed: _handleSpotifyLogin,
-                    isLoading: _isLoading,
+                    labelStyle: GoogleFonts.cherryBombOne(
+                      color: Colors.black,
+                      fontSize: FontValues.TextSize50,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    // Icon Data
                     iconPath: AssetValues.SpotifyLogoPath,
                     iconColor: Colors.white,
+                    isLoading: _isLoading,
+                    // Button Data
+                    onPressed: _handleSpotifyLogin,
                     buttonStyle: ElevatedButton.styleFrom(
                       backgroundColor: ColorValues.SpotifyMainColor,
                       shape: const RoundedRectangleBorder(

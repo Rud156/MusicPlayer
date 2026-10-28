@@ -15,10 +15,8 @@ class MIconButton extends StatelessWidget {
   final String label;
   final TextStyle labelStyle;
 
-  // Pressed Functions
+  // Button
   final void Function() onPressed;
-
-  // Global Styles
   final ButtonStyle buttonStyle;
 
   const MIconButton({

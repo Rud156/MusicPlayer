@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 
@@ -44,7 +45,7 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: "Music Player",
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple)),
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: ColorValues.SpotifyMainColor)),
       routerConfig: _router,
     );
   }

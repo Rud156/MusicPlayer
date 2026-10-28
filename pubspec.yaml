@@ -43,6 +43,7 @@ dependencies:
   hive_ce: ^2.20.1
   hive_ce_flutter: ^2.4.0
   toastification: ^3.2.2
+  google_fonts: ^9.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
