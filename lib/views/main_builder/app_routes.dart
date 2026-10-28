@@ -7,17 +7,18 @@ import 'package:idk_some_flutter_app/views/login/login_view.dart';
 
 class AppRoutes {
   static GoRouter getRoutesData() => GoRouter(
-    initialLocation: "/login",
+    initialLocation: "/",
     redirect: (BuildContext context, GoRouterState state) {
       TokenService tokenService = TokenService();
       if (tokenService.accessToken == null) {
         return "/login";
-      } else {
-        // Redirect back to the same place where the user was...
-        // Ideally this should never happen...
-        assert(false, "User has an access token but is being redirected.");
-        return state.path;
+      } else if (tokenService.accessToken != null) {
+        if (state.matchedLocation == "/") {
+          return "/home";
+        }
+        return null;
       }
+      return null;
     },
     routes: <RouteBase>[
       GoRoute(

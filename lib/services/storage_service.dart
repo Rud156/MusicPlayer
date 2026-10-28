@@ -38,7 +38,12 @@ class StorageService {
   }
 
   int? getKeyAsInt(String key) {
-    return _prefs.get(key) as int?;
+    String? value = _prefs.get(key) as String?;
+    if (value != null) {
+      return int.tryParse(value);
+    }
+
+    return null;
   }
 
   String? getKey(String key) {

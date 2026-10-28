@@ -1,11 +1,16 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
-    throw UnimplementedError();
+    return Scaffold(
+      backgroundColor: ColorValues.SpotifyGray_1,
+      body: Center(
+        child: Text("Home View", style: TextStyle(color: Colors.white)),
+      ),
+    );
   }
 }

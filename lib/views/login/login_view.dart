@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -30,6 +31,8 @@ class _LoginViewState extends State<LoginView> {
   void initState() {
     super.initState();
 
+    TokenService().addListener(_handleLoginRedirect);
+
     _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
       // The timer runs for the first time after _BackgroundSwitchDelay
       // So we need to ensure to cache _crossFadeIndex = 0 as well
@@ -57,8 +60,11 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   void dispose() {
+    TokenService().removeListener(_handleLoginRedirect);
+
     _crossFadeImageTimer!.cancel();
     _crossFadeImageTimer = null;
+
     super.dispose();
   }
 
@@ -79,6 +85,8 @@ class _LoginViewState extends State<LoginView> {
     tokenService.executeSpotifyAccessCodeLaunch();
     loginServerService.startServer();
   }
+
+  void _handleLoginRedirect() => context.go("/home");
 
   @override
   Widget build(BuildContext context) {

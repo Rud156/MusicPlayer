@@ -100,11 +100,7 @@ class TokenService with ChangeNotifier {
         contentType: Headers.formUrlEncodedContentType,
         headers: {"Authorization": "Basic $encodedAuthString"},
       ),
-      formData: FormData.fromMap({
-        "code": code,
-        "redirect_uri": _spotifyRedirectUri,
-        "grant_type": "authorization_code",
-      }),
+      jsonData: {"code": code, "redirect_uri": _spotifyRedirectUri, "grant_type": "authorization_code"},
       finishedCallback: _handleAccessTokenResponse,
     );
 
@@ -122,11 +118,7 @@ class TokenService with ChangeNotifier {
         contentType: Headers.formUrlEncodedContentType,
         headers: {"Authorization": "Basic $encodedAuthString"},
       ),
-      formData: FormData.fromMap({
-        "refresh_token": refreshToken,
-        "grant_type": "refresh_token",
-        "client_id": _spotifyClientId,
-      }),
+      jsonData: {"refresh_token": refreshToken, "client_id": _spotifyClientId, "grant_type": "refresh_token"},
       finishedCallback: _handleAccessTokenResponse,
     );
 
