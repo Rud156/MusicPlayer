@@ -22,6 +22,8 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   void initState() {
+    super.initState();
+
     _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
       // The timer runs for the first time after _BackgroundSwitchDelay
       // So we need to ensure to cache _crossFadeIndex = 0 as well
@@ -45,8 +47,6 @@ class _LoaderViewState extends State<LoaderView> {
         _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
       });
     });
-
-    super.initState();
   }
 
   @override

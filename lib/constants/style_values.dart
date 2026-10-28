@@ -60,6 +60,9 @@ sealed class StyleValues {
   static const double IconSizeLarge = 48;
   static const double IconSizeButton = 64;
 
+  // Border
+  static const double StokeWidth = 2;
+
   // Animation Durations
   static const int AnimDurationXShort = 100;
   static const int AnimDurationShort = 200;

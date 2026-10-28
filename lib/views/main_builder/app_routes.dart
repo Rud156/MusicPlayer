@@ -7,7 +7,7 @@ import 'package:idk_some_flutter_app/views/login/login_view.dart';
 
 class AppRoutes {
   static GoRouter getRoutesData() => GoRouter(
-    initialLocation: "/",
+    initialLocation: "/login",
     redirect: (BuildContext context, GoRouterState state) {
       TokenService tokenService = TokenService();
       if (tokenService.accessToken == null) {
