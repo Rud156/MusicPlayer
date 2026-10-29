@@ -9,4 +9,8 @@ sealed class AssetValues {
     "assets/images/background_images/Background_3.jpg",
     "assets/images/background_images/Background_4.jpg",
   ];
+
+  static const String AlertSuccessImage = "assets/images/alert_images/Success.png";
+  static const String AlertErrorImage = "assets/images/alert_images/Error.png";
+  static const String AlertWarningImage = "assets/images/alert_images/Warning.png";
 }
