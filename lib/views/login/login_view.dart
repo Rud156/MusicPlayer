@@ -8,7 +8,8 @@ import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
-import 'package:idk_some_flutter_app/services/alert_service.dart';
+import 'package:idk_some_flutter_app/services/login_server_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/a_icon_button.dart';
 
@@ -54,32 +55,30 @@ class _LoginViewState extends State<LoginView> {
   }
 
   void _handleSpotifyLogin() {
-    // if (_isLoading) {
-    //   return;
-    // }
+    if (_isLoading) {
+      return;
+    }
 
     setState(() {
-      _isLoading = !_isLoading;
+      _isLoading = true;
     });
 
     // Fetch the required services...
-    // TokenService tokenService = TokenService();
-    // LoginServerService loginServerService = LoginServerService();
+    TokenService tokenService = TokenService();
+    LoginServerService loginServerService = LoginServerService();
 
     // Setup the required login data
-    // loginServerService.startServer(onSeverStartError: _handleServerStartError);
-    // tokenService.executeSpotifyAccessCodeLaunch();
-
-    AlertService alertService = AlertService();
-    alertService.queueAlert(AlertData(type: AlertType.Success, title: "Login Successful!"));
+    loginServerService.startServer(onSeverStartError: _handleLoginActionFailed);
+    tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
   }
 
-  void _handleServerStartError() {
-    // TODO: Add a Toast Notification to tell the user that it failed...
-    // Also update the screen to make it look nicer...
+  void _handleLoginActionFailed(String errorMessage) {
     setState(() {
       _isLoading = false;
     });
+
+    ToastService toastService = ToastService();
+    toastService.queueToast(ToastData(type: ToastType.Error, title: errorMessage));
   }
 
   void _handleLoginRedirect() => context.go("/home");
@@ -126,10 +125,10 @@ class _LoginViewState extends State<LoginView> {
                         blurRadius: StyleValues.Space200,
                       ),
                     ],
-                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
+                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                   ),
                   child: const ClipRRect(
-                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
+                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                     child: Image(image: AssetImage(AssetValues.SpotifyHeroImagePath), width: StyleValues.Size900),
                   ),
                 ),
@@ -155,7 +154,7 @@ class _LoginViewState extends State<LoginView> {
                     buttonStyle: ElevatedButton.styleFrom(
                       backgroundColor: ColorValues.SpotifyGray_1,
                       shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
+                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                       ),
 
                       backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {

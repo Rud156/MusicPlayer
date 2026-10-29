@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
-import 'package:idk_some_flutter_app/services/alert_service.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
 import 'package:idk_some_flutter_app/services/last_fm_service.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
@@ -10,6 +9,7 @@ import 'package:idk_some_flutter_app/services/playlist_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/search_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/track_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/music_player_app.dart';
@@ -29,7 +29,7 @@ Future<void> main() async {
   final RpcService rpcService = RpcService();
   final StorageService storageService = StorageService();
   final TokenService tokenService = TokenService();
-  final AlertService alertService = AlertService();
+  final ToastService toastService = ToastService();
   final LoginServerService loginServerService = LoginServerService();
   final AlbumService albumService = AlbumService();
   final ArtistService artistService = ArtistService();
@@ -43,7 +43,7 @@ Future<void> main() async {
   rpcService.initialize(tokenService: tokenService);
   await storageService.initialize();
   tokenService.initialize(storageService: storageService, rpcService: rpcService);
-  alertService.initialize();
+  toastService.initialize();
   // Now we can initialize all the other services
   loginServerService.initialize(tokenService: tokenService);
   albumService.initialize(rpcService: rpcService);
@@ -66,7 +66,7 @@ Future<void> main() async {
         artistService.deinitialize();
         albumService.deinitialize();
         loginServerService.deinitialize();
-        alertService.deinitialize();
+        toastService.deinitialize();
         tokenService.deinitialize();
         await storageService.deinitialize();
         rpcService.deinitialize();

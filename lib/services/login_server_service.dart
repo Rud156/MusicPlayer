@@ -34,7 +34,7 @@ class LoginServerService {
     _tokenService = null;
   }
 
-  void startServer({required void Function() onSeverStartError}) async {
+  void startServer({required void Function(String errorMessage) onSeverStartError}) async {
     try {
       _server = await HttpServer.bind(InternetAddress.loopbackIPv4, _ServerPort);
       log("Login Server started on: ${_server!.address.host}:${_server!.port}");
@@ -42,7 +42,7 @@ class LoginServerService {
       _listenForCallback();
     } catch (exception) {
       log("Error starting Login Server: $exception");
-      onSeverStartError();
+      onSeverStartError(exception.toString());
     }
   }
 

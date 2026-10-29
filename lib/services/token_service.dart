@@ -49,7 +49,7 @@ class TokenService with ChangeNotifier {
   String? _accessToken;
   String? _refreshToken;
   DateTime? _expiresIn;
-  late final String _state;
+  late String _state;
 
   String? get accessToken => _accessToken;
 
@@ -69,14 +69,14 @@ class TokenService with ChangeNotifier {
     }
   }
 
-  void executeSpotifyAccessCodeLaunch() async {
+  void executeSpotifyAccessCodeLaunch({required void Function(String errorMessage) onUrlLaunchFailed}) async {
     _refreshStateData();
 
     final Uri url = Uri.parse(
       SpotifyUrlService.getAccessCodeUrl(_spotifyClientId, _spotifyScope, _spotifyRedirectUri, _state),
     );
     if (!await launchUrl(url)) {
-      throw 'Could not launch $url';
+      onUrlLaunchFailed("Unable to launch $url");
     }
   }
 
