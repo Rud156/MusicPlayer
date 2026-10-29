@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
+import 'package:toastification/toastification.dart';
 
 class MusicPlayerApp extends StatefulWidget {
   final Future<void> Function() onExit;
@@ -43,10 +44,12 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: "Music Player",
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: ColorValues.SpotifyMainColor)),
-      routerConfig: _router,
+    return ToastificationWrapper(
+      child: MaterialApp.router(
+        title: "Music Player",
+        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: ColorValues.SpotifyMainColor)),
+        routerConfig: _router,
+      ),
     );
   }
 }

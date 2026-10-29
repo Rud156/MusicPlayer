@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
+import 'package:idk_some_flutter_app/services/alert_service.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
 import 'package:idk_some_flutter_app/services/last_fm_service.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   final RpcService rpcService = RpcService();
   final StorageService storageService = StorageService();
   final TokenService tokenService = TokenService();
+  final AlertService alertService = AlertService();
   final LoginServerService loginServerService = LoginServerService();
   final AlbumService albumService = AlbumService();
   final ArtistService artistService = ArtistService();
@@ -41,6 +43,7 @@ Future<void> main() async {
   rpcService.initialize(tokenService: tokenService);
   await storageService.initialize();
   tokenService.initialize(storageService: storageService, rpcService: rpcService);
+  alertService.initialize();
   // Now we can initialize all the other services
   loginServerService.initialize(tokenService: tokenService);
   albumService.initialize(rpcService: rpcService);
@@ -63,6 +66,7 @@ Future<void> main() async {
         artistService.deinitialize();
         albumService.deinitialize();
         loginServerService.deinitialize();
+        alertService.deinitialize();
         tokenService.deinitialize();
         await storageService.deinitialize();
         rpcService.deinitialize();

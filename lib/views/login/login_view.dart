@@ -8,7 +8,7 @@ import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
-import 'package:idk_some_flutter_app/services/login_server_service.dart';
+import 'package:idk_some_flutter_app/services/alert_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/a_icon_button.dart';
 
@@ -54,21 +54,24 @@ class _LoginViewState extends State<LoginView> {
   }
 
   void _handleSpotifyLogin() {
-    if (_isLoading) {
-      return;
-    }
+    // if (_isLoading) {
+    //   return;
+    // }
 
     setState(() {
-      _isLoading = true;
+      _isLoading = !_isLoading;
     });
 
     // Fetch the required services...
-    TokenService tokenService = TokenService();
-    LoginServerService loginServerService = LoginServerService();
+    // TokenService tokenService = TokenService();
+    // LoginServerService loginServerService = LoginServerService();
 
     // Setup the required login data
-    loginServerService.startServer(onSeverStartError: _handleServerStartError);
-    tokenService.executeSpotifyAccessCodeLaunch();
+    // loginServerService.startServer(onSeverStartError: _handleServerStartError);
+    // tokenService.executeSpotifyAccessCodeLaunch();
+
+    AlertService alertService = AlertService();
+    alertService.queueAlert(AlertData(type: AlertType.Success, title: "Login Successful!"));
   }
 
   void _handleServerStartError() {
@@ -151,7 +154,6 @@ class _LoginViewState extends State<LoginView> {
                     onPressed: _handleSpotifyLogin,
                     buttonStyle: ElevatedButton.styleFrom(
                       backgroundColor: ColorValues.SpotifyGray_1,
-                      side: const BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StrokeWidth),
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
                       ),
@@ -161,7 +163,7 @@ class _LoginViewState extends State<LoginView> {
                         return TweenAnimationBuilder<double>(
                           tween: Tween<double>(begin: 0, end: active ? 1 : 0),
                           duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
-                          curve: Curves.easeInOutCubicEmphasized,
+                          curve: Curves.bounceOut,
                           child: child,
                           builder: (BuildContext context, double progress, Widget? bChild) {
                             return Stack(
@@ -170,7 +172,7 @@ class _LoginViewState extends State<LoginView> {
                                   child: Align(
                                     alignment: Alignment.centerLeft,
                                     child: FractionallySizedBox(
-                                      widthFactor: progress,
+                                      widthFactor: progress.clamp(0, 1),
                                       heightFactor: 1,
                                       child: ColoredBox(color: ColorValues.SpotifyMainColor),
                                     ),
