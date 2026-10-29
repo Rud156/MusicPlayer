@@ -10,7 +10,7 @@ import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
-import 'package:idk_some_flutter_app/widgets/atoms/m_icon_button.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/a_icon_button.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -134,30 +134,63 @@ class _LoginViewState extends State<LoginView> {
                 SizedBox.fromSize(
                   size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
 
-                  child: MIconButton(
-                    hoverBackgroundColor: Colors.black,
-                    hoverForegroundColor: ColorValues.SpotifyMainColor,
+                  child: AIconButton(
                     // Label
                     label: "Login To Spotify",
                     labelStyle: GoogleFonts.cherryBombOne(
-                      color: Colors.black,
+                      color: ColorValues.SpotifyMainColor,
                       fontSize: FontValues.TextSize50,
                       fontWeight: FontWeight.w500,
                     ),
                     // Icon Data
                     iconPath: AssetValues.SpotifyLogoPath,
-                    iconColor: Colors.white,
+                    iconLabelColor: ColorValues.SpotifyMainColor,
                     isLoading: _isLoading,
                     // Button Data
+                    hasCustomHoverEffect: true,
                     onPressed: _handleSpotifyLogin,
                     buttonStyle: ElevatedButton.styleFrom(
-                      backgroundColor: ColorValues.SpotifyMainColor,
-                      overlayColor: Colors.transparent,
-                      elevation: 0,
-                      side: const BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StokeWidth),
+                      backgroundColor: ColorValues.SpotifyGray_1,
+                      side: const BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StrokeWidth),
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.all(Radius.circular(StyleValues.Space100)),
                       ),
+
+                      backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {
+                        final active = states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
+                        return TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0, end: active ? 1 : 0),
+                          duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
+                          curve: Curves.easeInOutCubicEmphasized,
+                          child: child,
+                          builder: (BuildContext context, double progress, Widget? bChild) {
+                            return Stack(
+                              children: [
+                                SizedBox.expand(
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: FractionallySizedBox(
+                                      widthFactor: progress,
+                                      heightFactor: 1,
+                                      child: ColoredBox(color: ColorValues.SpotifyMainColor),
+                                    ),
+                                  ),
+                                ),
+                                DefaultTextStyle.merge(
+                                  style: TextStyle(
+                                    color: Color.lerp(
+                                      ColorValues.SpotifyMainColor,
+                                      ColorValues.SpotifyGray_1,
+                                      progress,
+                                    ),
+                                  ),
+                                  child: bChild!,
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
                     ),
                   ),
                 ),

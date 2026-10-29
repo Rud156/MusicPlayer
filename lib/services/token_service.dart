@@ -11,6 +11,7 @@ import 'package:idk_some_flutter_app/data/spotify/spotify_access_responses_def.d
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TokenService with ChangeNotifier {
@@ -131,13 +132,16 @@ class TokenService with ChangeNotifier {
 
   void _handleAccessTokenResponse(Response response) {
     if (response.statusCode == HttpStatus.ok) {
-      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
-
-      _saveTokenData(
-        accessToken: tokenResponse.accessToken,
-        expiresInSeconds: tokenResponse.expiresIn,
-        refreshToken: tokenResponse.refreshToken,
-      );
+      try {
+        final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
+        _saveTokenData(
+          accessToken: tokenResponse.accessToken,
+          expiresInSeconds: tokenResponse.expiresIn,
+          refreshToken: tokenResponse.refreshToken,
+        );
+      } on MissingRequiredKeysException {
+        _clearTokenData();
+      }
       notifyListeners();
     } else {
       // TODO: Add a Toast Notification telling the User the Auth failed and they need to login again...

@@ -75,7 +75,7 @@ class _LoaderViewState extends State<LoaderView> {
                   CircularProgressIndicator(
                     color: ColorValues.SpotifyMainColor,
                     backgroundColor: ColorValues.SpotifyGray_1,
-                    strokeWidth: StyleValues.StokeWidth,
+                    strokeWidth: StyleValues.StrokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),
 

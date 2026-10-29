@@ -61,7 +61,7 @@ sealed class StyleValues {
   static const double IconSizeButton = 64;
 
   // Border
-  static const double StokeWidth = 2;
+  static const double StrokeWidth = 2;
 
   // Blur
   static const double BlurAmountDefault = 5;
