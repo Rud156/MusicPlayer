@@ -1,16 +1,6 @@
 import 'dart:math';
 
-extension IntExtensions on int {
-  double degreeToRadian() {
-    return this * (pi / 180);
-  }
-
-  double radianToDegree() {
-    return this * (180 / pi);
-  }
-}
-
-extension DoubleExtensions on double {
+extension NumExtensions on num {
   double degreeToRadian() {
     return this * (pi / 180);
   }

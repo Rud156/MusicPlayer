@@ -24,8 +24,11 @@ class LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<LoginView> {
   static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
-  static const double _BackgroundVerticalAngleMultiplier = 0.045;
-  static const double _BackgroundHorizontalAngleMultiplier = 0.07;
+
+  // Hover Card Animation
+  static const double _CardVerticalAngleMultiplier = 0.045;
+  static const double _CardHorizontalAngleMultiplier = 0.07;
+  static const double _CardLerpRate = 0.1;
 
   // Crossfade Images
   int _crossFadeIndex = 0;
@@ -35,8 +38,8 @@ class _LoginViewState extends State<LoginView> {
   bool _isLoading = false;
 
   // Mouse Hover Animation State
-  double rotateX = 0;
-  double rotateY = 0;
+  double _currentRotateX = 0;
+  double _currentRotateY = 0;
 
   @override
   void initState() {
@@ -107,13 +110,20 @@ class _LoginViewState extends State<LoginView> {
     final double centerX = MediaQuery.of(context).size.width / 2;
     final double centerY = MediaQuery.of(context).size.height / 2;
 
+    // Calculate the direction vector
     final double relativeMouseX = mouseX - centerX;
     final double relativeMouseY = mouseY - centerY;
 
     // Calculate the rotation angles based on the mouse position...
+    final double targetX = relativeMouseY * _CardHorizontalAngleMultiplier;
+    final double targetY = -relativeMouseX * _CardVerticalAngleMultiplier;
+
+    final double mappedX = ui.lerpDouble(_currentRotateX, targetX, _CardLerpRate)!;
+    final double mappedY = ui.lerpDouble(_currentRotateY, targetY, _CardLerpRate)!;
+
     setState(() {
-      rotateX = relativeMouseY * _BackgroundHorizontalAngleMultiplier;
-      rotateY = -relativeMouseX * _BackgroundVerticalAngleMultiplier;
+      _currentRotateX = mappedX;
+      _currentRotateY = mappedY;
     });
   }
 
@@ -154,8 +164,8 @@ class _LoginViewState extends State<LoginView> {
                   Transform(
                     transform: Matrix4.identity()
                       ..setEntry(3, 2, 0.001)
-                      ..rotateX(rotateX.degreeToRadian())
-                      ..rotateY(rotateY.degreeToRadian()),
+                      ..rotateX(_currentRotateX.degreeToRadian())
+                      ..rotateY(_currentRotateY.degreeToRadian()),
                     alignment: FractionalOffset.center,
                     child: Container(
                       decoration: const BoxDecoration(
