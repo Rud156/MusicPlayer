@@ -54,7 +54,7 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
-  void _handleSpotifyLogin() {
+  void _handleSpotifyLogin() async {
     if (_isLoading) {
       return;
     }
@@ -68,8 +68,13 @@ class _LoginViewState extends State<LoginView> {
     LoginServerService loginServerService = LoginServerService();
 
     // Setup the required login data
-    loginServerService.startServer(onSeverStartError: _handleLoginActionFailed);
-    tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
+    final bool serverStarted = await loginServerService.startServer(
+      killExisting: true,
+      onSeverStartError: _handleLoginActionFailed,
+    );
+    if (serverStarted) {
+      tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
+    }
   }
 
   void _handleLoginActionFailed(String errorMessage) {

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/env_def.dart';
@@ -86,8 +87,13 @@ class TokenService with ChangeNotifier {
     final Uri url = Uri.parse(
       SpotifyUrlService.getAccessCodeUrl(_spotifyClientId, _spotifyScope, _spotifyRedirectUri, _state),
     );
-    if (!await launchUrl(url)) {
-      onUrlLaunchFailed("Unable to launch $url");
+
+    try {
+      if (!await launchUrl(url)) {
+        onUrlLaunchFailed("Unable to launch $url");
+      }
+    } catch (e) {
+      onUrlLaunchFailed("Unable to launch $url: ${e.toString()}");
     }
   }
 
