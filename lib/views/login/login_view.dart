@@ -55,12 +55,12 @@ class _LoginViewState extends State<LoginView> {
   }
 
   void _handleSpotifyLogin() {
-    if (_isLoading) {
-      return;
-    }
+    // if (_isLoading) {
+    //   return;
+    // }
 
     setState(() {
-      _isLoading = true;
+      _isLoading = !_isLoading;
     });
 
     // Fetch the required services...
@@ -68,8 +68,11 @@ class _LoginViewState extends State<LoginView> {
     LoginServerService loginServerService = LoginServerService();
 
     // Setup the required login data
-    loginServerService.startServer(onSeverStartError: _handleLoginActionFailed);
-    tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
+    // loginServerService.startServer(onSeverStartError: _handleLoginActionFailed);
+    // tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
+
+    ToastService toastService = ToastService();
+    toastService.queueToast(ToastData(type: ToastType.Error, title: "This is some test..."));
   }
 
   void _handleLoginActionFailed(String errorMessage) {
@@ -142,7 +145,6 @@ class _LoginViewState extends State<LoginView> {
                     labelStyle: GoogleFonts.cherryBombOne(
                       color: ColorValues.SpotifyMainColor,
                       fontSize: FontValues.TextSize50,
-                      fontWeight: FontWeight.w500,
                     ),
                     // Icon Data
                     iconPath: AssetValues.SpotifyLogoPath,

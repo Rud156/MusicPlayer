@@ -20,7 +20,14 @@ sealed class DefaultToast {
 
   static const int MaxTitleLength = 56;
 
-  static Widget build(BuildContext context, ToastificationItem holder, ToastType toastType, String toastTitle) {
+  static Widget build(
+    BuildContext context,
+    ToastificationItem holder,
+    ToastType toastType,
+    String toastTitle,
+    void Function()? onToastTapped,
+    void Function()? onClosePressed,
+  ) {
     final String backgroundImage = switch (toastType) {
       ToastType.Success => AssetValues.ToastSuccessImage,
       ToastType.Error => AssetValues.ToastErrorImage,
@@ -39,73 +46,99 @@ sealed class DefaultToast {
       ToastType.Warning => ColorValues.WarningColor,
     };
 
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: StyleValues.Space200, horizontal: StyleValues.Space300),
-      width: StyleValues.SizeColumn4,
-      height: StyleValues.ListItemHeightSmall,
-      decoration: BoxDecoration(
-        color: ColorValues.SpotifyGray_1,
-        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-      ),
-      child: Stack(
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Image.asset(backgroundImage, fit: BoxFit.none, scale: ToastBackgroundImageScale, color: toastColor),
-          ),
-          Padding(
-            padding: EdgeInsets.only(left: StyleValues.Space400),
-            child: Row(
-              spacing: StyleValues.Space100,
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(IconBorderRadius)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: toastColor.withValues(alpha: IconGlowAlpha),
-                        spreadRadius: StyleValues.Space50,
-                        blurStyle: BlurStyle.solid,
-                        blurRadius: StyleValues.Space200,
-                      ),
-                    ],
-                  ),
-                  child: Icon(toastIcon, color: toastColor),
-                ),
-
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(left: StyleValues.Space400),
-                    child: Text(
-                      StringUtils.truncateString(toastTitle, MaxTitleLength),
-                      style: GoogleFonts.fredoka(
-                        color: ColorValues.Grey,
-                        fontWeight: FontWeight.w500,
-                        fontSize: FontValues.TextSize25,
-                      ),
-                    ),
-                  ),
-                ),
-
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: EdgeInsets.only(right: StyleValues.Space200),
-                    child: IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.close_outlined,
-                        size: StyleValues.IconSizeSmall,
-                        color: Colors.white.withValues(alpha: ToastIconAlpha),
-                      ),
-                      hoverColor: toastColor.withValues(alpha: ToastIconAlpha),
-                    ),
-                  ),
-                ),
-              ],
+    return GestureDetector(
+      onTap: () => onToastTapped?.call(),
+      child: Container(
+        margin: EdgeInsets.symmetric(vertical: StyleValues.Space200, horizontal: StyleValues.Space300),
+        width: StyleValues.SizeColumn4,
+        height: StyleValues.ListItemHeightSmall,
+        decoration: BoxDecoration(
+          color: ColorValues.SpotifyGray_1,
+          borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+        ),
+        child: Stack(
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Image.asset(
+                backgroundImage,
+                fit: BoxFit.none,
+                scale: ToastBackgroundImageScale,
+                color: toastColor,
+              ),
             ),
-          ),
-        ],
+
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 1, end: 0),
+                duration: holder.originalDuration!,
+                builder: (BuildContext context, double progress, Widget? child) => LinearProgressIndicator(
+                  value: progress,
+                  backgroundColor: ColorValues.SpotifyGray_1,
+                  color: toastColor,
+                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                ),
+              ),
+            ),
+
+            Padding(
+              padding: EdgeInsets.only(left: StyleValues.Space400),
+              child: Row(
+                spacing: StyleValues.Space100,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(IconBorderRadius)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: toastColor.withValues(alpha: IconGlowAlpha),
+                          spreadRadius: StyleValues.Space50,
+                          blurStyle: BlurStyle.solid,
+                          blurRadius: StyleValues.Space200,
+                        ),
+                      ],
+                    ),
+                    child: Icon(toastIcon, color: toastColor),
+                  ),
+
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: StyleValues.Space400),
+                      child: Text(
+                        StringUtils.truncateString(toastTitle, MaxTitleLength),
+                        style: GoogleFonts.fredoka(
+                          color: ColorValues.Grey,
+                          fontWeight: FontWeight.w500,
+                          fontSize: FontValues.TextSize25,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: EdgeInsets.only(right: StyleValues.Space200),
+                      child: IconButton(
+                        onPressed: () {
+                          onClosePressed?.call();
+                          toastification.dismissById(holder.id);
+                        },
+                        icon: Icon(
+                          Icons.close_outlined,
+                          size: StyleValues.IconSizeSmall,
+                          color: Colors.white.withValues(alpha: ToastIconAlpha),
+                        ),
+                        hoverColor: toastColor.withValues(alpha: ToastIconAlpha),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

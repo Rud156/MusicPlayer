@@ -19,12 +19,15 @@ class ToastService {
   }
 
   // Constants
+  static const int MaxToastDisplayed = 5;
 
   // Data
   late final Queue<ToastData> _toastQueue;
+  late int _currentToastsDisplayed;
 
   void initialize() {
     _toastQueue = Queue();
+    _currentToastsDisplayed = 0;
   }
 
   void deinitialize() {
@@ -37,7 +40,7 @@ class ToastService {
   }
 
   void _checkAndFireToasts() {
-    if (_toastQueue.isEmpty) {
+    if (_toastQueue.isEmpty || _currentToastsDisplayed >= MaxToastDisplayed) {
       return;
     }
 
@@ -46,6 +49,7 @@ class ToastService {
   }
 
   void _fireDefaultToast(ToastData toastData) {
+    _currentToastsDisplayed += 1;
     final int toastDuration = toastData.toastDuration;
     final ToastType toastType = toastData.type;
     final String toastTitle = toastData.title;
@@ -56,14 +60,16 @@ class ToastService {
       autoCloseDuration: Duration(milliseconds: toastDuration),
       alignment: Alignment.topRight,
 
-      callbacks: ToastificationCallbacks(
-        onAutoCompleteCompleted: (value) => _onToastAutoClosed(value, closeCallback),
-        onCloseButtonTap: (value) => _onToastCloseButtonTap(value, closeCallback),
-        onDismissed: (value) => _onToastDismissed(value, closeCallback),
-        onTap: (value) => _onToastTapped(value, openCallback),
-      ),
+      callbacks: ToastificationCallbacks(onAutoCompleteCompleted: (value) => _onToastDismissed(closeCallback)),
 
-      builder: (context, holder) => _getDefaultToast(context, holder, toastType, toastTitle),
+      builder: (context, holder) => _getDefaultToast(
+        context,
+        holder,
+        toastType,
+        toastTitle,
+        () => _onToastTapped(openCallback),
+        () => _onToastDismissed(closeCallback),
+      ),
 
       animationDuration: const Duration(milliseconds: StyleValues.AnimDurationShort),
       animationBuilder: (BuildContext context, Animation<double> animation, Alignment alignment, Widget child) =>
@@ -71,27 +77,28 @@ class ToastService {
     );
   }
 
-  Widget _getDefaultToast(BuildContext context, ToastificationItem holder, ToastType toastType, String toastTitle) {
-    return DefaultToast.build(context, holder, toastType, toastTitle);
+  Widget _getDefaultToast(
+    BuildContext context,
+    ToastificationItem holder,
+    ToastType toastType,
+    String toastTitle,
+    void Function()? onToastTapped,
+    void Function()? onClosedPressed,
+  ) {
+    return DefaultToast.build(context, holder, toastType, toastTitle, onToastTapped, onClosedPressed);
   }
 
-  void _onToastAutoClosed(ToastificationItem value, Function()? closeCallback) {
+  void _onToastDismissed(Function()? closeCallback) {
     closeCallback?.call();
+
+    _currentToastsDisplayed -= 1;
     _checkAndFireToasts();
   }
 
-  void _onToastCloseButtonTap(ToastificationItem value, Function()? closeCallback) {
-    closeCallback?.call();
-    _checkAndFireToasts();
-  }
-
-  void _onToastDismissed(ToastificationItem value, Function()? closeCallback) {
-    closeCallback?.call();
-    _checkAndFireToasts();
-  }
-
-  void _onToastTapped(ToastificationItem value, Function()? openCallback) {
+  void _onToastTapped(Function()? openCallback) {
     openCallback?.call();
+
+    _currentToastsDisplayed -= 1;
     _checkAndFireToasts();
   }
 }
