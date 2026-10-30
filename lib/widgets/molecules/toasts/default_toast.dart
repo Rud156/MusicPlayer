@@ -46,6 +46,11 @@ sealed class DefaultToast {
       ToastType.Warning => ColorValues.WarningColor,
     };
 
+    final int totalTime = holder.originalDuration!.inMilliseconds;
+    final int elapsedTime = holder.elapsedDuration!.inMilliseconds;
+    final int remainingMilliseconds = totalTime - elapsedTime;
+    final double ratio = remainingMilliseconds / totalTime;
+
     return GestureDetector(
       onTap: () => onToastTapped?.call(),
       child: Container(
@@ -71,8 +76,8 @@ sealed class DefaultToast {
             Align(
               alignment: Alignment.bottomLeft,
               child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 1, end: 0),
-                duration: holder.originalDuration!,
+                tween: Tween<double>(begin: ratio, end: 0),
+                duration: Duration(milliseconds: remainingMilliseconds),
                 builder: (BuildContext context, double progress, Widget? child) => LinearProgressIndicator(
                   value: progress,
                   backgroundColor: ColorValues.SpotifyGray_1,
@@ -83,13 +88,13 @@ sealed class DefaultToast {
             ),
 
             Padding(
-              padding: EdgeInsets.only(left: StyleValues.Space400),
+              padding: const EdgeInsets.only(left: StyleValues.Space400),
               child: Row(
                 spacing: StyleValues.Space100,
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(IconBorderRadius)),
+                      borderRadius: const BorderRadius.all(Radius.circular(IconBorderRadius)),
                       boxShadow: [
                         BoxShadow(
                           color: toastColor.withValues(alpha: IconGlowAlpha),
@@ -104,7 +109,7 @@ sealed class DefaultToast {
 
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(left: StyleValues.Space400),
+                      padding: const EdgeInsets.only(left: StyleValues.Space400),
                       child: Text(
                         StringUtils.truncateString(toastTitle, MaxTitleLength),
                         style: GoogleFonts.fredoka(
@@ -119,7 +124,7 @@ sealed class DefaultToast {
                   Align(
                     alignment: Alignment.centerRight,
                     child: Padding(
-                      padding: EdgeInsets.only(right: StyleValues.Space200),
+                      padding: const EdgeInsets.only(right: StyleValues.Space200),
                       child: IconButton(
                         onPressed: () {
                           onClosePressed?.call();
