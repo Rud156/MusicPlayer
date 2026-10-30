@@ -162,15 +162,12 @@ class TokenService with ChangeNotifier {
       notifyListeners();
     } else {
       _toastService!.queueToast(
-        ToastData(
-          type: ToastType.Warning,
-          title: "Unable to fetch Access Token properly. You'll be logged out...",
-          closeCallback: () {
+        ToastData(type: ToastType.Warning, title: "Access Token fetch failed! You'll be logged out...")
+          ..toastDuration = LogoutWarningDisplayDuration
+          ..closeCallback = () {
             _clearTokenData();
             notifyListeners();
           },
-          toastDuration: LogoutWarningDisplayDuration,
-        ),
       );
     }
   }

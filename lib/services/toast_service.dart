@@ -95,17 +95,11 @@ class ToastService {
 class ToastData {
   final ToastType type;
   final String title;
-  final int toastDuration;
+  int toastDuration;
   void Function()? closeCallback;
   void Function()? openCallback;
 
-  ToastData({
-    required this.type,
-    required this.title,
-    this.toastDuration = 5 * StyleValues.AnimDurationLong,
-    this.closeCallback,
-    this.openCallback,
-  });
+  ToastData({required this.type, required this.title}) : toastDuration = 5 * StyleValues.AnimDurationXLong;
 }
 
 enum ToastType {
