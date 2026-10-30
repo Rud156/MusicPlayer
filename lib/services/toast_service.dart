@@ -62,7 +62,7 @@ class ToastService {
 
       callbacks: ToastificationCallbacks(onAutoCompleteCompleted: (value) => _onToastDismissed(closeCallback)),
 
-      builder: (context, holder) => _getDefaultToast(
+      builder: (context, holder) => DefaultToast.build(
         context,
         holder,
         toastType,
@@ -75,17 +75,6 @@ class ToastService {
       animationBuilder: (BuildContext context, Animation<double> animation, Alignment alignment, Widget child) =>
           FadeTransition(opacity: animation, child: child),
     );
-  }
-
-  Widget _getDefaultToast(
-    BuildContext context,
-    ToastificationItem holder,
-    ToastType toastType,
-    String toastTitle,
-    void Function()? onToastTapped,
-    void Function()? onClosedPressed,
-  ) {
-    return DefaultToast.build(context, holder, toastType, toastTitle, onToastTapped, onClosedPressed);
   }
 
   void _onToastDismissed(Function()? closeCallback) {
