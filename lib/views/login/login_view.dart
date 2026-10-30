@@ -55,12 +55,12 @@ class _LoginViewState extends State<LoginView> {
   }
 
   void _handleSpotifyLogin() {
-    // if (_isLoading) {
-    //   return;
-    // }
+    if (_isLoading) {
+      return;
+    }
 
     setState(() {
-      _isLoading = !_isLoading;
+      _isLoading = true;
     });
 
     // Fetch the required services...
@@ -68,11 +68,8 @@ class _LoginViewState extends State<LoginView> {
     LoginServerService loginServerService = LoginServerService();
 
     // Setup the required login data
-    // loginServerService.startServer(onSeverStartError: _handleLoginActionFailed);
-    // tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
-
-    ToastService toastService = ToastService();
-    toastService.queueToast(ToastData(type: ToastType.Error, title: "This is some test..."));
+    loginServerService.startServer(onSeverStartError: _handleLoginActionFailed);
+    tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
   }
 
   void _handleLoginActionFailed(String errorMessage) {

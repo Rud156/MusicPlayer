@@ -111,7 +111,7 @@ sealed class DefaultToast {
                     child: Padding(
                       padding: const EdgeInsets.only(left: StyleValues.Space400),
                       child: Text(
-                        StringUtils.truncateString(toastTitle, MaxTitleLength),
+                        toastTitle.truncate(MaxTitleLength),
                         style: GoogleFonts.fredoka(
                           color: ColorValues.Grey,
                           fontWeight: FontWeight.w500,

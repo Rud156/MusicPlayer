@@ -1,9 +1,18 @@
-sealed class StringUtils {
-  static String truncateString(String text, int maxLength) {
-    if (text.length <= maxLength) {
-      return text;
+extension StringExtensions on String {
+  String truncate(int maxLength) {
+    if (length <= maxLength) {
+      return this;
+    }
+    return "${substring(0, maxLength - 3)}...";
+  }
+}
+
+extension StringUtils on String? {
+  bool isNullOrEmpty() {
+    if (this == null) {
+      return true;
     }
 
-    return "${text.substring(0, maxLength - 3)}...";
+    return this!.trim().isEmpty;
   }
 }

@@ -28,8 +28,8 @@ Future<void> main() async {
   // Create All Services
   final RpcService rpcService = RpcService();
   final StorageService storageService = StorageService();
-  final TokenService tokenService = TokenService();
   final ToastService toastService = ToastService();
+  final TokenService tokenService = TokenService();
   final LoginServerService loginServerService = LoginServerService();
   final AlbumService albumService = AlbumService();
   final ArtistService artistService = ArtistService();
@@ -42,8 +42,8 @@ Future<void> main() async {
   // Initialize All Services
   rpcService.initialize(tokenService: tokenService);
   await storageService.initialize();
-  tokenService.initialize(storageService: storageService, rpcService: rpcService);
   toastService.initialize();
+  tokenService.initialize(storageService: storageService, rpcService: rpcService, toastService: toastService);
   // Now we can initialize all the other services
   loginServerService.initialize(tokenService: tokenService);
   albumService.initialize(rpcService: rpcService);
@@ -66,8 +66,8 @@ Future<void> main() async {
         artistService.deinitialize();
         albumService.deinitialize();
         loginServerService.deinitialize();
-        toastService.deinitialize();
         tokenService.deinitialize();
+        toastService.deinitialize();
         await storageService.deinitialize();
         rpcService.deinitialize();
       },

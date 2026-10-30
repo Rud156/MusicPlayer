@@ -12,15 +12,14 @@ class SpotifyAccessTokenResponse {
   final String scope;
   @JsonKey(name: "expires_in", required: true)
   final int expiresIn;
-  @JsonKey(name: "refresh_token", required: true)
-  final String refreshToken;
+  @JsonKey(name: "refresh_token", defaultValue: "")
+  String refreshToken = "";
 
   SpotifyAccessTokenResponse({
     required this.accessToken,
     required this.tokenType,
     required this.scope,
     required this.expiresIn,
-    required this.refreshToken,
   });
 
   factory SpotifyAccessTokenResponse.fromJson(Map<String, dynamic> json) => _$SpotifyAccessTokenResponseFromJson(json);

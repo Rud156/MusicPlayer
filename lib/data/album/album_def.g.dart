@@ -1,4 +1,4 @@
-//dart run build_runner build  GENERATED CODE - DO NOT MODIFY BY HAND
+// GENERATED CODE - DO NOT MODIFY BY HAND
 
 part of 'album_def.dart';
 

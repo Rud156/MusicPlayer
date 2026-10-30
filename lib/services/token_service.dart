@@ -6,11 +6,13 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/env_def.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_access_responses_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -32,6 +34,8 @@ class TokenService with ChangeNotifier {
   static const String _ExpiresInStore = "ExpiresIn";
   static const String _RefreshTokenStore = "RefreshToken";
 
+  static const int LogoutWarningDisplayDuration = 10 * StyleValues.AnimDurationXLong;
+
   // Spotify Configs...
   final String _spotifyClientId = dotenv.get(EnvDef.spotifyClientId);
   final String _spotifyClientSecret = dotenv.get(EnvDef.spotifyClientSecret);
@@ -39,8 +43,9 @@ class TokenService with ChangeNotifier {
   final String _spotifyScope = dotenv.get(EnvDef.spotifyScope);
 
   // Services
-  StorageService? _storageService;
   RpcService? _rpcService;
+  StorageService? _storageService;
+  ToastService? _toastService;
 
   // Timers
   Timer? _refreshTokenTimer;
@@ -53,9 +58,14 @@ class TokenService with ChangeNotifier {
 
   String? get accessToken => _accessToken;
 
-  void initialize({required StorageService storageService, required RpcService rpcService}) {
-    _storageService = storageService;
+  void initialize({
+    required RpcService rpcService,
+    required StorageService storageService,
+    required ToastService toastService,
+  }) {
     _rpcService = rpcService;
+    _storageService = storageService;
+    _toastService = toastService;
 
     _loadTokenData();
   }
@@ -63,6 +73,7 @@ class TokenService with ChangeNotifier {
   void deinitialize() {
     _storageService = null;
     _rpcService = null;
+    _toastService = null;
 
     if (_refreshTokenTimer != null) {
       _refreshTokenTimer!.cancel();
@@ -134,6 +145,12 @@ class TokenService with ChangeNotifier {
     if (response.statusCode == HttpStatus.ok) {
       try {
         final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
+
+        // According to Spotify documentation if a refresh token is not sent back keep using the existing one...
+        if (tokenResponse.refreshToken.isEmpty) {
+          tokenResponse.refreshToken = _refreshToken!;
+        }
+
         _saveTokenData(
           accessToken: tokenResponse.accessToken,
           expiresInSeconds: tokenResponse.expiresIn,
@@ -144,9 +161,17 @@ class TokenService with ChangeNotifier {
       }
       notifyListeners();
     } else {
-      // TODO: Add a Toast Notification telling the User the Auth failed and they need to login again...
-      _clearTokenData();
-      notifyListeners();
+      _toastService!.queueToast(
+        ToastData(
+          type: ToastType.Warning,
+          title: "Unable to fetch Access Token properly. You'll be logged out...",
+          closeCallback: () {
+            _clearTokenData();
+            notifyListeners();
+          },
+          toastDuration: LogoutWarningDisplayDuration,
+        ),
+      );
     }
   }
 
