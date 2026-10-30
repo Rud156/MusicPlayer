@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/utils/string_utils.dart';
 
 class AIconButton extends StatelessWidget {
   // Icon
@@ -65,7 +66,7 @@ class AIconButton extends StatelessWidget {
                 ),
               ),
 
-            if (iconPath != null && iconPath != "" && !isLoading)
+            if (!iconPath.isNullOrEmpty() && !isLoading)
               Builder(
                 builder: (BuildContext context) => Container(
                   decoration: BoxDecoration(
