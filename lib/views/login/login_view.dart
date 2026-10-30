@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -11,6 +12,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
+import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/a_icon_button.dart';
 
 class LoginView extends StatefulWidget {
@@ -22,6 +24,8 @@ class LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<LoginView> {
   static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
+  static const double _BackgroundVerticalAngleMultiplier = 0.045;
+  static const double _BackgroundHorizontalAngleMultiplier = 0.07;
 
   // Crossfade Images
   int _crossFadeIndex = 0;
@@ -29,6 +33,10 @@ class _LoginViewState extends State<LoginView> {
 
   // Loading State
   bool _isLoading = false;
+
+  // Mouse Hover Animation State
+  double rotateX = 0;
+  double rotateY = 0;
 
   @override
   void initState() {
@@ -88,121 +96,151 @@ class _LoginViewState extends State<LoginView> {
 
   void _handleLoginRedirect() => context.go("/home");
 
+  void _handleMouseHoverEffect(PointerHoverEvent event) {
+    // Horizontal Angle: Basically the value with some sort of multiplier
+    // Vertical Angle: Basically the value with some sort of multiplier
+
+    final double mouseX = event.localPosition.dx;
+    final double mouseY = event.localPosition.dy;
+
+    // Find the center of the screen
+    final double centerX = MediaQuery.of(context).size.width / 2;
+    final double centerY = MediaQuery.of(context).size.height / 2;
+
+    final double relativeMouseX = mouseX - centerX;
+    final double relativeMouseY = mouseY - centerY;
+
+    // Calculate the rotation angles based on the mouse position...
+    setState(() {
+      rotateX = relativeMouseY * _BackgroundHorizontalAngleMultiplier;
+      rotateY = -relativeMouseX * _BackgroundVerticalAngleMultiplier;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorValues.SpotifyGray_1,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(
-              sigmaX: StyleValues.BlurAmountDefault,
-              sigmaY: StyleValues.BlurAmountDefault,
-            ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
-              switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-              switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-              child: Image.asset(
-                AssetValues.BackgroundImagePaths[_crossFadeIndex],
-                key: ValueKey(_crossFadeIndex),
-                width: double.infinity,
-                height: double.infinity,
-                fit: BoxFit.cover,
-                semanticLabel: "Background Image: ${AssetValues.BackgroundImagePaths[_crossFadeIndex]}",
+      body: MouseRegion(
+        onHover: _handleMouseHoverEffect,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(
+                sigmaX: StyleValues.BlurAmountDefault,
+                sigmaY: StyleValues.BlurAmountDefault,
+              ),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
+                switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
+                switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
+                child: Image.asset(
+                  AssetValues.BackgroundImagePaths[_crossFadeIndex],
+                  key: ValueKey(_crossFadeIndex),
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.cover,
+                  semanticLabel: "Background Image: ${AssetValues.BackgroundImagePaths[_crossFadeIndex]}",
+                ),
               ),
             ),
-          ),
 
-          Center(
-            child: Column(
-              spacing: StyleValues.Space400,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  decoration: const BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                        color: ColorValues.SpotifyMainColor,
-                        spreadRadius: StyleValues.Space50,
-                        blurStyle: BlurStyle.solid,
-                        blurRadius: StyleValues.Space200,
-                      ),
-                    ],
-                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                  ),
-                  child: const ClipRRect(
-                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                    child: Image(image: AssetImage(AssetValues.SpotifyHeroImagePath), width: StyleValues.Size900),
-                  ),
-                ),
-
-                SizedBox.fromSize(
-                  size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
-
-                  child: AIconButton(
-                    // Label
-                    label: "Login To Spotify",
-                    labelStyle: GoogleFonts.cherryBombOne(
-                      color: ColorValues.SpotifyMainColor,
-                      fontSize: FontValues.TextSize50,
-                    ),
-                    // Icon Data
-                    iconPath: AssetValues.SpotifyLogoPath,
-                    iconLabelColor: ColorValues.SpotifyMainColor,
-                    isLoading: _isLoading,
-                    // Button Data
-                    hasCustomHoverEffect: true,
-                    onPressed: _handleSpotifyLogin,
-                    buttonStyle: ElevatedButton.styleFrom(
-                      backgroundColor: ColorValues.SpotifyGray_1,
-                      shape: const RoundedRectangleBorder(
+            Center(
+              child: Column(
+                spacing: StyleValues.Space400,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Transform(
+                    transform: Matrix4.identity()
+                      ..setEntry(3, 2, 0.001)
+                      ..rotateX(rotateX.degreeToRadian())
+                      ..rotateY(rotateY.degreeToRadian()),
+                    alignment: FractionalOffset.center,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                            color: ColorValues.SpotifyMainColor,
+                            spreadRadius: StyleValues.Space50,
+                            blurStyle: BlurStyle.solid,
+                            blurRadius: StyleValues.Space200,
+                          ),
+                        ],
                         borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                       ),
-
-                      backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {
-                        final active = states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
-                        return TweenAnimationBuilder<double>(
-                          tween: Tween<double>(begin: 0, end: active ? 1 : 0),
-                          duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
-                          curve: Curves.bounceOut,
-                          child: child,
-                          builder: (BuildContext context, double progress, Widget? bChild) {
-                            return Stack(
-                              children: [
-                                SizedBox.expand(
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: FractionallySizedBox(
-                                      widthFactor: progress.clamp(0, 1),
-                                      heightFactor: 1,
-                                      child: ColoredBox(color: ColorValues.SpotifyMainColor),
-                                    ),
-                                  ),
-                                ),
-                                DefaultTextStyle.merge(
-                                  style: TextStyle(
-                                    color: Color.lerp(
-                                      ColorValues.SpotifyMainColor,
-                                      ColorValues.SpotifyGray_1,
-                                      progress,
-                                    ),
-                                  ),
-                                  child: bChild!,
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      },
+                      child: const ClipRRect(
+                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                        child: Image(image: AssetImage(AssetValues.SpotifyHeroImagePath), width: StyleValues.Size900),
+                      ),
                     ),
                   ),
-                ),
-              ],
+
+                  SizedBox.fromSize(
+                    size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
+                    child: AIconButton(
+                      // Label
+                      label: "Login To Spotify",
+                      labelStyle: GoogleFonts.cherryBombOne(
+                        color: ColorValues.SpotifyMainColor,
+                        fontSize: FontValues.TextSize50,
+                      ),
+                      // Icon Data
+                      iconPath: AssetValues.SpotifyLogoPath,
+                      iconLabelColor: ColorValues.SpotifyMainColor,
+                      isLoading: _isLoading,
+                      // Button Data
+                      hasCustomHoverEffect: true,
+                      onPressed: _handleSpotifyLogin,
+                      buttonStyle: ElevatedButton.styleFrom(
+                        backgroundColor: ColorValues.SpotifyGray_1,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                        ),
+
+                        backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {
+                          final active = states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
+                          return TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: active ? 1 : 0),
+                            duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
+                            curve: Curves.bounceOut,
+                            child: child,
+                            builder: (BuildContext context, double progress, Widget? bChild) {
+                              return Stack(
+                                children: [
+                                  SizedBox.expand(
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: FractionallySizedBox(
+                                        widthFactor: progress.clamp(0, 1),
+                                        heightFactor: 1,
+                                        child: ColoredBox(color: ColorValues.SpotifyMainColor),
+                                      ),
+                                    ),
+                                  ),
+                                  DefaultTextStyle.merge(
+                                    style: TextStyle(
+                                      color: Color.lerp(
+                                        ColorValues.SpotifyMainColor,
+                                        ColorValues.SpotifyGray_1,
+                                        progress,
+                                      ),
+                                    ),
+                                    child: bChild!,
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
