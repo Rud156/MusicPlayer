@@ -86,9 +86,6 @@ class ToastService {
 
   void _onToastTapped(Function()? openCallback) {
     openCallback?.call();
-
-    _currentToastsDisplayed -= 1;
-    _checkAndFireToasts();
   }
 }
 
