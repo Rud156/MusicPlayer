@@ -5,6 +5,7 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/a_icon_only_button.dart';
 
 class MPlayerBottom extends StatefulWidget {
   const MPlayerBottom({super.key});
@@ -14,11 +15,12 @@ class MPlayerBottom extends StatefulWidget {
 }
 
 class _MPlayerBottomState extends State<MPlayerBottom> {
-  static const int MaxTrackNameLength = 22;
-  static const int MaxArtistNameLength = 18;
+  static const int MaxTrackNameLength = 20;
+  static const int MaxArtistNameLength = 15;
 
   // Player State
   bool _isFavorite = false;
+  bool _isPlaying = true;
 
   @override
   Widget build(BuildContext context) {
@@ -33,115 +35,165 @@ class _MPlayerBottomState extends State<MPlayerBottom> {
           child: SizedBox.expand(
             child: Padding(
               padding: EdgeInsets.all(StyleValues.Space300),
-              child: Row(
-                spacing: StyleValues.Space400,
+              child: Stack(
                 children: [
-                  // Album Image
-                  ClipRRect(
-                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                    child: Image.network(
-                      "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228",
-                      width: StyleValues.PlayerImageSize,
-                      height: StyleValues.PlayerImageSize,
-                    ),
-                  ),
-
-                  // Track Name and Artist Name
-                  SizedBox(
-                    width: StyleValues.SizeColumn3 - StyleValues.Space600,
-                    height: double.infinity,
-                    child: Column(
-                      spacing: StyleValues.Space50,
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Track Name
-                        Text(
-                          "スインターネット　ー　Alternative".truncate(MaxTrackNameLength),
-                          style: GoogleFonts.fredoka(
-                            color: ColorValues.OffWhite,
-                            fontSize: FontValues.TextSize50,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        // Artist Name
-                        Text(
-                          "Aimer".truncate(MaxArtistNameLength),
-                          style: GoogleFonts.fredoka(color: ColorValues.DarkGrey, fontSize: FontValues.TextSize25),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Like and Playlist Icon
                   Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    spacing: StyleValues.Space400,
                     children: [
-                      // Favorite
-                      IconButton(
-                        onPressed: () {
-                          setState(() {
-                            _isFavorite = !_isFavorite;
-                          });
-                        },
-                        iconSize: StyleValues.IconSizeTiny,
-                        icon: FaIcon(
-                          _isFavorite ? FontAwesomeIcons.solidHeart : FontAwesomeIcons.heart,
-                          color: ColorValues.OffWhite,
+                      // Album Image
+                      ClipRRect(
+                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                        child: Image.network(
+                          "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228",
+                          width: StyleValues.PlayerImageSize,
+                          height: StyleValues.PlayerImageSize,
                         ),
                       ),
-                      // Add to Playlist
-                      IconButton(
-                        onPressed: () {},
-                        iconSize: StyleValues.IconSizeTiny,
-                        icon: const FaIcon(FontAwesomeIcons.list, color: ColorValues.OffWhite),
+
+                      // Track Name and Artist Name
+                      SizedBox(
+                        width: StyleValues.SizeColumn3 - StyleValues.Space600,
+                        height: double.infinity,
+                        child: Column(
+                          spacing: StyleValues.Space50,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // Track Name
+                            Text(
+                              "スインターネット　ー　Alternative".truncate(MaxTrackNameLength),
+                              style: GoogleFonts.fredoka(
+                                color: ColorValues.OffWhite,
+                                fontSize: FontValues.TextSize50,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+
+                            Row(
+                              children: [
+                                // Artist Name
+                                Text(
+                                  "Aimer".truncate(MaxArtistNameLength),
+                                  style: GoogleFonts.fredoka(
+                                    color: ColorValues.DarkGrey,
+                                    fontSize: FontValues.TextSize25,
+                                  ),
+                                ),
+
+                                // Space In Between
+                                Expanded(child: Container()),
+
+                                // Favorite
+                                AIconOnlyButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _isFavorite = !_isFavorite;
+                                    });
+                                  },
+                                  icon: FaIcon(_isFavorite ? FontAwesomeIcons.solidHeart : FontAwesomeIcons.heart),
+                                ),
+
+                                // Add to Playlist
+                                AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.list)),
+
+                                // Right Spacer
+                                SizedBox(height: StyleValues.IconSizeTiny, width: StyleValues.Space600),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
 
                   // Player Controls
-                  Center(child: Expanded(child: Column())),
+                  Center(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        // Top Row
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          spacing: StyleValues.Space200,
+                          children: [
+                            // Shuffle
+                            AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.shuffle)),
+
+                            // Previous
+                            AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.chevronLeft)),
+
+                            // Play/Pause
+                            AIconOnlyButton(
+                              onPressed: () {
+                                setState(() {
+                                  _isPlaying = !_isPlaying;
+                                });
+                              },
+                              icon: FaIcon(_isPlaying ? FontAwesomeIcons.play : FontAwesomeIcons.pause),
+                              iconSize: StyleValues.IconSizeSmall,
+                            ),
+
+                            // Next
+                            AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.chevronRight)),
+
+                            // Repeat
+                            AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.repeat)),
+                          ],
+                        ),
+
+                        // Bottom Row
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          spacing: StyleValues.Space300,
+                          children: [
+                            // Current Time
+                            Text("4:51", style: GoogleFonts.fredoka(color: ColorValues.OffWhite)),
+
+                            // Progress
+                            SizedBox(
+                              width: StyleValues.SizeColumn5,
+                              height: StyleValues.BorderRadiusDefault,
+                              child: LinearProgressIndicator(
+                                value: 0.5,
+                                semanticsLabel: "Player Time",
+                                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                              ),
+                            ),
+
+                            // Total Time
+                            Text("5:00", style: GoogleFonts.fredoka(color: ColorValues.OffWhite)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
 
                   // Right Side Controls
-                  Row(
-                    children: [
-                      // Lyrics
-                      IconButton(
-                        onPressed: () {},
-                        iconSize: StyleValues.IconSizeTiny,
-                        icon: const FaIcon(FontAwesomeIcons.microphone, color: ColorValues.OffWhite),
-                      ),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Lyrics
+                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.microphone)),
 
-                      // Queue
-                      IconButton(
-                        onPressed: () {},
-                        iconSize: StyleValues.IconSizeTiny,
-                        icon: const FaIcon(FontAwesomeIcons.clipboard, color: ColorValues.OffWhite),
-                      ),
+                        // Queue
+                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.clipboard)),
 
-                      // Devices
-                      IconButton(
-                        onPressed: () {},
-                        iconSize: StyleValues.IconSizeTiny,
-                        icon: const FaIcon(FontAwesomeIcons.laptop, color: ColorValues.OffWhite),
-                      ),
+                        // Devices
+                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.laptop)),
 
-                      // Volumn
-                      IconButton(
-                        onPressed: () {},
-                        iconSize: StyleValues.IconSizeTiny,
-                        icon: const FaIcon(FontAwesomeIcons.volume, color: ColorValues.OffWhite),
-                      ),
+                        // Volume
+                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.volume)),
 
-                      // Fullscreen
-                      IconButton(
-                        onPressed: () {},
-                        iconSize: StyleValues.IconSizeTiny,
-                        icon: const FaIcon(FontAwesomeIcons.maximize, color: ColorValues.OffWhite),
-                      ),
-                    ],
+                        // Fullscreen
+                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.maximize)),
+                      ],
+                    ),
                   ),
                 ],
               ),

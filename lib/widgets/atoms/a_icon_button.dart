@@ -5,92 +5,92 @@ import 'package:idk_some_flutter_app/utils/string_utils.dart';
 
 class AIconButton extends StatelessWidget {
   // Icon
-  final String? iconPath;
-  final IconData? icon;
-  final double iconSize;
-  final bool isLoading;
+  final String? _iconPath;
+  final IconData? _icon;
+  final double _iconSize;
+  final bool _isLoading;
 
   // Text Display
-  final String label;
-  final TextStyle labelStyle;
+  final String _label;
+  final TextStyle _labelStyle;
 
   // Button
-  final void Function() onPressed;
-  final Color iconLabelColor;
-  final ButtonStyle buttonStyle;
+  final void Function() _onPressed;
+  final Color _iconLabelColor;
+  final ButtonStyle _buttonStyle;
   final bool _hasCustomHoverEffect;
 
   const AIconButton({
     super.key,
 
-    this.iconPath,
-    this.icon,
-    this.iconSize = StyleValues.IconSizeSmall,
-    this.isLoading = false,
+    this._iconPath,
+    this._icon,
+    this._iconSize = StyleValues.IconSizeSmall,
+    this._isLoading = false,
 
-    required this.label,
-    this.labelStyle = const TextStyle(fontSize: FontValues.TextSize50),
+    required this._label,
+    this._labelStyle = const TextStyle(fontSize: FontValues.TextSize50),
 
-    required this.onPressed,
-    this.iconLabelColor = Colors.black,
-    this.buttonStyle = const ButtonStyle(),
+    required this._onPressed,
+    this._iconLabelColor = Colors.black,
+    this._buttonStyle = const ButtonStyle(),
     this._hasCustomHoverEffect = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      style: buttonStyle,
-      onPressed: onPressed,
+      style: _buttonStyle,
+      onPressed: _onPressed,
       child: Center(
         child: Row(
           spacing: StyleValues.Space200,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null && !isLoading)
+            if (_icon != null && !_isLoading)
               Builder(
                 builder: (BuildContext context) => Container(
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color! : iconLabelColor,
+                      color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color! : _iconLabelColor,
                       width: StyleValues.StrokeWidth,
                     ),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    icon!,
-                    color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : iconLabelColor,
-                    semanticLabel: "Icon: $icon",
-                    size: iconSize,
+                    _icon,
+                    color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
+                    semanticLabel: "Icon: $_icon",
+                    size: _iconSize,
                   ),
                 ),
               ),
 
-            if (!iconPath.isNullOrEmpty() && !isLoading)
+            if (!_iconPath.isNullOrEmpty() && !_isLoading)
               Builder(
                 builder: (BuildContext context) => Container(
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color! : iconLabelColor,
+                      color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color! : _iconLabelColor,
                       width: StyleValues.StrokeWidth,
                     ),
                     shape: BoxShape.circle,
                   ),
                   child: Image(
-                    image: AssetImage(iconPath!),
-                    semanticLabel: "Icon: $iconPath",
-                    width: iconSize,
-                    height: iconSize,
+                    image: AssetImage(_iconPath!),
+                    semanticLabel: "Icon: $_iconPath",
+                    width: _iconSize,
+                    height: _iconSize,
                   ),
                 ),
               ),
 
-            if (isLoading)
+            if (_isLoading)
               SizedBox.square(
-                dimension: iconSize,
+                dimension: _iconSize,
                 child: Builder(
                   builder: (BuildContext context) => CircularProgressIndicator(
-                    color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : iconLabelColor,
+                    color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
                     strokeWidth: StyleValues.StrokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),
@@ -99,9 +99,9 @@ class AIconButton extends StatelessWidget {
 
             Builder(
               builder: (BuildContext context) => Text(
-                label,
-                style: labelStyle.copyWith(
-                  color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : iconLabelColor,
+                _label,
+                style: _labelStyle.copyWith(
+                  color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
                 ),
               ),
             ),
