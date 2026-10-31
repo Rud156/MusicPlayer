@@ -72,4 +72,8 @@ sealed class StyleValues {
   static const int AnimDurationMedium = 400;
   static const int AnimDurationLong = 600;
   static const int AnimDurationXLong = 1000;
+
+  // Player
+  static const double PlayerHeight = Size400;
+  static const double PlayerImageSize = ListItemHeightDefault;
 }

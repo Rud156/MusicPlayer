@@ -15,6 +15,7 @@ class HomeView extends StatelessWidget {
             child: Text("Home View", style: TextStyle(color: Colors.white)),
           ),
 
+
           MPlayerBottom(),
         ],
       ),
