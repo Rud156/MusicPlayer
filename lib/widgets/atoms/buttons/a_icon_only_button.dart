@@ -28,6 +28,7 @@ class AIconOnlyButton extends StatelessWidget {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: IconButton(
+        padding: EdgeInsets.all(0),
         onPressed: () {
           _onPressed?.call();
         },

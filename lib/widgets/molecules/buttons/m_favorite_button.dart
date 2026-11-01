@@ -1,0 +1,75 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:idk_some_flutter_app/utils/math_utils.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
+
+class MFavoriteButton extends StatelessWidget {
+  final void Function() _onPressed;
+  final AnimationController _favAnimController;
+  final bool _isFavorite;
+
+  const MFavoriteButton({
+    super.key,
+    required this._isFavorite,
+    required this._favAnimController,
+    required this._onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _favAnimController,
+      builder: (context, child) {
+        // The animation from Favorite to Un-Favorite is:
+        // Shake
+        // Scale and Shake
+        // Change Icon to Broken Heart
+        // Scale and Fade Out
+        // Do the reverse for Un-Favorite to Favorite...
+
+        final double progress = _favAnimController.value;
+        double shakeAngle = 0;
+        double scaleAmount = 1;
+        double opacity = 0;
+
+        // Forward is Favorite to Un-Favorite
+        // Reverse is Un-Favorite to Favorite
+        if (progress > 0 && progress <= 0.25) {
+          shakeAngle = math.sin(progress.map(0, 0.25, -10, 10).toRadians());
+          opacity = 1;
+          scaleAmount = 1;
+        } else if (progress > 0.25 && progress <= 0.5) {
+          shakeAngle = math.sin(progress.map(0.25, 0.5, -10, 10).toRadians());
+          scaleAmount = progress.map(0.25, 0.5, 1, 1.2);
+          opacity = 1;
+        } else if (progress > 0.5 && progress < 1) {
+          shakeAngle = 0;
+          scaleAmount = progress.map(0.5, 1, 1.2, 1);
+          opacity = progress.map(0.5, 1, 1, 0);
+        } else {
+          shakeAngle = 0;
+          scaleAmount = 1;
+          opacity = 0;
+        }
+
+        return AIconOnlyButton(
+          onPressed: _onPressed,
+          icon: Transform.rotate(
+            angle: shakeAngle,
+            child: Transform.scale(
+              scale: scaleAmount,
+              child: Stack(
+                children: [
+                  _isFavorite && opacity == 0 ? FaIcon(FontAwesomeIcons.solidHeart) : FaIcon(FontAwesomeIcons.heart),
+                  if (opacity != 0) Opacity(opacity: opacity, child: const Icon(Icons.heart_broken)),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

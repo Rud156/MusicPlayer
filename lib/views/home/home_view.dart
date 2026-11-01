@@ -8,13 +8,12 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyGray_1,
+      backgroundColor: ColorValues.SpotifyGray_2,
       body: Stack(
         children: [
           Center(
             child: Text("Home View", style: TextStyle(color: ColorValues.OffWhite)),
           ),
-
 
           MPlayerBottom(),
         ],

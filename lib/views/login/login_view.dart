@@ -13,7 +13,7 @@ import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
-import 'package:idk_some_flutter_app/widgets/atoms/a_icon_button.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_button.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -130,7 +130,7 @@ class _LoginViewState extends State<LoginView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyGray_1,
+      backgroundColor: ColorValues.SpotifyGray_2,
       body: MouseRegion(
         onHover: _handleMouseHoverEffect,
         child: Stack(
@@ -164,8 +164,8 @@ class _LoginViewState extends State<LoginView> {
                   Transform(
                     transform: Matrix4.identity()
                       ..setEntry(3, 2, 0.001)
-                      ..rotateX(_currentRotateX.degreeToRadian())
-                      ..rotateY(_currentRotateY.degreeToRadian()),
+                      ..rotateX(_currentRotateX.toRadians())
+                      ..rotateY(_currentRotateY.toRadians()),
                     alignment: FractionalOffset.center,
                     child: Container(
                       decoration: const BoxDecoration(
@@ -203,7 +203,7 @@ class _LoginViewState extends State<LoginView> {
                       hasCustomHoverEffect: true,
                       onPressed: _handleSpotifyLogin,
                       buttonStyle: ElevatedButton.styleFrom(
-                        backgroundColor: ColorValues.SpotifyGray_1,
+                        backgroundColor: ColorValues.SpotifyGray_2,
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                         ),
@@ -232,7 +232,7 @@ class _LoginViewState extends State<LoginView> {
                                     style: TextStyle(
                                       color: Color.lerp(
                                         ColorValues.SpotifyMainColor,
-                                        ColorValues.SpotifyGray_1,
+                                        ColorValues.SpotifyGray_2,
                                         progress,
                                       ),
                                     ),

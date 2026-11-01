@@ -5,7 +5,8 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
-import 'package:idk_some_flutter_app/widgets/atoms/a_icon_only_button.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 
 class MPlayerBottom extends StatefulWidget {
   const MPlayerBottom({super.key});
@@ -19,9 +20,10 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   static const int MaxArtistNameLength = 15;
 
   // Player State
-  bool _isFavorite = false;
   bool _isPlaying = true;
+  bool _isFavorite = false;
   late AnimationController _isPlayingAnimController;
+  late AnimationController _favoriteAnimController;
 
   @override
   void initState() {
@@ -29,13 +31,36 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
       vsync: this,
       duration: Duration(milliseconds: StyleValues.AnimDurationShort),
     );
+    _favoriteAnimController = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
+      lowerBound: 0,
+      upperBound: 1,
+    );
     super.initState();
   }
 
   @override
   void dispose() {
     _isPlayingAnimController.dispose();
+    _favoriteAnimController.dispose();
     super.dispose();
+  }
+
+  void _handleFavoriteButtonPressed() {
+    setState(() {
+      _isFavorite = !_isFavorite;
+
+      if (_isFavorite) {
+        // This means we are going to un-favorite the track
+        _favoriteAnimController.value = 1;
+        _favoriteAnimController.reverse();
+      } else {
+        // This means we are going to favorite the track
+        _favoriteAnimController.value = 0;
+        _favoriteAnimController.forward();
+      }
+    });
   }
 
   @override
@@ -47,7 +72,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
         width: double.infinity,
         height: StyleValues.PlayerHeight,
         child: ColoredBox(
-          color: ColorValues.SpotifyGray_1,
+          color: ColorValues.SpotifyGray_2,
           child: SizedBox.expand(
             child: Padding(
               padding: const EdgeInsets.all(StyleValues.Space300),
@@ -101,13 +126,10 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                                 Expanded(child: Container()),
 
                                 // Favorite
-                                AIconOnlyButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      _isFavorite = !_isFavorite;
-                                    });
-                                  },
-                                  icon: FaIcon(_isFavorite ? FontAwesomeIcons.solidHeart : FontAwesomeIcons.heart),
+                                MFavoriteButton(
+                                  isFavorite: _isFavorite,
+                                  favAnimController: _favoriteAnimController,
+                                  onPressed: _handleFavoriteButtonPressed,
                                 ),
 
                                 // Add to Playlist
@@ -142,18 +164,26 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                             const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.chevronLeft)),
 
                             // Play/Pause
-                            AIconOnlyButton(
-                              onPressed: () {
-                                if (_isPlaying) {
-                                  _isPlayingAnimController.forward();
-                                } else {
-                                  _isPlayingAnimController.reverse();
-                                }
+                            Container(
+                              width: StyleValues.Size100 + StyleValues.Space200,
+                              height: StyleValues.Size100 + StyleValues.Space200,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: ColorValues.OffWhite, width: StyleValues.StrokeWidth),
+                                shape: BoxShape.circle,
+                              ),
+                              child: AIconOnlyButton(
+                                onPressed: () {
+                                  if (_isPlaying) {
+                                    _isPlayingAnimController.forward();
+                                  } else {
+                                    _isPlayingAnimController.reverse();
+                                  }
 
-                                _isPlaying = !_isPlaying;
-                              },
-                              icon: AnimatedIcon(icon: AnimatedIcons.play_pause, progress: _isPlayingAnimController),
-                              iconSize: StyleValues.IconSizeSmall,
+                                  _isPlaying = !_isPlaying;
+                                },
+                                iconSize: StyleValues.IconSizeSmall,
+                                icon: AnimatedIcon(icon: AnimatedIcons.play_pause, progress: _isPlayingAnimController),
+                              ),
                             ),
 
                             // Next
@@ -181,6 +211,8 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                                 value: 0.5,
                                 semanticsLabel: "Player Time",
                                 borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                color: ColorValues.SpotifyMainColor,
+                                backgroundColor: ColorValues.SpotifyGray_1,
                               ),
                             ),
 

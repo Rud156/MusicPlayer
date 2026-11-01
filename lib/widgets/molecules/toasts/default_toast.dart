@@ -58,7 +58,7 @@ sealed class DefaultToast {
         width: StyleValues.SizeColumn4,
         height: StyleValues.ListItemHeightSmall,
         decoration: BoxDecoration(
-          color: ColorValues.SpotifyGray_1,
+          color: ColorValues.SpotifyGray_2,
           borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
         ),
         child: Stack(
@@ -80,7 +80,7 @@ sealed class DefaultToast {
                 duration: Duration(milliseconds: remainingMilliseconds),
                 builder: (BuildContext context, double progress, Widget? child) => LinearProgressIndicator(
                   value: progress,
-                  backgroundColor: ColorValues.SpotifyGray_1,
+                  backgroundColor: ColorValues.SpotifyGray_2,
                   color: toastColor,
                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                 ),

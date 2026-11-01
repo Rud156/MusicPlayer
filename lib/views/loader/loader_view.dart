@@ -42,7 +42,7 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyGray_1,
+      backgroundColor: ColorValues.SpotifyGray_2,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -74,7 +74,7 @@ class _LoaderViewState extends State<LoaderView> {
                 children: [
                   CircularProgressIndicator(
                     color: ColorValues.SpotifyMainColor,
-                    backgroundColor: ColorValues.SpotifyGray_1,
+                    backgroundColor: ColorValues.SpotifyGray_2,
                     strokeWidth: StyleValues.StrokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),
