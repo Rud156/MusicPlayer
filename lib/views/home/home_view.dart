@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/overlays/m_volume_slider.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_player_bottom.dart';
 
 class HomeView extends StatelessWidget {
@@ -14,6 +15,8 @@ class HomeView extends StatelessWidget {
           Center(
             child: Text("Home View", style: TextStyle(color: ColorValues.OffWhite)),
           ),
+
+          MVolumeSliderOverlay(volumePercent: 0.75, handleVolumeChange: (value) {}),
 
           MPlayerBottom(),
         ],

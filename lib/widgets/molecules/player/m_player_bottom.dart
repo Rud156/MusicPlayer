@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,6 +10,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/overlays/m_volume_slider.dart';
 
 class MPlayerBottom extends StatefulWidget {
   const MPlayerBottom({super.key});
@@ -28,7 +32,13 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   late AnimationController _favoriteAnimController;
 
   // Slider
-  double _sliderValue = 0;
+  double _trackPosition = 0;
+
+  // Volume
+  Timer? _volumeOverlayHideTimer;
+  late final LayerLink _volumeOverlayLink;
+  double _volumePercent = 1.0;
+  OverlayEntry? _volumeOverlay;
 
   @override
   void initState() {
@@ -36,12 +46,14 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
       vsync: this,
       duration: Duration(milliseconds: StyleValues.AnimDurationShort),
     );
+
     _favoriteAnimController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
-      lowerBound: 0,
-      upperBound: 1,
     );
+
+    _volumeOverlayLink = LayerLink();
+
     super.initState();
   }
 
@@ -49,17 +61,12 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   void dispose() {
     _isPlayingAnimController.dispose();
     _favoriteAnimController.dispose();
+
+    _volumeOverlayHideTimer?.cancel();
+    _volumeOverlayHideTimer = null;
+
+    _toggleVolumeOverlay(true);
     super.dispose();
-  }
-
-  void _handlePlayPauseButtonPressed() {
-    if (_isPlaying) {
-      _isPlayingAnimController.forward();
-    } else {
-      _isPlayingAnimController.reverse();
-    }
-
-    _isPlaying = !_isPlaying;
   }
 
   void _handleFavoriteButtonPressed() {
@@ -78,9 +85,60 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
     });
   }
 
-  void _handleSliderChanged(double value) {
+  void _handlePlayPauseButtonPressed() {
+    if (_isPlaying) {
+      _isPlayingAnimController.forward();
+    } else {
+      _isPlayingAnimController.reverse();
+    }
+
+    _isPlaying = !_isPlaying;
+  }
+
+  void _handleTrackPositionChanged(double value) {
     setState(() {
-      _sliderValue = value;
+      _trackPosition = value;
+    });
+  }
+
+  OverlayEntry _createVolumeOverlay() {
+    return OverlayEntry(
+      builder: (BuildContext context) {
+        return CompositedTransformFollower(
+          link: _volumeOverlayLink,
+          showWhenUnlinked: false,
+          targetAnchor: Alignment.topCenter,
+          followerAnchor: Alignment.bottomCenter,
+          offset: const Offset(0, StyleValues.Space700),
+          child: MVolumeSliderOverlay(volumePercent: _volumePercent, handleVolumeChange: _handleVolumeChange),
+        );
+      },
+    );
+  }
+
+  void _handleVolumeIconEntered(PointerEnterEvent event) {
+    // Basic logic is like this...
+    // When the user hovers over the Volume Icon we show the overlay
+    // When the user leaves the icon we start the Timer to hide the overlay
+    // If the user hovers over the Overlay kill the Timer
+    // Start it again if the user leaves the Overlay or the Volume Icon
+  }
+
+  void _handleVolumeIconExited(PointerExitEvent event) {}
+
+  void _toggleVolumeOverlay(bool destroy) {
+    if (destroy) {
+      _volumeOverlay!.remove();
+      _volumeOverlay = null;
+    } else {
+      _volumeOverlay = _createVolumeOverlay();
+      Overlay.of(context).insert(_volumeOverlay!);
+    }
+  }
+
+  void _handleVolumeChange(double value) {
+    setState(() {
+      _volumePercent = value;
     });
   }
 
@@ -232,7 +290,12 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                                     enabledThumbRadius: StyleValues.PlayerSliderThumbSize,
                                   ),
                                 ),
-                                child: Slider(value: _sliderValue, min: 0, max: 1, onChanged: _handleSliderChanged),
+                                child: Slider(
+                                  value: _trackPosition,
+                                  min: 0,
+                                  max: 1,
+                                  onChanged: _handleTrackPositionChanged,
+                                ),
                               ),
                             ),
 
@@ -245,7 +308,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                   ),
 
                   // Right Side Controls
-                  const Align(
+                  Align(
                     alignment: Alignment.bottomRight,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -260,7 +323,14 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                         AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.laptop)),
 
                         // Volume
-                        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.volume)),
+                        CompositedTransformTarget(
+                          link: _volumeOverlayLink,
+                          child: AIconOnlyButton(
+                            icon: FaIcon(MVolumeSliderOverlay.resolveVolumeIcon(_volumePercent)),
+                            onEnter: _handleVolumeIconEntered,
+                            onExit: _handleVolumeIconExited,
+                          ),
+                        ),
 
                         // Fullscreen
                         AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.maximize)),

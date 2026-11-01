@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -5,6 +6,9 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 class AIconOnlyButton extends StatelessWidget {
   // Button Data
   final void Function()? _onPressed;
+  final void Function(PointerEnterEvent event)? _onEnter;
+  final void Function(PointerExitEvent event)? _onExit;
+  final void Function(PointerHoverEvent event)? _onHover;
   final bool _isLoading;
 
   // Icon Data
@@ -16,6 +20,9 @@ class AIconOnlyButton extends StatelessWidget {
     super.key,
 
     this._onPressed,
+    this._onEnter,
+    this._onExit,
+    this._onHover,
     this._isLoading = false,
 
     this._iconSize = StyleValues.IconSizeTiny,
@@ -27,6 +34,10 @@ class AIconOnlyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      onEnter: _onEnter,
+      onExit: _onExit,
+      onHover: _onHover,
+
       child: IconButton(
         padding: EdgeInsets.all(0),
         onPressed: () {
