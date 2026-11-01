@@ -76,4 +76,5 @@ sealed class StyleValues {
   // Player
   static const double PlayerHeight = Size400;
   static const double PlayerImageSize = ListItemHeightDefault;
+  static const double PlayerSliderThumbSize = 6;
 }

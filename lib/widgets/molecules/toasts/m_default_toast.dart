@@ -8,7 +8,7 @@ import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:toastification/toastification.dart';
 
-sealed class DefaultToast {
+sealed class MDefaultToast {
   static const double ToastWidth = StyleValues.SizeColumn3;
   static const double ToastHeight = StyleValues.ListItemHeightSmall;
 

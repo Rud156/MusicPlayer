@@ -19,11 +19,16 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   static const int MaxTrackNameLength = 28;
   static const int MaxArtistNameLength = 15;
 
-  // Player State
+  // Playing
   bool _isPlaying = true;
-  bool _isFavorite = false;
   late AnimationController _isPlayingAnimController;
+
+  // Favorite
+  bool _isFavorite = false;
   late AnimationController _favoriteAnimController;
+
+  // Slider
+  double _sliderValue = 0;
 
   @override
   void initState() {
@@ -47,6 +52,16 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
     super.dispose();
   }
 
+  void _handlePlayPauseButtonPressed() {
+    if (_isPlaying) {
+      _isPlayingAnimController.forward();
+    } else {
+      _isPlayingAnimController.reverse();
+    }
+
+    _isPlaying = !_isPlaying;
+  }
+
   void _handleFavoriteButtonPressed() {
     setState(() {
       _isFavorite = !_isFavorite;
@@ -60,6 +75,12 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
         _favoriteAnimController.value = 0;
         _favoriteAnimController.forward();
       }
+    });
+  }
+
+  void _handleSliderChanged(double value) {
+    setState(() {
+      _sliderValue = value;
     });
   }
 
@@ -165,22 +186,14 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
 
                             // Play/Pause
                             Container(
-                              width: StyleValues.Size100 + StyleValues.Space200,
-                              height: StyleValues.Size100 + StyleValues.Space200,
+                              width: StyleValues.Size100,
+                              height: StyleValues.Size100,
                               decoration: BoxDecoration(
                                 border: Border.all(color: ColorValues.OffWhite, width: StyleValues.StrokeWidth),
                                 shape: BoxShape.circle,
                               ),
                               child: AIconOnlyButton(
-                                onPressed: () {
-                                  if (_isPlaying) {
-                                    _isPlayingAnimController.forward();
-                                  } else {
-                                    _isPlayingAnimController.reverse();
-                                  }
-
-                                  _isPlaying = !_isPlaying;
-                                },
+                                onPressed: _handlePlayPauseButtonPressed,
                                 iconSize: StyleValues.IconSizeSmall,
                                 icon: AnimatedIcon(icon: AnimatedIcons.play_pause, progress: _isPlayingAnimController),
                               ),
@@ -204,15 +217,22 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                             Text("4:51", style: GoogleFonts.fredoka(color: ColorValues.OffWhite)),
 
                             // Progress
-                            const SizedBox(
+                            SizedBox(
                               width: StyleValues.SizeColumn5,
                               height: StyleValues.BorderRadiusDefault,
-                              child: LinearProgressIndicator(
-                                value: 0.5,
-                                semanticsLabel: "Player Time",
-                                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                                color: ColorValues.SpotifyMainColor,
-                                backgroundColor: ColorValues.SpotifyGray_1,
+                              child: SliderTheme(
+                                data: SliderThemeData(
+                                  // Colors
+                                  thumbColor: ColorValues.SpotifyMainColor,
+                                  activeTrackColor: ColorValues.SpotifyMainColor,
+                                  inactiveTrackColor: ColorValues.SpotifyGray_1,
+
+                                  // Size
+                                  thumbShape: RoundSliderThumbShape(
+                                    enabledThumbRadius: StyleValues.PlayerSliderThumbSize,
+                                  ),
+                                ),
+                                child: Slider(value: _sliderValue, min: 0, max: 1, onChanged: _handleSliderChanged),
                               ),
                             ),
 

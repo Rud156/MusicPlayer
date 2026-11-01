@@ -2,7 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/toasts/default_toast.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/toasts/m_default_toast.dart';
 import 'package:toastification/toastification.dart';
 
 class ToastService {
@@ -62,7 +62,7 @@ class ToastService {
 
       callbacks: ToastificationCallbacks(onAutoCompleteCompleted: (value) => _onToastDismissed(closeCallback)),
 
-      builder: (context, holder) => DefaultToast.build(
+      builder: (context, holder) => MDefaultToast.build(
         context,
         holder,
         toastType,

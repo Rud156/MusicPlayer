@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_repeat_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
@@ -149,16 +149,12 @@ class PlayerService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void setRepeatMode(String? deviceId, PlayerRepeatDef state, void Function(Response<dynamic>)? finishedCallback) {
+  void setRepeatMode(String? deviceId, RepeatState repeatState, void Function(Response<dynamic>)? finishedCallback) {
     final String setRepeatModeUrl = "$_SpotifyPlayerUrl/repeat";
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
-      url:
-          setRepeatModeUrl +
-          (deviceId != null
-              ? "?device_id=$deviceId&state=${state.playlistRepeatType}"
-              : "?state=${state.playlistRepeatType}"),
+      url: setRepeatModeUrl + (deviceId != null ? "?device_id=$deviceId&state=$repeatState" : "?state=$repeatState"),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
