@@ -22,8 +22,6 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
 
   @override
   void initState() {
-    super.initState();
-
     _listener = AppLifecycleListener(
       onExitRequested: () async {
         await widget.onExit();
@@ -31,6 +29,8 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
       },
     );
     TokenService().addListener(_router.refresh);
+
+    super.initState();
   }
 
   @override

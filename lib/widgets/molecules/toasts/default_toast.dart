@@ -133,7 +133,7 @@ sealed class DefaultToast {
                         icon: Icon(
                           Icons.close_outlined,
                           size: StyleValues.IconSizeSmall,
-                          color: Colors.white.withValues(alpha: ToastIconAlpha),
+                          color: ColorValues.OffWhite.withValues(alpha: ToastIconAlpha),
                         ),
                         hoverColor: toastColor.withValues(alpha: ToastIconAlpha),
                       ),

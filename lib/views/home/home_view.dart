@@ -12,7 +12,7 @@ class HomeView extends StatelessWidget {
       body: Stack(
         children: [
           Center(
-            child: Text("Home View", style: TextStyle(color: Colors.white)),
+            child: Text("Home View", style: TextStyle(color: ColorValues.OffWhite)),
           ),
 
 

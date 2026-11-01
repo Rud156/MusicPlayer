@@ -14,13 +14,29 @@ class MPlayerBottom extends StatefulWidget {
   State<MPlayerBottom> createState() => _MPlayerBottomState();
 }
 
-class _MPlayerBottomState extends State<MPlayerBottom> {
-  static const int MaxTrackNameLength = 20;
+class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateMixin {
+  static const int MaxTrackNameLength = 28;
   static const int MaxArtistNameLength = 15;
 
   // Player State
   bool _isFavorite = false;
   bool _isPlaying = true;
+  late AnimationController _isPlayingAnimController;
+
+  @override
+  void initState() {
+    _isPlayingAnimController = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: StyleValues.AnimDurationShort),
+    );
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _isPlayingAnimController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +50,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> {
           color: ColorValues.SpotifyGray_1,
           child: SizedBox.expand(
             child: Padding(
-              padding: EdgeInsets.all(StyleValues.Space300),
+              padding: const EdgeInsets.all(StyleValues.Space300),
               child: Stack(
                 children: [
                   Row(
@@ -52,20 +68,20 @@ class _MPlayerBottomState extends State<MPlayerBottom> {
 
                       // Track Name and Artist Name
                       SizedBox(
-                        width: StyleValues.SizeColumn3 - StyleValues.Space600,
+                        width: StyleValues.Size800,
                         height: double.infinity,
                         child: Column(
                           spacing: StyleValues.Space50,
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             // Track Name
                             Text(
-                              "スインターネット　ー　Alternative".truncate(MaxTrackNameLength),
+                              "Warm British Winter Song".truncate(MaxTrackNameLength),
                               style: GoogleFonts.fredoka(
                                 color: ColorValues.OffWhite,
-                                fontSize: FontValues.TextSize50,
+                                fontSize: FontValues.TextSize25,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -74,10 +90,10 @@ class _MPlayerBottomState extends State<MPlayerBottom> {
                               children: [
                                 // Artist Name
                                 Text(
-                                  "Aimer".truncate(MaxArtistNameLength),
+                                  "Moon In June".truncate(MaxArtistNameLength),
                                   style: GoogleFonts.fredoka(
                                     color: ColorValues.DarkGrey,
-                                    fontSize: FontValues.TextSize25,
+                                    fontSize: FontValues.TextSize_25,
                                   ),
                                 ),
 
@@ -95,10 +111,10 @@ class _MPlayerBottomState extends State<MPlayerBottom> {
                                 ),
 
                                 // Add to Playlist
-                                AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.list)),
+                                const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.list)),
 
                                 // Right Spacer
-                                SizedBox(height: StyleValues.IconSizeTiny, width: StyleValues.Space600),
+                                const SizedBox(height: StyleValues.IconSizeTiny, width: StyleValues.Space600),
                               ],
                             ),
                           ],
@@ -120,27 +136,31 @@ class _MPlayerBottomState extends State<MPlayerBottom> {
                           spacing: StyleValues.Space200,
                           children: [
                             // Shuffle
-                            AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.shuffle)),
+                            const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.shuffle)),
 
                             // Previous
-                            AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.chevronLeft)),
+                            const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.chevronLeft)),
 
                             // Play/Pause
                             AIconOnlyButton(
                               onPressed: () {
-                                setState(() {
-                                  _isPlaying = !_isPlaying;
-                                });
+                                if (_isPlaying) {
+                                  _isPlayingAnimController.forward();
+                                } else {
+                                  _isPlayingAnimController.reverse();
+                                }
+
+                                _isPlaying = !_isPlaying;
                               },
-                              icon: FaIcon(_isPlaying ? FontAwesomeIcons.play : FontAwesomeIcons.pause),
+                              icon: AnimatedIcon(icon: AnimatedIcons.play_pause, progress: _isPlayingAnimController),
                               iconSize: StyleValues.IconSizeSmall,
                             ),
 
                             // Next
-                            AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.chevronRight)),
+                            const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.chevronRight)),
 
                             // Repeat
-                            AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.repeat)),
+                            const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.repeat)),
                           ],
                         ),
 
@@ -154,7 +174,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> {
                             Text("4:51", style: GoogleFonts.fredoka(color: ColorValues.OffWhite)),
 
                             // Progress
-                            SizedBox(
+                            const SizedBox(
                               width: StyleValues.SizeColumn5,
                               height: StyleValues.BorderRadiusDefault,
                               child: LinearProgressIndicator(
@@ -173,25 +193,25 @@ class _MPlayerBottomState extends State<MPlayerBottom> {
                   ),
 
                   // Right Side Controls
-                  Align(
+                  const Align(
                     alignment: Alignment.bottomRight,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         // Lyrics
-                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.microphone)),
+                        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.microphone)),
 
                         // Queue
-                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.clipboard)),
+                        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.clipboard)),
 
                         // Devices
-                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.laptop)),
+                        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.laptop)),
 
                         // Volume
-                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.volume)),
+                        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.volume)),
 
                         // Fullscreen
-                        AIconOnlyButton(icon: const FaIcon(FontAwesomeIcons.maximize)),
+                        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.maximize)),
                       ],
                     ),
                   ),

@@ -43,8 +43,6 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   void initState() {
-    super.initState();
-
     TokenService().addListener(_handleLoginRedirect);
 
     _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
@@ -53,6 +51,8 @@ class _LoginViewState extends State<LoginView> {
         _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
       });
     });
+
+    super.initState();
   }
 
   @override

@@ -4,6 +4,9 @@ sealed class FontValues {
   // Nunito
   // Cherry Bomb One
 
+  static const double TextSize_50 = 12;
+  static const double TextSize_25 = 14;
+
   static const double TextSize25 = 16;
   static const double TextSize50 = 18;
   static const double TextSize100 = 20;

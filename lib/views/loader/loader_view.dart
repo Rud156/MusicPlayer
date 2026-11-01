@@ -22,14 +22,14 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   void initState() {
-    super.initState();
-
     _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
       setState(() {
         _crossFadeIndex += 1;
         _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
       });
     });
+
+    super.initState();
   }
 
   @override

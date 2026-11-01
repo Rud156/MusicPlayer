@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
@@ -32,7 +33,7 @@ class AIconButton extends StatelessWidget {
     this._labelStyle = const TextStyle(fontSize: FontValues.TextSize50),
 
     required this._onPressed,
-    this._iconLabelColor = Colors.black,
+    this._iconLabelColor = ColorValues.SpotifyGray_2,
     this._buttonStyle = const ButtonStyle(),
     this._hasCustomHoverEffect = false,
   });
