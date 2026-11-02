@@ -42,53 +42,48 @@ class MVolumeSliderOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return UnconstrainedBox(
-      child: Material(
-        type: MaterialType.canvas,
+    return Material(
+      type: MaterialType.canvas,
 
-        child: MouseRegion(
-          onEnter: _onEnter,
-          onExit: _onExit,
+      child: MouseRegion(
+        onEnter: _onEnter,
+        onExit: _onExit,
 
-          child: Container(
-            width: StyleValues.SizeColumn4,
-            height: StyleValues.ListItemHeightSmall,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
-              border: Border.all(color: ColorValues.SpotifyGray_1, width: StyleValues.StrokeWidth),
-              color: ColorValues.SpotifyGray_2,
-            ),
+        child: Container(
+          width: StyleValues.SizeColumn4,
+          height: StyleValues.ListItemHeightSmall,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+            border: Border.all(color: ColorValues.SpotifyGray_1, width: StyleValues.StrokeWidth),
+            color: ColorValues.SpotifyGray_2,
+          ),
 
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                FaIcon(resolveVolumeIcon(_volumePercent), size: StyleValues.IconSizeTiny, color: ColorValues.OffWhite),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              FaIcon(resolveVolumeIcon(_volumePercent), size: StyleValues.IconSizeTiny, color: ColorValues.OffWhite),
 
-                SizedBox(
-                  width: StyleValues.SizeColumn3,
-                  height: StyleValues.BorderRadiusDefault,
-                  child: SliderTheme(
-                    data: SliderThemeData(
-                      // Colors
-                      thumbColor: ColorValues.SpotifyMainColor,
-                      activeTrackColor: ColorValues.SpotifyMainColor,
-                      inactiveTrackColor: ColorValues.SpotifyGray_1,
+              SizedBox(
+                width: StyleValues.SizeColumn3,
+                height: StyleValues.BorderRadiusDefault,
+                child: SliderTheme(
+                  data: SliderThemeData(
+                    // Colors
+                    thumbColor: ColorValues.SpotifyMainColor,
+                    activeTrackColor: ColorValues.SpotifyMainColor,
+                    inactiveTrackColor: ColorValues.SpotifyGray_1,
 
-                      // Size
-                      thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
-                    ),
-                    child: Slider(value: _volumePercent, min: 0, max: 1, onChanged: _handleVolumeChange),
+                    // Size
+                    thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
                   ),
+                  child: Slider(value: _volumePercent, min: 0, max: 1, onChanged: _handleVolumeChange),
                 ),
+              ),
 
-                Text(
-                  "${(_volumePercent * 100).round()}%",
-                  style: GoogleFonts.cherryBombOne(color: ColorValues.OffWhite),
-                ),
-              ],
-            ),
+              Text("${(_volumePercent * 100).round()}%", style: GoogleFonts.cherryBombOne(color: ColorValues.OffWhite)),
+            ],
           ),
         ),
       ),

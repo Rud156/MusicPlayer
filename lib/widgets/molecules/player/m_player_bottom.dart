@@ -23,7 +23,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   // Constants
   static const int MaxTrackNameLength = 28;
   static const int MaxArtistNameLength = 15;
-  static const int VolumeOverlayHideDelay = 2 * StyleValues.AnimDurationXLong;
+  static const int VolumeOverlayHideDelay = 3 * StyleValues.AnimDurationXLong;
 
   // Playing
   bool _isPlaying = true;
@@ -106,17 +106,20 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   OverlayEntry _createVolumeOverlay() {
     return OverlayEntry(
       builder: (BuildContext context) {
-        return CompositedTransformFollower(
-          link: _volumeOverlayLink,
-          showWhenUnlinked: false,
-          targetAnchor: Alignment.topRight,
-          followerAnchor: Alignment.bottomRight,
+        return UnconstrainedBox(
+          child: CompositedTransformFollower(
+            link: _volumeOverlayLink,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.topCenter,
+            followerAnchor: Alignment.bottomCenter,
+            offset: const Offset(-StyleValues.Size500 - StyleValues.Space200, -StyleValues.Space500),
 
-          child: MVolumeSliderOverlay(
-            volumePercent: _volumePercent,
-            handleVolumeChange: _handleVolumeChange,
-            onEnter: _handleVolumeIconEntered,
-            onExit: _handleVolumeIconExited,
+            child: MVolumeSliderOverlay(
+              volumePercent: _volumePercent,
+              handleVolumeChange: _handleVolumeChange,
+              onEnter: _handleVolumeIconEntered,
+              onExit: _handleVolumeIconExited,
+            ),
           ),
         );
       },
@@ -138,9 +141,9 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   }
 
   void _handleVolumeIconExited(PointerExitEvent event) {
-    // _volumeOverlayHideTimer = Timer(Duration(milliseconds: VolumeOverlayHideDelay), () {
-    //   _toggleVolumeOverlay(true);
-    // });
+    _volumeOverlayHideTimer = Timer(Duration(milliseconds: VolumeOverlayHideDelay), () {
+      _toggleVolumeOverlay(true);
+    });
   }
 
   void _toggleVolumeOverlay(bool destroy) {
