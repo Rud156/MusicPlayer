@@ -20,8 +20,10 @@ class MPlayerBottom extends StatefulWidget {
 }
 
 class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateMixin {
+  // Constants
   static const int MaxTrackNameLength = 28;
   static const int MaxArtistNameLength = 15;
+  static const int VolumeOverlayHideDelay = 2 * StyleValues.AnimDurationXLong;
 
   // Playing
   bool _isPlaying = true;
@@ -110,7 +112,12 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
           targetAnchor: Alignment.topCenter,
           followerAnchor: Alignment.bottomCenter,
           offset: const Offset(0, StyleValues.Space700),
-          child: MVolumeSliderOverlay(volumePercent: _volumePercent, handleVolumeChange: _handleVolumeChange),
+          child: MVolumeSliderOverlay(
+            volumePercent: _volumePercent,
+            handleVolumeChange: _handleVolumeChange,
+            onEnter: _handleVolumeIconEntered,
+            onExit: _handleVolumeIconExited,
+          ),
         );
       },
     );
@@ -122,9 +129,19 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
     // When the user leaves the icon we start the Timer to hide the overlay
     // If the user hovers over the Overlay kill the Timer
     // Start it again if the user leaves the Overlay or the Volume Icon
+    if (_volumeOverlay == null) {
+      _toggleVolumeOverlay(false);
+    } else if (_volumeOverlayHideTimer != null) {
+      _volumeOverlayHideTimer!.cancel();
+      _volumeOverlayHideTimer = null;
+    }
   }
 
-  void _handleVolumeIconExited(PointerExitEvent event) {}
+  void _handleVolumeIconExited(PointerExitEvent event) {
+    // _volumeOverlayHideTimer = Timer(Duration(milliseconds: VolumeOverlayHideDelay), () {
+    //   _toggleVolumeOverlay(true);
+    // });
+  }
 
   void _toggleVolumeOverlay(bool destroy) {
     if (destroy) {

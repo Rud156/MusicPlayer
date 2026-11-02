@@ -16,8 +16,6 @@ class HomeView extends StatelessWidget {
             child: Text("Home View", style: TextStyle(color: ColorValues.OffWhite)),
           ),
 
-          MVolumeSliderOverlay(volumePercent: 0.75, handleVolumeChange: (value) {}),
-
           MPlayerBottom(),
         ],
       ),
