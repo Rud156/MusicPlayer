@@ -49,6 +49,7 @@ class PlayerService {
     _refreshTimer = null;
 
     _rpcService = null;
+    playerStateModel = null;
   }
 
   void _handlePlayerStateResponse(Response response) {
