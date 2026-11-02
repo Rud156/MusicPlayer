@@ -109,9 +109,9 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
         return CompositedTransformFollower(
           link: _volumeOverlayLink,
           showWhenUnlinked: false,
-          targetAnchor: Alignment.topCenter,
-          followerAnchor: Alignment.bottomCenter,
-          offset: const Offset(0, StyleValues.Space700),
+          targetAnchor: Alignment.topRight,
+          followerAnchor: Alignment.bottomRight,
+
           child: MVolumeSliderOverlay(
             volumePercent: _volumePercent,
             handleVolumeChange: _handleVolumeChange,
@@ -342,6 +342,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                         // Volume
                         CompositedTransformTarget(
                           link: _volumeOverlayLink,
+
                           child: AIconOnlyButton(
                             icon: FaIcon(MVolumeSliderOverlay.resolveVolumeIcon(_volumePercent)),
                             onEnter: _handleVolumeIconEntered,
