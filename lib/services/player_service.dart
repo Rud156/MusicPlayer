@@ -55,7 +55,7 @@ class PlayerService {
   void _handlePlayerStateResponse(Response response) {
     if (response.statusCode == HttpStatus.ok) {
       final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
-      playerStateModel.updatePlayerState(playerStateDef);
+      playerStateModel!.updatePlayerState(playerStateDef);
     } else {
       // TODO: Check what to do here...
     }
