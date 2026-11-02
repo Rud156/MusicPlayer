@@ -34,6 +34,7 @@ class PlayerService {
 
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
+    playerStateModel = PlayerStateModel();
 
     // Load the initial data...
     getPlayerState(_handlePlayerStateResponse);
@@ -53,7 +54,7 @@ class PlayerService {
   void _handlePlayerStateResponse(Response response) {
     if (response.statusCode == HttpStatus.ok) {
       final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
-      playerStateModel = PlayerStateModel()..updatePlayerState(playerStateDef);
+      playerStateModel.updatePlayerState(playerStateDef);
     } else {
       // TODO: Check what to do here...
     }
