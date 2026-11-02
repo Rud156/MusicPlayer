@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
@@ -19,16 +23,40 @@ class PlayerService {
 
   // Constants
   static const String _SpotifyPlayerUrl = "${SpotifyUrlService.ApiBase}/me/player";
+  static const Duration _OnDemandPlayerRefresh = Duration(seconds: 5);
 
   // Services
   RpcService? _rpcService;
 
+  // Data
+  PlayerStateModel? playerStateModel;
+  Timer? _refreshTimer;
+
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
+
+    // Load the initial data...
+    getPlayerState(_handlePlayerStateResponse);
+    // Start a Timer to periodically refresh the player state...
+    _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
+      getPlayerState(_handlePlayerStateResponse);
+    });
   }
 
   void deinitialize() {
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
+
     _rpcService = null;
+  }
+
+  void _handlePlayerStateResponse(Response response) {
+    if (response.statusCode == HttpStatus.ok) {
+      final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
+      playerStateModel = PlayerStateModel()..updatePlayerState(playerStateDef);
+    } else {
+      // TODO: Check what to do here...
+    }
   }
 
   void getPlayerState(void Function(Response<dynamic>)? finishedCallback) {
@@ -178,7 +206,7 @@ class PlayerService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void toggleShuffle(String? deviceId, bool shuffleState, void Function(Response<dynamic>)? finishedCallback) {
+  void setShuffleState(String? deviceId, bool shuffleState, void Function(Response<dynamic>)? finishedCallback) {
     final String toggleShuffleUrl = "$_SpotifyPlayerUrl/shuffle";
 
     final RpcData rpcData = RpcData(
