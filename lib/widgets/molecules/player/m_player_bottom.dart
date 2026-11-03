@@ -99,7 +99,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   }
 
   void _handleTrackPositionChanged(double value) {
-    _playerService.playerStateModel.updateTrackProgress(value.round());
+    _playerService.playerStateModel.updateTrackProgress(progress: value.round(), fireRemoteRequest: true);
   }
 
   OverlayEntry _createVolumeOverlay() {

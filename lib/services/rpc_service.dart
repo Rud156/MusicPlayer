@@ -26,6 +26,9 @@ class RpcService {
   // Services
   TokenService? _tokenService;
 
+  // Timers
+  Timer? _requestTimer;
+
   // Data
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
@@ -57,17 +60,17 @@ class RpcService {
     return Options(contentType: contentType, headers: {"Authorization": "Bearer ${_tokenService!.accessToken}"});
   }
 
-  void queue({required RpcData rpcData}) {
+  void queue({required RpcData rpcData, bool fireImmediately = false}) {
     _rpcQueue.add(rpcData);
-    _checkAndFireRequests();
+    _checkAndFireRequests(fireImmediately: fireImmediately);
   }
 
-  void _checkAndFireRequests() {
+  void _checkAndFireRequests({bool fireImmediately = false}) {
     final DateTime now = DateTime.now();
 
     // If we have crossed the time for when we can execute next, fire off requests...
     final int timeCompare = now.compareTo(_nextExecutionTime);
-    if (timeCompare == 0 || timeCompare > 0) {
+    if (timeCompare == 0 || timeCompare > 0 || fireImmediately) {
       for (int i = 0; i < _MaxRequestsPerBatch; i++) {
         if (_rpcQueue.isEmpty) {
           break;
@@ -93,7 +96,9 @@ class RpcService {
       if (_rpcQueue.isNotEmpty) {
         // If it is not empty we cannot blast requests, so we will queue them for the next time we are allowed to fire requests...
         _nextExecutionTime = DateTime.now().add(_NextDuration);
-        Timer(_NextDuration, _checkAndFireRequests);
+
+        _requestTimer?.cancel();
+        _requestTimer = Timer(_NextDuration, _checkAndFireRequests);
       } else {
         // We don't have requests in Queue. So if someone calls queue() again, we can fire off requests immediately...
         _nextExecutionTime = DateTime.now();

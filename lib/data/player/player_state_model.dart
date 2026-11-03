@@ -41,6 +41,9 @@ class PlayerStateModel {
     repeatState.value = newPlayerStateDef.repeatState;
 
     // TODO: Add isFavorite and isInAnotherPlaylist logic...
+
+    // We compare the Current Track Time and the Response Track Time
+    // If they are different then we kill the existing timer and start a new one...
   }
 
   void updateIsPlaying(bool isPlaying) {
@@ -71,7 +74,7 @@ class PlayerStateModel {
     }
   }
 
-  void updateTrackProgress(int progress) {
+  void updateTrackProgress({required int progress, required bool fireRemoteRequest}) {
     if (_playerStateDef!.progressMs != progress) {
       _playerStateDef!.progressMs = progress;
       trackProgress.value = progress;
