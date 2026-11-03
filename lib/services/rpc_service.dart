@@ -102,7 +102,7 @@ class RpcService {
 
   void _fireGetRequest(RpcData rpcData) async {
     try {
-      final Response response = await _dio!.get(rpcData.url, options: rpcData.urlOptions);
+      final Response response = await _dio.get(rpcData.url, options: rpcData.urlOptions);
       rpcData.finishedCallback?.call(response, null);
     } catch (e) {
       rpcData.finishedCallback?.call(null, e);
@@ -111,7 +111,7 @@ class RpcService {
 
   void _firePostRequest(RpcData rpcData) async {
     try {
-      final Response response = await _dio!.post(
+      final Response response = await _dio.post(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: rpcData.urlOptions,
@@ -124,7 +124,7 @@ class RpcService {
 
   void _firePutRequest(RpcData rpcData) async {
     try {
-      final Response response = await _dio!.put(
+      final Response response = await _dio.put(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: rpcData.urlOptions,
@@ -137,7 +137,7 @@ class RpcService {
 
   void _fireDeleteRequest(RpcData rpcData) async {
     try {
-      final Response response = await _dio!.delete(
+      final Response response = await _dio.delete(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: rpcData.urlOptions,
