@@ -35,8 +35,8 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
 
   @override
   void dispose() {
-    _listener.dispose();
     TokenService().removeListener(_router.refresh);
+    _listener.dispose();
     _router.dispose();
 
     super.dispose();

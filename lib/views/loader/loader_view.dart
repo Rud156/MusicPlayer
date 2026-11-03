@@ -18,7 +18,7 @@ class _LoaderViewState extends State<LoaderView> {
 
   // Crossfade Images
   int _crossFadeIndex = 0;
-  Timer? _crossFadeImageTimer;
+  late final Timer _crossFadeImageTimer;
 
   @override
   void initState() {
@@ -34,8 +34,7 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   void dispose() {
-    _crossFadeImageTimer!.cancel();
-    _crossFadeImageTimer = null;
+    _crossFadeImageTimer.cancel();
     super.dispose();
   }
 

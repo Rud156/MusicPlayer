@@ -4,7 +4,7 @@ import 'package:idk_some_flutter_app/utils/list_utils.dart';
 
 class PlayerStateModel {
   // Main Data Model
-  late PlayerStateDef _playerStateDef;
+  PlayerStateDef? _playerStateDef;
 
   // Visual Display
   // Track Display Details
@@ -15,6 +15,7 @@ class PlayerStateModel {
 
   // Player Data
   ValueNotifier<int> trackProgress = ValueNotifier(4000);
+  ValueNotifier<int> trackLengthMs = ValueNotifier(20000);
   ValueNotifier<int> volumePercent = ValueNotifier(100);
   ValueNotifier<bool> isPlaying = ValueNotifier(false);
   ValueNotifier<bool> isShuffleActive = ValueNotifier(false);
@@ -23,13 +24,6 @@ class PlayerStateModel {
   // Playlist State
   ValueNotifier<bool> isFavorite = ValueNotifier(false);
   ValueNotifier<bool> isInAnotherPlaylist = ValueNotifier(false);
-
-  // Properties
-  int get trackLengthMs => _playerStateDef.track.durationMs;
-
-  PlayerStateModel() {
-    // _playerStateDef = _playerStateDef;
-  }
 
   void updatePlayerState(PlayerStateDef newPlayerStateDef) {
     _playerStateDef = newPlayerStateDef;
@@ -46,36 +40,36 @@ class PlayerStateModel {
   }
 
   void updateIsPlaying(bool isPlaying) {
-    if (_playerStateDef.isPlaying != isPlaying) {
-      _playerStateDef.isPlaying = isPlaying;
+    if (_playerStateDef!.isPlaying != isPlaying) {
+      _playerStateDef!.isPlaying = isPlaying;
       this.isPlaying.value = isPlaying;
     }
   }
 
   void updateRepeatState(RepeatState repeatState) {
-    if (_playerStateDef.repeatState != repeatState) {
-      _playerStateDef.repeatState = repeatState;
+    if (_playerStateDef!.repeatState != repeatState) {
+      _playerStateDef!.repeatState = repeatState;
       this.repeatState.value = repeatState;
     }
   }
 
   void updateShuffleState(bool shuffle) {
-    if (_playerStateDef.shuffle != shuffle) {
-      _playerStateDef.shuffle = shuffle;
+    if (_playerStateDef!.shuffle != shuffle) {
+      _playerStateDef!.shuffle = shuffle;
       isShuffleActive.value = shuffle;
     }
   }
 
   void updateVolume(int volume) {
-    if (_playerStateDef.device.volumePercent != volume) {
-      _playerStateDef.device.volumePercent = volume;
+    if (_playerStateDef!.device.volumePercent != volume) {
+      _playerStateDef!.device.volumePercent = volume;
       volumePercent.value = volume;
     }
   }
 
   void updateTrackProgress(int progress) {
-    if (_playerStateDef.progressMs != progress) {
-      _playerStateDef.progressMs = progress;
+    if (_playerStateDef!.progressMs != progress) {
+      _playerStateDef!.progressMs = progress;
       trackProgress.value = progress;
     }
   }

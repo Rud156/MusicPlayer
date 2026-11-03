@@ -8,6 +8,7 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
@@ -307,7 +308,15 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                           spacing: StyleValues.Space300,
                           children: [
                             // Current Time
-                            Text("4:51", style: GoogleFonts.fredoka(color: ColorValues.OffWhite)),
+                            ValueListenableBuilder(
+                              valueListenable: _playerService.playerStateModel.trackProgress,
+                              builder: (BuildContext context, int value, Widget? child) {
+                                return Text(
+                                  _playerService.playerStateModel.trackProgress.value.durationMillisToString(),
+                                  style: GoogleFonts.fredoka(color: ColorValues.OffWhite),
+                                );
+                              },
+                            ),
 
                             // Progress
                             SizedBox(
@@ -331,7 +340,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                                     return Slider(
                                       value: value.toDouble(),
                                       min: 0,
-                                      max: _playerService.playerStateModel.trackLengthMs.toDouble(),
+                                      max: _playerService.playerStateModel.trackLengthMs.value.toDouble(),
                                       onChanged: _handleTrackPositionChanged,
                                     );
                                   },
@@ -340,7 +349,15 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                             ),
 
                             // Total Time
-                            Text("5:00", style: GoogleFonts.fredoka(color: ColorValues.OffWhite)),
+                            ValueListenableBuilder<int>(
+                              valueListenable: _playerService.playerStateModel.trackLengthMs,
+                              builder: (BuildContext context, int value, Widget? child) {
+                                return Text(
+                                  _playerService.playerStateModel.trackLengthMs.value.durationMillisToString(),
+                                  style: GoogleFonts.fredoka(color: ColorValues.OffWhite),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ],

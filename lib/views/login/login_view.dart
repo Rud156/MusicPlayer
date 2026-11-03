@@ -32,7 +32,7 @@ class _LoginViewState extends State<LoginView> {
 
   // Crossfade Images
   int _crossFadeIndex = 0;
-  Timer? _crossFadeImageTimer;
+  late final Timer _crossFadeImageTimer;
 
   // Loading State
   bool _isLoading = false;
@@ -58,9 +58,7 @@ class _LoginViewState extends State<LoginView> {
   @override
   void dispose() {
     TokenService().removeListener(_handleLoginRedirect);
-
-    _crossFadeImageTimer!.cancel();
-    _crossFadeImageTimer = null;
+    _crossFadeImageTimer.cancel();
 
     super.dispose();
   }
