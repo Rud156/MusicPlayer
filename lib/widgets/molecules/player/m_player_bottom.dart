@@ -53,6 +53,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
     _volumeOverlayLink = LayerLink();
 
     _playerService = PlayerService();
+    _playerService.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
 
     super.initState();
   }
@@ -64,6 +65,8 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
 
     _volumeOverlayHideTimer?.cancel();
     _volumeOverlayHideTimer = null;
+
+    _playerService.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
 
     _toggleVolumeOverlay(true);
     super.dispose();
@@ -83,13 +86,16 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
     }
   }
 
-  void _handlePlayPauseButtonPressed() {
-    _playerService.playerStateModel.updateIsPlaying(!_playerService.playerStateModel.isPlaying.value);
+  void _handlePlayPauseUpdated() {
     if (_playerService.playerStateModel.isPlaying.value) {
       _isPlayingAnimController.forward();
     } else {
       _isPlayingAnimController.reverse();
     }
+  }
+
+  void _handlePlayPauseButtonPressed() {
+    _playerService.playerStateModel.updateIsPlaying(!_playerService.playerStateModel.isPlaying.value);
   }
 
   void _handleTrackPositionChanged(double value) {

@@ -8,8 +8,8 @@ import 'package:idk_some_flutter_app/data/player/device_def.dart';
 
 class MVolumeSliderOverlay extends StatelessWidget {
   // Constants
-  static const FaIconData _IconMute = FontAwesomeIcons.volumeOff;
-  static const FaIconData _Icon25Per = FontAwesomeIcons.volumeXmark;
+  static const FaIconData _IconMute = FontAwesomeIcons.volumeXmark;
+  static const FaIconData _Icon25Per = FontAwesomeIcons.volumeOff;
   static const FaIconData _Icon50Per = FontAwesomeIcons.volumeLow;
   static const FaIconData _Icon75Per = FontAwesomeIcons.volumeHigh;
 
@@ -45,6 +45,7 @@ class MVolumeSliderOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       type: MaterialType.canvas,
+      color: ColorValues.SpotifyGray_2,
 
       child: MouseRegion(
         onEnter: _onEnter,

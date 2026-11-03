@@ -172,7 +172,11 @@ class PlayerService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void seekToPosition(String? deviceId, int positionMs, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void seekToPosition(
+    String? deviceId,
+    int positionMs,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final String seekToPositionUrl = "$_SpotifyPlayerUrl/seek";
 
     final RpcData rpcData = RpcData(
@@ -202,7 +206,11 @@ class PlayerService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void setVolume(String? deviceId, double volumePercent, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void setVolume(
+    String? deviceId,
+    double volumePercent,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final String setVolumeUrl = "$_SpotifyPlayerUrl/volume";
     final int volumePercentInt = (volumePercent * 100).ceil();
 
@@ -259,7 +267,11 @@ class PlayerService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void addToQueue(String? deviceId, String trackUri, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void addToQueue(
+    String? deviceId,
+    String trackUri,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final String addToQueueUrl = "$_SpotifyPlayerUrl/queue";
 
     final RpcData rpcData = RpcData(
