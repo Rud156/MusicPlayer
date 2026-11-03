@@ -4,6 +4,9 @@ part 'device_def.g.dart';
 
 @JsonSerializable(createJsonSchema: true)
 class DeviceDef {
+  static const int MinVolume = 0;
+  static const int MaxVolume = 100;
+
   @JsonKey(name: "id", defaultValue: "")
   final String id;
   @JsonKey(name: "name", defaultValue: "")
@@ -17,7 +20,7 @@ class DeviceDef {
   @JsonKey(name: "supports_volume", defaultValue: true)
   final bool supportsVolume;
   @JsonKey(name: "volume_percent", defaultValue: 100)
-  int volumePercent = 100;
+  int volumePercent = MaxVolume;
 
   // Additional Details
   @JsonKey(name: "is_private_session", defaultValue: false)

@@ -26,7 +26,7 @@ class RpcService {
   TokenService? _tokenService;
 
   // Data
-  Dio? _dio;
+  late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
   DateTime _nextExecutionTime;
 
@@ -39,12 +39,10 @@ class RpcService {
   }
 
   void deinitialize() {
-    _tokenService = null;
-
-    _dio!.close(force: true);
-    _dio = null;
-
+    _dio.close(force: true);
     _rpcQueue.clear();
+
+    _tokenService = null;
   }
 
   Options getDefaultSpotifyHeader() {

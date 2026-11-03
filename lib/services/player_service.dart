@@ -29,8 +29,8 @@ class PlayerService {
   RpcService? _rpcService;
 
   // Data
-  PlayerStateModel? playerStateModel;
-  Timer? _refreshTimer;
+  late final PlayerStateModel playerStateModel;
+  late final Timer _refreshTimer;
 
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
@@ -45,11 +45,9 @@ class PlayerService {
   }
 
   void deinitialize() {
-    _refreshTimer?.cancel();
-    _refreshTimer = null;
+    _refreshTimer.cancel();
 
     _rpcService = null;
-    playerStateModel = null;
   }
 
   void _handlePlayerStateResponse(Response<dynamic>? response, Object? error) {

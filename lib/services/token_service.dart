@@ -156,6 +156,7 @@ class TokenService with ChangeNotifier {
             notifyListeners();
           },
       );
+
       return;
     }
 

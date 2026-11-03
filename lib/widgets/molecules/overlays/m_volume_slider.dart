@@ -4,6 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/data/player/device_def.dart';
 
 class MVolumeSliderOverlay extends StatelessWidget {
   // Constants
@@ -17,7 +18,7 @@ class MVolumeSliderOverlay extends StatelessWidget {
   final void Function(PointerExitEvent)? _onExit;
 
   // Data
-  final double _volumePercent;
+  final int _volumePercent;
   final void Function(double) _handleVolumeChange;
 
   const MVolumeSliderOverlay({
@@ -28,12 +29,12 @@ class MVolumeSliderOverlay extends StatelessWidget {
     this._onExit,
   });
 
-  static FaIconData resolveVolumeIcon(double volume) {
+  static FaIconData resolveVolumeIcon(int volume) {
     if (volume == 0) {
       return _IconMute;
-    } else if (volume <= 0.25) {
+    } else if (volume <= 25) {
       return _Icon25Per;
-    } else if (volume <= 0.5) {
+    } else if (volume <= 50) {
       return _Icon50Per;
     } else {
       return _Icon75Per;
@@ -78,11 +79,17 @@ class MVolumeSliderOverlay extends StatelessWidget {
                     // Size
                     thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
                   ),
-                  child: Slider(value: _volumePercent, min: 0, max: 1, onChanged: _handleVolumeChange),
+                  child: Slider(
+                    value: _volumePercent.toDouble(),
+                    min: DeviceDef.MinVolume.toDouble(),
+                    max: DeviceDef.MaxVolume.toDouble(),
+                    divisions: DeviceDef.MaxVolume,
+                    onChanged: _handleVolumeChange,
+                  ),
                 ),
               ),
 
-              Text("${(_volumePercent * 100).round()}%", style: GoogleFonts.cherryBombOne(color: ColorValues.OffWhite)),
+              Text("$_volumePercent%", style: GoogleFonts.cherryBombOne(color: ColorValues.OffWhite)),
             ],
           ),
         ),

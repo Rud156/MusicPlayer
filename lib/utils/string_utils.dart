@@ -7,7 +7,7 @@ extension StringExtensions on String {
   }
 }
 
-extension StringUtils on String? {
+extension StringIfExtensions on String? {
   bool isNullOrEmpty() {
     if (this == null) {
       return true;

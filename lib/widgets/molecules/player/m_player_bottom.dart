@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
@@ -25,22 +26,17 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   static const int MaxArtistNameLength = 15;
   static const int VolumeOverlayHideDelay = 3 * StyleValues.AnimDurationXLong;
 
-  // Playing
-  bool _isPlaying = true;
-  late AnimationController _isPlayingAnimController;
+  // Anim Controllers
+  late final AnimationController _isPlayingAnimController;
+  late final AnimationController _favoriteAnimController;
 
-  // Favorite
-  bool _isFavorite = false;
-  late AnimationController _favoriteAnimController;
-
-  // Slider
-  double _trackPosition = 0;
-
-  // Volume
+  // Volume Hover Display
   Timer? _volumeOverlayHideTimer;
   late final LayerLink _volumeOverlayLink;
-  double _volumePercent = 1.0;
   OverlayEntry? _volumeOverlay;
+
+  // Services
+  late final PlayerService _playerService;
 
   @override
   void initState() {
@@ -48,13 +44,14 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
       vsync: this,
       duration: Duration(milliseconds: StyleValues.AnimDurationShort),
     );
-
     _favoriteAnimController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
     _volumeOverlayLink = LayerLink();
+
+    _playerService = PlayerService();
 
     super.initState();
   }
@@ -72,35 +69,30 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   }
 
   void _handleFavoriteButtonPressed() {
-    setState(() {
-      _isFavorite = !_isFavorite;
-
-      if (_isFavorite) {
-        // This means we are going to un-favorite the track
-        _favoriteAnimController.value = 1;
-        _favoriteAnimController.reverse();
-      } else {
-        // This means we are going to favorite the track
-        _favoriteAnimController.value = 0;
-        _favoriteAnimController.forward();
-      }
-    });
+    // TODO: This is wrong but fine for now till I get Playlists setup...
+    _playerService.playerStateModel.isFavorite.value = !_playerService.playerStateModel.isFavorite.value;
+    if (_playerService.playerStateModel.isFavorite.value) {
+      // This means we are going to un-favorite the track
+      _favoriteAnimController.value = 1;
+      _favoriteAnimController.reverse();
+    } else {
+      // This means we are going to favorite the track
+      _favoriteAnimController.value = 0;
+      _favoriteAnimController.forward();
+    }
   }
 
   void _handlePlayPauseButtonPressed() {
-    if (_isPlaying) {
+    _playerService.playerStateModel.updateIsPlaying(!_playerService.playerStateModel.isPlaying.value);
+    if (_playerService.playerStateModel.isPlaying.value) {
       _isPlayingAnimController.forward();
     } else {
       _isPlayingAnimController.reverse();
     }
-
-    _isPlaying = !_isPlaying;
   }
 
   void _handleTrackPositionChanged(double value) {
-    setState(() {
-      _trackPosition = value;
-    });
+    _playerService.playerStateModel.updateTrackProgress(value.round());
   }
 
   OverlayEntry _createVolumeOverlay() {
@@ -114,11 +106,16 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
             followerAnchor: Alignment.bottomCenter,
             offset: const Offset(-StyleValues.Size500 - StyleValues.Space200, -StyleValues.Space500),
 
-            child: MVolumeSliderOverlay(
-              volumePercent: _volumePercent,
-              handleVolumeChange: _handleVolumeChange,
-              onEnter: _handleVolumeIconEntered,
-              onExit: _handleVolumeIconExited,
+            child: ValueListenableBuilder<int>(
+              valueListenable: _playerService.playerStateModel.volumePercent,
+              builder: (BuildContext context, int value, Widget? child) {
+                return MVolumeSliderOverlay(
+                  volumePercent: value,
+                  handleVolumeChange: _handleVolumeChange,
+                  onEnter: _handleVolumeIconEntered,
+                  onExit: _handleVolumeIconExited,
+                );
+              },
             ),
           ),
         );
@@ -157,9 +154,7 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
   }
 
   void _handleVolumeChange(double value) {
-    setState(() {
-      _volumePercent = value;
-    });
+    _playerService.playerStateModel.updateVolume(value.round());
   }
 
   @override
@@ -183,10 +178,15 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                       // Album Image
                       ClipRRect(
                         borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                        child: Image.network(
-                          "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228",
-                          width: StyleValues.PlayerImageSize,
-                          height: StyleValues.PlayerImageSize,
+                        child: ValueListenableBuilder<String>(
+                          valueListenable: _playerService.playerStateModel.albumArt,
+                          builder: (BuildContext context, String value, Widget? child) {
+                            return Image.network(
+                              value,
+                              width: StyleValues.PlayerImageSize,
+                              height: StyleValues.PlayerImageSize,
+                            );
+                          },
                         ),
                       ),
 
@@ -201,34 +201,49 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             // Track Name
-                            Text(
-                              "Warm British Winter Song".truncate(MaxTrackNameLength),
-                              style: GoogleFonts.fredoka(
-                                color: ColorValues.OffWhite,
-                                fontSize: FontValues.TextSize25,
-                                fontWeight: FontWeight.w500,
-                              ),
+                            ValueListenableBuilder<String>(
+                              valueListenable: _playerService.playerStateModel.trackName,
+                              builder: (BuildContext context, String value, Widget? child) {
+                                return Text(
+                                  value.truncate(MaxTrackNameLength),
+                                  style: GoogleFonts.fredoka(
+                                    color: ColorValues.OffWhite,
+                                    fontSize: FontValues.TextSize25,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                );
+                              },
                             ),
 
                             Row(
                               children: [
                                 // Artist Name
-                                Text(
-                                  "Moon In June".truncate(MaxArtistNameLength),
-                                  style: GoogleFonts.fredoka(
-                                    color: ColorValues.DarkGrey,
-                                    fontSize: FontValues.TextSize_25,
-                                  ),
+                                ValueListenableBuilder<String>(
+                                  valueListenable: _playerService.playerStateModel.artistName,
+                                  builder: (BuildContext context, String value, Widget? child) {
+                                    return Text(
+                                      value.truncate(MaxArtistNameLength),
+                                      style: GoogleFonts.fredoka(
+                                        color: ColorValues.DarkGrey,
+                                        fontSize: FontValues.TextSize_25,
+                                      ),
+                                    );
+                                  },
                                 ),
 
                                 // Space In Between
                                 Expanded(child: Container()),
 
                                 // Favorite
-                                MFavoriteButton(
-                                  isFavorite: _isFavorite,
-                                  favAnimController: _favoriteAnimController,
-                                  onPressed: _handleFavoriteButtonPressed,
+                                ValueListenableBuilder<bool>(
+                                  valueListenable: _playerService.playerStateModel.isFavorite,
+                                  builder: (BuildContext context, bool value, Widget? child) {
+                                    return MFavoriteButton(
+                                      isFavorite: value,
+                                      favAnimController: _favoriteAnimController,
+                                      onPressed: _handleFavoriteButtonPressed,
+                                    );
+                                  },
                                 ),
 
                                 // Add to Playlist
@@ -310,11 +325,16 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                                     enabledThumbRadius: StyleValues.PlayerSliderThumbSize,
                                   ),
                                 ),
-                                child: Slider(
-                                  value: _trackPosition,
-                                  min: 0,
-                                  max: 1,
-                                  onChanged: _handleTrackPositionChanged,
+                                child: ValueListenableBuilder<int>(
+                                  valueListenable: _playerService.playerStateModel.trackProgress,
+                                  builder: (BuildContext context, int value, Widget? child) {
+                                    return Slider(
+                                      value: value.toDouble(),
+                                      min: 0,
+                                      max: _playerService.playerStateModel.trackLengthMs.toDouble(),
+                                      onChanged: _handleTrackPositionChanged,
+                                    );
+                                  },
                                 ),
                               ),
                             ),
@@ -347,7 +367,12 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
                           link: _volumeOverlayLink,
 
                           child: AIconOnlyButton(
-                            icon: FaIcon(MVolumeSliderOverlay.resolveVolumeIcon(_volumePercent)),
+                            icon: ValueListenableBuilder<int>(
+                              valueListenable: _playerService.playerStateModel.volumePercent,
+                              builder: (BuildContext context, int value, Widget? child) {
+                                return FaIcon(MVolumeSliderOverlay.resolveVolumeIcon(value));
+                              },
+                            ),
                             onEnter: _handleVolumeIconEntered,
                             onExit: _handleVolumeIconExited,
                           ),

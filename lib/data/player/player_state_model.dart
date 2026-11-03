@@ -1,5 +1,6 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
+import 'package:idk_some_flutter_app/utils/list_utils.dart';
 
 class PlayerStateModel {
   // Main Data Model
@@ -7,13 +8,13 @@ class PlayerStateModel {
 
   // Visual Display
   // Track Display Details
-  ValueNotifier<String> albumArt = ValueNotifier("");
-  ValueNotifier<String> trackName = ValueNotifier("");
-  ValueNotifier<String> artistName = ValueNotifier("");
+  ValueNotifier<String> albumArt = ValueNotifier("https://i.scdn.co/image/ab67616d0000b2733884e8b15fa96945e8f91cf4");
+  ValueNotifier<String> trackName = ValueNotifier("Warm British Winter Song");
+  ValueNotifier<String> artistName = ValueNotifier("Moon In June");
   ValueNotifier<int> additionalArtistCount = ValueNotifier(0);
 
   // Player Data
-  ValueNotifier<int> trackProgress = ValueNotifier(0);
+  ValueNotifier<int> trackProgress = ValueNotifier(4000);
   ValueNotifier<int> volumePercent = ValueNotifier(100);
   ValueNotifier<bool> isPlaying = ValueNotifier(false);
   ValueNotifier<bool> isShuffleActive = ValueNotifier(false);
@@ -23,10 +24,17 @@ class PlayerStateModel {
   ValueNotifier<bool> isFavorite = ValueNotifier(false);
   ValueNotifier<bool> isInAnotherPlaylist = ValueNotifier(false);
 
+  // Properties
+  int get trackLengthMs => _playerStateDef.track.durationMs;
+
+  PlayerStateModel() {
+    // _playerStateDef = _playerStateDef;
+  }
+
   void updatePlayerState(PlayerStateDef newPlayerStateDef) {
     _playerStateDef = newPlayerStateDef;
 
-    albumArt.value = newPlayerStateDef.track.album.images.last.url;
+    albumArt.value = newPlayerStateDef.track.album.images.getBestImage().url;
     trackName.value = newPlayerStateDef.track.name;
     artistName.value = newPlayerStateDef.track.artists.first.name;
     additionalArtistCount.value = newPlayerStateDef.track.artists.length - 1;
@@ -65,7 +73,7 @@ class PlayerStateModel {
     }
   }
 
-  void updateProgress(int progress) {
+  void updateTrackProgress(int progress) {
     if (_playerStateDef.progressMs != progress) {
       _playerStateDef.progressMs = progress;
       trackProgress.value = progress;
