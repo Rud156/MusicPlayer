@@ -30,7 +30,7 @@ class SearchService {
     _rpcService = null;
   }
 
-  void search(String query, void Function(Response<dynamic>)? finishedCallback) {
+  void search(String query, void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final StringBuffer queryParams = StringBuffer();
     queryParams.write("q=$query&");
     queryParams.write(

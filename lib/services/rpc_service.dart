@@ -103,35 +103,51 @@ class RpcService {
   }
 
   void _fireGetRequest(RpcData rpcData) async {
-    final Response response = await _dio!.get(rpcData.url, options: rpcData.urlOptions);
-    rpcData.finishedCallback?.call(response);
+    try {
+      final Response response = await _dio!.get(rpcData.url, options: rpcData.urlOptions);
+      rpcData.finishedCallback?.call(response, null);
+    } catch (e) {
+      rpcData.finishedCallback?.call(null, e);
+    }
   }
 
   void _firePostRequest(RpcData rpcData) async {
-    final Response response = await _dio!.post(
-      rpcData.url,
-      data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-      options: rpcData.urlOptions,
-    );
-    rpcData.finishedCallback?.call(response);
+    try {
+      final Response response = await _dio!.post(
+        rpcData.url,
+        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
+        options: rpcData.urlOptions,
+      );
+      rpcData.finishedCallback?.call(response, null);
+    } catch (e) {
+      rpcData.finishedCallback?.call(null, e);
+    }
   }
 
   void _firePutRequest(RpcData rpcData) async {
-    final Response response = await _dio!.put(
-      rpcData.url,
-      data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-      options: rpcData.urlOptions,
-    );
-    rpcData.finishedCallback?.call(response);
+    try {
+      final Response response = await _dio!.put(
+        rpcData.url,
+        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
+        options: rpcData.urlOptions,
+      );
+      rpcData.finishedCallback?.call(response, null);
+    } catch (e) {
+      rpcData.finishedCallback?.call(null, e);
+    }
   }
 
   void _fireDeleteRequest(RpcData rpcData) async {
-    final Response response = await _dio!.delete(
-      rpcData.url,
-      data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-      options: rpcData.urlOptions,
-    );
-    rpcData.finishedCallback?.call(response);
+    try {
+      final Response response = await _dio!.delete(
+        rpcData.url,
+        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
+        options: rpcData.urlOptions,
+      );
+      rpcData.finishedCallback?.call(response, null);
+    } catch (e) {
+      rpcData.finishedCallback?.call(null, e);
+    }
   }
 }
 
@@ -143,7 +159,7 @@ class RpcData {
   String? data;
   final Options urlOptions;
 
-  void Function(Response<dynamic>)? finishedCallback;
+  void Function(Response<dynamic>?, Object?)? finishedCallback;
 
   RpcData({
     required this.rpcType,

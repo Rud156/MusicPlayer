@@ -6,9 +6,9 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 class AIconOnlyButton extends StatelessWidget {
   // Button Data
   final void Function()? _onPressed;
-  final void Function(PointerEnterEvent event)? _onEnter;
-  final void Function(PointerExitEvent event)? _onExit;
-  final void Function(PointerHoverEvent event)? _onHover;
+  final void Function(PointerEnterEvent)? _onEnter;
+  final void Function(PointerExitEvent)? _onExit;
+  final void Function(PointerHoverEvent)? _onHover;
   final bool _isLoading;
 
   // Icon Data

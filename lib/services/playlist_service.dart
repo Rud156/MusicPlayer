@@ -29,7 +29,7 @@ class PlaylistService {
     _rpcService = null;
   }
 
-  void getPlaylistDetails(String playlistId, void Function(Response<dynamic>)? finishedCallback) {
+  void getPlaylistDetails(String playlistId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final String playlistDetailsUrl = "$_SpotifyPlaylistUrl/$playlistId";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -46,7 +46,7 @@ class PlaylistService {
     String description,
     bool isPublic,
     bool isCollaborative,
-    void Function(Response<dynamic>)? finishedCallback,
+    void Function(Response<dynamic>?, Object?)? finishedCallback,
   ) {
     final String playlistDetailsUrl = "$_SpotifyPlaylistUrl/$playlistId";
     final RpcData rpcData = RpcData(
@@ -59,7 +59,7 @@ class PlaylistService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void getPlaylistItems(String playlistId, void Function(Response<dynamic>)? finishedCallback) {
+  void getPlaylistItems(String playlistId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final String playlistItemsUrl = "$_SpotifyPlaylistUrl/$playlistId/items";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -70,7 +70,7 @@ class PlaylistService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void addPlaylistItems(String playlistId, List<String> trackIds, void Function(Response<dynamic>)? finishedCallback) {
+  void addPlaylistItems(String playlistId, List<String> trackIds, void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final String playlistItemsUrl = "$_SpotifyPlaylistUrl/$playlistId/items";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
@@ -85,7 +85,7 @@ class PlaylistService {
   void addPlaylistCustomImages(
     String playlistId,
     String base64Image,
-    void Function(Response<dynamic>)? finishedCallback,
+    void Function(Response<dynamic>?, Object?)? finishedCallback,
   ) {
     final String playlistCustomImageUrl = "$_SpotifyPlaylistUrl/$playlistId/images";
     final RpcData rpcData = RpcData(
@@ -104,7 +104,7 @@ class PlaylistService {
     int insertBefore,
     int rangeLength,
     String snapshotId,
-    void Function(Response<dynamic>)? finishedCallback,
+    void Function(Response<dynamic>?, Object?)? finishedCallback,
   ) {
     final String playlistItemsUrl = "$_SpotifyPlaylistUrl/$playlistId/items";
 
@@ -127,7 +127,7 @@ class PlaylistService {
     String playlistId,
     List<String> trackIds,
     String snapshotId,
-    void Function(Response<dynamic>)? finishedCallback,
+    void Function(Response<dynamic>?, Object?)? finishedCallback,
   ) {
     final String playlistItemsUrl = "$_SpotifyPlaylistUrl/$playlistId/items";
 
@@ -144,7 +144,7 @@ class PlaylistService {
   }
 
   // NOTE: This is deprecated but still works for now...
-  void getFeaturedPlaylists(void Function(Response<dynamic>)? finishedCallback) {
+  void getFeaturedPlaylists(void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final String featuredPlaylistsUrl = "${SpotifyUrlService.ApiBase}/browse/featured-playlists";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,

@@ -29,7 +29,7 @@ class TrackService {
     _rpcService = null;
   }
 
-  void getTrackDetails(String trackId, void Function(Response<dynamic>)? finishedCallback) {
+  void getTrackDetails(String trackId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final String trackDetailsUrl = "$_SpotifyTrackUrl/$trackId";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -45,7 +45,7 @@ class TrackService {
     List<String> seedArtists,
     List<String> seedGenres,
     List<String> seedTracks,
-    void Function(Response<dynamic>)? finishedCallback,
+    void Function(Response<dynamic>?, Object?)? finishedCallback,
   ) {
     final String trackRecommendationsUrl = "${SpotifyUrlService.ApiBase}/recommendations";
 

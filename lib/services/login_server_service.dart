@@ -34,10 +34,7 @@ class LoginServerService {
     _tokenService = null;
   }
 
-  Future<bool> startServer({
-    required bool killExisting,
-    required void Function(String errorMessage) onSeverStartError,
-  }) async {
+  Future<bool> startServer({required bool killExisting, required void Function(String) onSeverStartError}) async {
     try {
       if (killExisting && _server != null) {
         await _shutdownServer();

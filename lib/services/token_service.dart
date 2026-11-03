@@ -80,7 +80,7 @@ class TokenService with ChangeNotifier {
     }
   }
 
-  void executeSpotifyAccessCodeLaunch({required void Function(String errorMessage) onUrlLaunchFailed}) async {
+  void executeSpotifyAccessCodeLaunch({required void Function(String) onUrlLaunchFailed}) async {
     _refreshStateData();
 
     final Uri url = Uri.parse(
@@ -146,8 +146,23 @@ class TokenService with ChangeNotifier {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void _handleAccessTokenResponse(Response response) {
-    if (response.statusCode == HttpStatus.ok) {
+  void _handleAccessTokenResponse(Response<dynamic>? response, Object? error) {
+    if (error != null) {
+      _toastService!.queueToast(
+        ToastData(type: ToastType.Error, title: "Access Token fetch failed! You'll be logged out...")
+          ..toastDuration = LogoutWarningDisplayDuration
+          ..closeCallback = () {
+            _clearTokenData();
+            notifyListeners();
+          },
+      );
+      return;
+    }
+
+    // If we are here means Response is not NULL
+    assert(response != null, "If this is NULL means something else is majorly broken...");
+
+    if (response!.statusCode == HttpStatus.ok) {
       try {
         final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
 

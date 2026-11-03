@@ -30,7 +30,7 @@ class AlbumService {
     _rpcService = null;
   }
 
-  void getAlbumDetails(String albumId, void Function(Response<dynamic>)? finishedCallback) {
+  void getAlbumDetails(String albumId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final String albumDetailsUrl = "$_SpotifyAlbumUrl/$albumId";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -41,7 +41,7 @@ class AlbumService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void getMultipleAlbums(List<String> albumIds, void Function(Response<dynamic>)? finishedCallback) {
+  void getMultipleAlbums(List<String> albumIds, void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final String multipleAlbumsUrl = "$_SpotifyAlbumUrl?ids=${albumIds.join(',')}";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -52,7 +52,7 @@ class AlbumService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void getAlbumTracks(String albumId, void Function(Response<dynamic>)? finishedCallback) {
+  void getAlbumTracks(String albumId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final String albumTracksUrl = "$_SpotifyAlbumUrl/$albumId/tracks";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -64,7 +64,7 @@ class AlbumService {
   }
 
   // NOTE: This is deprecated but still works for now...
-  void getNewReleases(void Function(Response<dynamic>)? finishedCallback) {
+  void getNewReleases(void Function(Response<dynamic>?, Object?)? finishedCallback) {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifyNewReleasesUrl,

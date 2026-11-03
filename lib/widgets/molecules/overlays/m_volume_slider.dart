@@ -13,8 +13,8 @@ class MVolumeSliderOverlay extends StatelessWidget {
   static const FaIconData _Icon75Per = FontAwesomeIcons.volumeHigh;
 
   // Overlay Functions
-  final void Function(PointerEnterEvent event)? _onEnter;
-  final void Function(PointerExitEvent event)? _onExit;
+  final void Function(PointerEnterEvent)? _onEnter;
+  final void Function(PointerExitEvent)? _onExit;
 
   // Data
   final double _volumePercent;
