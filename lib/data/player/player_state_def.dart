@@ -45,7 +45,10 @@ class PlayerStateDef {
 
   // Custom Json Parsers
   static TrackDef playerStateTrackFromJson(Map<String, dynamic> json) {
+    // Cuz Spotify is a bitch... Docs have been updated but the API has not been...
     if (json["currently_playing_type"] == SpotifyItemTypesDef.Track) {
+      return TrackDef.fromJson(json);
+    } else if (json["type"] == SpotifyItemTypesDef.Track) {
       return TrackDef.fromJson(json);
     }
 

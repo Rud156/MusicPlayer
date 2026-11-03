@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
@@ -30,7 +31,7 @@ class SearchService {
     _rpcService = null;
   }
 
-  void search(String query, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void search(String query, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final StringBuffer queryParams = StringBuffer();
     queryParams.write("q=$query&");
     queryParams.write(

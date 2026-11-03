@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 
 class RpcService {
@@ -48,12 +49,12 @@ class RpcService {
   Options getDefaultSpotifyHeader() {
     return Options(
       contentType: Headers.jsonContentType,
-      headers: {"Authorization": "Basic ${_tokenService!.accessToken}"},
+      headers: {"Authorization": "Bearer ${_tokenService!.accessToken}"},
     );
   }
 
   Options getCustomSpotifyHeader({required String contentType}) {
-    return Options(contentType: contentType, headers: {"Authorization": "Basic ${_tokenService!.accessToken}"});
+    return Options(contentType: contentType, headers: {"Authorization": "Bearer ${_tokenService!.accessToken}"});
   }
 
   void queue({required RpcData rpcData}) {
@@ -104,8 +105,9 @@ class RpcService {
     try {
       final Response response = await _dio.get(rpcData.url, options: rpcData.urlOptions);
       rpcData.finishedCallback?.call(response, null);
-    } catch (e) {
-      rpcData.finishedCallback?.call(null, e);
+    } on DioException catch (e) {
+      final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
+      rpcData.finishedCallback?.call(null, errorResponse);
     }
   }
 
@@ -117,8 +119,9 @@ class RpcService {
         options: rpcData.urlOptions,
       );
       rpcData.finishedCallback?.call(response, null);
-    } catch (e) {
-      rpcData.finishedCallback?.call(null, e);
+    } on DioException catch (e) {
+      final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
+      rpcData.finishedCallback?.call(null, errorResponse);
     }
   }
 
@@ -130,8 +133,9 @@ class RpcService {
         options: rpcData.urlOptions,
       );
       rpcData.finishedCallback?.call(response, null);
-    } catch (e) {
-      rpcData.finishedCallback?.call(null, e);
+    } on DioException catch (e) {
+      final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
+      rpcData.finishedCallback?.call(null, errorResponse);
     }
   }
 
@@ -143,8 +147,9 @@ class RpcService {
         options: rpcData.urlOptions,
       );
       rpcData.finishedCallback?.call(response, null);
-    } catch (e) {
-      rpcData.finishedCallback?.call(null, e);
+    } on DioException catch (e) {
+      final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
+      rpcData.finishedCallback?.call(null, errorResponse);
     }
   }
 }
@@ -157,7 +162,7 @@ class RpcData {
   String? data;
   final Options urlOptions;
 
-  void Function(Response<dynamic>?, Object?)? finishedCallback;
+  void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback;
 
   RpcData({
     required this.rpcType,

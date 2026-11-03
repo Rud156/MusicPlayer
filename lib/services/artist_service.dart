@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
@@ -29,7 +30,7 @@ class ArtistService {
     _rpcService = null;
   }
 
-  void getArtistDetails(String artistId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getArtistDetails(String artistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String artistDetailsUrl = "$_SpotifyArtistUrl/$artistId";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -40,7 +41,7 @@ class ArtistService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void getArtistAlbums(String artistId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getArtistAlbums(String artistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String artistAlbumsUrl = "$_SpotifyArtistUrl/$artistId/albums";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -52,7 +53,11 @@ class ArtistService {
   }
 
   // NOTE: This is deprecated but still works for now...
-  void getArtistTopTracks(String artistId, String countryCode, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getArtistTopTracks(
+    String artistId,
+    String countryCode,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final String artistTopTracksUrl = "$_SpotifyArtistUrl/$artistId/top-tracks";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -64,7 +69,7 @@ class ArtistService {
   }
 
   // NOTE: This is deprecated but still works for now...
-  void getArtistRelatedArtists(String artistId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getArtistRelatedArtists(String artistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String artistRelatedArtistsUrl = "$_SpotifyArtistUrl/$artistId/related-artists";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,

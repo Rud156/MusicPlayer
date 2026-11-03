@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
@@ -30,7 +31,7 @@ class AlbumService {
     _rpcService = null;
   }
 
-  void getAlbumDetails(String albumId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getAlbumDetails(String albumId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String albumDetailsUrl = "$_SpotifyAlbumUrl/$albumId";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -41,7 +42,7 @@ class AlbumService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void getMultipleAlbums(List<String> albumIds, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getMultipleAlbums(List<String> albumIds, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String multipleAlbumsUrl = "$_SpotifyAlbumUrl?ids=${albumIds.join(',')}";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -52,7 +53,7 @@ class AlbumService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void getAlbumTracks(String albumId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getAlbumTracks(String albumId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String albumTracksUrl = "$_SpotifyAlbumUrl/$albumId/tracks";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -64,7 +65,7 @@ class AlbumService {
   }
 
   // NOTE: This is deprecated but still works for now...
-  void getNewReleases(void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getNewReleases(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifyNewReleasesUrl,

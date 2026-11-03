@@ -14,8 +14,8 @@ class PlayerStateModel {
   ValueNotifier<int> additionalArtistCount = ValueNotifier(0);
 
   // Player Data
-  ValueNotifier<int> trackProgress = ValueNotifier(4000);
   ValueNotifier<int> trackLengthMs = ValueNotifier(20000);
+  ValueNotifier<int> trackProgress = ValueNotifier(4000);
   ValueNotifier<int> volumePercent = ValueNotifier(100);
   ValueNotifier<bool> isPlaying = ValueNotifier(false);
   ValueNotifier<bool> isShuffleActive = ValueNotifier(false);
@@ -32,11 +32,15 @@ class PlayerStateModel {
     trackName.value = newPlayerStateDef.track.name;
     artistName.value = newPlayerStateDef.track.artists.first.name;
     additionalArtistCount.value = newPlayerStateDef.track.artists.length - 1;
+
+    trackLengthMs.value = newPlayerStateDef.track.durationMs;
     trackProgress.value = newPlayerStateDef.progressMs;
     volumePercent.value = newPlayerStateDef.device.volumePercent;
     isPlaying.value = newPlayerStateDef.isPlaying;
     isShuffleActive.value = newPlayerStateDef.shuffle;
     repeatState.value = newPlayerStateDef.repeatState;
+
+    // TODO: Add isFavorite and isInAnotherPlaylist logic...
   }
 
   void updateIsPlaying(bool isPlaying) {

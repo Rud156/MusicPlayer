@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
 
@@ -29,7 +30,7 @@ class TrackService {
     _rpcService = null;
   }
 
-  void getTrackDetails(String trackId, void Function(Response<dynamic>?, Object?)? finishedCallback) {
+  void getTrackDetails(String trackId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String trackDetailsUrl = "$_SpotifyTrackUrl/$trackId";
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
@@ -45,7 +46,7 @@ class TrackService {
     List<String> seedArtists,
     List<String> seedGenres,
     List<String> seedTracks,
-    void Function(Response<dynamic>?, Object?)? finishedCallback,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
     final String trackRecommendationsUrl = "${SpotifyUrlService.ApiBase}/recommendations";
 
