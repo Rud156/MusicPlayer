@@ -96,14 +96,21 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
 
   void _handlePlayPauseButtonPressed() {
     _playerService.playerStateModel.updateIsPlaying(!_playerService.playerStateModel.isPlaying.value);
+    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
 
     if (_playerService.playerStateModel.isPlaying.value) {
-      final String trackUri = _playerService.playerStateModel.playerStateDef!.track!.uri;
+      final String contextUri = _playerService.playerStateModel.playerStateDef!.context?.uri ?? "";
       final int position = _playerService.playerStateModel.trackProgress.value;
-      final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
-      _playerService.startResumePlayback(trackUri: trackUri, positionMs: position, deviceId: deviceId);
+      final int trackPosition = _playerService.playerStateModel.playerStateDef!.track?.trackNumber ?? 0;
+
+      _playerService.startResumePlayback(
+        contextUri: contextUri,
+        positionMs: position,
+        offsetPosition: trackPosition > 0 ? trackPosition - 1 : 0,
+        deviceId: deviceId,
+      );
     } else {
-      _playerService.pausePlayback(null, null);
+      _playerService.pausePlayback(deviceId: deviceId);
     }
   }
 
