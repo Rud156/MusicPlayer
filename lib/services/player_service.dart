@@ -113,13 +113,13 @@ class PlayerService {
     _rpcService!.queue(rpcData: rpcData);
   }
 
-  void startResumePlayback(
+  void startResumePlayback({
     String? deviceId,
-    String trackUri,
+    required String trackUri,
     int? offsetPosition,
-    int positionMs,
+    required int positionMs,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
-  ) {
+  }) {
     final String startPlaybackUrl = "$_SpotifyPlayerUrl/play";
 
     final RpcData rpcData = RpcData(
@@ -127,7 +127,7 @@ class PlayerService {
       url: startPlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       jsonData: {
-        "uris": ["spotify:${SpotifyItemTypesDef.Track}:$trackUri"],
+        "uris": [trackUri],
         if (offsetPosition != null) "offset": {"position": offsetPosition},
         "position_ms": positionMs,
       },

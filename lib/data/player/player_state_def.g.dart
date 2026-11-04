@@ -14,9 +14,8 @@ PlayerStateDef _$PlayerStateDefFromJson(Map<String, dynamic> json) {
     shuffle: json['shuffle_state'] as bool,
     progressMs: (json['progress_ms'] as num?)?.toInt() ?? 0,
     isPlaying: json['is_playing'] as bool,
-    track: PlayerStateDef.playerStateTrackFromJson(json['item'] as Map<String, dynamic>),
     actions: PlayerActionDef.fromJson(json['actions'] as Map<String, dynamic>),
-  );
+  )..track = PlayerStateDef.playerStateTrackFromJson(json['item'] as Map<String, dynamic>?);
 }
 
 Map<String, dynamic> _$PlayerStateDefToJson(PlayerStateDef instance) => <String, dynamic>{
@@ -43,7 +42,7 @@ const _$PlayerStateDefJsonSchema = {
     'item': {r'$ref': r'#/$defs/TrackDef'},
     'actions': {r'$ref': r'#/$defs/PlayerActionDef'},
   },
-  'required': ['device', 'repeat_state', 'shuffle_state', 'is_playing', 'item', 'actions'],
+  'required': ['device', 'repeat_state', 'shuffle_state', 'is_playing', 'actions'],
   r'$defs': {
     'DeviceDef': {
       'type': 'object',

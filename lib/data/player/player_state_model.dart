@@ -4,7 +4,7 @@ import 'package:idk_some_flutter_app/utils/list_utils.dart';
 
 class PlayerStateModel {
   // Main Data Model
-  PlayerStateDef? _playerStateDef;
+  PlayerStateDef? playerStateDef;
 
   // Visual Display
   // Track Display Details
@@ -26,14 +26,15 @@ class PlayerStateModel {
   ValueNotifier<bool> isInAnotherPlaylist = ValueNotifier(false);
 
   void updatePlayerState(PlayerStateDef newPlayerStateDef) {
-    _playerStateDef = newPlayerStateDef;
+    playerStateDef = newPlayerStateDef;
 
-    albumArt.value = newPlayerStateDef.track.album.images.getBestImage().url;
-    trackName.value = newPlayerStateDef.track.name;
-    artistName.value = newPlayerStateDef.track.artists.first.name;
-    additionalArtistCount.value = newPlayerStateDef.track.artists.length - 1;
+    // TODO: Put better default values here...
+    albumArt.value = newPlayerStateDef.track?.album.images.getBestImage().url ?? "";
+    trackName.value = newPlayerStateDef.track?.name ?? "";
+    artistName.value = newPlayerStateDef.track?.artists.first.name ?? "";
+    additionalArtistCount.value = newPlayerStateDef.track?.artists.length ?? 0;
 
-    trackLengthMs.value = newPlayerStateDef.track.durationMs;
+    trackLengthMs.value = newPlayerStateDef.track?.durationMs ?? 0;
     trackProgress.value = newPlayerStateDef.progressMs;
     volumePercent.value = newPlayerStateDef.device.volumePercent;
     isPlaying.value = newPlayerStateDef.isPlaying;
@@ -47,36 +48,36 @@ class PlayerStateModel {
   }
 
   void updateIsPlaying(bool isPlaying) {
-    if (_playerStateDef!.isPlaying != isPlaying) {
-      _playerStateDef!.isPlaying = isPlaying;
+    if (playerStateDef!.isPlaying != isPlaying) {
+      playerStateDef!.isPlaying = isPlaying;
       this.isPlaying.value = isPlaying;
     }
   }
 
   void updateRepeatState(RepeatState repeatState) {
-    if (_playerStateDef!.repeatState != repeatState) {
-      _playerStateDef!.repeatState = repeatState;
+    if (playerStateDef!.repeatState != repeatState) {
+      playerStateDef!.repeatState = repeatState;
       this.repeatState.value = repeatState;
     }
   }
 
   void updateShuffleState(bool shuffle) {
-    if (_playerStateDef!.shuffle != shuffle) {
-      _playerStateDef!.shuffle = shuffle;
+    if (playerStateDef!.shuffle != shuffle) {
+      playerStateDef!.shuffle = shuffle;
       isShuffleActive.value = shuffle;
     }
   }
 
   void updateVolume(int volume) {
-    if (_playerStateDef!.device.volumePercent != volume) {
-      _playerStateDef!.device.volumePercent = volume;
+    if (playerStateDef!.device.volumePercent != volume) {
+      playerStateDef!.device.volumePercent = volume;
       volumePercent.value = volume;
     }
   }
 
   void updateTrackProgress({required int progress, required bool fireRemoteRequest}) {
-    if (_playerStateDef!.progressMs != progress) {
-      _playerStateDef!.progressMs = progress;
+    if (playerStateDef!.progressMs != progress) {
+      playerStateDef!.progressMs = progress;
       trackProgress.value = progress;
     }
   }

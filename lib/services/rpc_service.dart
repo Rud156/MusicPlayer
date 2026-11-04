@@ -160,24 +160,46 @@ class RpcService {
 }
 
 class RpcData {
+  final int rpcTimeStamp;
+  final RpcFilterType rpcFilterType;
   final RpcEnum rpcType;
+
   final String url;
+  final Options urlOptions;
+
   FormData? formData;
   Map<String, Object>? jsonData;
   String? data;
-  final Options urlOptions;
 
   void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback;
 
   RpcData({
+    this.rpcFilterType = RpcFilterType.None,
     required this.rpcType,
+
     required this.url,
     required this.urlOptions,
+
     this.formData,
     this.jsonData,
     this.data,
+
     this.finishedCallback,
-  });
+  }) : rpcTimeStamp = DateTime.now().millisecondsSinceEpoch;
 }
 
 enum RpcEnum { GET, POST, PUT, DELETE }
+
+// These are to be used for filtering out same requests before the batch is sent...
+enum RpcFilterType {
+  None,
+
+  // Player
+  PlayerPlayPause,
+  PlayerSetVolume,
+  PlayerRepeatState,
+  PlayerShuffleState,
+
+  // Playlists
+  TrackToLiked,
+}

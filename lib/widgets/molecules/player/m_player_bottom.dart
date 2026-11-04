@@ -67,8 +67,8 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
     _volumeOverlayHideTimer = null;
 
     _playerService.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
-
     _toggleVolumeOverlay(true);
+
     super.dispose();
   }
 
@@ -96,6 +96,15 @@ class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateM
 
   void _handlePlayPauseButtonPressed() {
     _playerService.playerStateModel.updateIsPlaying(!_playerService.playerStateModel.isPlaying.value);
+
+    if (_playerService.playerStateModel.isPlaying.value) {
+      final String trackUri = _playerService.playerStateModel.playerStateDef!.track!.uri;
+      final int position = _playerService.playerStateModel.trackProgress.value;
+      final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
+      _playerService.startResumePlayback(trackUri: trackUri, positionMs: position, deviceId: deviceId);
+    } else {
+      _playerService.pausePlayback(null, null);
+    }
   }
 
   void _handleTrackPositionChanged(double value) {

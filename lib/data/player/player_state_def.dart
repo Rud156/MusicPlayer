@@ -21,7 +21,7 @@ class PlayerStateDef {
   @JsonKey(name: "is_playing", required: true)
   bool isPlaying;
   @JsonKey(name: "item", fromJson: playerStateTrackFromJson, toJson: playerStateTrackToJson)
-  TrackDef track;
+  TrackDef? track;
 
   // Allowed Actions
   @JsonKey(name: "actions", required: true)
@@ -33,7 +33,6 @@ class PlayerStateDef {
     required this.shuffle,
     required this.progressMs,
     required this.isPlaying,
-    required this.track,
     required this.actions,
   });
 
@@ -44,7 +43,11 @@ class PlayerStateDef {
   static const Map<String, Object> jsonSchema = _$PlayerStateDefJsonSchema;
 
   // Custom Json Parsers
-  static TrackDef playerStateTrackFromJson(Map<String, dynamic> json) {
+  static TrackDef? playerStateTrackFromJson(Map<String, dynamic>? json) {
+    if (json == null) {
+      return null;
+    }
+
     // Cuz Spotify is a bitch... Docs have been updated but the API has not been...
     if (json["currently_playing_type"] == SpotifyItemTypesDef.Track) {
       return TrackDef.fromJson(json);
@@ -52,10 +55,10 @@ class PlayerStateDef {
       return TrackDef.fromJson(json);
     }
 
-    throw FormatException("Invalid JSON format for PlayerStateDef");
+    return null;
   }
 
-  static Map<String, dynamic>? playerStateTrackToJson(TrackDef item) => item.toJson();
+  static Map<String, dynamic>? playerStateTrackToJson(TrackDef? item) => item?.toJson();
 }
 
 @JsonEnum(valueField: "repeatState")
