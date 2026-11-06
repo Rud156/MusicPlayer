@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -31,23 +30,13 @@ class PlayerService {
 
   // Data
   late final PlayerStateModel playerStateModel;
-  late final Timer _refreshTimer;
 
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
     playerStateModel = PlayerStateModel();
-
-    // Load the initial data...
-    getPlayerState(_handlePlayerStateResponse);
-    // Start a Timer to periodically refresh the player state...
-    _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
-      getPlayerState(_handlePlayerStateResponse);
-    });
   }
 
   void deinitialize() {
-    _refreshTimer.cancel();
-
     _rpcService = null;
   }
 
