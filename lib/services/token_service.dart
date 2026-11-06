@@ -116,7 +116,7 @@ class TokenService with ChangeNotifier {
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
-      url: SpotifyUrlService.accessTokenUrl,
+      url: SpotifyUrlService.AccessTokenUrl,
       urlOptions: Options(
         contentType: Headers.formUrlEncodedContentType,
         headers: {"Authorization": "Basic $encodedAuthString"},
@@ -134,7 +134,7 @@ class TokenService with ChangeNotifier {
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
-      url: SpotifyUrlService.accessTokenUrl,
+      url: SpotifyUrlService.AccessTokenUrl,
       urlOptions: Options(
         contentType: Headers.formUrlEncodedContentType,
         headers: {"Authorization": "Basic $encodedAuthString"},

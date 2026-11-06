@@ -56,11 +56,11 @@ class LoginServerService {
     await for (HttpRequest request in _server!) {
       final String path = request.uri.path;
 
-      if (path == SpotifyUrlService.loginPath) {
+      if (path == SpotifyUrlService.LoginPath) {
         final Map<String, String> queryParams = request.uri.queryParameters;
-        final String? code = queryParams[SpotifyUrlService.accessCodeParam];
-        final String? state = queryParams[SpotifyUrlService.stateParam];
-        final String? error = queryParams[SpotifyUrlService.errorParam];
+        final String? code = queryParams[SpotifyUrlService.AccessCodeParam];
+        final String? state = queryParams[SpotifyUrlService.StateParam];
+        final String? error = queryParams[SpotifyUrlService.ErrorParam];
         _tokenService!.spotifyTokenReceivedCallback(code, state, error);
 
         // We only need the server for the time when we have the callback

@@ -9,10 +9,12 @@ class SpotifyUrlService {
         "&state=$state";
   }
 
-  static const String loginPath = "/spotify_login";
-  static const String accessCodeParam = "code";
-  static const String stateParam = "state";
-  static const String errorParam = "error";
+  static const String LoginPath = "/spotify_login";
+  static const String AccessCodeParam = "code";
+  static const String StateParam = "state";
+  static const String ErrorParam = "error";
 
-  static const String accessTokenUrl = "https://accounts.spotify.com/api/token";
+  static const String AccessTokenUrl = "https://accounts.spotify.com/api/token";
+
+  static const String SpotifyWebPlaybackSdk = "https://sdk.scdn.co/spotify-player.js";
 }
