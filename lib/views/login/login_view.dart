@@ -9,6 +9,7 @@ import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
@@ -22,7 +23,7 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMixin {
-  static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
+  static const Duration _BackgroundSwitchDelay = Duration(milliseconds: 7 * StyleValues.AnimDurationLong);
   static const double _CardAngleMultiplier = 0.125;
   static const double _CardLerpRate = 0.1;
 
@@ -37,24 +38,16 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   double _currentRotateX = 0;
   double _currentRotateY = 0;
 
-  // Login Button Animation
-  late final AnimationController _loginButtonController;
-
   @override
   void initState() {
     TokenService().addListener(_handleLoginRedirect);
 
-    _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
+    _crossFadeImageTimer = Timer.periodic(_BackgroundSwitchDelay, (_) {
       setState(() {
         _crossFadeIndex += 1;
         _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
       });
     });
-
-    _loginButtonController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
-    );
 
     super.initState();
   }
@@ -63,32 +56,31 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   void dispose() {
     TokenService().removeListener(_handleLoginRedirect);
     _crossFadeImageTimer.cancel();
-    _loginButtonController.dispose();
 
     super.dispose();
   }
 
-  void _handleLoginButtonEntered(PointerEnterEvent event) => _loginButtonController.forward();
-
-  void _handleLoginButtonExited(PointerExitEvent event) => _loginButtonController.reverse();
-
   void _handleSpotifyLogin() async {
+    if (_isLoading) {
+      return;
+    }
+
     setState(() {
-      _isLoading = !_isLoading;
+      _isLoading = true;
     });
 
-    // // Fetch the required services...
-    // TokenService tokenService = TokenService();
-    // LoginServerService loginServerService = LoginServerService();
-    //
-    // // Setup the required login data
-    // final bool serverStarted = await loginServerService.startServer(
-    //   killExisting: true,
-    //   onSeverStartError: _handleLoginActionFailed,
-    // );
-    // if (serverStarted) {
-    //   tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
-    // }
+    // Fetch the required services...
+    TokenService tokenService = TokenService();
+    LoginServerService loginServerService = LoginServerService();
+
+    // Setup the required login data
+    final bool serverStarted = await loginServerService.startServer(
+      killExisting: true,
+      onSeverStartError: _handleLoginActionFailed,
+    );
+    if (serverStarted) {
+      tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
+    }
   }
 
   void _handleLoginActionFailed(String errorMessage) {
@@ -159,6 +151,14 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
               ),
             ),
 
+            Image.asset(
+              AssetValues.UITexturePaper,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.fill,
+              color: Colors.white.withValues(alpha: 0.25),
+            ),
+
             Center(
               child: Column(
                 spacing: StyleValues.Space500,
@@ -188,69 +188,52 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
                     ),
                   ),
 
-                  AnimatedBuilder(
-                    animation: _loginButtonController,
-                    builder: (BuildContext context, Widget? child) {
-                      final double progress = _loginButtonController.value;
+                  SizedBox.fromSize(
+                    size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
+                    child: AIconButton(
+                      // Label
+                      label: "Login To Spotify",
+                      labelStyle: GoogleFonts.nunito(fontSize: FontValues.TextSize50, fontWeight: FontWeight.w800),
+                      // Icon Data
+                      iconLabelColor: ColorValues.SpotifyMainColor,
+                      iconPath: AssetValues.SpotifyLogoPath,
+                      isLoading: _isLoading,
+                      // Button Data
+                      useCustomHoverEffectColors: false,
+                      onPressed: _handleSpotifyLogin,
+                      buttonStyle: OutlinedButton.styleFrom(
+                        shape: const ContinuousRectangleBorder(),
+                        side: BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StrokeWidth),
 
-                      return Transform.translate(
-                        offset: Offset(0, 0),
-                        child: Transform.scale(
-                          child: SizedBox.fromSize(
-                            size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
-                            child: AIconButton(
-                              // Label
-                              label: "Login To Spotify",
-                              labelStyle: GoogleFonts.nunito(
-                                fontSize: FontValues.TextSize50,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              // Icon Data
-                              iconLabelColor: ColorValues.SpotifyMainColor,
-                              iconPath: AssetValues.SpotifyLogoPath,
-                              isLoading: _isLoading,
-                              // Button Data
-                              useCustomHoverEffectColors: false,
-                              onPressed: _handleSpotifyLogin,
-                              buttonStyle: OutlinedButton.styleFrom(
-                                shape: const ContinuousRectangleBorder(),
-                                side: BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StrokeWidth),
-
-                                backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {
-                                  final bool active =
-                                      states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
-                                  return TweenAnimationBuilder<double>(
-                                    tween: Tween<double>(begin: 0, end: active ? 1 : 0),
-                                    duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
-                                    curve: Curves.easeInOutCubic,
-                                    child: child,
-                                    builder: (BuildContext context, double progress, Widget? bChild) {
-                                      return Stack(
-                                        children: [
-                                          SizedBox.expand(
-                                            child: Align(
-                                              alignment: Alignment.centerLeft,
-                                              child: FractionallySizedBox(
-                                                widthFactor: progress,
-                                                heightFactor: 1,
-                                                child: ColoredBox(
-                                                  color: ColorValues.SpotifyGray_1.withValues(alpha: 0.35),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          bChild!,
-                                        ],
-                                      );
-                                    },
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                        backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {
+                          final bool active =
+                              states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
+                          return TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: active ? 1 : 0),
+                            duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
+                            curve: Curves.easeInOutCubic,
+                            child: child,
+                            builder: (BuildContext context, double progress, Widget? bChild) {
+                              return Stack(
+                                children: [
+                                  SizedBox.expand(
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: FractionallySizedBox(
+                                        widthFactor: progress,
+                                        heightFactor: 1,
+                                        child: ColoredBox(color: ColorValues.SpotifyGray_1.withValues(alpha: 0.35)),
+                                      ),
+                                    ),
+                                  ),
+                                  bChild!,
+                                ],
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ],
               ),
