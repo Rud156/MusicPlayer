@@ -63,6 +63,12 @@ class LoginServerService {
         final String? error = queryParams[SpotifyUrlService.ErrorParam];
         _tokenService!.spotifyTokenReceivedCallback(code, state, error);
 
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.contentType = ContentType.text
+          ..write("Successfully logged in! You can return to the app now and close this window.");
+        await request.response.close();
+
         // We only need the server for the time when we have the callback
         // Since that is now done. Just shut it down...
         await _shutdownServer();

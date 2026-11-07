@@ -8,11 +8,11 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/utils/audio_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/overlays/m_volume_slider.dart';
 
 class MPlayer extends StatefulWidget {
   const MPlayer({super.key});
@@ -25,16 +25,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   // Constants
   static const int MaxTrackNameLength = 28;
   static const int MaxArtistNameLength = 15;
-  static const int VolumeOverlayHideDelay = 3 * StyleValues.AnimDurationXLong;
 
   // Anim Controllers
   late final AnimationController _isPlayingAnimController;
   late final AnimationController _favoriteAnimController;
-
-  // Volume Hover Display
-  Timer? _volumeOverlayHideTimer;
-  late final LayerLink _volumeOverlayLink;
-  OverlayEntry? _volumeOverlay;
 
   // Services
   late final PlayerService _playerService;
@@ -50,8 +44,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
-    _volumeOverlayLink = LayerLink();
-
     _playerService = PlayerService();
     _playerService.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
 
@@ -62,12 +54,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   void dispose() {
     _isPlayingAnimController.dispose();
     _favoriteAnimController.dispose();
-
-    _volumeOverlayHideTimer?.cancel();
-    _volumeOverlayHideTimer = null;
-
     _playerService.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
-    _toggleVolumeOverlay(true);
 
     super.dispose();
   }
@@ -100,64 +87,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleTrackPositionChanged(double value) {
     _playerService.playerStateModel.updateTrackProgress(progress: value.round(), fireRemoteRequest: true);
-  }
-
-  OverlayEntry _createVolumeOverlay() {
-    return OverlayEntry(
-      builder: (BuildContext context) {
-        return UnconstrainedBox(
-          child: CompositedTransformFollower(
-            link: _volumeOverlayLink,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.topCenter,
-            followerAnchor: Alignment.bottomCenter,
-            offset: const Offset(-StyleValues.Size500 - StyleValues.Space200, -StyleValues.Space500),
-
-            child: ValueListenableBuilder<int>(
-              valueListenable: _playerService.playerStateModel.volumePercent,
-              builder: (BuildContext context, int value, Widget? child) {
-                return MVolumeSliderOverlay(
-                  volumePercent: value,
-                  handleVolumeChange: _handleVolumeChange,
-                  onEnter: _handleVolumeIconEntered,
-                  onExit: _handleVolumeIconExited,
-                );
-              },
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _handleVolumeIconEntered(PointerEnterEvent event) {
-    // Basic logic is like this...
-    // When the user hovers over the Volume Icon we show the overlay
-    // When the user leaves the icon we start the Timer to hide the overlay
-    // If the user hovers over the Overlay kill the Timer
-    // Start it again if the user leaves the Overlay or the Volume Icon
-    if (_volumeOverlay == null) {
-      _toggleVolumeOverlay(false);
-    } else if (_volumeOverlayHideTimer != null) {
-      _volumeOverlayHideTimer!.cancel();
-      _volumeOverlayHideTimer = null;
-    }
-  }
-
-  void _handleVolumeIconExited(PointerExitEvent event) {
-    _volumeOverlayHideTimer = Timer(Duration(milliseconds: VolumeOverlayHideDelay), () {
-      _toggleVolumeOverlay(true);
-    });
-  }
-
-  void _toggleVolumeOverlay(bool destroy) {
-    if (destroy) {
-      _volumeOverlay!.remove();
-      _volumeOverlay = null;
-    } else {
-      _volumeOverlay = _createVolumeOverlay();
-      Overlay.of(context).insert(_volumeOverlay!);
-    }
   }
 
   void _handleVolumeChange(double value) {
@@ -386,18 +315,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.laptop)),
 
                         // Volume
-                        CompositedTransformTarget(
-                          link: _volumeOverlayLink,
-
-                          child: AIconOnlyButton(
-                            icon: ValueListenableBuilder<int>(
-                              valueListenable: _playerService.playerStateModel.volumePercent,
-                              builder: (BuildContext context, int value, Widget? child) {
-                                return FaIcon(MVolumeSliderOverlay.resolveVolumeIcon(value));
-                              },
-                            ),
-                            onEnter: _handleVolumeIconEntered,
-                            onExit: _handleVolumeIconExited,
+                        AIconOnlyButton(
+                          icon: ValueListenableBuilder<int>(
+                            valueListenable: _playerService.playerStateModel.volumePercent,
+                            builder: (BuildContext context, int value, Widget? child) {
+                              return FaIcon(AudioUtils.resolveVolumeIcon(value));
+                            },
                           ),
                         ),
 

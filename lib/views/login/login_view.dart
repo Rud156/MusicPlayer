@@ -33,6 +33,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
 
   // Loading State
   bool _isLoading = false;
+  late final AnimationController _loadingAnimController;
 
   // Mouse Hover Animation State
   double _currentRotateX = 0;
@@ -48,6 +49,10 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
         _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
       });
     });
+    _loadingAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
+    );
 
     super.initState();
   }
@@ -56,17 +61,15 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   void dispose() {
     TokenService().removeListener(_handleLoginRedirect);
     _crossFadeImageTimer.cancel();
+    _loadingAnimController.dispose();
 
     super.dispose();
   }
 
   void _handleSpotifyLogin() async {
-    if (_isLoading) {
-      return;
-    }
-
     setState(() {
       _isLoading = true;
+      _loadingAnimController.repeat();
     });
 
     // Fetch the required services...
@@ -86,6 +89,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   void _handleLoginActionFailed(String errorMessage) {
     setState(() {
       _isLoading = false;
+      _loadingAnimController.stop();
     });
 
     ToastService toastService = ToastService();
@@ -164,49 +168,52 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
                 spacing: StyleValues.Space500,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Transform(
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.001)
-                      ..rotateX(_currentRotateX.toRadians())
-                      ..rotateY(_currentRotateY.toRadians()),
-                    alignment: FractionalOffset.center,
-                    child: Container(
-                      width: StyleValues.Size500,
-                      height: StyleValues.Size500,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: ColorValues.SpotifyGray_1,
-                            blurRadius: StyleValues.BlurAmountDefault,
-                            spreadRadius: StyleValues.BlurAmountDefault,
-                            offset: const Offset(0, StyleValues.Space100),
+                  if (!_isLoading)
+                    GestureDetector(
+                      onTap: _handleSpotifyLogin,
+                      child: Transform(
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.001)
+                          ..rotateX(_currentRotateX.toRadians())
+                          ..rotateY(_currentRotateY.toRadians()),
+                        alignment: FractionalOffset.center,
+                        child: Container(
+                          width: StyleValues.Size500,
+                          height: StyleValues.Size500,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              const BoxShadow(
+                                color: ColorValues.SpotifyGray_1,
+                                blurRadius: StyleValues.BlurAmountDefault,
+                                spreadRadius: StyleValues.BlurAmountDefault,
+                              ),
+                            ],
                           ),
-                        ],
+                          child: const Image(image: AssetImage(AssetValues.SpotifyLogoPath)),
+                        ),
                       ),
-                      child: Image(image: AssetImage(AssetValues.SpotifyLogoPath)),
                     ),
-                  ),
 
-                  SizedBox.fromSize(
-                    size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
-                    child: AIconButton(
-                      // Label
-                      label: "Login To Spotify",
-                      labelStyle: GoogleFonts.nunito(fontSize: FontValues.TextSize50, fontWeight: FontWeight.w800),
-                      // Icon Data
-                      iconLabelColor: ColorValues.SpotifyMainColor,
-                      iconPath: AssetValues.SpotifyLogoPath,
-                      isLoading: _isLoading,
-                      // Button Data
-                      useCustomHoverEffectColors: false,
-                      onPressed: _handleSpotifyLogin,
-                      buttonStyle: OutlinedButton.styleFrom(
-                        shape: const ContinuousRectangleBorder(),
-                        side: BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StrokeWidth),
+                  if (_isLoading)
+                    RotationTransition(
+                      turns: _loadingAnimController,
+                      child: Container(
+                        width: StyleValues.Size500,
+                        height: StyleValues.Size500,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            const BoxShadow(
+                              color: ColorValues.SpotifyGray_1,
+                              blurRadius: StyleValues.BlurAmountDefault,
+                              spreadRadius: StyleValues.BlurAmountDefault,
+                            ),
+                          ],
+                        ),
+                        child: const Image(image: AssetImage(AssetValues.SpotifyLogoPath)),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
