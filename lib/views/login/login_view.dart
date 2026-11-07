@@ -204,34 +204,6 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
                       buttonStyle: OutlinedButton.styleFrom(
                         shape: const ContinuousRectangleBorder(),
                         side: BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StrokeWidth),
-
-                        backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {
-                          final bool active =
-                              states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
-                          return TweenAnimationBuilder<double>(
-                            tween: Tween<double>(begin: 0, end: active ? 1 : 0),
-                            duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
-                            curve: Curves.easeInOutCubic,
-                            child: child,
-                            builder: (BuildContext context, double progress, Widget? bChild) {
-                              return Stack(
-                                children: [
-                                  SizedBox.expand(
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: FractionallySizedBox(
-                                        widthFactor: progress,
-                                        heightFactor: 1,
-                                        child: ColoredBox(color: ColorValues.SpotifyGray_1.withValues(alpha: 0.35)),
-                                      ),
-                                    ),
-                                  ),
-                                  bChild!,
-                                ],
-                              );
-                            },
-                          );
-                        },
                       ),
                     ),
                   ),

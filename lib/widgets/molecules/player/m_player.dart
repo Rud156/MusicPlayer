@@ -14,14 +14,14 @@ import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.da
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/overlays/m_volume_slider.dart';
 
-class MPlayerBottom extends StatefulWidget {
-  const MPlayerBottom({super.key});
+class MPlayer extends StatefulWidget {
+  const MPlayer({super.key});
 
   @override
-  State<MPlayerBottom> createState() => _MPlayerBottomState();
+  State<MPlayer> createState() => _MPlayerState();
 }
 
-class _MPlayerBottomState extends State<MPlayerBottom> with TickerProviderStateMixin {
+class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   // Constants
   static const int MaxTrackNameLength = 28;
   static const int MaxArtistNameLength = 15;
