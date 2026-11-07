@@ -26,8 +26,7 @@ class _LoginViewState extends State<LoginView> {
   static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
 
   // Hover Card Animation
-  static const double _CardVerticalAngleMultiplier = 0.045;
-  static const double _CardHorizontalAngleMultiplier = 0.07;
+  static const double _CardAngleMultiplier = 0.125;
   static const double _CardLerpRate = 0.1;
 
   // Crossfade Images
@@ -72,18 +71,18 @@ class _LoginViewState extends State<LoginView> {
       _isLoading = true;
     });
 
-    // Fetch the required services...
-    TokenService tokenService = TokenService();
-    LoginServerService loginServerService = LoginServerService();
-
-    // Setup the required login data
-    final bool serverStarted = await loginServerService.startServer(
-      killExisting: true,
-      onSeverStartError: _handleLoginActionFailed,
-    );
-    if (serverStarted) {
-      tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
-    }
+    // // Fetch the required services...
+    // TokenService tokenService = TokenService();
+    // LoginServerService loginServerService = LoginServerService();
+    //
+    // // Setup the required login data
+    // final bool serverStarted = await loginServerService.startServer(
+    //   killExisting: true,
+    //   onSeverStartError: _handleLoginActionFailed,
+    // );
+    // if (serverStarted) {
+    //   tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
+    // }
   }
 
   void _handleLoginActionFailed(String errorMessage) {
@@ -113,8 +112,8 @@ class _LoginViewState extends State<LoginView> {
     final double relativeMouseY = mouseY - centerY;
 
     // Calculate the rotation angles based on the mouse position...
-    final double targetX = relativeMouseY * _CardHorizontalAngleMultiplier;
-    final double targetY = -relativeMouseX * _CardVerticalAngleMultiplier;
+    final double targetX = relativeMouseY * _CardAngleMultiplier;
+    final double targetY = -relativeMouseX * _CardAngleMultiplier;
 
     final double mappedX = ui.lerpDouble(_currentRotateX, targetX, _CardLerpRate)!;
     final double mappedY = ui.lerpDouble(_currentRotateY, targetY, _CardLerpRate)!;
@@ -166,21 +165,20 @@ class _LoginViewState extends State<LoginView> {
                       ..rotateY(_currentRotateY.toRadians()),
                     alignment: FractionalOffset.center,
                     child: Container(
-                      decoration: const BoxDecoration(
+                      width: StyleValues.Size500,
+                      height: StyleValues.Size500,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: ColorValues.SpotifyMainColor,
-                            spreadRadius: StyleValues.Space50,
-                            blurStyle: BlurStyle.solid,
-                            blurRadius: StyleValues.Space200,
+                            color: ColorValues.SpotifyGray_1,
+                            blurRadius: StyleValues.BlurAmountDefault,
+                            spreadRadius: StyleValues.BlurAmountDefault,
+                            offset: const Offset(0, StyleValues.Space100),
                           ),
                         ],
-                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                       ),
-                      child: const ClipRRect(
-                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                        child: Image(image: AssetImage(AssetValues.SpotifyHeroImagePath), width: StyleValues.Size900),
-                      ),
+                      child: Image(image: AssetImage(AssetValues.SpotifyLogoPath)),
                     ),
                   ),
 
@@ -200,7 +198,7 @@ class _LoginViewState extends State<LoginView> {
                       // Button Data
                       hasCustomHoverEffect: true,
                       onPressed: _handleSpotifyLogin,
-                      buttonStyle: ElevatedButton.styleFrom(
+                      buttonStyle: OutlinedButton.styleFrom(
                         backgroundColor: ColorValues.SpotifyGray_2,
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
