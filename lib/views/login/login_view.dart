@@ -9,7 +9,6 @@ import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
-import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
@@ -22,10 +21,8 @@ class LoginView extends StatefulWidget {
   State<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginViewState extends State<LoginView> {
+class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMixin {
   static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
-
-  // Hover Card Animation
   static const double _CardAngleMultiplier = 0.125;
   static const double _CardLerpRate = 0.1;
 
@@ -40,6 +37,9 @@ class _LoginViewState extends State<LoginView> {
   double _currentRotateX = 0;
   double _currentRotateY = 0;
 
+  // Login Button Animation
+  late final AnimationController _loginButtonController;
+
   @override
   void initState() {
     TokenService().addListener(_handleLoginRedirect);
@@ -51,6 +51,11 @@ class _LoginViewState extends State<LoginView> {
       });
     });
 
+    _loginButtonController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
+    );
+
     super.initState();
   }
 
@@ -58,17 +63,18 @@ class _LoginViewState extends State<LoginView> {
   void dispose() {
     TokenService().removeListener(_handleLoginRedirect);
     _crossFadeImageTimer.cancel();
+    _loginButtonController.dispose();
 
     super.dispose();
   }
 
-  void _handleSpotifyLogin() async {
-    if (_isLoading) {
-      return;
-    }
+  void _handleLoginButtonEntered(PointerEnterEvent event) => _loginButtonController.forward();
 
+  void _handleLoginButtonExited(PointerExitEvent event) => _loginButtonController.reverse();
+
+  void _handleSpotifyLogin() async {
     setState(() {
-      _isLoading = true;
+      _isLoading = !_isLoading;
     });
 
     // // Fetch the required services...
@@ -155,7 +161,7 @@ class _LoginViewState extends State<LoginView> {
 
             Center(
               child: Column(
-                spacing: StyleValues.Space400,
+                spacing: StyleValues.Space500,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Transform(
@@ -182,65 +188,69 @@ class _LoginViewState extends State<LoginView> {
                     ),
                   ),
 
-                  SizedBox.fromSize(
-                    size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
-                    child: AIconButton(
-                      // Label
-                      label: "Login To Spotify",
-                      labelStyle: GoogleFonts.cherryBombOne(
-                        color: ColorValues.SpotifyMainColor,
-                        fontSize: FontValues.TextSize50,
-                      ),
-                      // Icon Data
-                      iconPath: AssetValues.SpotifyLogoPath,
-                      iconLabelColor: ColorValues.SpotifyMainColor,
-                      isLoading: _isLoading,
-                      // Button Data
-                      hasCustomHoverEffect: true,
-                      onPressed: _handleSpotifyLogin,
-                      buttonStyle: OutlinedButton.styleFrom(
-                        backgroundColor: ColorValues.SpotifyGray_2,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                        ),
+                  AnimatedBuilder(
+                    animation: _loginButtonController,
+                    builder: (BuildContext context, Widget? child) {
+                      final double progress = _loginButtonController.value;
 
-                        backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {
-                          final active = states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
-                          return TweenAnimationBuilder<double>(
-                            tween: Tween<double>(begin: 0, end: active ? 1 : 0),
-                            duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
-                            curve: Curves.bounceOut,
-                            child: child,
-                            builder: (BuildContext context, double progress, Widget? bChild) {
-                              return Stack(
-                                children: [
-                                  SizedBox.expand(
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: FractionallySizedBox(
-                                        widthFactor: progress.clamp(0, 1),
-                                        heightFactor: 1,
-                                        child: ColoredBox(color: ColorValues.SpotifyMainColor),
-                                      ),
-                                    ),
-                                  ),
-                                  DefaultTextStyle.merge(
-                                    style: TextStyle(
-                                      color: Color.lerp(
-                                        ColorValues.SpotifyMainColor,
-                                        ColorValues.SpotifyGray_2,
-                                        progress,
-                                      ),
-                                    ),
-                                    child: bChild!,
-                                  ),
-                                ],
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
+                      return Transform.translate(
+                        offset: Offset(0, 0),
+                        child: Transform.scale(
+                          child: SizedBox.fromSize(
+                            size: const Size(StyleValues.Size900, StyleValues.ButtonHeightDefault),
+                            child: AIconButton(
+                              // Label
+                              label: "Login To Spotify",
+                              labelStyle: GoogleFonts.nunito(
+                                fontSize: FontValues.TextSize50,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              // Icon Data
+                              iconLabelColor: ColorValues.SpotifyMainColor,
+                              iconPath: AssetValues.SpotifyLogoPath,
+                              isLoading: _isLoading,
+                              // Button Data
+                              useCustomHoverEffectColors: false,
+                              onPressed: _handleSpotifyLogin,
+                              buttonStyle: OutlinedButton.styleFrom(
+                                shape: const ContinuousRectangleBorder(),
+                                side: BorderSide(color: ColorValues.SpotifyMainColor, width: StyleValues.StrokeWidth),
+
+                                backgroundBuilder: (BuildContext context, Set<WidgetState> states, Widget? child) {
+                                  final bool active =
+                                      states.contains(WidgetState.hovered) || states.contains(WidgetState.focused);
+                                  return TweenAnimationBuilder<double>(
+                                    tween: Tween<double>(begin: 0, end: active ? 1 : 0),
+                                    duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
+                                    curve: Curves.easeInOutCubic,
+                                    child: child,
+                                    builder: (BuildContext context, double progress, Widget? bChild) {
+                                      return Stack(
+                                        children: [
+                                          SizedBox.expand(
+                                            child: Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: FractionallySizedBox(
+                                                widthFactor: progress,
+                                                heightFactor: 1,
+                                                child: ColoredBox(
+                                                  color: ColorValues.SpotifyGray_1.withValues(alpha: 0.35),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          bChild!,
+                                        ],
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

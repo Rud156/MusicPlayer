@@ -19,7 +19,7 @@ class AIconButton extends StatelessWidget {
   final void Function() _onPressed;
   final Color _iconLabelColor;
   final ButtonStyle _buttonStyle;
-  final bool _hasCustomHoverEffect;
+  final bool _useCustomHoverEffectColors;
 
   const AIconButton({
     super.key,
@@ -35,7 +35,7 @@ class AIconButton extends StatelessWidget {
     required this._onPressed,
     this._iconLabelColor = ColorValues.SpotifyGray_2,
     this._buttonStyle = const ButtonStyle(),
-    this._hasCustomHoverEffect = false,
+    this._useCustomHoverEffectColors = false,
   });
 
   @override
@@ -53,14 +53,14 @@ class AIconButton extends StatelessWidget {
                 builder: (BuildContext context) => Container(
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color! : _iconLabelColor,
+                      color: _useCustomHoverEffectColors ? DefaultTextStyle.of(context).style.color! : _iconLabelColor,
                       width: StyleValues.StrokeWidth,
                     ),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     _icon,
-                    color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
+                    color: _useCustomHoverEffectColors ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
                     semanticLabel: "Icon: $_icon",
                     size: _iconSize,
                   ),
@@ -72,7 +72,7 @@ class AIconButton extends StatelessWidget {
                 builder: (BuildContext context) => Container(
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color! : _iconLabelColor,
+                      color: _useCustomHoverEffectColors ? DefaultTextStyle.of(context).style.color! : _iconLabelColor,
                       width: StyleValues.StrokeWidth,
                     ),
                     shape: BoxShape.circle,
@@ -91,7 +91,7 @@ class AIconButton extends StatelessWidget {
                 dimension: _iconSize,
                 child: Builder(
                   builder: (BuildContext context) => CircularProgressIndicator(
-                    color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
+                    color: _useCustomHoverEffectColors ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
                     strokeWidth: StyleValues.StrokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),
@@ -102,7 +102,7 @@ class AIconButton extends StatelessWidget {
               builder: (BuildContext context) => Text(
                 _label,
                 style: _labelStyle.copyWith(
-                  color: _hasCustomHoverEffect ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
+                  color: _useCustomHoverEffectColors ? DefaultTextStyle.of(context).style.color : _iconLabelColor,
                 ),
               ),
             ),

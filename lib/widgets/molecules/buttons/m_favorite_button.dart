@@ -21,7 +21,7 @@ class MFavoriteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _favAnimController,
-      builder: (context, child) {
+      builder: (BuildContext context, Widget? child) {
         // The animation from Favorite to Un-Favorite is:
         // Shake
         // Scale and Shake

@@ -44,7 +44,6 @@ dependencies:
   toastification: ^3.2.2
   google_fonts: ^9.0.0
   font_awesome_flutter: ^11.0.0
-  webview_all: ^1.4.12
 dev_dependencies:
   flutter_test:
     sdk: flutter
