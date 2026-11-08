@@ -55,6 +55,7 @@ class PlayerService {
     _tokenService = null;
 
     _refreshTimer.cancel();
+    playerStateModel.dispose();
   }
 
   void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {

@@ -29,6 +29,23 @@ class PlayerStateModel {
   ValueNotifier<bool> isFavorite = ValueNotifier(false);
   ValueNotifier<bool> isInAnotherPlaylist = ValueNotifier(false);
 
+  void dispose() {
+    albumArt.dispose();
+    trackName.dispose();
+    artistName.dispose();
+    albumName.dispose();
+    additionalArtistCount.dispose();
+    trackLengthMs.dispose();
+    trackProgress.dispose();
+    isPlaying.dispose();
+    isShuffleActive.dispose();
+    repeatState.dispose();
+    volumePercent.dispose();
+    isMuted.dispose();
+    isFavorite.dispose();
+    isInAnotherPlaylist.dispose();
+  }
+
   void updatePlayerState(PlayerStateDef newPlayerStateDef) {
     playerStateDef = newPlayerStateDef;
 
