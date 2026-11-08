@@ -58,7 +58,7 @@ class ToastService {
 
     toastification.showCustom(
       autoCloseDuration: Duration(milliseconds: toastDuration),
-      alignment: Alignment.topRight,
+      alignment: Alignment.bottomCenter,
 
       callbacks: ToastificationCallbacks(onAutoCompleteCompleted: (value) => _onToastDismissed(closeCallback)),
 

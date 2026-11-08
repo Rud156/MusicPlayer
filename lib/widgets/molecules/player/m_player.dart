@@ -6,7 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/utils/audio_utils.dart';
 import 'package:idk_some_flutter_app/utils/color_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
@@ -35,8 +37,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   late final PlayerService _playerService;
 
   // Data
-  Color _albumBackgroundColor = ColorValues.SpotifyGray_2;
-  Color _albumPrimaryColor = ColorValues.OffWhite;
+  Color _albumPrimaryColor = ColorValues.SpotifyGray_2;
+  Color _albumContrastingColor = ColorValues.OffWhite;
 
   @override
   void initState() {
@@ -106,8 +108,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     );
 
     setState(() {
-      _albumBackgroundColor = albumColorScheme.primary;
-      _albumPrimaryColor = ColorUtils.getContrastingTextColor(_albumBackgroundColor);
+      _albumPrimaryColor = albumColorScheme.primaryContainer;
+      _albumContrastingColor = ColorUtils.getContrastingTextColor(_albumPrimaryColor);
     });
   }
 
@@ -118,11 +120,14 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
         children: [
           ImageFiltered(
             imageFilter: ui.ImageFilter.blur(sigmaX: _BackgroundBlurAmount, sigmaY: _BackgroundBlurAmount),
-            child: ValueListenableBuilder<String>(
-              valueListenable: _playerService.playerStateModel.albumArt,
-              builder: (BuildContext context, String albumArtUrl, Widget? child) {
-                return Image.network(albumArtUrl, width: double.infinity, height: double.infinity, fit: BoxFit.cover);
-              },
+            child: ColorFiltered(
+              colorFilter: ColorFilter.mode(ColorValues.SpotifyGray_2.withValues(alpha: 0.3), ui.BlendMode.multiply),
+              child: ValueListenableBuilder<String>(
+                valueListenable: _playerService.playerStateModel.albumArt,
+                builder: (BuildContext context, String albumArtUrl, Widget? child) {
+                  return Image.network(albumArtUrl, width: double.infinity, height: double.infinity, fit: BoxFit.cover);
+                },
+              ),
             ),
           ),
 
@@ -223,7 +228,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       Container(
                         padding: const EdgeInsets.all(StyleValues.Space100),
                         decoration: BoxDecoration(
-                          color: _albumBackgroundColor,
+                          color: _albumPrimaryColor,
                           borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                         ),
                         child: ValueListenableBuilder<String>(
@@ -234,7 +239,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                               style: GoogleFonts.nunito(
                                 fontWeight: FontWeight.w400,
                                 fontSize: FontValues.TextSize25,
-                                color: _albumPrimaryColor,
+                                color: _albumContrastingColor,
                               ),
                             );
                           },
@@ -271,8 +276,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         child: SliderTheme(
                           data: SliderThemeData(
                             // Colors
-                            thumbColor: _albumBackgroundColor,
-                            activeTrackColor: _albumBackgroundColor,
+                            thumbColor: _albumPrimaryColor,
+                            activeTrackColor: _albumPrimaryColor,
                             inactiveTrackColor: ColorValues.SpotifyGray_1,
 
                             // Size
@@ -348,6 +353,58 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       // Repeat Button
                       const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.repeat)),
                     ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Volume Button
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: Padding(
+              padding: const EdgeInsetsGeometry.only(left: StyleValues.Space200, bottom: StyleValues.Space200),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Volume Button
+                  AIconOnlyButton(
+                    icon: ValueListenableBuilder<int>(
+                      valueListenable: _playerService.playerStateModel.volumePercent,
+                      builder: (BuildContext context, int volumePercent, Widget? child) {
+                        return FaIcon(AudioUtils.resolveVolumeIcon(volumePercent));
+                      },
+                    ),
+                  ),
+
+                  // Volume Slider
+                  SizedBox(
+                    width: StyleValues.Size600,
+                    height: StyleValues.IconSizeTiny,
+                    child: SliderTheme(
+                      data: SliderThemeData(
+                        // Colors
+                        thumbColor: ColorValues.SpotifyMainColor,
+                        activeTrackColor: ColorValues.SpotifyMainColor,
+                        inactiveTrackColor: ColorValues.SpotifyGray_1,
+
+                        // Size
+                        thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
+                      ),
+                      child: ValueListenableBuilder<int>(
+                        valueListenable: _playerService.playerStateModel.volumePercent,
+                        builder: (BuildContext context, int volumePercent, Widget? child) {
+                          return Slider(
+                            value: volumePercent.toDouble(),
+                            min: DeviceDef.MinVolume.toDouble(),
+                            max: DeviceDef.MaxVolume.toDouble(),
+                            divisions: DeviceDef.MaxVolume,
+                            onChanged: _handleVolumeChange,
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ],
               ),
