@@ -17,10 +17,13 @@ class PlayerStateModel {
   // Player Data
   ValueNotifier<int> trackLengthMs = ValueNotifier(20000);
   ValueNotifier<int> trackProgress = ValueNotifier(4000);
-  ValueNotifier<int> volumePercent = ValueNotifier(100);
   ValueNotifier<bool> isPlaying = ValueNotifier(false);
   ValueNotifier<bool> isShuffleActive = ValueNotifier(false);
   ValueNotifier<RepeatState> repeatState = ValueNotifier(RepeatState.Off);
+
+  // Volume Data
+  ValueNotifier<int> volumePercent = ValueNotifier(100);
+  ValueNotifier<bool> isMuted = ValueNotifier(false);
 
   // Playlist State
   ValueNotifier<bool> isFavorite = ValueNotifier(false);
@@ -38,10 +41,12 @@ class PlayerStateModel {
 
     trackLengthMs.value = newPlayerStateDef.track?.durationMs ?? 0;
     trackProgress.value = newPlayerStateDef.progressMs;
-    volumePercent.value = newPlayerStateDef.device.volumePercent;
     isPlaying.value = newPlayerStateDef.isPlaying;
     isShuffleActive.value = newPlayerStateDef.shuffle;
     repeatState.value = newPlayerStateDef.repeatState;
+
+    volumePercent.value = newPlayerStateDef.device.volumePercent;
+    isMuted.value = newPlayerStateDef.device.volumePercent == 0;
 
     // TODO: Add isFavorite and isInAnotherPlaylist logic...
 
@@ -62,7 +67,15 @@ class PlayerStateModel {
   }
 
   void updateVolume(int volume) {
+    if (volume > volumePercent.value) {
+      isMuted.value = false;
+    }
+
     volumePercent.value = volume;
+  }
+
+  void toggleMutedState() {
+    isMuted.value = !isMuted.value;
   }
 
   void updateTrackProgress({required int progress, required bool fireRemoteRequest}) {
