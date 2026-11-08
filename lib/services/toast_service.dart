@@ -19,7 +19,7 @@ class ToastService {
   }
 
   // Constants
-  static const int MaxToastDisplayed = 5;
+  static const int MaxToastDisplayed = 2;
 
   // Data
   late final Queue<ToastData> _toastQueue;

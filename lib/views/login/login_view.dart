@@ -90,7 +90,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     });
 
     ToastService toastService = ToastService();
-    toastService.queueToast(ToastData(type: ToastType.Error, title: errorMessage));
+    toastService.queueToast(ToastData(type: ToastType.Error, title: errorMessage)..toastDuration = 30000);
   }
 
   void _handleLoginRedirect() => context.go("/home");

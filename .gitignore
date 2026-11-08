@@ -224,3 +224,5 @@ fabric.properties
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/intellij,visualstudiocode,flutter,dart
+# Widget Preview related
+.widget_preview/

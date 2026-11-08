@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
@@ -18,7 +19,7 @@ sealed class MDefaultToast {
   static const double IconBorderRadius = 50.0;
   static const double IconGlowAlpha = 0.3;
 
-  static const int MaxTitleLength = 56;
+  static const int MaxTitleLength = 30;
 
   static Widget build(
     BuildContext context,
@@ -56,7 +57,7 @@ sealed class MDefaultToast {
       child: Container(
         margin: EdgeInsets.symmetric(vertical: StyleValues.Space200, horizontal: StyleValues.Space300),
         width: StyleValues.SizeColumn4,
-        height: StyleValues.ListItemHeightSmall,
+        height: StyleValues.ButtonHeightDefault,
         decoration: BoxDecoration(
           color: ColorValues.SpotifyGray_2,
           borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
@@ -126,13 +127,14 @@ sealed class MDefaultToast {
                     child: Padding(
                       padding: const EdgeInsets.only(right: StyleValues.Space200),
                       child: IconButton(
+                        iconSize: StyleValues.IconSizeTiny,
                         onPressed: () {
                           onClosePressed?.call();
                           toastification.dismissById(holder.id);
                         },
-                        icon: Icon(
-                          Icons.close_outlined,
-                          size: StyleValues.IconSizeSmall,
+                        icon: FaIcon(
+                          size: StyleValues.IconSizeTiny,
+                          FontAwesomeIcons.circleXmark,
                           color: ColorValues.OffWhite.withValues(alpha: ToastIconAlpha),
                         ),
                         hoverColor: toastColor.withValues(alpha: ToastIconAlpha),

@@ -11,6 +11,7 @@ class PlayerStateModel {
   ValueNotifier<String> albumArt = ValueNotifier("https://i.scdn.co/image/ab67616d0000b2733884e8b15fa96945e8f91cf4");
   ValueNotifier<String> trackName = ValueNotifier("Warm British Winter Song");
   ValueNotifier<String> artistName = ValueNotifier("Moon In June");
+  ValueNotifier<String> albumName = ValueNotifier("The Queen Is Dead");
   ValueNotifier<int> additionalArtistCount = ValueNotifier(0);
 
   // Player Data
@@ -32,6 +33,7 @@ class PlayerStateModel {
     albumArt.value = newPlayerStateDef.track?.album.images.getBestImage().url ?? "";
     trackName.value = newPlayerStateDef.track?.name ?? "";
     artistName.value = newPlayerStateDef.track?.artists.first.name ?? "";
+    albumName.value = newPlayerStateDef.track?.album.name ?? "";
     additionalArtistCount.value = newPlayerStateDef.track?.artists.length ?? 0;
 
     trackLengthMs.value = newPlayerStateDef.track?.durationMs ?? 0;
@@ -48,37 +50,22 @@ class PlayerStateModel {
   }
 
   void updateIsPlaying(bool isPlaying) {
-    if (playerStateDef!.isPlaying != isPlaying) {
-      playerStateDef!.isPlaying = isPlaying;
-      this.isPlaying.value = isPlaying;
-    }
+    this.isPlaying.value = isPlaying;
   }
 
   void updateRepeatState(RepeatState repeatState) {
-    if (playerStateDef!.repeatState != repeatState) {
-      playerStateDef!.repeatState = repeatState;
-      this.repeatState.value = repeatState;
-    }
+    this.repeatState.value = repeatState;
   }
 
   void updateShuffleState(bool shuffle) {
-    if (playerStateDef!.shuffle != shuffle) {
-      playerStateDef!.shuffle = shuffle;
-      isShuffleActive.value = shuffle;
-    }
+    isShuffleActive.value = shuffle;
   }
 
   void updateVolume(int volume) {
-    if (playerStateDef!.device.volumePercent != volume) {
-      playerStateDef!.device.volumePercent = volume;
-      volumePercent.value = volume;
-    }
+    volumePercent.value = volume;
   }
 
   void updateTrackProgress({required int progress, required bool fireRemoteRequest}) {
-    if (playerStateDef!.progressMs != progress) {
-      playerStateDef!.progressMs = progress;
-      trackProgress.value = progress;
-    }
+    trackProgress.value = progress;
   }
 }

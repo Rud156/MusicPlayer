@@ -50,7 +50,7 @@ Future<void> main() async {
   artistService.initialize(rpcService: rpcService);
   trackService.initialize(rpcService: rpcService);
   playlistService.initialize(rpcService: rpcService);
-  playerService.initialize(rpcService: rpcService);
+  playerService.initialize(rpcService: rpcService, tokenService: tokenService);
   searchService.initialize(rpcService: rpcService);
   lastFmService.initialize(rpcService: rpcService);
 

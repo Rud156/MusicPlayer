@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -7,6 +8,7 @@ import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 
 class PlayerService {
   // Singleton
@@ -27,17 +29,32 @@ class PlayerService {
 
   // Services
   RpcService? _rpcService;
+  TokenService? _tokenService;
 
   // Data
   late final PlayerStateModel playerStateModel;
+  late final Timer _refreshTimer;
 
-  void initialize({required RpcService rpcService}) {
+  void initialize({required RpcService rpcService, required TokenService tokenService}) {
     _rpcService = rpcService;
+    _tokenService = tokenService;
     playerStateModel = PlayerStateModel();
+
+    // Start a Timer to periodically refresh the player state...
+    _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
+      if (_tokenService!.accessToken == null) {
+        return;
+      }
+
+      getPlayerState(_handlePlayerStateResponse);
+    });
   }
 
   void deinitialize() {
     _rpcService = null;
+    _tokenService = null;
+
+    _refreshTimer.cancel();
   }
 
   void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
