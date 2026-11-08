@@ -241,55 +241,18 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
               child: Column(
                 spacing: StyleValues.Space400,
                 children: [
-                  // Album Art, Favorite Button, Playlist Button
-                  Row(
-                    spacing: StyleValues.Space200,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Album Art
-                      Padding(
-                        padding: EdgeInsets.only(left: StyleValues.Size300),
-                        child: SizedBox.square(
-                          dimension: StyleValues.Size700,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                            child: ValueListenableBuilder<String>(
-                              valueListenable: _playerService.playerStateModel.albumArt,
-                              builder: (BuildContext context, String albumArtUrl, Widget? child) {
-                                return Image.network(albumArtUrl, fit: BoxFit.cover);
-                              },
-                            ),
-                          ),
-                        ),
+                  // Album Art
+                  SizedBox.square(
+                    dimension: StyleValues.Size700,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                      child: ValueListenableBuilder<String>(
+                        valueListenable: _playerService.playerStateModel.albumArt,
+                        builder: (BuildContext context, String albumArtUrl, Widget? child) {
+                          return Image.network(albumArtUrl, fit: BoxFit.cover);
+                        },
                       ),
-
-                      // Favorite Button, Playlist Button
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Favorite Button
-                          ValueListenableBuilder<bool>(
-                            valueListenable: _playerService.playerStateModel.isFavorite,
-                            builder: (BuildContext context, bool isFavorite, Widget? child) {
-                              return MFavoriteButton(
-                                isFavorite: _playerService.playerStateModel.isFavorite.value,
-                                favAnimController: _favoriteAnimController,
-                                onPressed: _handleFavoriteButtonPressed,
-                              );
-                            },
-                          ),
-
-                          // Playlist Button
-                          AIconOnlyButton(
-                            icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
-                            onPressed: () {},
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
 
                   // Track Name
@@ -485,6 +448,38 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   onExit: _handleVolumeIconExited,
                   onPressed: _handleVolumePressed,
                 ),
+              ),
+            ),
+          ),
+
+          // Favorite Button, Playlist Button
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: StyleValues.Space200, bottom: StyleValues.Space200),
+              child: Row(
+                spacing: StyleValues.Space200,
+                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Favorite Button
+                  ValueListenableBuilder<bool>(
+                    valueListenable: _playerService.playerStateModel.isFavorite,
+                    builder: (BuildContext context, bool isFavorite, Widget? child) {
+                      return MFavoriteButton(
+                        isFavorite: _playerService.playerStateModel.isFavorite.value,
+                        favAnimController: _favoriteAnimController,
+                        onPressed: _handleFavoriteButtonPressed,
+                      );
+                    },
+                  ),
+
+                  // Playlist Button
+                  AIconOnlyButton(
+                    icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
+                    onPressed: () {},
+                  ),
+                ],
               ),
             ),
           ),
