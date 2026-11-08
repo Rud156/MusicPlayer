@@ -55,19 +55,27 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   }
 
   void _handleSdkReady() {
+    debugPrint("SDK is ready");
     final TokenService tokenService = TokenService();
     _webViewController.runJavaScript("window.createSpotifyPlayer('${tokenService.accessToken}');");
   }
 
   void _handlePlayerReady() {
+    debugPrint("Player is ready");
     _webViewController.runJavaScript("window.connectSpotifyPlayer()");
   }
 
-  void _handlePlayerConnected() {}
+  void _handlePlayerConnected() {
+    debugPrint("Player is connected");
+  }
 
-  void _handlePlayerUnReady() {}
+  void _handlePlayerUnReady() {
+    debugPrint("Player is not ready");
+  }
 
-  void _handlePlayerStateChange(Map<String, dynamic> message) {}
+  void _handlePlayerStateChange(Map<String, dynamic> message) {
+    debugPrint("Player state changed: $message");
+  }
 
   @override
   Widget build(BuildContext context) {

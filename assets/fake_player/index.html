@@ -11,10 +11,7 @@
     <script>
         window.customSpotifyPlaybackSdkReady = false;
         window.onSpotifyWebPlaybackSDKReady = () => {
-            if (window.CustomSpotifyPlayer) {
-                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkReady" }));
-            }
-
+            window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkReady" }));
             window.customSpotifyPlaybackSdkReady = true;
         }
 
@@ -32,15 +29,8 @@
                 window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "NotReady" }));
             });
 
-            window.customSpotifyPlayer.addListener('player_state_changed', ({
-                position,
-                duration,
-                track_window: { current_track }
-            }) => {
-                console.log('Currently Playing', current_track);
-                console.log('Position in Song', position);
-                console.log('Duration of Song', duration);
-                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "PlayerStateChanged", position, duration, currentTrack: current_track }));
+            window.customSpotifyPlayer.addListener('player_state_changed', (trackData) => {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "PlayerStateChanged", trackData }));
             });
 
             window.customSpotifyPlayer.addListener('autoplay_failed', () => {
