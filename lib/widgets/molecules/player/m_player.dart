@@ -8,9 +8,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
-import 'package:idk_some_flutter_app/utils/audio_utils.dart';
+import 'package:idk_some_flutter_app/utils/player_utils.dart';
 import 'package:idk_some_flutter_app/utils/color_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
@@ -18,7 +20,9 @@ import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.da
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 
 class MPlayer extends StatefulWidget {
-  const MPlayer({super.key});
+  final PlayerController playerController;
+
+  const MPlayer({super.key, required this.playerController});
 
   @override
   State<MPlayer> createState() => _MPlayerState();
@@ -98,7 +102,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handlePlayPauseButtonPressed() {
-    _playerService.playerStateModel.updateIsPlaying(!_playerService.playerStateModel.isPlaying.value);
+    widget.playerController.togglePlayback();
   }
 
   void _handlePlayPauseUpdated() {
@@ -110,7 +114,83 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleTrackPositionChanged(double value) {
-    _playerService.playerStateModel.updateTrackProgress(progress: value.round(), fireRemoteRequest: true);
+    widget.playerController.seekToPosition(value);
+  }
+
+  void _handleVolumeIconEntered(PointerEnterEvent event) {
+    // Basic logic is like this...
+    // When the user hovers over the Volume Icon we show the overlay
+    // When the user leaves the icon we start the Timer to hide the overlay
+    // If the user hovers over the Overlay kill the Timer
+    // Start it again if the user leaves the Overlay or the Volume Icon
+    if (_volumeOverlay == null) {
+      _toggleVolumeOverlay(false);
+    } else if (_volumeOverlayHideTimer != null) {
+      _volumeOverlayHideTimer!.cancel();
+      _volumeOverlayHideTimer = null;
+    }
+  }
+
+  void _handleVolumeIconExited(PointerExitEvent event) {
+    _volumeOverlayHideTimer = Timer(Duration(milliseconds: VolumeOverlayHideDelay), () {
+      _toggleVolumeOverlay(true);
+    });
+  }
+
+  void _toggleVolumeOverlay(bool destroy) {
+    if (destroy) {
+      _volumeOverlay!.remove();
+      _volumeOverlay = null;
+    } else {
+      _volumeOverlay = _createVolumeOverlay();
+      Overlay.of(context).insert(_volumeOverlay!);
+    }
+  }
+
+  void _handleVolumePressed() {
+    widget.playerController.mutePlayer();
+
+    if (_playerService.playerStateModel.isMuted.value) {
+      _handleVolumeChangeEnd(_playerService.playerStateModel.volumePercent.value.toDouble());
+    } else {
+      // This will work once I have the WebPlayback SDK setup...
+      _handleVolumeChange(_playerService.playerStateModel.volumePercent.value.toDouble());
+    }
+  }
+
+  void _handleVolumeChange(double value) {
+    _playerService.playerStateModel.volumePercent.value = value.toInt();
+  }
+
+  void _handleVolumeChangeEnd(double value) {
+    widget.playerController.setVolume(value);
+  }
+
+  void _handleShufflePressed() {
+    widget.playerController.toggleShuffle();
+  }
+
+  void _handleSkipToNextPressed() {
+    widget.playerController.skipToNextTrack();
+  }
+
+  void _handleSkipToPreviousPressed() {
+    widget.playerController.skipToPreviousTrack();
+  }
+
+  void _handleRepeatPressed() {
+    widget.playerController.incrementRepeat();
+  }
+
+  void _handleAlbumArtUpdated() async {
+    final ColorScheme albumColorScheme = await ColorUtils.getColorSchemeFromImage(
+      _playerService.playerStateModel.albumArt.value,
+    );
+
+    setState(() {
+      _albumPrimaryColor = albumColorScheme.primaryContainer;
+      _albumContrastingColor = ColorUtils.getContrastingTextColor(_albumPrimaryColor);
+    });
   }
 
   OverlayEntry _createVolumeOverlay() {
@@ -153,6 +233,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                               min: DeviceDef.MinVolume.toDouble(),
                               max: DeviceDef.MaxVolume.toDouble(),
                               onChanged: _handleVolumeChange,
+                              onChangeEnd: _handleVolumeChangeEnd,
                             );
                           },
                         );
@@ -166,55 +247,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
         );
       },
     );
-  }
-
-  void _handleVolumeIconEntered(PointerEnterEvent event) {
-    // Basic logic is like this...
-    // When the user hovers over the Volume Icon we show the overlay
-    // When the user leaves the icon we start the Timer to hide the overlay
-    // If the user hovers over the Overlay kill the Timer
-    // Start it again if the user leaves the Overlay or the Volume Icon
-    if (_volumeOverlay == null) {
-      _toggleVolumeOverlay(false);
-    } else if (_volumeOverlayHideTimer != null) {
-      _volumeOverlayHideTimer!.cancel();
-      _volumeOverlayHideTimer = null;
-    }
-  }
-
-  void _handleVolumeIconExited(PointerExitEvent event) {
-    _volumeOverlayHideTimer = Timer(Duration(milliseconds: VolumeOverlayHideDelay), () {
-      _toggleVolumeOverlay(true);
-    });
-  }
-
-  void _toggleVolumeOverlay(bool destroy) {
-    if (destroy) {
-      _volumeOverlay!.remove();
-      _volumeOverlay = null;
-    } else {
-      _volumeOverlay = _createVolumeOverlay();
-      Overlay.of(context).insert(_volumeOverlay!);
-    }
-  }
-
-  void _handleVolumePressed() {
-    _playerService.playerStateModel.toggleMutedState();
-  }
-
-  void _handleVolumeChange(double value) {
-    _playerService.playerStateModel.updateVolume(value.round());
-  }
-
-  void _handleAlbumArtUpdated() async {
-    final ColorScheme albumColorScheme = await ColorUtils.getColorSchemeFromImage(
-      _playerService.playerStateModel.albumArt.value,
-    );
-
-    setState(() {
-      _albumPrimaryColor = albumColorScheme.primaryContainer;
-      _albumContrastingColor = ColorUtils.getContrastingTextColor(_albumPrimaryColor);
-    });
   }
 
   @override
@@ -387,12 +419,22 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Shuffle Button
-                      const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.shuffle)),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _playerService.playerStateModel.isShuffleActive,
+                        builder: (BuildContext context, bool isShuffleActive, Widget? child) {
+                          return AIconOnlyButton(
+                            icon: FaIcon(FontAwesomeIcons.shuffle),
+                            onPressed: _handleShufflePressed,
+                            iconColor: isShuffleActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                          );
+                        },
+                      ),
 
                       // Seek Left Button
-                      const AIconOnlyButton(
+                      AIconOnlyButton(
                         icon: FaIcon(FontAwesomeIcons.caretLeft),
                         iconSize: StyleValues.IconSizeSmall,
+                        onPressed: _handleSkipToPreviousPressed,
                       ),
 
                       // Play/Pause Button
@@ -411,13 +453,25 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       ),
 
                       // Seek Right Button
-                      const AIconOnlyButton(
+                      AIconOnlyButton(
                         icon: FaIcon(FontAwesomeIcons.caretRight),
                         iconSize: StyleValues.IconSizeSmall,
+                        onPressed: _handleSkipToNextPressed,
                       ),
 
                       // Repeat Button
-                      const AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.repeat)),
+                      AIconOnlyButton(
+                        icon: ValueListenableBuilder<RepeatState>(
+                          valueListenable: _playerService.playerStateModel.repeatState,
+                          builder: (BuildContext context, RepeatState repeatState, Widget? child) {
+                            return Icon(
+                              PlayerUtils.resolveRepeatIcon(repeatState),
+                              color: PlayerUtils.resolveRepeatColor(repeatState),
+                            );
+                          },
+                        ),
+                        onPressed: _handleRepeatPressed,
+                      ),
                     ],
                   ),
                 ],
@@ -439,7 +493,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       return ValueListenableBuilder<bool>(
                         valueListenable: _playerService.playerStateModel.isMuted,
                         builder: (BuildContext context, bool isMuted, Widget? bChild) {
-                          return FaIcon(AudioUtils.resolveVolumeIcon(isMuted ? 0 : volumePercent));
+                          return FaIcon(PlayerUtils.resolveVolumeIcon(isMuted ? 0 : volumePercent));
                         },
                       );
                     },

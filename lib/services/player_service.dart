@@ -33,28 +33,19 @@ class PlayerService {
 
   // Data
   late final PlayerStateModel playerStateModel;
-  late final Timer _refreshTimer;
+  Timer? _refreshTimer;
 
   void initialize({required RpcService rpcService, required TokenService tokenService}) {
     _rpcService = rpcService;
     _tokenService = tokenService;
     playerStateModel = PlayerStateModel();
-
-    // Start a Timer to periodically refresh the player state...
-    _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
-      if (_tokenService!.accessToken == null) {
-        return;
-      }
-
-      getPlayerState(_handlePlayerStateResponse);
-    });
   }
 
   void deinitialize() {
     _rpcService = null;
     _tokenService = null;
 
-    _refreshTimer.cancel();
+    _refreshTimer?.cancel();
     playerStateModel.dispose();
   }
 
@@ -83,6 +74,23 @@ class PlayerService {
       finishedCallback: finishedCallback,
     );
     _rpcService!.queue(rpcData: rpcData);
+  }
+
+  void startOnDemandPlayerStateRefresh() {
+    // TODO: Remove this and replace it with WebView...
+    // Start a Timer to periodically refresh the player state...
+    _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
+      if (_tokenService!.accessToken == null) {
+        return;
+      }
+
+      getPlayerState(_handlePlayerStateResponse);
+    });
+  }
+
+  void stopOnDemandPlayerStateRefresh() {
+    _refreshTimer!.cancel();
+    _refreshTimer = null;
   }
 
   void transferPlayback(String deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
@@ -206,7 +214,7 @@ class PlayerService {
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
-      url: setRepeatModeUrl + (deviceId != null ? "?device_id=$deviceId&state=$repeatState" : "?state=$repeatState"),
+      url: setRepeatModeUrl + (deviceId != null ? "?device_id=$deviceId&state=${repeatState.repeatState}" : "?state=${repeatState.repeatState}"),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
@@ -215,19 +223,16 @@ class PlayerService {
 
   void setVolume({
     String? deviceId,
-    required double volumePercent,
+    required int volumePercent,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   }) {
     final String setVolumeUrl = "$_SpotifyPlayerUrl/volume";
-    final int volumePercentInt = (volumePercent * 100).ceil();
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
       url:
           setVolumeUrl +
-          (deviceId != null
-              ? "?device_id=$deviceId&volume_percent=$volumePercentInt"
-              : "?volume_percent=$volumePercentInt"),
+          (deviceId != null ? "?device_id=$deviceId&volume_percent=$volumePercent" : "?volume_percent=$volumePercent"),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );

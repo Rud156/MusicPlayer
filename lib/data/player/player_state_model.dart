@@ -95,7 +95,7 @@ class PlayerStateModel {
     isMuted.value = !isMuted.value;
   }
 
-  void updateTrackProgress({required int progress, required bool fireRemoteRequest}) {
+  void updateTrackProgress(int progress) {
     trackProgress.value = progress;
   }
 }

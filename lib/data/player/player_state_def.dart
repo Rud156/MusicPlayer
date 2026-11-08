@@ -68,8 +68,8 @@ class PlayerStateDef {
 @JsonEnum(valueField: "repeatState")
 enum RepeatState {
   Off("off"),
-  Track("track"),
-  Context("context");
+  Context("context"),
+  Track("track");
 
   final String repeatState;
 

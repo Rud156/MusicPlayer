@@ -61,6 +61,11 @@ class RpcService {
   }
 
   void queue({required RpcData rpcData, bool fireImmediately = false}) {
+    // If there is a filter applied remove the other ones that have come in earlier...
+    if (rpcData.rpcFilterType != RpcFilterType.None) {
+      _rpcQueue.removeWhere((RpcData data) => data.rpcFilterType == rpcData.rpcFilterType);
+    }
+
     _rpcQueue.add(rpcData);
     _checkAndFireRequests(fireImmediately: fireImmediately);
   }
@@ -106,52 +111,50 @@ class RpcService {
     }
   }
 
-  void _fireGetRequest(RpcData rpcData) async {
+  void _fireGetRequest(RpcData rpcData) {
     try {
-      final Response response = await _dio.get(rpcData.url, options: rpcData.urlOptions);
-      rpcData.finishedCallback?.call(response, null);
+      _dio.get(rpcData.url, options: rpcData.urlOptions).then((response) {
+        rpcData.finishedCallback?.call(response, null);
+      });
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       rpcData.finishedCallback?.call(null, errorResponse);
     }
   }
 
-  void _firePostRequest(RpcData rpcData) async {
+  void _firePostRequest(RpcData rpcData) {
     try {
-      final Response response = await _dio.post(
-        rpcData.url,
-        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-        options: rpcData.urlOptions,
-      );
-      rpcData.finishedCallback?.call(response, null);
+      _dio
+          .post(rpcData.url, data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data, options: rpcData.urlOptions)
+          .then((response) {
+            rpcData.finishedCallback?.call(response, null);
+          });
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       rpcData.finishedCallback?.call(null, errorResponse);
     }
   }
 
-  void _firePutRequest(RpcData rpcData) async {
+  void _firePutRequest(RpcData rpcData) {
     try {
-      final Response response = await _dio.put(
-        rpcData.url,
-        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-        options: rpcData.urlOptions,
-      );
-      rpcData.finishedCallback?.call(response, null);
+      _dio
+          .put(rpcData.url, data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data, options: rpcData.urlOptions)
+          .then((response) {
+            rpcData.finishedCallback?.call(response, null);
+          });
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       rpcData.finishedCallback?.call(null, errorResponse);
     }
   }
 
-  void _fireDeleteRequest(RpcData rpcData) async {
+  void _fireDeleteRequest(RpcData rpcData) {
     try {
-      final Response response = await _dio.delete(
-        rpcData.url,
-        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-        options: rpcData.urlOptions,
-      );
-      rpcData.finishedCallback?.call(response, null);
+      _dio
+          .delete(rpcData.url, data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data, options: rpcData.urlOptions)
+          .then((response) {
+            rpcData.finishedCallback?.call(response, null);
+          });
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       rpcData.finishedCallback?.call(null, errorResponse);
@@ -160,7 +163,6 @@ class RpcService {
 }
 
 class RpcData {
-  final int rpcTimeStamp;
   final RpcFilterType rpcFilterType;
   final RpcEnum rpcType;
 
@@ -185,7 +187,7 @@ class RpcData {
     this.data,
 
     this.finishedCallback,
-  }) : rpcTimeStamp = DateTime.now().millisecondsSinceEpoch;
+  });
 }
 
 enum RpcEnum { GET, POST, PUT, DELETE }

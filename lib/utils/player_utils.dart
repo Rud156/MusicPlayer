@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
+
+sealed class PlayerUtils {
+  //　Volume Constants
+  static const FaIconData _IconMute = FontAwesomeIcons.volumeXmark;
+  static const FaIconData _Icon25Per = FontAwesomeIcons.volumeOff;
+  static const FaIconData _Icon50Per = FontAwesomeIcons.volumeLow;
+  static const FaIconData _Icon75Per = FontAwesomeIcons.volumeHigh;
+
+  // Repeat Constants
+  static const IconData _IconRepeatOff = Icons.repeat;
+  static const IconData _IconRepeatContext = Icons.repeat;
+  static const IconData _IconRepeatTrack = Icons.repeat_one;
+
+  static FaIconData resolveVolumeIcon(int volume) {
+    if (volume == 0) {
+      return _IconMute;
+    } else if (volume <= 25) {
+      return _Icon25Per;
+    } else if (volume <= 50) {
+      return _Icon50Per;
+    } else {
+      return _Icon75Per;
+    }
+  }
+
+  static IconData resolveRepeatIcon(RepeatState repeatState) {
+    switch (repeatState) {
+      case RepeatState.Off:
+        return _IconRepeatOff;
+      case RepeatState.Context:
+        return _IconRepeatContext;
+      case RepeatState.Track:
+        return _IconRepeatTrack;
+    }
+  }
+
+  static Color resolveRepeatColor(RepeatState repeatState) {
+    switch (repeatState) {
+      case RepeatState.Off:
+        return ColorValues.OffWhite;
+      case RepeatState.Track:
+        return ColorValues.SpotifyMainColor;
+      case RepeatState.Context:
+        return ColorValues.SpotifyMainColor;
+    }
+  }
+}
