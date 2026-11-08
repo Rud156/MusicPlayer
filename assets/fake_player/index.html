@@ -55,11 +55,11 @@
             window.customSpotifyPlaybackSdkReady = false;
         }
 
-        window.connectSpotifyPlayer = (callbackFunction) => {
+        window.connectSpotifyPlayer = () => {
             if (window.customSpotifyPlayer) {
                 window.customSpotifyPlayer.connect()
                     .then((success) => {
-                        callbackFunction(success);
+                        window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "PlayerConnected", success }));
                     });
             }
         }

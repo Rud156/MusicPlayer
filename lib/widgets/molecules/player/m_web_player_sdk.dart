@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_web_player_events_def.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:webview_all/webview_all.dart';
 
 class MWebPlayerSdk extends StatefulWidget {
@@ -20,25 +23,51 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   void initState() {
     _webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.SdkReady, onMessageReceived: _handleSdkReady)
-      ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.PlayerReady, onMessageReceived: _handlePlayerReady)
-      ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.PlayerUnReady, onMessageReceived: _handlePlayerUnReady)
-      ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.PlayerStateChange, onMessageReceived: _handlePlayerStateChange)
-      ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.AutoPlayFailed, onMessageReceived: _handleAutoPlayFailed)
+      ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.JSChannel, onMessageReceived: _handleMessageReceivedFromChannel)
       ..loadFlutterAsset("assets/fake_player/index.html");
 
     super.initState();
   }
 
-  void _handleSdkReady(JavaScriptMessage jsMsg) {}
+  void _handleMessageReceivedFromChannel(JavaScriptMessage jsMsg) {
+    final Map<String, dynamic> message = jsonDecode(jsMsg.message);
 
-  void _handlePlayerReady(JavaScriptMessage jsMsg) {}
+    switch (message['type']) {
+      case SpotifyWebPlayerEventsDef.SdkReady:
+        _handleSdkReady();
+        break;
+      case SpotifyWebPlayerEventsDef.PlayerReady:
+        _handlePlayerReady();
+        break;
+      case SpotifyWebPlayerEventsDef.PlayerConnected:
+        _handlePlayerConnected();
+        break;
+      case SpotifyWebPlayerEventsDef.PlayerUnReady:
+        _handlePlayerUnReady();
+        break;
+      case SpotifyWebPlayerEventsDef.PlayerStateChange:
+        _handlePlayerStateChange(message);
+        break;
+      case SpotifyWebPlayerEventsDef.AutoPlayFailed:
+        // Not sure what to do with this...
+        break;
+    }
+  }
 
-  void _handlePlayerUnReady(JavaScriptMessage jsMsg) {}
+  void _handleSdkReady() {
+    final TokenService tokenService = TokenService();
+    _webViewController.runJavaScript("window.createSpotifyPlayer('${tokenService.accessToken}');");
+  }
 
-  void _handlePlayerStateChange(JavaScriptMessage jsMsg) {}
+  void _handlePlayerReady() {
+    _webViewController.runJavaScript("window.connectSpotifyPlayer()");
+  }
 
-  void _handleAutoPlayFailed(JavaScriptMessage jsMsg) {}
+  void _handlePlayerConnected() {}
+
+  void _handlePlayerUnReady() {}
+
+  void _handlePlayerStateChange(Map<String, dynamic> message) {}
 
   @override
   Widget build(BuildContext context) {
