@@ -37,7 +37,7 @@ const _$PlayerStateDefJsonSchema = {
   'properties': {
     'device': {r'$ref': r'#/$defs/DeviceDef'},
     'repeat_state': {
-      'enum': ['off', 'track', 'context'],
+      'enum': ['off', 'context', 'track'],
     },
     'shuffle_state': {'type': 'boolean'},
     'progress_ms': {'type': 'integer', 'default': 0},
@@ -53,7 +53,10 @@ const _$PlayerStateDefJsonSchema = {
       'properties': {
         'id': {'type': 'string', 'default': ''},
         'name': {'type': 'string', 'default': ''},
-        'type': {'type': 'string', 'default': ''},
+        'type': {
+          'enum': ['Computer', 'Smartphone', 'Speaker'],
+          'default': 'Computer',
+        },
         'is_active': {'type': 'boolean', 'default': true},
         'supports_volume': {'type': 'boolean', 'default': true},
         'volume_percent': {'type': 'integer', 'default': 100},
@@ -183,4 +186,4 @@ const _$PlayerStateDefJsonSchema = {
   },
 };
 
-const _$RepeatStateEnumMap = {RepeatState.Off: 'off', RepeatState.Track: 'track', RepeatState.Context: 'context'};
+const _$RepeatStateEnumMap = {RepeatState.Off: 'off', RepeatState.Context: 'context', RepeatState.Track: 'track'};

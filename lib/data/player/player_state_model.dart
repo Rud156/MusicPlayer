@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 
@@ -20,6 +21,7 @@ class PlayerStateModel {
   ValueNotifier<bool> isPlaying = ValueNotifier(false);
   ValueNotifier<bool> isShuffleActive = ValueNotifier(false);
   ValueNotifier<RepeatState> repeatState = ValueNotifier(RepeatState.Off);
+  ValueNotifier<DeviceType> deviceType = ValueNotifier(DeviceType.Computer);
 
   // Volume Data
   ValueNotifier<int> volumePercent = ValueNotifier(100);
@@ -40,6 +42,7 @@ class PlayerStateModel {
     isPlaying.dispose();
     isShuffleActive.dispose();
     repeatState.dispose();
+    deviceType.dispose();
     volumePercent.dispose();
     isMuted.dispose();
     isFavorite.dispose();
@@ -61,6 +64,7 @@ class PlayerStateModel {
     isPlaying.value = newPlayerStateDef.isPlaying;
     isShuffleActive.value = newPlayerStateDef.shuffle;
     repeatState.value = newPlayerStateDef.repeatState;
+    deviceType.value = newPlayerStateDef.device.type;
 
     volumePercent.value = newPlayerStateDef.device.volumePercent;
     isMuted.value = newPlayerStateDef.device.volumePercent == 0;

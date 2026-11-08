@@ -114,6 +114,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleTrackPositionChanged(double value) {
+    _playerService.playerStateModel.trackProgress.value = value.ceil();
+  }
+
+  void _handleTrackPositionChangeEnd(double value) {
     widget.playerController.seekToPosition(value);
   }
 
@@ -389,6 +393,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                                 min: 0,
                                 max: _playerService.playerStateModel.trackLengthMs.value.toDouble(),
                                 onChanged: _handleTrackPositionChanged,
+                                onChangeEnd: _handleTrackPositionChangeEnd,
                               );
                             },
                           ),
@@ -506,7 +511,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             ),
           ),
 
-          // Favorite Button, Playlist Button
+          // Device Button, Favorite Button, Playlist Button
           Align(
             alignment: Alignment.bottomRight,
             child: Padding(
@@ -516,6 +521,21 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                 mainAxisAlignment: MainAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Device Button
+                  AIconOnlyButton(
+                    iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
+                    icon: ValueListenableBuilder<DeviceType>(
+                      valueListenable: _playerService.playerStateModel.deviceType,
+                      builder: (BuildContext context, DeviceType deviceType, Widget? child) {
+                        return Icon(
+                          PlayerUtils.resolveDeviceIcon(_playerService.playerStateModel.deviceType.value),
+                          color: ColorValues.OffWhite,
+                        );
+                      },
+                    ),
+                    onPressed: () {},
+                  ),
+
                   // Favorite Button
                   ValueListenableBuilder<bool>(
                     valueListenable: _playerService.playerStateModel.isFavorite,

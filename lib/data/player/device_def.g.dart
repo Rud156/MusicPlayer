@@ -10,7 +10,7 @@ DeviceDef _$DeviceDefFromJson(Map<String, dynamic> json) =>
     DeviceDef(
         id: json['id'] as String? ?? '',
         name: json['name'] as String? ?? '',
-        type: json['type'] as String? ?? '',
+        type: $enumDecodeNullable(_$DeviceTypeEnumMap, json['type']) ?? DeviceType.Computer,
         isActive: json['is_active'] as bool? ?? true,
         supportsVolume: json['supports_volume'] as bool? ?? true,
       )
@@ -21,7 +21,7 @@ DeviceDef _$DeviceDefFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$DeviceDefToJson(DeviceDef instance) => <String, dynamic>{
   'id': instance.id,
   'name': instance.name,
-  'type': instance.type,
+  'type': _$DeviceTypeEnumMap[instance.type]!,
   'is_active': instance.isActive,
   'supports_volume': instance.supportsVolume,
   'volume_percent': instance.volumePercent,
@@ -35,11 +35,20 @@ const _$DeviceDefJsonSchema = {
   'properties': {
     'id': {'type': 'string', 'default': ''},
     'name': {'type': 'string', 'default': ''},
-    'type': {'type': 'string', 'default': ''},
+    'type': {
+      'enum': ['Computer', 'Smartphone', 'Speaker'],
+      'default': 'Computer',
+    },
     'is_active': {'type': 'boolean', 'default': true},
     'supports_volume': {'type': 'boolean', 'default': true},
     'volume_percent': {'type': 'integer', 'default': 100},
     'is_private_session': {'type': 'boolean', 'default': false},
     'is_restricted': {'type': 'boolean', 'default': false},
   },
+};
+
+const _$DeviceTypeEnumMap = {
+  DeviceType.Computer: 'Computer',
+  DeviceType.Smartphone: 'Smartphone',
+  DeviceType.Speaker: 'Speaker',
 };

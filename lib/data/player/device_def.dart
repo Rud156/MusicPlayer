@@ -11,8 +11,8 @@ class DeviceDef {
   final String id;
   @JsonKey(name: "name", defaultValue: "")
   final String name;
-  @JsonKey(name: "type", defaultValue: "")
-  final String type;
+  @JsonKey(name: "type", defaultValue: DeviceType.Computer)
+  final DeviceType type;
   @JsonKey(name: "is_active", defaultValue: true)
   final bool isActive;
 
@@ -41,4 +41,15 @@ class DeviceDef {
   Map<String, dynamic> toJson() => _$DeviceDefToJson(this);
 
   static const Map<String, Object> jsonSchema = _$DeviceDefJsonSchema;
+}
+
+@JsonEnum(valueField: "type")
+enum DeviceType {
+  Computer("Computer"),
+  Smartphone("Smartphone"),
+  Speaker("Speaker");
+
+  final String type;
+
+  const DeviceType(this.type);
 }

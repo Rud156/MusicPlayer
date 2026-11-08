@@ -214,7 +214,11 @@ class PlayerService {
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
-      url: setRepeatModeUrl + (deviceId != null ? "?device_id=$deviceId&state=${repeatState.repeatState}" : "?state=${repeatState.repeatState}"),
+      url:
+          setRepeatModeUrl +
+          (deviceId != null
+              ? "?device_id=$deviceId&state=${repeatState.repeatState}"
+              : "?state=${repeatState.repeatState}"),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );

@@ -19,8 +19,7 @@ class RpcService {
   }
 
   // Constants
-  static const int _MinSecondsDelayBetweenRequests = 5;
-  static const Duration _NextDuration = Duration(seconds: _MinSecondsDelayBetweenRequests);
+  static const Duration _NextDuration = Duration(seconds: 1);
   static const int _MaxRequestsPerBatch = 5;
 
   // Services
@@ -99,15 +98,12 @@ class RpcService {
       }
 
       if (_rpcQueue.isNotEmpty) {
-        // If it is not empty we cannot blast requests, so we will queue them for the next time we are allowed to fire requests...
-        _nextExecutionTime = DateTime.now().add(_NextDuration);
-
         _requestTimer?.cancel();
         _requestTimer = Timer(_NextDuration, _checkAndFireRequests);
-      } else {
-        // We don't have requests in Queue. So if someone calls queue() again, we can fire off requests immediately...
-        _nextExecutionTime = DateTime.now();
       }
+
+      // If it is not empty we cannot blast requests, so we will queue them for the next time we are allowed to fire requests...
+      _nextExecutionTime = DateTime.now().add(_NextDuration);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 
 sealed class PlayerUtils {
@@ -46,6 +47,17 @@ sealed class PlayerUtils {
         return ColorValues.SpotifyMainColor;
       case RepeatState.Context:
         return ColorValues.SpotifyMainColor;
+    }
+  }
+
+  static IconData resolveDeviceIcon(DeviceType deviceType) {
+    switch (deviceType) {
+      case DeviceType.Computer:
+        return Icons.computer;
+      case DeviceType.Smartphone:
+        return Icons.smartphone;
+      case DeviceType.Speaker:
+        return Icons.speaker;
     }
   }
 }
