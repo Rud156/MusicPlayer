@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_player.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_player_sdk.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -31,7 +32,12 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorValues.SpotifyGray_2,
-      body: Stack(children: [MPlayer(playerController: _playerController)]),
+      body: Stack(
+        children: [
+          MPlayer(playerController: _playerController),
+          MWebPlayerSdk(playerController: _playerController),
+        ],
+      ),
     );
   }
 }

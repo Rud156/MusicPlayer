@@ -1,11 +1,69 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Fake Music Player</title>
 </head>
+
 <body>
-    <script src="https://sdk.scdn.co/spotify-player.js" async></script>
-    <script src="fake_player.js"></script>
+    <script src="https://sdk.scdn.co/spotify-player.js"></script>
+    <script>
+        window.customSpotifyPlaybackSdkReady = false;
+        window.onSpotifyWebPlaybackSDKReady = () => {
+            if (window.CustomSpotifyPlayer) {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkReady" }));
+            }
+
+            window.customSpotifyPlaybackSdkReady = true;
+        }
+
+        window.createSpotifyPlayer = (accessToken) => {
+            window.customSpotifyPlayer = new window.Spotify.Player({
+                name: "Flutter: Music Player",
+                getOAuthToken: cb => { cb(accessToken); }
+            });
+
+            window.customSpotifyPlayer.addListener('ready', () => {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "Ready" }));
+            });
+
+            window.customSpotifyPlayer.addListener('not_ready', () => {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "NotReady" }));
+            });
+
+            window.customSpotifyPlayer.addListener('player_state_changed', ({
+                position,
+                duration,
+                track_window: { current_track }
+            }) => {
+                console.log('Currently Playing', current_track);
+                console.log('Position in Song', position);
+                console.log('Duration of Song', duration);
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "PlayerStateChanged", position, duration, currentTrack: current_track }));
+            });
+
+            window.customSpotifyPlayer.addListener('autoplay_failed', () => {
+                // Not sure when this will happen. We will see...
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "AutoplayFailed" }));
+            });
+        }
+
+        window.destroySpotifyPlayer = () => {
+            window.customSpotifyPlayer.disconnect();
+            window.customSpotifyPlayer = null;
+            window.customSpotifyPlaybackSdkReady = false;
+        }
+
+        window.connectSpotifyPlayer = (callbackFunction) => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.connect()
+                    .then((success) => {
+                        callbackFunction(success);
+                    });
+            }
+        }
+    </script>
 </body>
+
 </html>
