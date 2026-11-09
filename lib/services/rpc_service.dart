@@ -115,53 +115,75 @@ class RpcService {
     }
   }
 
-  void _fireGetRequest(RpcData rpcData) {
+  void _fireGetRequest(RpcData rpcData) async {
     try {
-      _dio.get(rpcData.url, options: rpcData.urlOptions).then((response) {
-        rpcData.finishedCallback?.call(response, null);
-      });
+      final Response response = await _dio.get(rpcData.url, options: rpcData.urlOptions);
+      rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       rpcData.finishedCallback?.call(null, errorResponse);
+    } catch (e) {
+      rpcData.finishedCallback?.call(
+        null,
+        SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: e.toString())),
+      );
     }
   }
 
-  void _firePostRequest(RpcData rpcData) {
+  void _firePostRequest(RpcData rpcData) async {
     try {
-      _dio
-          .post(rpcData.url, data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data, options: rpcData.urlOptions)
-          .then((response) {
-            rpcData.finishedCallback?.call(response, null);
-          });
+      final Response response = await _dio.post(
+        rpcData.url,
+        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
+        options: rpcData.urlOptions,
+      );
+      rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       rpcData.finishedCallback?.call(null, errorResponse);
+    } catch (e) {
+      rpcData.finishedCallback?.call(
+        null,
+        SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: e.toString())),
+      );
     }
   }
 
-  void _firePutRequest(RpcData rpcData) {
+  void _firePutRequest(RpcData rpcData) async {
     try {
-      _dio
-          .put(rpcData.url, data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data, options: rpcData.urlOptions)
-          .then((response) {
-            rpcData.finishedCallback?.call(response, null);
-          });
+      final Response response = await _dio.put(
+        rpcData.url,
+        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
+        options: rpcData.urlOptions,
+      );
+      rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       rpcData.finishedCallback?.call(null, errorResponse);
+    } catch (e) {
+      rpcData.finishedCallback?.call(
+        null,
+        SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: e.toString())),
+      );
     }
   }
 
-  void _fireDeleteRequest(RpcData rpcData) {
+  void _fireDeleteRequest(RpcData rpcData) async {
     try {
-      _dio
-          .delete(rpcData.url, data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data, options: rpcData.urlOptions)
-          .then((response) {
-            rpcData.finishedCallback?.call(response, null);
-          });
+      final Response response = await _dio.delete(
+        rpcData.url,
+        data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
+        options: rpcData.urlOptions,
+      );
+      rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       rpcData.finishedCallback?.call(null, errorResponse);
+    } catch (e) {
+      rpcData.finishedCallback?.call(
+        null,
+        SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: e.toString())),
+      );
     }
   }
 }

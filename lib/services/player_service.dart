@@ -62,22 +62,14 @@ class PlayerService {
     playerStateModel.dispose();
   }
 
-  void getPlayerState(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: _SpotifyPlayerUrl,
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
-    _rpcService!.queue(rpcData: rpcData);
-  }
-
   void startOnDemandPlayerStateRefresh() {
     getPlayerState(_handlePlayerStateResponse);
 
     // Start a Timer to periodically refresh the player state...
     _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
       if (_tokenService!.accessToken == null) {
+        _refreshTimer?.cancel();
+        _refreshTimer = null;
         return;
       }
 
@@ -92,6 +84,16 @@ class PlayerService {
 
   void updateIsPlayingLocally(bool isPlayingLocally) {
     this.isPlayingLocally = isPlayingLocally;
+  }
+
+  void getPlayerState(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.GET,
+      url: _SpotifyPlayerUrl,
+      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      finishedCallback: finishedCallback,
+    );
+    _rpcService!.queue(rpcData: rpcData);
   }
 
   void transferPlayback(String deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
@@ -344,6 +346,7 @@ class PlayerService {
     if (mappedTrackProgress >= playerStateModel.playerStateDef!.track!.durationMs) {
       getPlayerState(_handlePlayerStateResponse);
       _playbackTimer!.cancel();
+      _playbackTimer = null;
     }
   }
 }

@@ -214,7 +214,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       // Colors
                       thumbColor: ColorValues.SpotifyMainColor,
                       activeTrackColor: ColorValues.SpotifyMainColor,
-                      inactiveTrackColor: ColorValues.SpotifyGray_1,
+                      inactiveTrackColor: ColorValues.SpotifyGray_2,
 
                       // Size
                       thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
@@ -368,7 +368,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                             // Colors
                             thumbColor: _albumPrimaryColor,
                             activeTrackColor: _albumPrimaryColor,
-                            inactiveTrackColor: ColorValues.SpotifyGray_1,
+                            inactiveTrackColor: ColorValues.SpotifyGray_2,
 
                             // Size
                             thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
