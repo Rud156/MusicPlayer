@@ -3,6 +3,9 @@ import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 
 class PlayerController {
+  // Constant
+  static const int PreviousTrackThresholdMs = 3000;
+
   PlayerService? _playerService;
 
   void initialize() {
@@ -38,9 +41,15 @@ class PlayerController {
     _playerService!.skipToNext(deviceId: deviceId);
   }
 
-  void skipToPreviousTrack() {
+  void checkAndSkipToPreviousTrack() {
     final String deviceId = _playerService!.playerStateModel.playerStateDef!.device.id;
-    _playerService!.skipToPrevious(deviceId: deviceId);
+    final int trackProgress = _playerService!.playerStateModel.trackProgress.value;
+    if (trackProgress < PreviousTrackThresholdMs) {
+      _playerService!.skipToPrevious(deviceId: deviceId);
+    } else {
+      _playerService!.seekToPosition(deviceId: deviceId, positionMs: 0);
+      _playerService!.playerStateModel.trackProgress.value = 0;
+    }
   }
 
   void toggleShuffle() {
@@ -77,8 +86,19 @@ class PlayerController {
     _playerService!.playerStateModel.volumePercent.value = clampedVolume;
   }
 
-  void mutePlayer() {
+  void toggleMute() {
     final String deviceId = _playerService!.playerStateModel.playerStateDef!.device.id;
-    _playerService!.setVolume(volumePercent: 0, deviceId: deviceId);
+
+    if (_playerService!.playerStateModel.volumePercent.value > 0) {
+      _playerService!.setVolume(volumePercent: 0, deviceId: deviceId);
+      _playerService!.playerStateModel.previousVolumePercent = _playerService!.playerStateModel.volumePercent.value;
+      _playerService!.playerStateModel.volumePercent.value = 0;
+    } else {
+      _playerService!.setVolume(
+        volumePercent: _playerService!.playerStateModel.previousVolumePercent,
+        deviceId: deviceId,
+      );
+      _playerService!.playerStateModel.volumePercent.value = _playerService!.playerStateModel.previousVolumePercent;
+    }
   }
 }

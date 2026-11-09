@@ -152,14 +152,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleVolumePressed() {
-    widget.playerController.mutePlayer();
-
-    if (_playerService.playerStateModel.isMuted.value) {
-      _handleVolumeChangeEnd(_playerService.playerStateModel.volumePercent.value.toDouble());
-    } else {
-      // This will work once I have the WebPlayback SDK setup...
-      _handleVolumeChange(_playerService.playerStateModel.volumePercent.value.toDouble());
-    }
+    widget.playerController.toggleMute();
   }
 
   void _handleVolumeChange(double value) {
@@ -179,7 +172,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleSkipToPreviousPressed() {
-    widget.playerController.skipToPreviousTrack();
+    widget.playerController.checkAndSkipToPreviousTrack();
   }
 
   void _handleRepeatPressed() {
@@ -229,17 +222,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     child: ValueListenableBuilder<int>(
                       valueListenable: _playerService.playerStateModel.volumePercent,
                       builder: (BuildContext context, int volumePercent, Widget? child) {
-                        return ValueListenableBuilder<bool>(
-                          valueListenable: _playerService.playerStateModel.isMuted,
-                          builder: (BuildContext context, bool isMuted, Widget? bChild) {
-                            return Slider(
-                              value: isMuted ? 0.0 : volumePercent.toDouble(),
-                              min: DeviceDef.MinVolume.toDouble(),
-                              max: DeviceDef.MaxVolume.toDouble(),
-                              onChanged: _handleVolumeChange,
-                              onChangeEnd: _handleVolumeChangeEnd,
-                            );
-                          },
+                        return Slider(
+                          value: volumePercent.toDouble(),
+                          min: DeviceDef.MinVolume.toDouble(),
+                          max: DeviceDef.MaxVolume.toDouble(),
+                          onChanged: _handleVolumeChange,
+                          onChangeEnd: _handleVolumeChangeEnd,
                         );
                       },
                     ),
@@ -495,12 +483,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   icon: ValueListenableBuilder<int>(
                     valueListenable: _playerService.playerStateModel.volumePercent,
                     builder: (BuildContext context, int volumePercent, Widget? child) {
-                      return ValueListenableBuilder<bool>(
-                        valueListenable: _playerService.playerStateModel.isMuted,
-                        builder: (BuildContext context, bool isMuted, Widget? bChild) {
-                          return FaIcon(PlayerUtils.resolveVolumeIcon(isMuted ? 0 : volumePercent));
-                        },
-                      );
+                      return FaIcon(PlayerUtils.resolveVolumeIcon(volumePercent));
                     },
                   ),
                   onEnter: _handleVolumeIconEntered,

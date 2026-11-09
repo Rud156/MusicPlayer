@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
+import 'package:idk_some_flutter_app/utils/math_utils.dart';
 
 class RpcService {
   // Singleton
@@ -19,8 +22,8 @@ class RpcService {
   }
 
   // Constants
-  static const Duration _NextDuration = Duration(seconds: 1);
   static const int _MaxRequestsPerBatch = 5;
+  static const double _TimerNearlyEqual = 100;
 
   // Services
   TokenService? _tokenService;
@@ -74,7 +77,7 @@ class RpcService {
 
     // If we have crossed the time for when we can execute next, fire off requests...
     final int timeCompare = now.compareTo(_nextExecutionTime);
-    if (timeCompare == 0 || timeCompare > 0 || fireImmediately) {
+    if (timeCompare.isNearlyEqualTo(0, _TimerNearlyEqual) || timeCompare > 0 || fireImmediately) {
       for (int i = 0; i < _MaxRequestsPerBatch; i++) {
         if (_rpcQueue.isEmpty) {
           break;
@@ -99,11 +102,16 @@ class RpcService {
 
       if (_rpcQueue.isNotEmpty) {
         _requestTimer?.cancel();
-        _requestTimer = Timer(_NextDuration, _checkAndFireRequests);
+        _requestTimer = Timer(
+          const Duration(seconds: 1, milliseconds: StyleValues.AnimDurationXShort),
+          _checkAndFireRequests,
+        );
       }
 
       // If it is not empty we cannot blast requests, so we will queue them for the next time we are allowed to fire requests...
-      _nextExecutionTime = DateTime.now().add(_NextDuration);
+      _nextExecutionTime = DateTime.now().add(const Duration(seconds: 1));
+    } else {
+      debugPrint("RPC request queue is waiting for the next execution time.");
     }
   }
 
@@ -195,8 +203,8 @@ enum RpcFilterType {
   // Player
   PlayerPlayPause,
   PlayerSetVolume,
-  PlayerRepeatState,
   PlayerShuffleState,
+  PlayerSeekPosition,
 
   // Playlists
   TrackToLiked,

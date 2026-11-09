@@ -8,7 +8,9 @@ import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 
 class PlayerService {
   // Singleton
@@ -26,44 +28,39 @@ class PlayerService {
   // Constants
   static const String _SpotifyPlayerUrl = "${SpotifyUrlService.ApiBase}/me/player";
   static const Duration _OnDemandPlayerRefresh = Duration(seconds: 5);
+  static const Duration _PlaybackTimerRefresh = Duration(seconds: 1);
 
   // Services
   RpcService? _rpcService;
   TokenService? _tokenService;
+  ToastService? _toastService;
 
   // Data
   late final PlayerStateModel playerStateModel;
   Timer? _refreshTimer;
+  Timer? _playbackTimer;
+  bool isPlayingLocally = false;
 
-  void initialize({required RpcService rpcService, required TokenService tokenService}) {
+  void initialize({
+    required RpcService rpcService,
+    required TokenService tokenService,
+    required ToastService toastService,
+  }) {
     _rpcService = rpcService;
     _tokenService = tokenService;
+    _toastService = toastService;
+
     playerStateModel = PlayerStateModel();
   }
 
   void deinitialize() {
     _rpcService = null;
     _tokenService = null;
+    _toastService = null;
 
     _refreshTimer?.cancel();
+    _playbackTimer?.cancel();
     playerStateModel.dispose();
-  }
-
-  void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
-    if (error != null) {
-      // TODO: Check what to do here...
-      return;
-    }
-
-    // If we are here means Response is not NULL
-    assert(response != null, "If this is NULL means something else is majorly broken...");
-
-    if (response!.statusCode == HttpStatus.ok) {
-      final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
-      playerStateModel.updatePlayerState(playerStateDef);
-    } else {
-      // TODO: Check what to do here...
-    }
   }
 
   void getPlayerState(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
@@ -77,7 +74,8 @@ class PlayerService {
   }
 
   void startOnDemandPlayerStateRefresh() {
-    // TODO: Remove this and replace it with WebView...
+    getPlayerState(_handlePlayerStateResponse);
+
     // Start a Timer to periodically refresh the player state...
     _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
       if (_tokenService!.accessToken == null) {
@@ -91,6 +89,10 @@ class PlayerService {
   void stopOnDemandPlayerStateRefresh() {
     _refreshTimer!.cancel();
     _refreshTimer = null;
+  }
+
+  void updateIsPlayingLocally(bool isPlayingLocally) {
+    this.isPlayingLocally = isPlayingLocally;
   }
 
   void transferPlayback(String deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
@@ -138,6 +140,7 @@ class PlayerService {
     final String startPlaybackUrl = "$_SpotifyPlayerUrl/play";
 
     final RpcData rpcData = RpcData(
+      rpcFilterType: RpcFilterType.PlayerPlayPause,
       rpcType: RpcEnum.PUT,
       url: startPlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
@@ -155,6 +158,7 @@ class PlayerService {
     final String pausePlaybackUrl = "$_SpotifyPlayerUrl/pause";
 
     final RpcData rpcData = RpcData(
+      rpcFilterType: RpcFilterType.PlayerPlayPause,
       rpcType: RpcEnum.PUT,
       url: pausePlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
@@ -195,6 +199,7 @@ class PlayerService {
     final String seekToPositionUrl = "$_SpotifyPlayerUrl/seek";
 
     final RpcData rpcData = RpcData(
+      rpcFilterType: RpcFilterType.PlayerSeekPosition,
       rpcType: RpcEnum.PUT,
       url:
           seekToPositionUrl +
@@ -233,6 +238,7 @@ class PlayerService {
     final String setVolumeUrl = "$_SpotifyPlayerUrl/volume";
 
     final RpcData rpcData = RpcData(
+      rpcFilterType: RpcFilterType.PlayerSetVolume,
       rpcType: RpcEnum.PUT,
       url:
           setVolumeUrl +
@@ -251,6 +257,7 @@ class PlayerService {
     final String toggleShuffleUrl = "$_SpotifyPlayerUrl/shuffle";
 
     final RpcData rpcData = RpcData(
+      rpcFilterType: RpcFilterType.PlayerShuffleState,
       rpcType: RpcEnum.PUT,
       url: toggleShuffleUrl + (deviceId != null ? "?device_id=$deviceId&state=$shuffleState" : "?state=$shuffleState"),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
@@ -301,5 +308,44 @@ class PlayerService {
       finishedCallback: finishedCallback,
     );
     _rpcService!.queue(rpcData: rpcData);
+  }
+
+  void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
+    if (error != null) {
+      _toastService?.queueToast(ToastData(type: ToastType.Error, title: error.error.message));
+      return;
+    }
+
+    // If we are here means Response is not NULL
+    assert(response != null, "If this is NULL means something else is majorly broken...");
+
+    if (response!.statusCode == HttpStatus.ok) {
+      final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
+      playerStateModel.updatePlayerState(playerStateDef);
+
+      if (_playbackTimer != null) {
+        _playbackTimer!.cancel();
+        _playbackTimer = null;
+      }
+      _playbackTimer = Timer.periodic(_PlaybackTimerRefresh, _handlePlaybackTimerUpdate);
+    } else {
+      _toastService?.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
+    }
+  }
+
+  void _handlePlaybackTimerUpdate(Timer timer) {
+    final int trackProgress = playerStateModel.trackProgress.value;
+    final int mappedTrackProgress = (trackProgress + ClockUtils.MillisecondsInSecond).clamp(
+      0,
+      playerStateModel.playerStateDef!.track!.durationMs,
+    );
+    playerStateModel.trackProgress.value = mappedTrackProgress;
+
+    // This means that the track has reached the end...
+    // So we can safely request the next track details...
+    if (mappedTrackProgress >= playerStateModel.playerStateDef!.track!.durationMs) {
+      getPlayerState(_handlePlayerStateResponse);
+      _playbackTimer!.cancel();
+    }
   }
 }

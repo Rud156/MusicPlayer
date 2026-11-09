@@ -20,6 +20,10 @@ extension NumExtensions on num {
     return toAbs + outMin;
   }
 
+  bool isNearlyEqualTo(num other, [double tolerance = 0.0001]) {
+    return (this - other).abs() < tolerance;
+  }
+
   String durationMillisToString() {
     Duration duration = Duration(milliseconds: toInt());
     final int hours = duration.inHours;

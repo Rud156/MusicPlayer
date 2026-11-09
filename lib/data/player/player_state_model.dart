@@ -25,7 +25,7 @@ class PlayerStateModel {
 
   // Volume Data
   ValueNotifier<int> volumePercent = ValueNotifier(100);
-  ValueNotifier<bool> isMuted = ValueNotifier(false);
+  int previousVolumePercent = 100;
 
   // Playlist State
   ValueNotifier<bool> isFavorite = ValueNotifier(false);
@@ -37,14 +37,16 @@ class PlayerStateModel {
     artistName.dispose();
     albumName.dispose();
     additionalArtistCount.dispose();
+
     trackLengthMs.dispose();
     trackProgress.dispose();
     isPlaying.dispose();
     isShuffleActive.dispose();
     repeatState.dispose();
     deviceType.dispose();
+
     volumePercent.dispose();
-    isMuted.dispose();
+
     isFavorite.dispose();
     isInAnotherPlaylist.dispose();
   }
@@ -52,7 +54,6 @@ class PlayerStateModel {
   void updatePlayerState(PlayerStateDef newPlayerStateDef) {
     playerStateDef = newPlayerStateDef;
 
-    // TODO: Put better default values here...
     albumArt.value = newPlayerStateDef.track?.album.images.getBestImage().url ?? "";
     trackName.value = newPlayerStateDef.track?.name ?? "";
     artistName.value = newPlayerStateDef.track?.artists.first.name ?? "";
@@ -67,39 +68,10 @@ class PlayerStateModel {
     deviceType.value = newPlayerStateDef.device.type;
 
     volumePercent.value = newPlayerStateDef.device.volumePercent;
-    isMuted.value = newPlayerStateDef.device.volumePercent == 0;
 
     // TODO: Add isFavorite and isInAnotherPlaylist logic...
 
     // We compare the Current Track Time and the Response Track Time
     // If they are different then we kill the existing timer and start a new one...
-  }
-
-  void updateIsPlaying(bool isPlaying) {
-    this.isPlaying.value = isPlaying;
-  }
-
-  void updateRepeatState(RepeatState repeatState) {
-    this.repeatState.value = repeatState;
-  }
-
-  void updateShuffleState(bool shuffle) {
-    isShuffleActive.value = shuffle;
-  }
-
-  void updateVolume(int volume) {
-    if (volume > volumePercent.value) {
-      isMuted.value = false;
-    }
-
-    volumePercent.value = volume;
-  }
-
-  void toggleMutedState() {
-    isMuted.value = !isMuted.value;
-  }
-
-  void updateTrackProgress(int progress) {
-    trackProgress.value = progress;
   }
 }
