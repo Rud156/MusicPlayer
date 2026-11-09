@@ -302,8 +302,8 @@ class PlayerService {
       url:
           addToQueueUrl +
           (deviceId != null
-              ? "?device_id=$deviceId&uri=spotify:${SpotifyItemTypesDef.Track}:$trackUri"
-              : "?uri=spotify:${SpotifyItemTypesDef.Track}:$trackUri"),
+              ? "?device_id=$deviceId&uri=$trackUri"
+              : "?uri=$trackUri"),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
