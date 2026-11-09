@@ -21,7 +21,6 @@ class RpcService {
 
   // Constants
   static const int _MaxRequestsPerBatch = 5;
-  static const double _TimerNearlyEqual = 100;
 
   // Services
   TokenService? _tokenService;
