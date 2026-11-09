@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
@@ -299,11 +298,7 @@ class PlayerService {
 
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
-      url:
-          addToQueueUrl +
-          (deviceId != null
-              ? "?device_id=$deviceId&uri=$trackUri"
-              : "?uri=$trackUri"),
+      url: addToQueueUrl + (deviceId != null ? "?device_id=$deviceId&uri=$trackUri" : "?uri=$trackUri"),
       urlOptions: _rpcService!.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
