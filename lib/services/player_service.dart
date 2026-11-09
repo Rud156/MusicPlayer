@@ -327,7 +327,10 @@ class PlayerService {
         _playbackTimer!.cancel();
         _playbackTimer = null;
       }
-      _playbackTimer = Timer.periodic(_PlaybackTimerRefresh, _handlePlaybackTimerUpdate);
+      // Only if a track is playing do we start the Playback Timer...
+      if (playerStateDef.isPlaying) {
+        _playbackTimer = Timer.periodic(_PlaybackTimerRefresh, _handlePlaybackTimerUpdate);
+      }
     } else {
       _toastService?.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
     }
