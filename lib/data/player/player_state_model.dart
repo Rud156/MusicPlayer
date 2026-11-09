@@ -7,6 +7,9 @@ class PlayerStateModel {
   // Main Data Model
   PlayerStateDef? playerStateDef;
 
+  // Core Data
+  ValueNotifier<String> trackUri = ValueNotifier("");
+
   // Visual Display
   // Track Display Details
   ValueNotifier<String> albumArt = ValueNotifier("https://i.scdn.co/image/ab67616d0000b2733884e8b15fa96945e8f91cf4");
@@ -32,6 +35,8 @@ class PlayerStateModel {
   ValueNotifier<bool> isInAnotherPlaylist = ValueNotifier(false);
 
   void dispose() {
+    trackUri.dispose();
+
     albumArt.dispose();
     trackName.dispose();
     artistName.dispose();
@@ -54,6 +59,8 @@ class PlayerStateModel {
   void updatePlayerState(PlayerStateDef newPlayerStateDef) {
     playerStateDef = newPlayerStateDef;
 
+    trackUri.value = newPlayerStateDef.track?.uri ?? "";
+
     albumArt.value = newPlayerStateDef.track?.album.images.getBestImage().url ?? "";
     trackName.value = newPlayerStateDef.track?.name ?? "";
     artistName.value = newPlayerStateDef.track?.artists.first.name ?? "";
@@ -68,10 +75,5 @@ class PlayerStateModel {
     deviceType.value = newPlayerStateDef.device.type;
 
     volumePercent.value = newPlayerStateDef.device.volumePercent;
-
-    // TODO: Add isFavorite and isInAnotherPlaylist logic...
-
-    // We compare the Current Track Time and the Response Track Time
-    // If they are different then we kill the existing timer and start a new one...
   }
 }

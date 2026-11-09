@@ -10,7 +10,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/env_def.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_access_responses_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
-import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
+import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -43,9 +43,9 @@ class TokenService with ChangeNotifier {
   final String _spotifyScope = dotenv.get(EnvDef.spotifyScope);
 
   // Services
-  RpcService? _rpcService;
-  StorageService? _storageService;
-  ToastService? _toastService;
+  late final RpcService _rpcService;
+  late final StorageService _storageService;
+  late final ToastService _toastService;
 
   // Timers
   Timer? _refreshTokenTimer;
@@ -71,10 +71,6 @@ class TokenService with ChangeNotifier {
   }
 
   void deinitialize() {
-    _storageService = null;
-    _rpcService = null;
-    _toastService = null;
-
     if (_refreshTokenTimer != null) {
       _refreshTokenTimer!.cancel();
     }
@@ -125,7 +121,7 @@ class TokenService with ChangeNotifier {
       finishedCallback: _handleAccessTokenResponse,
     );
 
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void executeSpotifyRefreshTokenRequest({required String refreshToken}) {
@@ -143,12 +139,12 @@ class TokenService with ChangeNotifier {
       finishedCallback: _handleAccessTokenResponse,
     );
 
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void _handleAccessTokenResponse(Response<dynamic>? response, Object? error) {
     if (error != null) {
-      _toastService!.queueToast(
+      _toastService.queueToast(
         ToastData(type: ToastType.Error, title: "Access Token fetch failed! You'll be logged out...")
           ..toastDuration = LogoutWarningDisplayDuration
           ..closeCallback = () {
@@ -182,7 +178,7 @@ class TokenService with ChangeNotifier {
       }
       notifyListeners();
     } else {
-      _toastService!.queueToast(
+      _toastService.queueToast(
         ToastData(type: ToastType.Warning, title: "Access Token fetch failed! You'll be logged out...")
           ..toastDuration = LogoutWarningDisplayDuration
           ..closeCallback = () {
@@ -205,9 +201,9 @@ class TokenService with ChangeNotifier {
   }
 
   void _loadTokenData() {
-    final accessToken = _storageService!.getKey(_AccessTokenStore);
-    final tokenExpireEpochMilliseconds = _storageService!.getKeyAsInt(_ExpiresInStore);
-    final refreshToken = _storageService!.getKey(_RefreshTokenStore);
+    final accessToken = _storageService.getKey(_AccessTokenStore);
+    final tokenExpireEpochMilliseconds = _storageService.getKeyAsInt(_ExpiresInStore);
+    final refreshToken = _storageService.getKey(_RefreshTokenStore);
 
     if (accessToken == null || tokenExpireEpochMilliseconds == null || refreshToken == null) {
       _clearTokenData();
@@ -222,12 +218,12 @@ class TokenService with ChangeNotifier {
   }
 
   void _saveTokenData({required String accessToken, required int expiresInSeconds, required String refreshToken}) {
-    _storageService!.setKey(_AccessTokenStore, accessToken);
-    _storageService!.setKey(_RefreshTokenStore, refreshToken);
+    _storageService.setKey(_AccessTokenStore, accessToken);
+    _storageService.setKey(_RefreshTokenStore, refreshToken);
 
     // Since we are sent the seconds from now when the Token will expire, we need to convert it
     DateTime tokenExpireDateTime = DateTime.now().add(Duration(seconds: expiresInSeconds));
-    _storageService!.setKey(_ExpiresInStore, tokenExpireDateTime.millisecondsSinceEpoch.toString());
+    _storageService.setKey(_ExpiresInStore, tokenExpireDateTime.millisecondsSinceEpoch.toString());
 
     _accessToken = accessToken;
     _expiresIn = tokenExpireDateTime;
@@ -237,9 +233,9 @@ class TokenService with ChangeNotifier {
   }
 
   void _clearTokenData() {
-    _storageService!.removeKey(_AccessTokenStore);
-    _storageService!.removeKey(_ExpiresInStore);
-    _storageService!.removeKey(_RefreshTokenStore);
+    _storageService.removeKey(_AccessTokenStore);
+    _storageService.removeKey(_ExpiresInStore);
+    _storageService.removeKey(_RefreshTokenStore);
 
     _accessToken = null;
     _expiresIn = null;

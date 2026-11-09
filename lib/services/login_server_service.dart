@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
 
-import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
+import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 
 class LoginServerService {
@@ -24,14 +24,13 @@ class LoginServerService {
   HttpServer? _server;
 
   // Services
-  TokenService? _tokenService;
+  late final TokenService _tokenService;
 
   void initialize({required TokenService tokenService}) {
     _tokenService = tokenService;
   }
 
   void deinitialize() {
-    _tokenService = null;
   }
 
   Future<bool> startServer({required bool killExisting, required void Function(String) onSeverStartError}) async {

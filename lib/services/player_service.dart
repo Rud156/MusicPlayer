@@ -6,7 +6,7 @@ import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
-import 'package:idk_some_flutter_app/services/spotify_url_service.dart';
+import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
@@ -30,9 +30,9 @@ class PlayerService {
   static const Duration _PlaybackTimerRefresh = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
 
   // Services
-  RpcService? _rpcService;
-  TokenService? _tokenService;
-  ToastService? _toastService;
+  late final RpcService _rpcService;
+  late final TokenService _tokenService;
+  late final ToastService _toastService;
 
   // Data
   late final PlayerStateModel playerStateModel;
@@ -53,10 +53,6 @@ class PlayerService {
   }
 
   void deinitialize() {
-    _rpcService = null;
-    _tokenService = null;
-    _toastService = null;
-
     _refreshTimer?.cancel();
     _playbackTimer?.cancel();
     playerStateModel.dispose();
@@ -67,8 +63,8 @@ class PlayerService {
 
     // Start a Timer to periodically refresh the player state...
     _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
-      if (_tokenService!.accessToken == null) {
-        _refreshTimer?.cancel();
+      if (_tokenService.accessToken == null) {
+        _refreshTimer!.cancel();
         _refreshTimer = null;
         return;
       }
@@ -90,23 +86,23 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifyPlayerUrl,
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void transferPlayback(String deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
       url: _SpotifyPlayerUrl,
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       jsonData: {
         "device_ids": [deviceId],
       },
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void getAvailableDevices(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
@@ -114,10 +110,10 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: availableDevicesUrl,
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void getCurrentlyPlaying(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
@@ -125,10 +121,10 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: currentlyPlayingUrl,
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void startResumePlayback({
@@ -144,7 +140,7 @@ class PlayerService {
       rpcFilterType: RpcFilterType.PlayerPlayPause,
       rpcType: RpcEnum.PUT,
       url: startPlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       jsonData: {
         "context_uri": [contextUri],
         if (offsetPosition != null) "offset": {"position": offsetPosition},
@@ -152,7 +148,7 @@ class PlayerService {
       },
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void pausePlayback({String? deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
@@ -162,10 +158,10 @@ class PlayerService {
       rpcFilterType: RpcFilterType.PlayerPlayPause,
       rpcType: RpcEnum.PUT,
       url: pausePlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void skipToNext({String? deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
@@ -174,10 +170,10 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: skipToNextUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void skipToPrevious({String? deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
@@ -186,10 +182,10 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: skipToPreviousUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void seekToPosition({
@@ -205,10 +201,10 @@ class PlayerService {
       url:
           seekToPositionUrl +
           (deviceId != null ? "?device_id=$deviceId&position_ms=$positionMs" : "?position_ms=$positionMs"),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void setRepeatMode({
@@ -225,10 +221,10 @@ class PlayerService {
           (deviceId != null
               ? "?device_id=$deviceId&state=${repeatState.repeatState}"
               : "?state=${repeatState.repeatState}"),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void setVolume({
@@ -244,10 +240,10 @@ class PlayerService {
       url:
           setVolumeUrl +
           (deviceId != null ? "?device_id=$deviceId&volume_percent=$volumePercent" : "?volume_percent=$volumePercent"),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void setShuffleState({
@@ -261,10 +257,10 @@ class PlayerService {
       rpcFilterType: RpcFilterType.PlayerShuffleState,
       rpcType: RpcEnum.PUT,
       url: toggleShuffleUrl + (deviceId != null ? "?device_id=$deviceId&state=$shuffleState" : "?state=$shuffleState"),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void getRecentlyPlayed({void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
@@ -273,10 +269,10 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: recentlyPlayedUrl,
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void getQueue({void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
@@ -285,10 +281,10 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: queueUrl,
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void addToQueue({
@@ -301,15 +297,15 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: addToQueueUrl + (deviceId != null ? "?device_id=$deviceId&uri=$trackUri" : "?uri=$trackUri"),
-      urlOptions: _rpcService!.getDefaultSpotifyHeader(),
+      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
-    _rpcService!.queue(rpcData: rpcData);
+    _rpcService.queue(rpcData: rpcData);
   }
 
   void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
-      _toastService?.queueToast(ToastData(type: ToastType.Error, title: error.error.message));
+      _toastService.queueToast(ToastData(type: ToastType.Error, title: error.error.message));
       return;
     }
 
@@ -329,7 +325,7 @@ class PlayerService {
         _playbackTimer = Timer.periodic(_PlaybackTimerRefresh, _handlePlaybackTimerUpdate);
       }
     } else {
-      _toastService?.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
+      _toastService.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
     }
   }
 

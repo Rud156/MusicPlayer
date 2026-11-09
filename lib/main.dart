@@ -12,6 +12,7 @@ import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/track_service.dart';
+import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/music_player_app.dart';
 
 class MusicWidgetsBinding extends WidgetsFlutterBinding {
@@ -38,6 +39,7 @@ Future<void> main() async {
   final PlayerService playerService = PlayerService();
   final SearchService searchService = SearchService();
   final LastFmService lastFmService = LastFmService();
+  final UserService userService = UserService();
 
   // Initialize All Services
   rpcService.initialize(tokenService: tokenService);
@@ -53,11 +55,13 @@ Future<void> main() async {
   playerService.initialize(rpcService: rpcService, tokenService: tokenService, toastService: toastService);
   searchService.initialize(rpcService: rpcService);
   lastFmService.initialize(rpcService: rpcService);
+  userService.initialize(rpcService: rpcService);
 
   // Run The App
   runApp(
     MusicPlayerApp(
       onExit: () async {
+        userService.deinitialize();
         lastFmService.deinitialize();
         searchService.deinitialize();
         playerService.deinitialize();

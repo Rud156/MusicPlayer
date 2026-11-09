@@ -15,4 +15,6 @@ sealed class ColorValues {
   static const Color Grey = Color(0xFFE1DBD6);
   static const Color LightGrey = Color(0xFFE2E2E2);
   static const Color OffWhite = Color(0xFFF9F6F2);
+
+  static const Color FavoriteColor = Color(0xFFE0245E);
 }

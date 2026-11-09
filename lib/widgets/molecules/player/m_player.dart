@@ -67,6 +67,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _volumeOverlayLink = LayerLink();
 
     _playerService = PlayerService();
+    _playerService.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
     _playerService.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
     _playerService.playerStateModel.albumArt.addListener(_handleAlbumArtUpdated);
 
@@ -78,6 +79,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _isPlayingAnimController.dispose();
     _favoriteAnimController.dispose();
 
+    _playerService.playerStateModel.isFavorite.removeListener(_handleIsFavoriteUpdated);
     _playerService.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
     _playerService.playerStateModel.albumArt.removeListener(_handleAlbumArtUpdated);
 
@@ -89,8 +91,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleFavoriteButtonPressed() {
-    // TODO: This is wrong but fine for now till I get Playlists setup...
-    _playerService.playerStateModel.isFavorite.value = !_playerService.playerStateModel.isFavorite.value;
+    widget.playerController.toggleFavorite();
+  }
+
+  void _handleIsFavoriteUpdated() {
     if (_playerService.playerStateModel.isFavorite.value) {
       // This means we are going to un-favorite the track
       _favoriteAnimController.value = 1;
@@ -455,12 +459,14 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                       // Repeat Button
                       AIconOnlyButton(
+                        iconSize: StyleValues.IconSizeSmall - 6,
                         icon: ValueListenableBuilder<RepeatState>(
                           valueListenable: _playerService.playerStateModel.repeatState,
                           builder: (BuildContext context, RepeatState repeatState, Widget? child) {
                             return Icon(
                               PlayerUtils.resolveRepeatIcon(repeatState),
                               color: PlayerUtils.resolveRepeatColor(repeatState),
+                              fontWeight: FontWeight.w900,
                             );
                           },
                         ),
@@ -495,7 +501,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             ),
           ),
 
-          // Device Button, Favorite Button, Playlist Button
+          // Device Button, Playlist Button, Favorite Button
           Align(
             alignment: Alignment.bottomRight,
             child: Padding(
@@ -520,6 +526,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     onPressed: () {},
                   ),
 
+                  // Playlist Button
+                  AIconOnlyButton(
+                    icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
+                    onPressed: () {},
+                  ),
+
                   // Favorite Button
                   ValueListenableBuilder<bool>(
                     valueListenable: _playerService.playerStateModel.isFavorite,
@@ -530,12 +542,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         onPressed: _handleFavoriteButtonPressed,
                       );
                     },
-                  ),
-
-                  // Playlist Button
-                  AIconOnlyButton(
-                    icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
-                    onPressed: () {},
                   ),
                 ],
               ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 
@@ -33,6 +34,7 @@ class MFavoriteButton extends StatelessWidget {
         double shakeAngle = 0;
         double scaleAmount = 1;
         double opacity = 0;
+        final Color? iconColor = Color.lerp(ColorValues.FavoriteColor, ColorValues.OffWhite, progress);
 
         // Forward is Favorite to Un-Favorite
         // Reverse is Un-Favorite to Favorite
@@ -55,6 +57,7 @@ class MFavoriteButton extends StatelessWidget {
         }
 
         return AIconOnlyButton(
+          iconColor: iconColor!,
           onPressed: _onPressed,
           icon: Transform.rotate(
             angle: shakeAngle,
