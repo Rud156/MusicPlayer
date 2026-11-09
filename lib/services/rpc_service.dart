@@ -44,7 +44,7 @@ class RpcService {
   }
 
   void deinitialize() {
-    _dio.close(force: true);
+    _dio.close(force: false);
     _rpcQueue.clear();
 
     _requestTimer?.cancel();

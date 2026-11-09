@@ -55,18 +55,20 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   @override
   void initState() {
+    _playerService = PlayerService();
+
     _isPlayingAnimController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: StyleValues.AnimDurationShort),
     );
     _favoriteAnimController = AnimationController(
       vsync: this,
+      value: _playerService.playerStateModel.isFavorite.value ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
     _volumeOverlayLink = LayerLink();
 
-    _playerService = PlayerService();
     _playerService.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
     _playerService.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
     _playerService.playerStateModel.albumArt.addListener(_handleAlbumArtUpdated);
@@ -96,11 +98,11 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleIsFavoriteUpdated() {
     if (_playerService.playerStateModel.isFavorite.value) {
-      // This means we are going to un-favorite the track
+      // This means we are going to favorite the track
       _favoriteAnimController.value = 1;
       _favoriteAnimController.reverse();
     } else {
-      // This means we are going to favorite the track
+      // This means we are going to un-favorite the track
       _favoriteAnimController.value = 0;
       _favoriteAnimController.forward();
     }

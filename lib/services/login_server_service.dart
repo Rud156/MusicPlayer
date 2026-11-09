@@ -60,7 +60,7 @@ class LoginServerService {
         final String? code = queryParams[SpotifyUrlService.AccessCodeParam];
         final String? state = queryParams[SpotifyUrlService.StateParam];
         final String? error = queryParams[SpotifyUrlService.ErrorParam];
-        _tokenService!.spotifyTokenReceivedCallback(code, state, error);
+        _tokenService.spotifyTokenReceivedCallback(code, state, error);
 
         request.response
           ..statusCode = HttpStatus.ok
@@ -76,7 +76,7 @@ class LoginServerService {
   }
 
   Future<void> _shutdownServer() async {
-    await _server!.close(force: true);
+    await _server!.close(force: false);
     _server = null;
     log("Shutdown the Login Server");
   }
