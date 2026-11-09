@@ -12,9 +12,10 @@ import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
-import 'package:idk_some_flutter_app/utils/player_utils.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/color_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
+import 'package:idk_some_flutter_app/utils/player_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
@@ -30,7 +31,7 @@ class MPlayer extends StatefulWidget {
 
 class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   // Constants
-  static const int VolumeOverlayHideDelay = 3 * StyleValues.AnimDurationXLong;
+  static const int VolumeOverlayHideDelay = 3 * ClockUtils.MillisecondsInSecond;
   static const int _MaxTrackNameLength = 30;
   static const int _MaxArtistNameLength = 30;
   static const int _MaxAlbumNameLength = 20;
@@ -49,7 +50,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   OverlayEntry? _volumeOverlay;
 
   // Data
-  Color _albumPrimaryColor = ColorValues.SpotifyGray_2;
+  Color _albumPrimaryColor = ColorValues.SpotifyMainGray;
   Color _albumContrastingColor = ColorValues.OffWhite;
 
   @override
@@ -214,7 +215,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       // Colors
                       thumbColor: ColorValues.SpotifyMainColor,
                       activeTrackColor: ColorValues.SpotifyMainColor,
-                      inactiveTrackColor: ColorValues.SpotifyGray_2,
+                      inactiveTrackColor: ColorValues.SpotifyMainGray,
 
                       // Size
                       thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
@@ -249,7 +250,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
           ImageFiltered(
             imageFilter: ui.ImageFilter.blur(sigmaX: _BackgroundBlurAmount, sigmaY: _BackgroundBlurAmount),
             child: ColorFiltered(
-              colorFilter: ColorFilter.mode(ColorValues.SpotifyGray_2.withValues(alpha: 0.3), ui.BlendMode.multiply),
+              colorFilter: ColorFilter.mode(ColorValues.SpotifyMainGray.withValues(alpha: 0.3), ui.BlendMode.multiply),
               child: ValueListenableBuilder<String>(
                 valueListenable: _playerService.playerStateModel.albumArt,
                 builder: (BuildContext context, String albumArtUrl, Widget? child) {
@@ -368,7 +369,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                             // Colors
                             thumbColor: _albumPrimaryColor,
                             activeTrackColor: _albumPrimaryColor,
-                            inactiveTrackColor: ColorValues.SpotifyGray_2,
+                            inactiveTrackColor: ColorValues.SpotifyMainGray,
 
                             // Size
                             thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),

@@ -17,7 +17,7 @@ sealed class PlayerUtils {
   static const IconData _IconRepeatTrack = Icons.repeat_one;
 
   // Colors
-  static const Color ColorDisabled = ColorValues.SpotifyGray_3;
+  static const Color ColorDisabled = ColorValues.SpotifyGray_2;
 
   static FaIconData resolveVolumeIcon(int volume) {
     if (volume == 0) {

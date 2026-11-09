@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 
 class LoaderView extends StatefulWidget {
   const LoaderView({super.key});
@@ -14,7 +15,7 @@ class LoaderView extends StatefulWidget {
 }
 
 class _LoaderViewState extends State<LoaderView> {
-  static const int _BackgroundSwitchDelay = 7 * StyleValues.AnimDurationLong;
+  static const int _BackgroundSwitchDelay = 7 * ClockUtils.MillisecondsInSecond;
 
   // Crossfade Images
   int _crossFadeIndex = 0;
@@ -41,7 +42,7 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyGray_2,
+      backgroundColor: ColorValues.SpotifyMainGray,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -51,7 +52,7 @@ class _LoaderViewState extends State<LoaderView> {
               sigmaY: StyleValues.BlurAmountDefault,
             ),
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
+              duration: const Duration(milliseconds: ClockUtils.MillisecondsInSecond),
               switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
               switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
               child: Image.asset(
@@ -73,7 +74,7 @@ class _LoaderViewState extends State<LoaderView> {
                 children: [
                   CircularProgressIndicator(
                     color: ColorValues.SpotifyMainColor,
-                    backgroundColor: ColorValues.SpotifyGray_2,
+                    backgroundColor: ColorValues.SpotifyMainGray,
                     strokeWidth: StyleValues.StrokeWidth,
                     semanticsLabel: "Loading Infinitely",
                   ),

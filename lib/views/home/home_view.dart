@@ -31,7 +31,7 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyGray_2,
+      backgroundColor: ColorValues.SpotifyMainGray,
       body: Stack(
         children: [
           MPlayer(playerController: _playerController),

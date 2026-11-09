@@ -2,18 +2,16 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
-import 'package:idk_some_flutter_app/utils/math_utils.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 
 class RpcService {
   // Singleton
   static RpcService? _instance;
 
   // Private Constructor
-  RpcService._() : _nextExecutionTime = DateTime.now();
+  RpcService._();
 
   // Factory Constructor
   factory RpcService() {
@@ -34,19 +32,24 @@ class RpcService {
   // Data
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
-  DateTime _nextExecutionTime;
 
   void initialize({required TokenService tokenService}) {
     _tokenService = tokenService;
 
     _dio = Dio();
     _rpcQueue = Queue<RpcData>();
-    _nextExecutionTime = DateTime.now();
+
+    _requestTimer = Timer.periodic(const Duration(milliseconds: ClockUtils.MillisecondsInSecond), (_) {
+      _fireRequests();
+    });
   }
 
   void deinitialize() {
     _dio.close(force: true);
     _rpcQueue.clear();
+
+    _requestTimer?.cancel();
+    _requestTimer = null;
 
     _tokenService = null;
   }
@@ -69,49 +72,36 @@ class RpcService {
     }
 
     _rpcQueue.add(rpcData);
-    _checkAndFireRequests(fireImmediately: fireImmediately);
+    if (fireImmediately) {
+      _fireRequests();
+    }
   }
 
-  void _checkAndFireRequests({bool fireImmediately = false}) {
-    final DateTime now = DateTime.now();
+  void _fireRequests() {
+    if (_rpcQueue.isEmpty) {
+      return;
+    }
 
-    // If we have crossed the time for when we can execute next, fire off requests...
-    final int timeCompare = now.compareTo(_nextExecutionTime);
-    if (timeCompare.isNearlyEqualTo(0, _TimerNearlyEqual) || timeCompare > 0 || fireImmediately) {
-      for (int i = 0; i < _MaxRequestsPerBatch; i++) {
-        if (_rpcQueue.isEmpty) {
+    for (int i = 0; i < _MaxRequestsPerBatch; i++) {
+      if (_rpcQueue.isEmpty) {
+        break;
+      }
+
+      final RpcData rpcData = _rpcQueue.removeFirst();
+      switch (rpcData.rpcType) {
+        case RpcEnum.GET:
+          _fireGetRequest(rpcData);
           break;
-        }
-
-        final RpcData rpcData = _rpcQueue.removeFirst();
-        switch (rpcData.rpcType) {
-          case RpcEnum.GET:
-            _fireGetRequest(rpcData);
-            break;
-          case RpcEnum.POST:
-            _firePostRequest(rpcData);
-            break;
-          case RpcEnum.PUT:
-            _firePutRequest(rpcData);
-            break;
-          case RpcEnum.DELETE:
-            _fireDeleteRequest(rpcData);
-            break;
-        }
+        case RpcEnum.POST:
+          _firePostRequest(rpcData);
+          break;
+        case RpcEnum.PUT:
+          _firePutRequest(rpcData);
+          break;
+        case RpcEnum.DELETE:
+          _fireDeleteRequest(rpcData);
+          break;
       }
-
-      if (_rpcQueue.isNotEmpty) {
-        _requestTimer?.cancel();
-        _requestTimer = Timer(
-          const Duration(seconds: 1, milliseconds: StyleValues.AnimDurationXShort),
-          _checkAndFireRequests,
-        );
-      }
-
-      // If it is not empty we cannot blast requests, so we will queue them for the next time we are allowed to fire requests...
-      _nextExecutionTime = DateTime.now().add(const Duration(seconds: 1));
-    } else {
-      debugPrint("RPC request queue is waiting for the next execution time.");
     }
   }
 

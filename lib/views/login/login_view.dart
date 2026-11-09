@@ -10,6 +10,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 
 class LoginView extends StatefulWidget {
@@ -126,7 +127,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyGray_2,
+      backgroundColor: ColorValues.SpotifyMainGray,
       body: MouseRegion(
         onHover: _handleMouseHoverEffect,
         child: Stack(
@@ -138,7 +139,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
                 sigmaY: StyleValues.BlurAmountDefault,
               ),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
+                duration: const Duration(milliseconds: ClockUtils.MillisecondsInSecond),
                 switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
                 switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
                 child: Image.asset(

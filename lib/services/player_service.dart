@@ -26,8 +26,8 @@ class PlayerService {
 
   // Constants
   static const String _SpotifyPlayerUrl = "${SpotifyUrlService.ApiBase}/me/player";
-  static const Duration _OnDemandPlayerRefresh = Duration(seconds: 5);
-  static const Duration _PlaybackTimerRefresh = Duration(seconds: 1);
+  static const Duration _OnDemandPlayerRefresh = Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5);
+  static const Duration _PlaybackTimerRefresh = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
 
   // Services
   RpcService? _rpcService;
