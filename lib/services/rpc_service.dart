@@ -55,12 +55,12 @@ class RpcService {
   Options getDefaultSpotifyHeader() {
     return Options(
       contentType: Headers.jsonContentType,
-      headers: {"Authorization": "Bearer ${_tokenService!.accessToken}"},
+      headers: {"Authorization": "Bearer ${_tokenService.accessToken}"},
     );
   }
 
   Options getCustomSpotifyHeader({required String contentType}) {
-    return Options(contentType: contentType, headers: {"Authorization": "Bearer ${_tokenService!.accessToken}"});
+    return Options(contentType: contentType, headers: {"Authorization": "Bearer ${_tokenService.accessToken}"});
   }
 
   void queue({required RpcData rpcData, bool fireImmediately = false}) {

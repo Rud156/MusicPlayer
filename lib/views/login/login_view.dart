@@ -157,14 +157,6 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
               ),
             ),
 
-            Image.asset(
-              AssetValues.UITexturePaper,
-              width: double.infinity,
-              height: double.infinity,
-              fit: BoxFit.fill,
-              color: Colors.white.withValues(alpha: 0.25),
-            ),
-
             Center(
               child: Column(
                 spacing: StyleValues.Space500,

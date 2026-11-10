@@ -29,6 +29,7 @@ class PlayerController {
 
     _playerService.startOnDemandPlayerStateRefresh();
     _playerService.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+    _handleTrackUriUpdated();
   }
 
   void deinitialize() {

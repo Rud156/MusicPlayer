@@ -59,6 +59,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
     _isPlayingAnimController = AnimationController(
       vsync: this,
+      value: _playerService.playerStateModel.isPlaying.value ? 1 : 0,
       duration: Duration(milliseconds: StyleValues.AnimDurationShort),
     );
     _favoriteAnimController = AnimationController(
@@ -72,6 +73,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerService.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
     _playerService.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
     _playerService.playerStateModel.albumArt.addListener(_handleAlbumArtUpdated);
+
+    _handleIsFavoriteUpdated();
+    _handlePlayPauseUpdated();
+    _handleAlbumArtUpdated();
 
     super.initState();
   }
