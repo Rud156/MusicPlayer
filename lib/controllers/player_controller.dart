@@ -45,13 +45,13 @@ class PlayerController {
       _playerService.playerStateModel.trackUri.value,
     ], _handleIsItemInLibraryFetched);
 
-    if (!_playerService.isPlayingLocally && _refreshTimer == null) {
+    if (!_playerService.isPlayingLocally.value && _refreshTimer == null) {
       _refreshTimer = Timer.periodic(const Duration(milliseconds: ClockUtils.MillisecondsInSecond * 10), (_) {
         _userService.checkItemsInLibrary(SpotifyItemTypesDef.Track, [
           _playerService.playerStateModel.trackUri.value,
         ], _handleIsItemInLibraryFetched);
 
-        if (_playerService.isPlayingLocally || !_playerService.playerStateModel.isPlaying.value) {
+        if (_playerService.isPlayingLocally.value || !_playerService.playerStateModel.isPlaying.value) {
           _refreshTimer!.cancel();
           _refreshTimer = null;
         }

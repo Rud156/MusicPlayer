@@ -31,11 +31,14 @@ class MPlayer extends StatefulWidget {
 
 class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   // Constants
-  static const int VolumeOverlayHideDelay = 3 * ClockUtils.MillisecondsInSecond;
+  static const int _VolumeOverlayHideDelay = 3 * ClockUtils.MillisecondsInSecond;
+  static const double _VolumeOverlayScrollMultiplier = 0.1;
+
+  static const double _BackgroundBlurAmount = 14;
+
   static const int _MaxTrackNameLength = 30;
   static const int _MaxArtistNameLength = 30;
   static const int _MaxAlbumNameLength = 20;
-  static const double _BackgroundBlurAmount = 14;
 
   // Anim Controllers
   late final AnimationController _isPlayingAnimController;
@@ -148,7 +151,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleVolumeIconExited(PointerExitEvent event) {
-    _volumeOverlayHideTimer = Timer(Duration(milliseconds: VolumeOverlayHideDelay), () {
+    _volumeOverlayHideTimer = Timer(Duration(milliseconds: _VolumeOverlayHideDelay), () {
       _toggleVolumeOverlay(true);
     });
   }
@@ -173,6 +176,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleVolumeChangeEnd(double value) {
     widget.playerController.setVolume(value);
+  }
+
+  void _handleVolumeScrolledEvent(PointerScrollEvent event) {
+    final double newValue =
+        _playerService.playerStateModel.volumePercent.value - event.scrollDelta.dy * _VolumeOverlayScrollMultiplier;
+    widget.playerController.setVolume(newValue);
   }
 
   void _handleShufflePressed() {
@@ -215,33 +224,40 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
             child: Material(
               type: MaterialType.transparency,
-              child: MouseRegion(
-                onEnter: _handleVolumeIconEntered,
-                onExit: _handleVolumeIconExited,
-                child: SizedBox(
-                  width: StyleValues.Size600,
-                  height: StyleValues.IconSizeTiny,
-                  child: SliderTheme(
-                    data: SliderThemeData(
-                      // Colors
-                      thumbColor: ColorValues.SpotifyMainColor,
-                      activeTrackColor: ColorValues.SpotifyMainColor,
-                      inactiveTrackColor: ColorValues.SpotifyMainGray,
+              child: Listener(
+                onPointerSignal: (PointerSignalEvent event) {
+                  if (event is PointerScrollEvent) {
+                    _handleVolumeScrolledEvent(event);
+                  }
+                },
+                child: MouseRegion(
+                  onEnter: _handleVolumeIconEntered,
+                  onExit: _handleVolumeIconExited,
+                  child: SizedBox(
+                    width: StyleValues.Size600,
+                    height: StyleValues.IconSizeTiny,
+                    child: SliderTheme(
+                      data: SliderThemeData(
+                        // Colors
+                        thumbColor: ColorValues.SpotifyMainColor,
+                        activeTrackColor: ColorValues.SpotifyMainColor,
+                        inactiveTrackColor: ColorValues.SpotifyMainGray,
 
-                      // Size
-                      thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
-                    ),
-                    child: ValueListenableBuilder<int>(
-                      valueListenable: _playerService.playerStateModel.volumePercent,
-                      builder: (BuildContext context, int volumePercent, Widget? child) {
-                        return Slider(
-                          value: volumePercent.toDouble(),
-                          min: DeviceDef.MinVolume.toDouble(),
-                          max: DeviceDef.MaxVolume.toDouble(),
-                          onChanged: _handleVolumeChange,
-                          onChangeEnd: _handleVolumeChangeEnd,
-                        );
-                      },
+                        // Size
+                        thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
+                      ),
+                      child: ValueListenableBuilder<int>(
+                        valueListenable: _playerService.playerStateModel.volumePercent,
+                        builder: (BuildContext context, int volumePercent, Widget? child) {
+                          return Slider(
+                            value: volumePercent.toDouble(),
+                            min: DeviceDef.MinVolume.toDouble(),
+                            max: DeviceDef.MaxVolume.toDouble(),
+                            onChanged: _handleVolumeChange,
+                            onChangeEnd: _handleVolumeChangeEnd,
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -493,16 +509,23 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
               padding: const EdgeInsetsGeometry.only(left: StyleValues.Space200, bottom: StyleValues.Space200),
               child: CompositedTransformTarget(
                 link: _volumeOverlayLink,
-                child: AIconOnlyButton(
-                  icon: ValueListenableBuilder<int>(
-                    valueListenable: _playerService.playerStateModel.volumePercent,
-                    builder: (BuildContext context, int volumePercent, Widget? child) {
-                      return FaIcon(PlayerUtils.resolveVolumeIcon(volumePercent));
-                    },
+                child: Listener(
+                  onPointerSignal: (PointerSignalEvent event) {
+                    if (event is PointerScrollEvent) {
+                      _handleVolumeScrolledEvent(event);
+                    }
+                  },
+                  child: AIconOnlyButton(
+                    icon: ValueListenableBuilder<int>(
+                      valueListenable: _playerService.playerStateModel.volumePercent,
+                      builder: (BuildContext context, int volumePercent, Widget? child) {
+                        return FaIcon(PlayerUtils.resolveVolumeIcon(volumePercent));
+                      },
+                    ),
+                    onEnter: _handleVolumeIconEntered,
+                    onExit: _handleVolumeIconExited,
+                    onPressed: _handleVolumePressed,
                   ),
-                  onEnter: _handleVolumeIconEntered,
-                  onExit: _handleVolumeIconExited,
-                  onPressed: _handleVolumePressed,
                 ),
               ),
             ),
