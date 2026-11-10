@@ -12,12 +12,8 @@ class AppRoutes {
       TokenService tokenService = TokenService();
       if (tokenService.accessToken == null) {
         return "/login";
-      } else if (tokenService.accessToken != null) {
-        if (state.matchedLocation == "/") {
-          return "/home";
-        }
-        return null;
       }
+
       return null;
     },
     routes: <RouteBase>[

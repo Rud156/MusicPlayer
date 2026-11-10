@@ -25,6 +25,9 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   static const double _CardAngleMultiplier = 0.125;
   static const double _CardLerpRate = 0.1;
 
+  // Services
+  late final TokenService _tokenService;
+
   // Crossfade Images
   int _crossFadeIndex = 0;
   late final Timer _crossFadeImageTimer;
@@ -39,7 +42,8 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
 
   @override
   void initState() {
-    TokenService().addListener(_handleLoginRedirect);
+    _tokenService = TokenService();
+    _tokenService.addListener(_handleLoginRedirect);
 
     _crossFadeImageTimer = Timer.periodic(_BackgroundSwitchDelay, (_) {
       setState(() {
@@ -57,7 +61,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
-    TokenService().removeListener(_handleLoginRedirect);
+    _tokenService.removeListener(_handleLoginRedirect);
     _crossFadeImageTimer.cancel();
     _loadingAnimController.dispose();
 
@@ -94,7 +98,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     toastService.queueToast(ToastData(type: ToastType.Error, title: errorMessage)..toastDuration = 30000);
   }
 
-  void _handleLoginRedirect() => context.go("/home");
+  void _handleLoginRedirect() => context.go("/");
 
   void _handleMouseHoverEffect(PointerHoverEvent event) {
     // Horizontal Angle: Basically the value with some sort of multiplier

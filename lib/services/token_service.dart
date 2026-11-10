@@ -10,9 +10,9 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/env_def.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_access_responses_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
-import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
+import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -28,6 +28,9 @@ class TokenService with ChangeNotifier {
     _instance ??= TokenService._();
     return _instance!;
   }
+
+  // Data Constants
+  static const int _ErrorThresholdLimit = 3;
 
   // Token Storage Constants
   static const String _AccessTokenStore = "AccessToken";
@@ -55,6 +58,7 @@ class TokenService with ChangeNotifier {
   String? _refreshToken;
   DateTime? _expiresIn;
   late String _state;
+  int _errorThresholdCounter = 0;
 
   String? get accessToken => _accessToken;
 
@@ -73,6 +77,20 @@ class TokenService with ChangeNotifier {
   void deinitialize() {
     if (_refreshTokenTimer != null) {
       _refreshTokenTimer!.cancel();
+    }
+  }
+
+  void rpcTokenErrorThresholdUpdate(bool success) {
+    if (success) {
+      _errorThresholdCounter = 0;
+    } else {
+      _errorThresholdCounter += 1;
+    }
+
+    if (_errorThresholdCounter >= _ErrorThresholdLimit) {
+      _errorThresholdCounter = 0;
+      _clearTokenData();
+      notifyListeners();
     }
   }
 

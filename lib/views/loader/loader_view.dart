@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 
 class LoaderView extends StatefulWidget {
@@ -21,8 +24,14 @@ class _LoaderViewState extends State<LoaderView> {
   int _crossFadeIndex = 0;
   late final Timer _crossFadeImageTimer;
 
+  // Services
+  late final PlayerService _playerService;
+
   @override
   void initState() {
+    _playerService = PlayerService();
+    _playerService.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+
     _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
       setState(() {
         _crossFadeIndex += 1;
@@ -30,14 +39,28 @@ class _LoaderViewState extends State<LoaderView> {
       });
     });
 
+    _handleInitialDataLoading();
     super.initState();
   }
 
   @override
   void dispose() {
     _crossFadeImageTimer.cancel();
+    _playerService.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     super.dispose();
   }
+
+  void _handleInitialDataLoading() {
+    final TokenService tokenService = TokenService();
+    if (tokenService.accessToken == null) {
+      context.go("/login");
+      return;
+    }
+
+    _playerService.startOnDemandPlayerStateRefresh();
+  }
+
+  void _handleTrackUriUpdated() => context.go("/home");
 
   @override
   Widget build(BuildContext context) {
