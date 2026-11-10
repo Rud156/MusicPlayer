@@ -1,19 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 
 class MNavigatorButton extends StatefulWidget {
-  const MNavigatorButton({super.key});
+  final String? route;
+
+  const MNavigatorButton({super.key, required this.route});
 
   @override
   State<MNavigatorButton> createState() => _MNavigatorButtonState();
 }
 
 class _MNavigatorButtonState extends State<MNavigatorButton> {
-  @override
-  void initState() {
-    super.initState();
+  // Constants
+  static const List<String> _HomeRoutes = [AppRoutes.Home, AppRoutes.Track, AppRoutes.Artist, AppRoutes.Playlist];
+  static const List<String> _SearchRoutes = [AppRoutes.Search];
+  static const List<String> _LibraryRoutes = [AppRoutes.Library];
+
+  Color _activeColor(bool isActive) => isActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite;
+
+  bool _isActive(List<String> allowedRouteNames) {
+    return allowedRouteNames.contains(widget.route);
   }
 
   @override
@@ -22,13 +32,16 @@ class _MNavigatorButtonState extends State<MNavigatorButton> {
       spacing: StyleValues.Space200,
       children: [
         // Home Buttons
-        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.house)),
+        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.house), iconColor: _activeColor(_isActive(_HomeRoutes))),
 
         // Search Button
-        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.magnifyingGlass)),
+        AIconOnlyButton(
+          icon: FaIcon(FontAwesomeIcons.magnifyingGlass),
+          iconColor: _activeColor(_isActive(_SearchRoutes)),
+        ),
 
         // Library Button
-        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.book)),
+        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.book), iconColor: _activeColor(_isActive(_LibraryRoutes))),
       ],
     );
   }

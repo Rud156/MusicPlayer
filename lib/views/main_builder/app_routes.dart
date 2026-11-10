@@ -13,13 +13,23 @@ import 'package:idk_some_flutter_app/views/track/track_view.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_navigator_button.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_sdk_manager.dart';
 
-class AppRoutes {
+sealed class AppRoutes {
+  static const String Loader = "loader";
+  static const String Login = "login";
+  static const String Home = "home";
+  static const String Track = "track";
+  static const String Playlist = "playlist";
+  static const String Artist = "artist";
+  static const String Search = "search";
+  static const String Library = "library";
+
   static GoRouter getRoutesData() => GoRouter(
     initialLocation: "/",
+    refreshListenable: TokenService(),
     redirect: (BuildContext context, GoRouterState state) {
       TokenService tokenService = TokenService();
       if (tokenService.accessToken == null) {
-        return "/login";
+        return "/$Login";
       }
 
       return null;
@@ -27,12 +37,14 @@ class AppRoutes {
     routes: <RouteBase>[
       GoRoute(
         path: "/",
+        name: Loader,
         builder: (BuildContext _, GoRouterState _) {
           return const LoaderView();
         },
       ),
       GoRoute(
-        path: "/login",
+        path: "/$Login",
+        name: Login,
         builder: (BuildContext _, GoRouterState _) {
           return const LoginView();
         },
@@ -50,7 +62,7 @@ class AppRoutes {
                   alignment: Alignment.topLeft,
                   child: Padding(
                     padding: const EdgeInsets.only(left: StyleValues.Space200, top: StyleValues.Space200),
-                    child: MNavigatorButton(),
+                    child: MNavigatorButton(route: state.name),
                   ),
                 ),
               ],
@@ -59,41 +71,47 @@ class AppRoutes {
         },
         routes: [
           GoRoute(
-            path: "/home",
+            path: "/$Home",
+            name: Home,
             builder: (BuildContext _, GoRouterState _) {
               return const HomeView();
             },
             routes: [
               GoRoute(
-                path: "track",
+                path: Track,
+                name: Track,
                 builder: (BuildContext _, GoRouterState _) {
                   return TrackView();
                 },
               ),
 
               GoRoute(
-                path: "playlist",
+                path: Playlist,
+                name: Playlist,
                 builder: (BuildContext _, GoRouterState _) {
                   return PlaylistView();
                 },
               ),
 
               GoRoute(
-                path: "artist",
+                path: Artist,
+                name: Artist,
                 builder: (BuildContext _, GoRouterState _) {
                   return ArtistView();
                 },
               ),
 
               GoRoute(
-                path: "search",
+                path: Search,
+                name: Search,
                 builder: (BuildContext _, GoRouterState _) {
                   return SearchView();
                 },
               ),
 
               GoRoute(
-                path: "library",
+                path: Library,
+                name: Library,
                 builder: (BuildContext _, GoRouterState _) {
                   return LibraryView();
                 },

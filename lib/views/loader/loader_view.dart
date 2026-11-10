@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
@@ -8,7 +5,7 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
-import 'package:idk_some_flutter_app/utils/clock_utils.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_image_swapper.dart';
 
 class LoaderView extends StatefulWidget {
@@ -19,12 +16,6 @@ class LoaderView extends StatefulWidget {
 }
 
 class _LoaderViewState extends State<LoaderView> {
-  static const int _BackgroundSwitchDelay = 7 * ClockUtils.MillisecondsInSecond;
-
-  // Crossfade Images
-  int _crossFadeIndex = 0;
-  late final Timer _crossFadeImageTimer;
-
   // Services
   late final PlayerService _playerService;
 
@@ -33,20 +24,12 @@ class _LoaderViewState extends State<LoaderView> {
     _playerService = PlayerService();
     _playerService.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
 
-    _crossFadeImageTimer = Timer.periodic(const Duration(milliseconds: _BackgroundSwitchDelay), (_) {
-      setState(() {
-        _crossFadeIndex += 1;
-        _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
-      });
-    });
-
     _handleInitialDataLoading();
     super.initState();
   }
 
   @override
   void dispose() {
-    _crossFadeImageTimer.cancel();
     _playerService.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     super.dispose();
   }
@@ -54,14 +37,14 @@ class _LoaderViewState extends State<LoaderView> {
   void _handleInitialDataLoading() {
     final TokenService tokenService = TokenService();
     if (tokenService.accessToken == null) {
-      context.go("/login");
+      context.goNamed(AppRoutes.Login);
       return;
     }
 
     _playerService.startOnDemandPlayerStateRefresh();
   }
 
-  void _handleTrackUriUpdated() => context.go("/home");
+  void _handleTrackUriUpdated() => context.goNamed(AppRoutes.Home);
 
   @override
   Widget build(BuildContext context) {

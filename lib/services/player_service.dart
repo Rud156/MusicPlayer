@@ -65,8 +65,8 @@ class PlayerService {
     // Start a Timer to periodically refresh the player state...
     _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
       if (_tokenService.accessToken == null) {
-        _refreshTimer!.cancel();
-        _refreshTimer = null;
+        // Yeah the Token has been remove. Nothing matters. We kill everything...
+        _shutdownAllTimers();
         return;
       }
 
@@ -345,5 +345,13 @@ class PlayerService {
       _playbackTimer!.cancel();
       _playbackTimer = null;
     }
+  }
+
+  void _shutdownAllTimers() {
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
+
+    _playbackTimer?.cancel();
+    _playbackTimer = null;
   }
 }

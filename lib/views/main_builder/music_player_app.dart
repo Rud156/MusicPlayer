@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
-import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:toastification/toastification.dart';
 
@@ -28,14 +27,12 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
         return AppExitResponse.exit;
       },
     );
-    TokenService().addListener(_router.refresh);
 
     super.initState();
   }
 
   @override
   void dispose() {
-    TokenService().removeListener(_router.refresh);
     _listener.dispose();
     _router.dispose();
 

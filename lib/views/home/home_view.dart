@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
-import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_player.dart';
 
 class HomeView extends StatefulWidget {
