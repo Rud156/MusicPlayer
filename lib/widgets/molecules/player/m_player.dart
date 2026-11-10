@@ -18,7 +18,7 @@ import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/player_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
-import 'package:idk_some_flutter_app/widgets/atoms/labels/underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 
 class MPlayer extends StatefulWidget {

@@ -9,6 +9,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_image_swapper.dart';
 
 class LoaderView extends StatefulWidget {
   const LoaderView({super.key});
@@ -69,25 +70,7 @@ class _LoaderViewState extends State<LoaderView> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(
-              sigmaX: StyleValues.BlurAmountDefault,
-              sigmaY: StyleValues.BlurAmountDefault,
-            ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: ClockUtils.MillisecondsInSecond),
-              switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-              switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-              child: Image.asset(
-                AssetValues.BackgroundImagePaths[_crossFadeIndex],
-                key: ValueKey(_crossFadeIndex),
-                width: double.infinity,
-                height: double.infinity,
-                fit: BoxFit.cover,
-                semanticLabel: "Background Image: ${AssetValues.BackgroundImagePaths[_crossFadeIndex]}",
-              ),
-            ),
-          ),
+          AImageSwapper(),
 
           const Center(
             child: SizedBox.square(

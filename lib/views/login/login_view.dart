@@ -12,6 +12,7 @@ import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_image_swapper.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -21,16 +22,11 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMixin {
-  static const Duration _BackgroundSwitchDelay = Duration(milliseconds: 7 * StyleValues.AnimDurationLong);
   static const double _CardAngleMultiplier = 0.125;
   static const double _CardLerpRate = 0.1;
 
   // Services
   late final TokenService _tokenService;
-
-  // Crossfade Images
-  int _crossFadeIndex = 0;
-  late final Timer _crossFadeImageTimer;
 
   // Loading State
   bool _isLoading = false;
@@ -45,12 +41,6 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     _tokenService = TokenService();
     _tokenService.addListener(_handleLoginRedirect);
 
-    _crossFadeImageTimer = Timer.periodic(_BackgroundSwitchDelay, (_) {
-      setState(() {
-        _crossFadeIndex += 1;
-        _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
-      });
-    });
     _loadingAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
@@ -62,7 +52,6 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   @override
   void dispose() {
     _tokenService.removeListener(_handleLoginRedirect);
-    _crossFadeImageTimer.cancel();
     _loadingAnimController.dispose();
 
     super.dispose();
@@ -137,25 +126,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ImageFiltered(
-              imageFilter: ui.ImageFilter.blur(
-                sigmaX: StyleValues.BlurAmountDefault,
-                sigmaY: StyleValues.BlurAmountDefault,
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: ClockUtils.MillisecondsInSecond),
-                switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-                switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
-                child: Image.asset(
-                  AssetValues.BackgroundImagePaths[_crossFadeIndex],
-                  key: ValueKey(_crossFadeIndex),
-                  width: double.infinity,
-                  height: double.infinity,
-                  fit: BoxFit.cover,
-                  semanticLabel: "Background Image: ${AssetValues.BackgroundImagePaths[_crossFadeIndex]}",
-                ),
-              ),
-            ),
+            AImageSwapper(),
 
             Center(
               child: Column(
