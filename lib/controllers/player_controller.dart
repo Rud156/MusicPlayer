@@ -27,18 +27,14 @@ class PlayerController {
   static const int PreviousTrackThresholdMs = 3000;
 
   // Services
-  late final PlayerService _playerService;
-  late final ToastService _toastService;
-  late final UserService _userService;
+  final PlayerService _playerService = PlayerService();
+  final ToastService _toastService = ToastService();
+  final UserService _userService = UserService();
 
   // Timer
   Timer? _refreshTimer;
 
   void initialize() {
-    _playerService = PlayerService();
-    _toastService = ToastService();
-    _userService = UserService();
-
     _playerService.startOnDemandPlayerStateRefresh();
     _playerService.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
     _handleTrackUriUpdated();
