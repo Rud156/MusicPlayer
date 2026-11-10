@@ -11,6 +11,18 @@ import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 
 class PlayerController {
+  // Singleton
+  static PlayerController? _instance;
+
+  // Private Constructor
+  PlayerController._();
+
+  // Factory Constructor
+  factory PlayerController() {
+    _instance ??= PlayerController._();
+    return _instance!;
+  }
+
   // Constant
   static const int PreviousTrackThresholdMs = 3000;
 

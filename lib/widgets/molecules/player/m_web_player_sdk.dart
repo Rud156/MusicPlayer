@@ -7,9 +7,7 @@ import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:webview_all/webview_all.dart';
 
 class MWebPlayerSdk extends StatefulWidget {
-  final PlayerController playerController;
-
-  const MWebPlayerSdk({super.key, required this.playerController});
+  const MWebPlayerSdk({super.key});
 
   @override
   State<MWebPlayerSdk> createState() => _MWebPlayerSdkState();
@@ -17,10 +15,13 @@ class MWebPlayerSdk extends StatefulWidget {
 
 class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   // Controllers
+  late final PlayerController _playerController;
   late final WebViewController _webViewController;
 
   @override
   void initState() {
+    _playerController = PlayerController();
+
     _webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.JSChannel, onMessageReceived: _handleMessageReceivedFromChannel)

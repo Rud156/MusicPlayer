@@ -22,9 +22,7 @@ import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_t
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 
 class MPlayer extends StatefulWidget {
-  final PlayerController playerController;
-
-  const MPlayer({super.key, required this.playerController});
+  const MPlayer({super.key});
 
   @override
   State<MPlayer> createState() => _MPlayerState();
@@ -40,6 +38,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   static const int _MaxTrackNameLength = 30;
   static const int _MaxArtistNameLength = 30;
   static const int _MaxAlbumNameLength = 20;
+
+  // Controllers
+  late final PlayerController _playerController;
 
   // Anim Controllers
   late final AnimationController _isPlayingAnimController;
@@ -60,6 +61,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   @override
   void initState() {
     _playerService = PlayerService();
+    _playerController = PlayerController();
 
     _isPlayingAnimController = AnimationController(
       vsync: this,
@@ -102,7 +104,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleFavoriteButtonPressed() {
-    widget.playerController.toggleFavorite();
+    _playerController.toggleFavorite();
   }
 
   void _handleIsFavoriteUpdated() {
@@ -118,7 +120,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handlePlayPauseButtonPressed() {
-    widget.playerController.togglePlayback();
+    _playerController.togglePlayback();
   }
 
   void _handlePlayPauseUpdated() {
@@ -134,7 +136,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleTrackPositionChangeEnd(double value) {
-    widget.playerController.seekToPosition(value);
+    _playerController.seekToPosition(value);
   }
 
   void _handleVolumeIconEntered(PointerEnterEvent event) {
@@ -168,7 +170,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleVolumePressed() {
-    widget.playerController.toggleMute();
+    _playerController.toggleMute();
   }
 
   void _handleVolumeChange(double value) {
@@ -176,29 +178,29 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleVolumeChangeEnd(double value) {
-    widget.playerController.setVolume(value);
+    _playerController.setVolume(value);
   }
 
   void _handleVolumeScrolledEvent(PointerScrollEvent event) {
     final double newValue =
         _playerService.playerStateModel.volumePercent.value - event.scrollDelta.dy * _VolumeOverlayScrollMultiplier;
-    widget.playerController.setVolume(newValue);
+    _playerController.setVolume(newValue);
   }
 
   void _handleShufflePressed() {
-    widget.playerController.toggleShuffle();
+    _playerController.toggleShuffle();
   }
 
   void _handleSkipToNextPressed() {
-    widget.playerController.skipToNextTrack();
+    _playerController.skipToNextTrack();
   }
 
   void _handleSkipToPreviousPressed() {
-    widget.playerController.checkAndSkipToPreviousTrack();
+    _playerController.checkAndSkipToPreviousTrack();
   }
 
   void _handleRepeatPressed() {
-    widget.playerController.incrementRepeat();
+    _playerController.incrementRepeat();
   }
 
   void _handleAlbumArtUpdated() async {
