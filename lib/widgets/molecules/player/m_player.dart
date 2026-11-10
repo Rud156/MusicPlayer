@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
@@ -17,6 +18,7 @@ import 'package:idk_some_flutter_app/utils/color_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/player_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
@@ -161,7 +163,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _toggleVolumeOverlay(bool destroy) {
     if (destroy) {
-      _volumeOverlay!.remove();
+      _volumeOverlay?.remove();
       _volumeOverlay = null;
     } else {
       _volumeOverlay = _createVolumeOverlay();
@@ -201,6 +203,18 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleRepeatPressed() {
     _playerController.incrementRepeat();
+  }
+
+  void _handleTrackNamePressed() {
+    context.goNamed(AppRoutes.Track, pathParameters: {});
+  }
+
+  void _handleArtistNamePressed() {
+    context.goNamed(AppRoutes.Artist, pathParameters: {});
+  }
+
+  void _handleAlbumNamePressed() {
+    context.goNamed(AppRoutes.Playlist, pathParameters: {"isAlbum": "true"});
   }
 
   void _handleAlbumArtUpdated() async {
@@ -315,6 +329,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     valueListenable: _playerService.playerStateModel.trackName,
                     builder: (BuildContext context, String trackName, Widget? child) {
                       return UnderlineAnimatedText(
+                        onPressed: _handleTrackNamePressed,
                         text: trackName.truncate(_MaxTrackNameLength),
                         style: GoogleFonts.nunito(
                           fontWeight: FontWeight.w700,
@@ -336,6 +351,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         valueListenable: _playerService.playerStateModel.artistName,
                         builder: (BuildContext context, String artistName, Widget? child) {
                           return UnderlineAnimatedText(
+                            onPressed: _handleArtistNamePressed,
                             text: artistName.truncate(_MaxArtistNameLength),
                             style: GoogleFonts.nunito(
                               fontWeight: FontWeight.w400,
@@ -357,6 +373,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                           valueListenable: _playerService.playerStateModel.albumName,
                           builder: (BuildContext context, String albumName, Widget? child) {
                             return UnderlineAnimatedText(
+                              onPressed: _handleAlbumNamePressed,
                               text: albumName.truncate(_MaxAlbumNameLength),
                               style: GoogleFonts.nunito(
                                 fontWeight: FontWeight.w400,

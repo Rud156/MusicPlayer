@@ -62,7 +62,7 @@ sealed class AppRoutes {
                   alignment: Alignment.topLeft,
                   child: Padding(
                     padding: const EdgeInsets.only(left: StyleValues.Space200, top: StyleValues.Space200),
-                    child: MNavigatorButton(route: state.name),
+                    child: MNavigatorButton(route: state.topRoute?.name),
                   ),
                 ),
               ],

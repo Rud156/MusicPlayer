@@ -4,8 +4,9 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 class UnderlineAnimatedText extends StatefulWidget {
   final String text;
   final TextStyle style;
+  final Function()? onPressed;
 
-  const UnderlineAnimatedText({super.key, required this.text, required this.style});
+  const UnderlineAnimatedText({super.key, required this.text, required this.style, this.onPressed});
 
   @override
   State<UnderlineAnimatedText> createState() => _UnderlineAnimatedTextState();
@@ -61,27 +62,31 @@ class _UnderlineAnimatedTextState extends State<UnderlineAnimatedText> with Sing
       onExit: (_) => _handleTextHovered(false),
       cursor: SystemMouseCursors.click,
 
-      child: Stack(
-        children: [
-          Text(widget.text, style: widget.style, key: _textKey),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            child: AnimatedBuilder(
-              animation: _animation,
-              builder: (context, child) {
-                return Container(
-                  height: StyleValues.StrokeWidth,
-                  width: _animation.value * _textWidth,
-                  decoration: BoxDecoration(
-                    color: widget.style.color,
-                    borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
-                  ),
-                );
-              },
+      child: GestureDetector(
+        onTap: () => widget.onPressed?.call(),
+
+        child: Stack(
+          children: [
+            Text(widget.text, style: widget.style, key: _textKey),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              child: AnimatedBuilder(
+                animation: _animation,
+                builder: (context, child) {
+                  return Container(
+                    height: StyleValues.StrokeWidth,
+                    width: _animation.value * _textWidth,
+                    decoration: BoxDecoration(
+                      color: widget.style.color,
+                      borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
