@@ -12,7 +12,9 @@ class PlayerStateModel {
 
   // Visual Display
   // Track Display Details
-  ValueNotifier<String> albumArt = ValueNotifier("https://fastly.picsum.photos/id/942/640/640.jpg?hmac=h4bZGULWMrf77cVZOT1f37JvbUbDEZKqkjeFCqN-vyU");
+  ValueNotifier<String> albumArt = ValueNotifier(
+    "https://fastly.picsum.photos/id/942/640/640.jpg?hmac=h4bZGULWMrf77cVZOT1f37JvbUbDEZKqkjeFCqN-vyU",
+  );
   ValueNotifier<String> trackName = ValueNotifier("Unknown Song");
   ValueNotifier<String> artistName = ValueNotifier("Unknown Artist");
   ValueNotifier<String> albumName = ValueNotifier("Unknown Album");
@@ -56,24 +58,24 @@ class PlayerStateModel {
     isInAnotherPlaylist.dispose();
   }
 
-  void updatePlayerState(PlayerStateDef newPlayerStateDef) {
-    playerStateDef = newPlayerStateDef;
+  void updatePlayerState(PlayerStateDef playerStateDef) {
+    playerStateDef = playerStateDef;
 
-    trackUri.value = newPlayerStateDef.track?.uri ?? "";
+    trackUri.value = playerStateDef.track?.uri ?? "";
 
-    albumArt.value = newPlayerStateDef.track?.album.images.getBestImage().url ?? "";
-    trackName.value = newPlayerStateDef.track?.name ?? "";
-    artistName.value = newPlayerStateDef.track?.artists.first.name ?? "";
-    albumName.value = newPlayerStateDef.track?.album.name ?? "";
-    additionalArtistCount.value = newPlayerStateDef.track?.artists.length ?? 0;
+    albumArt.value = playerStateDef.track?.album.images.getBestImage().url ?? "";
+    trackName.value = playerStateDef.track?.name ?? "";
+    artistName.value = playerStateDef.track?.artists.first.name ?? "";
+    albumName.value = playerStateDef.track?.album.name ?? "";
+    additionalArtistCount.value = playerStateDef.track?.artists.length ?? 0;
 
-    trackLengthMs.value = newPlayerStateDef.track?.durationMs ?? 0;
-    trackProgress.value = newPlayerStateDef.progressMs;
-    isPlaying.value = newPlayerStateDef.isPlaying;
-    isShuffleActive.value = newPlayerStateDef.shuffle;
-    repeatState.value = newPlayerStateDef.repeatState;
-    deviceType.value = newPlayerStateDef.device.type;
+    trackLengthMs.value = playerStateDef.track?.durationMs ?? 0;
+    trackProgress.value = playerStateDef.progressMs;
+    isPlaying.value = playerStateDef.isPlaying;
+    isShuffleActive.value = playerStateDef.shuffle;
+    repeatState.value = playerStateDef.repeatState;
+    deviceType.value = playerStateDef.device.type;
 
-    volumePercent.value = newPlayerStateDef.device.volumePercent;
+    volumePercent.value = playerStateDef.device.volumePercent;
   }
 }

@@ -26,8 +26,7 @@ class ArtistService {
     _rpcService = rpcService;
   }
 
-  void deinitialize() {
-  }
+  void deinitialize() {}
 
   void getArtistDetails(String artistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String artistDetailsUrl = "$_SpotifyArtistUrl/$artistId";

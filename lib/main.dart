@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
+import 'package:idk_some_flutter_app/services/error_service.dart';
 import 'package:idk_some_flutter_app/services/last_fm_service.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
   final RpcService rpcService = RpcService();
   final StorageService storageService = StorageService();
   final ToastService toastService = ToastService();
+  final ErrorService errorService = ErrorService();
   final TokenService tokenService = TokenService();
   final LoginServerService loginServerService = LoginServerService();
   final AlbumService albumService = AlbumService();
@@ -42,9 +44,10 @@ Future<void> main() async {
   final UserService userService = UserService();
 
   // Initialize All Services
-  rpcService.initialize(tokenService: tokenService);
+  rpcService.initialize(tokenService: tokenService, errorService: errorService);
   await storageService.initialize();
   toastService.initialize();
+  errorService.initialize(toastService: toastService, tokenService: tokenService);
   tokenService.initialize(storageService: storageService, rpcService: rpcService, toastService: toastService);
   // Now we can initialize all the other services
   loginServerService.initialize(tokenService: tokenService);
@@ -52,7 +55,7 @@ Future<void> main() async {
   artistService.initialize(rpcService: rpcService);
   trackService.initialize(rpcService: rpcService);
   playlistService.initialize(rpcService: rpcService);
-  playerService.initialize(rpcService: rpcService, tokenService: tokenService, toastService: toastService);
+  playerService.initialize(rpcService: rpcService, toastService: toastService);
   searchService.initialize(rpcService: rpcService);
   lastFmService.initialize(rpcService: rpcService);
   userService.initialize(rpcService: rpcService);

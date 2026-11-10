@@ -20,6 +20,5 @@ class LastFmService {
     _rpcService = rpcService;
   }
 
-  void deinitialize() {
-  }
+  void deinitialize() {}
 }

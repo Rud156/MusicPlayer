@@ -26,8 +26,7 @@ class TrackService {
     _rpcService = rpcService;
   }
 
-  void deinitialize() {
-  }
+  void deinitialize() {}
 
   void getTrackDetails(String trackId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String trackDetailsUrl = "$_SpotifyTrackUrl/$trackId";

@@ -13,7 +13,6 @@ import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
-import 'package:json_annotation/json_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TokenService with ChangeNotifier {
@@ -28,9 +27,6 @@ class TokenService with ChangeNotifier {
     _instance ??= TokenService._();
     return _instance!;
   }
-
-  // Data Constants
-  static const int _ErrorThresholdLimit = 3;
 
   // Token Storage Constants
   static const String _AccessTokenStore = "AccessToken";
@@ -58,7 +54,6 @@ class TokenService with ChangeNotifier {
   String? _refreshToken;
   DateTime? _expiresIn;
   late String _state;
-  int _errorThresholdCounter = 0;
 
   String? get accessToken => _accessToken;
 
@@ -72,11 +67,6 @@ class TokenService with ChangeNotifier {
     _toastService = toastService;
 
     _loadTokenData();
-
-    Timer(const Duration(seconds: 30), () {
-      _clearTokenData();
-      notifyListeners();
-    });
   }
 
   void deinitialize() {
@@ -85,18 +75,8 @@ class TokenService with ChangeNotifier {
     }
   }
 
-  void rpcTokenErrorThresholdUpdate(bool success) {
-    if (success) {
-      _errorThresholdCounter = 0;
-    } else {
-      _errorThresholdCounter += 1;
-    }
-
-    if (_errorThresholdCounter >= _ErrorThresholdLimit) {
-      _errorThresholdCounter = 0;
-      _clearTokenData();
-      notifyListeners();
-    }
+  void forceClearTokenData() {
+    _clearTokenData();
   }
 
   void executeSpotifyAccessCodeLaunch({required void Function(String) onUrlLaunchFailed}) async {
@@ -118,11 +98,9 @@ class TokenService with ChangeNotifier {
   void spotifyTokenReceivedCallback(String? code, String? state, String? error) {
     if (error != null || state != _state) {
       _clearTokenData();
-      notifyListeners();
     } else {
       if (code == null) {
         _clearTokenData();
-        notifyListeners();
       } else {
         executeSpotifyAccessTokenRequest(code);
       }
@@ -172,41 +150,31 @@ class TokenService with ChangeNotifier {
           ..toastDuration = LogoutWarningDisplayDuration
           ..closeCallback = () {
             _clearTokenData();
-            notifyListeners();
           },
       );
 
       return;
     }
 
-    // If we are here means Response is not NULL
-    assert(response != null, "If this is NULL means something else is majorly broken...");
-
     if (response!.statusCode == HttpStatus.ok) {
-      try {
-        final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
+      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
 
-        // According to Spotify documentation if a refresh token is not sent back keep using the existing one...
-        if (tokenResponse.refreshToken.isEmpty) {
-          tokenResponse.refreshToken = _refreshToken!;
-        }
-
-        _saveTokenData(
-          accessToken: tokenResponse.accessToken,
-          expiresInSeconds: tokenResponse.expiresIn,
-          refreshToken: tokenResponse.refreshToken,
-        );
-      } on MissingRequiredKeysException {
-        _clearTokenData();
+      // According to Spotify documentation if a refresh token is not sent back keep using the existing one...
+      if (tokenResponse.refreshToken.isEmpty) {
+        tokenResponse.refreshToken = _refreshToken!;
       }
-      notifyListeners();
+
+      _saveTokenData(
+        accessToken: tokenResponse.accessToken,
+        expiresInSeconds: tokenResponse.expiresIn,
+        refreshToken: tokenResponse.refreshToken,
+      );
     } else {
       _toastService.queueToast(
         ToastData(type: ToastType.Warning, title: "Access Token fetch failed! You'll be logged out...")
           ..toastDuration = LogoutWarningDisplayDuration
           ..closeCallback = () {
             _clearTokenData();
-            notifyListeners();
           },
       );
     }
@@ -215,6 +183,7 @@ class TokenService with ChangeNotifier {
   void _startRefreshTokenTimer(DateTime tokenExpireDateTime) {
     if (_refreshTokenTimer != null) {
       _refreshTokenTimer!.cancel();
+      _refreshTokenTimer = null;
     }
 
     final Duration duration = tokenExpireDateTime.difference(DateTime.now());
@@ -230,7 +199,6 @@ class TokenService with ChangeNotifier {
 
     if (accessToken == null || tokenExpireEpochMilliseconds == null || refreshToken == null) {
       _clearTokenData();
-      notifyListeners();
     } else {
       _accessToken = accessToken;
       _expiresIn = DateTime.fromMillisecondsSinceEpoch(tokenExpireEpochMilliseconds);
@@ -253,6 +221,7 @@ class TokenService with ChangeNotifier {
     _refreshToken = refreshToken;
 
     _startRefreshTokenTimer(tokenExpireDateTime);
+    notifyListeners();
   }
 
   void _clearTokenData() {
@@ -268,6 +237,8 @@ class TokenService with ChangeNotifier {
       _refreshTokenTimer!.cancel();
       _refreshTokenTimer = null;
     }
+
+    notifyListeners();
   }
 
   void _refreshStateData() {

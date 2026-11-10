@@ -30,8 +30,7 @@ class UserService {
     _rpcService = rpcService;
   }
 
-  void deinitialize() {
-  }
+  void deinitialize() {}
 
   void getProfile(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final RpcData rpcData = RpcData(

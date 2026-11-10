@@ -26,8 +26,7 @@ class PlaylistService {
     _rpcService = rpcService;
   }
 
-  void deinitialize() {
-  }
+  void deinitialize() {}
 
   void getPlaylistDetails(String playlistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String playlistDetailsUrl = "$_SpotifyPlaylistUrl/$playlistId";

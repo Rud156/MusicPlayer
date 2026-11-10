@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/services/error_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 
@@ -24,6 +25,7 @@ class RpcService {
   static const int _MaxRequestsPerBatch = 5;
 
   // Services
+  late final ErrorService _errorService;
   late final TokenService _tokenService;
 
   // Timers
@@ -33,7 +35,8 @@ class RpcService {
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
 
-  void initialize({required TokenService tokenService}) {
+  void initialize({required TokenService tokenService, required ErrorService errorService}) {
+    _errorService = errorService;
     _tokenService = tokenService;
 
     _dio = Dio();
@@ -106,12 +109,12 @@ class RpcService {
   void _fireGetRequest(RpcData rpcData) async {
     try {
       final Response response = await _dio.get(rpcData.url, options: rpcData.urlOptions);
-      _tokenService.rpcTokenErrorThresholdUpdate(true);
+      _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
-        _tokenService.rpcTokenErrorThresholdUpdate(false);
+        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse);
       }
       rpcData.finishedCallback?.call(null, errorResponse);
     } catch (e) {
@@ -129,12 +132,12 @@ class RpcService {
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: rpcData.urlOptions,
       );
-      _tokenService.rpcTokenErrorThresholdUpdate(true);
+      _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
-        _tokenService.rpcTokenErrorThresholdUpdate(false);
+        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse);
       }
       rpcData.finishedCallback?.call(null, errorResponse);
     } catch (e) {
@@ -152,12 +155,12 @@ class RpcService {
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: rpcData.urlOptions,
       );
-      _tokenService.rpcTokenErrorThresholdUpdate(true);
+      _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
-        _tokenService.rpcTokenErrorThresholdUpdate(false);
+        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse);
       }
       rpcData.finishedCallback?.call(null, errorResponse);
     } catch (e) {
@@ -175,12 +178,12 @@ class RpcService {
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: rpcData.urlOptions,
       );
-      _tokenService.rpcTokenErrorThresholdUpdate(true);
+      _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
-        _tokenService.rpcTokenErrorThresholdUpdate(false);
+        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse);
       }
       rpcData.finishedCallback?.call(null, errorResponse);
     } catch (e) {

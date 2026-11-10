@@ -37,7 +37,7 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
-      valueListenable: _playerService.isPlayingLocally,
+      valueListenable: _playerController.isPlayingLocally,
       builder: (BuildContext context, bool isPlayingLocally, Widget? child) {
         return isPlayingLocally ? MWebPlayerSdk() : Container();
       },

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
@@ -19,10 +20,14 @@ class _LoaderViewState extends State<LoaderView> {
   // Services
   late final PlayerService _playerService;
 
+  // Controllers
+  late final PlayerController _playerController;
+
   @override
   void initState() {
     _playerService = PlayerService();
-    _playerService.initialDataLoaded.addListener(_handleInitialDataUpdated);
+    _playerController = PlayerController();
+    _playerController.initialDataLoaded.addListener(_handleInitialDataUpdated);
 
     _handleInitialDataLoading();
     super.initState();
@@ -30,7 +35,7 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   void dispose() {
-    _playerService.initialDataLoaded.removeListener(_handleInitialDataUpdated);
+    _playerController.initialDataLoaded.removeListener(_handleInitialDataUpdated);
     super.dispose();
   }
 
@@ -38,14 +43,11 @@ class _LoaderViewState extends State<LoaderView> {
     final TokenService tokenService = TokenService();
     if (tokenService.accessToken == null) {
       context.goNamed(AppRoutes.Login);
-      return;
     }
-
-    _playerService.startOnDemandPlayerStateRefresh();
   }
 
   void _handleInitialDataUpdated() {
-    if (_playerService.initialDataLoaded.value) {
+    if (_playerController.initialDataLoaded.value) {
       context.goNamed(AppRoutes.Home);
     }
   }

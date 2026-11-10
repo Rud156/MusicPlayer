@@ -27,8 +27,7 @@ class AlbumService {
     _rpcService = rpcService;
   }
 
-  void deinitialize() {
-  }
+  void deinitialize() {}
 
   void getAlbumDetails(String albumId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String albumDetailsUrl = "$_SpotifyAlbumUrl/$albumId";
