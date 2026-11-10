@@ -78,7 +78,7 @@ sealed class AppRoutes {
             },
             routes: [
               GoRoute(
-                path: Track,
+                path: "$Track/:id",
                 name: Track,
                 builder: (BuildContext _, GoRouterState _) {
                   return TrackView();
@@ -86,7 +86,7 @@ sealed class AppRoutes {
               ),
 
               GoRoute(
-                path: Playlist,
+                path: "$Playlist/:id",
                 name: Playlist,
                 builder: (BuildContext _, GoRouterState _) {
                   return PlaylistView();
@@ -94,7 +94,7 @@ sealed class AppRoutes {
               ),
 
               GoRoute(
-                path: Artist,
+                path: "$Artist/:id",
                 name: Artist,
                 builder: (BuildContext _, GoRouterState _) {
                   return ArtistView();

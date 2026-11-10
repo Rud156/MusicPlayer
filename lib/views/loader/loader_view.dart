@@ -44,7 +44,11 @@ class _LoaderViewState extends State<LoaderView> {
     _playerService.startOnDemandPlayerStateRefresh();
   }
 
-  void _handleInitialDataUpdated() => context.goNamed(AppRoutes.Home);
+  void _handleInitialDataUpdated() {
+    if (_playerService.initialDataLoaded.value) {
+      context.goNamed(AppRoutes.Home);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

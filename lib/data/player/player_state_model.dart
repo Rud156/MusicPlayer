@@ -12,15 +12,15 @@ class PlayerStateModel {
 
   // Visual Display
   // Track Display Details
-  ValueNotifier<String> albumArt = ValueNotifier("https://i.scdn.co/image/ab67616d0000b2733884e8b15fa96945e8f91cf4");
-  ValueNotifier<String> trackName = ValueNotifier("Warm British Winter Song");
-  ValueNotifier<String> artistName = ValueNotifier("Moon In June");
-  ValueNotifier<String> albumName = ValueNotifier("The Queen Is Dead");
+  ValueNotifier<String> albumArt = ValueNotifier("https://fastly.picsum.photos/id/942/640/640.jpg?hmac=h4bZGULWMrf77cVZOT1f37JvbUbDEZKqkjeFCqN-vyU");
+  ValueNotifier<String> trackName = ValueNotifier("Unknown Song");
+  ValueNotifier<String> artistName = ValueNotifier("Unknown Artist");
+  ValueNotifier<String> albumName = ValueNotifier("Unknown Album");
   ValueNotifier<int> additionalArtistCount = ValueNotifier(0);
 
   // Player Data
-  ValueNotifier<int> trackLengthMs = ValueNotifier(20000);
-  ValueNotifier<int> trackProgress = ValueNotifier(4000);
+  ValueNotifier<int> trackLengthMs = ValueNotifier(10);
+  ValueNotifier<int> trackProgress = ValueNotifier(0);
   ValueNotifier<bool> isPlaying = ValueNotifier(false);
   ValueNotifier<bool> isShuffleActive = ValueNotifier(false);
   ValueNotifier<RepeatState> repeatState = ValueNotifier(RepeatState.Off);

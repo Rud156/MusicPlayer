@@ -27,7 +27,7 @@ class PlayerService {
 
   // Constants
   static const String _SpotifyPlayerUrl = "${SpotifyUrlService.ApiBase}/me/player";
-  static const Duration _OnDemandPlayerRefresh = Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5);
+  static const Duration _OnDemandPlayerRefresh = Duration(seconds: ClockUtils.SecondsInMinute);
   static const Duration _PlaybackTimerRefresh = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
 
   // Services
@@ -55,7 +55,23 @@ class PlayerService {
   }
 
   void deinitialize() {
-    _resetPlayerService();
+    resetPlayerService(false);
+  }
+
+  void resetPlayerService(bool createNewModel) {
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
+
+    _playbackTimer?.cancel();
+    _playbackTimer = null;
+
+    playerStateModel.dispose();
+    if (createNewModel) {
+      playerStateModel = PlayerStateModel();
+    }
+
+    isPlayingLocally.value = false;
+    initialDataLoaded.value = false;
   }
 
   void startOnDemandPlayerStateRefresh() {
@@ -65,7 +81,7 @@ class PlayerService {
     _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
       if (_tokenService.accessToken == null) {
         // Yeah the Token has been remove. Nothing matters. We kill everything...
-        _resetPlayerService();
+        resetPlayerService(true);
         return;
       }
 
@@ -74,7 +90,7 @@ class PlayerService {
   }
 
   void stopOnDemandPlayerStateRefresh() {
-    _refreshTimer!.cancel();
+    _refreshTimer?.cancel();
     _refreshTimer = null;
   }
 
@@ -325,6 +341,8 @@ class PlayerService {
       if (playerStateDef.isPlaying) {
         _playbackTimer = Timer.periodic(_PlaybackTimerRefresh, _handlePlaybackTimerUpdate);
       }
+    } else if (response.statusCode == HttpStatus.noContent) {
+      initialDataLoaded.value = true;
     } else {
       _toastService.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
     }
@@ -345,19 +363,5 @@ class PlayerService {
       _playbackTimer!.cancel();
       _playbackTimer = null;
     }
-  }
-
-  void _resetPlayerService() {
-    _refreshTimer?.cancel();
-    _refreshTimer = null;
-
-    _playbackTimer?.cancel();
-    _playbackTimer = null;
-
-    playerStateModel.dispose();
-    playerStateModel = PlayerStateModel();
-
-    isPlayingLocally.value = false;
-    initialDataLoaded.value = false;
   }
 }

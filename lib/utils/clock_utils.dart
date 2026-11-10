@@ -1,3 +1,4 @@
 sealed class ClockUtils {
   static const int MillisecondsInSecond = 1000;
+  static const int SecondsInMinute = 60;
 }

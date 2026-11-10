@@ -72,6 +72,11 @@ class TokenService with ChangeNotifier {
     _toastService = toastService;
 
     _loadTokenData();
+
+    Timer(const Duration(seconds: 30), () {
+      _clearTokenData();
+      notifyListeners();
+    });
   }
 
   void deinitialize() {

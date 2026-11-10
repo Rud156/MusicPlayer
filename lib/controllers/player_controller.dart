@@ -47,6 +47,7 @@ class PlayerController {
   void deinitialize() {
     _playerService.stopOnDemandPlayerStateRefresh();
     _playerService.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    _playerService.resetPlayerService(true);
 
     _refreshTimer?.cancel();
     _refreshTimer = null;
@@ -58,7 +59,7 @@ class PlayerController {
     ], _handleIsItemInLibraryFetched);
 
     if (!_playerService.isPlayingLocally.value && _refreshTimer == null) {
-      _refreshTimer = Timer.periodic(const Duration(milliseconds: ClockUtils.MillisecondsInSecond * 10), (_) {
+      _refreshTimer = Timer.periodic(const Duration(seconds: ClockUtils.SecondsInMinute), (_) {
         _userService.checkItemsInLibrary(SpotifyItemTypesDef.Track, [
           _playerService.playerStateModel.trackUri.value,
         ], _handleIsItemInLibraryFetched);
