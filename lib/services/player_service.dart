@@ -36,10 +36,11 @@ class PlayerService {
   late final ToastService _toastService;
 
   // Data
-  late final PlayerStateModel playerStateModel;
+  late PlayerStateModel playerStateModel;
   Timer? _refreshTimer;
   Timer? _playbackTimer;
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
+  ValueNotifier<bool> initialDataLoaded = ValueNotifier(false);
 
   void initialize({
     required RpcService rpcService,
@@ -54,9 +55,7 @@ class PlayerService {
   }
 
   void deinitialize() {
-    _refreshTimer?.cancel();
-    _playbackTimer?.cancel();
-    playerStateModel.dispose();
+    _resetPlayerService();
   }
 
   void startOnDemandPlayerStateRefresh() {
@@ -66,7 +65,7 @@ class PlayerService {
     _refreshTimer = Timer.periodic(_OnDemandPlayerRefresh, (_) {
       if (_tokenService.accessToken == null) {
         // Yeah the Token has been remove. Nothing matters. We kill everything...
-        _shutdownAllTimers();
+        _resetPlayerService();
         return;
       }
 
@@ -316,6 +315,7 @@ class PlayerService {
     if (response!.statusCode == HttpStatus.ok) {
       final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
       playerStateModel.updatePlayerState(playerStateDef);
+      initialDataLoaded.value = true;
 
       if (_playbackTimer != null) {
         _playbackTimer!.cancel();
@@ -347,11 +347,17 @@ class PlayerService {
     }
   }
 
-  void _shutdownAllTimers() {
+  void _resetPlayerService() {
     _refreshTimer?.cancel();
     _refreshTimer = null;
 
     _playbackTimer?.cancel();
     _playbackTimer = null;
+
+    playerStateModel.dispose();
+    playerStateModel = PlayerStateModel();
+
+    isPlayingLocally.value = false;
+    initialDataLoaded.value = false;
   }
 }

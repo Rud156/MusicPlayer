@@ -22,7 +22,7 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   void initState() {
     _playerService = PlayerService();
-    _playerService.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+    _playerService.initialDataLoaded.addListener(_handleInitialDataUpdated);
 
     _handleInitialDataLoading();
     super.initState();
@@ -30,7 +30,7 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   void dispose() {
-    _playerService.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    _playerService.initialDataLoaded.removeListener(_handleInitialDataUpdated);
     super.dispose();
   }
 
@@ -44,7 +44,7 @@ class _LoaderViewState extends State<LoaderView> {
     _playerService.startOnDemandPlayerStateRefresh();
   }
 
-  void _handleTrackUriUpdated() => context.goNamed(AppRoutes.Home);
+  void _handleInitialDataUpdated() => context.goNamed(AppRoutes.Home);
 
   @override
   Widget build(BuildContext context) {

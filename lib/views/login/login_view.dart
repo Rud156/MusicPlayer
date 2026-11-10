@@ -3,8 +3,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
@@ -12,6 +14,7 @@ import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_image_swapper.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -133,30 +136,44 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (!_isLoading)
-                    GestureDetector(
-                      onTap: _handleSpotifyLogin,
-                      child: Transform(
-                        transform: Matrix4.identity()
-                          ..setEntry(3, 2, 0.001)
-                          ..rotateX(_currentRotateX.toRadians())
-                          ..rotateY(_currentRotateY.toRadians()),
-                        alignment: FractionalOffset.center,
-                        child: Container(
-                          width: StyleValues.Size500,
-                          height: StyleValues.Size500,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              const BoxShadow(
-                                color: ColorValues.SpotifyGray_1,
-                                blurRadius: StyleValues.BlurAmountDefault,
-                                spreadRadius: StyleValues.BlurAmountDefault,
-                              ),
-                            ],
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: _handleSpotifyLogin,
+                        child: Transform(
+                          transform: Matrix4.identity()
+                            ..setEntry(3, 2, 0.001)
+                            ..rotateX(_currentRotateX.toRadians())
+                            ..rotateY(_currentRotateY.toRadians()),
+                          alignment: FractionalOffset.center,
+                          child: Container(
+                            width: StyleValues.Size500,
+                            height: StyleValues.Size500,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                const BoxShadow(
+                                  color: ColorValues.SpotifyGray_1,
+                                  blurRadius: StyleValues.BlurAmountDefault,
+                                  spreadRadius: StyleValues.BlurAmountDefault,
+                                ),
+                              ],
+                            ),
+                            child: const Image(image: AssetImage(AssetValues.SpotifyLogoPath)),
                           ),
-                          child: const Image(image: AssetImage(AssetValues.SpotifyLogoPath)),
                         ),
                       ),
+                    ),
+
+                  if (!_isLoading)
+                    AUnderlineAnimatedText(
+                      text: "Click To Login",
+                      style: GoogleFonts.nunito(
+                        fontWeight: FontWeight.w700,
+                        fontSize: FontValues.TextSize100,
+                        color: ColorValues.OffWhite,
+                      ),
+                      onPressed: _handleSpotifyLogin,
                     ),
 
                   if (_isLoading)

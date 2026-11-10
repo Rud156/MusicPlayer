@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 
-class UnderlineAnimatedText extends StatefulWidget {
+class AUnderlineAnimatedText extends StatefulWidget {
   final String text;
   final TextStyle style;
   final Function()? onPressed;
 
-  const UnderlineAnimatedText({super.key, required this.text, required this.style, this.onPressed});
+  const AUnderlineAnimatedText({super.key, required this.text, required this.style, this.onPressed});
 
   @override
-  State<UnderlineAnimatedText> createState() => _UnderlineAnimatedTextState();
+  State<AUnderlineAnimatedText> createState() => _AUnderlineAnimatedTextState();
 }
 
-class _UnderlineAnimatedTextState extends State<UnderlineAnimatedText> with SingleTickerProviderStateMixin {
+class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with SingleTickerProviderStateMixin {
   // Key
   late final GlobalKey _textKey;
 

@@ -328,7 +328,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   ValueListenableBuilder<String>(
                     valueListenable: _playerService.playerStateModel.trackName,
                     builder: (BuildContext context, String trackName, Widget? child) {
-                      return UnderlineAnimatedText(
+                      return AUnderlineAnimatedText(
                         onPressed: _handleTrackNamePressed,
                         text: trackName.truncate(_MaxTrackNameLength),
                         style: GoogleFonts.nunito(
@@ -350,7 +350,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       ValueListenableBuilder<String>(
                         valueListenable: _playerService.playerStateModel.artistName,
                         builder: (BuildContext context, String artistName, Widget? child) {
-                          return UnderlineAnimatedText(
+                          return AUnderlineAnimatedText(
                             onPressed: _handleArtistNamePressed,
                             text: artistName.truncate(_MaxArtistNameLength),
                             style: GoogleFonts.nunito(
@@ -372,7 +372,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         child: ValueListenableBuilder<String>(
                           valueListenable: _playerService.playerStateModel.albumName,
                           builder: (BuildContext context, String albumName, Widget? child) {
-                            return UnderlineAnimatedText(
+                            return AUnderlineAnimatedText(
                               onPressed: _handleAlbumNamePressed,
                               text: albumName.truncate(_MaxAlbumNameLength),
                               style: GoogleFonts.nunito(
