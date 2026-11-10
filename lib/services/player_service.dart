@@ -2,14 +2,15 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
-import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
+import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 
 class PlayerService {
   // Singleton
@@ -38,7 +39,7 @@ class PlayerService {
   late final PlayerStateModel playerStateModel;
   Timer? _refreshTimer;
   Timer? _playbackTimer;
-  bool isPlayingLocally = false;
+  ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
 
   void initialize({
     required RpcService rpcService,
@@ -79,7 +80,7 @@ class PlayerService {
   }
 
   void updateIsPlayingLocally(bool isPlayingLocally) {
-    this.isPlayingLocally = isPlayingLocally;
+    this.isPlayingLocally.value = isPlayingLocally;
   }
 
   void getPlayerState(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
