@@ -18,6 +18,7 @@ import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/player_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/labels/underline_animated_text.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 
 class MPlayer extends StatefulWidget {
@@ -311,8 +312,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   ValueListenableBuilder<String>(
                     valueListenable: _playerService.playerStateModel.trackName,
                     builder: (BuildContext context, String trackName, Widget? child) {
-                      return Text(
-                        trackName.truncate(_MaxTrackNameLength),
+                      return UnderlineAnimatedText(
+                        text: trackName.truncate(_MaxTrackNameLength),
                         style: GoogleFonts.nunito(
                           fontWeight: FontWeight.w700,
                           fontSize: FontValues.TextSize100,
@@ -332,8 +333,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       ValueListenableBuilder<String>(
                         valueListenable: _playerService.playerStateModel.artistName,
                         builder: (BuildContext context, String artistName, Widget? child) {
-                          return Text(
-                            artistName.truncate(_MaxArtistNameLength),
+                          return UnderlineAnimatedText(
+                            text: artistName.truncate(_MaxArtistNameLength),
                             style: GoogleFonts.nunito(
                               fontWeight: FontWeight.w400,
                               fontSize: FontValues.TextSize50,
@@ -353,8 +354,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         child: ValueListenableBuilder<String>(
                           valueListenable: _playerService.playerStateModel.albumName,
                           builder: (BuildContext context, String albumName, Widget? child) {
-                            return Text(
-                              albumName.truncate(_MaxAlbumNameLength),
+                            return UnderlineAnimatedText(
+                              text: albumName.truncate(_MaxAlbumNameLength),
                               style: GoogleFonts.nunito(
                                 fontWeight: FontWeight.w400,
                                 fontSize: FontValues.TextSize25,
