@@ -28,8 +28,8 @@ class PlayerController {
 
   // Constant
   static const int PreviousTrackThresholdMs = 3000;
-  static const Duration _RemotePlayerPollDuration = Duration(seconds: ClockUtils.SecondsInMinute);
-  static const Duration _FavoritesPollDuration = Duration(seconds: ClockUtils.SecondsInMinute);
+  static const Duration _RemotePlayerPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 2);
+  static const Duration _FavoritesPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 3);
   static const Duration _TrackProgressUpdateDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
 
   // Services
