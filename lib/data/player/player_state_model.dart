@@ -59,7 +59,7 @@ class PlayerStateModel {
   }
 
   void updatePlayerState(PlayerStateDef playerStateDef) {
-    playerStateDef = playerStateDef;
+    this.playerStateDef = playerStateDef;
 
     trackUri.value = playerStateDef.track?.uri ?? "";
 
