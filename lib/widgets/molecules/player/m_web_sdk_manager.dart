@@ -14,13 +14,8 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
   // Controllers
   late final PlayerController _playerController;
 
-  // Services
-  late final PlayerService _playerService;
-
   @override
   void initState() {
-    _playerService = PlayerService();
-
     _playerController = PlayerController();
     _playerController.initialize();
 

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
@@ -45,9 +48,46 @@ class ErrorService {
     }
 
     if (error != null) {
-      switch(error.error.status) {
+      handleError(error);
+    }
+  }
 
-      }
+  void handleError(SpotifyErrorDef error) {
+    switch (error.error.status) {
+      case HttpStatus.badRequest:
+        _toastService.queueToast(ToastData(type: ToastType.Error, title: "We sent a bad request..."));
+        debugPrint("Bad request error: ${error.error.message}");
+        break;
+
+      case HttpStatus.unauthorized:
+      case HttpStatus.forbidden:
+        // Yeah we fcked up. We get out...
+        _tokenService.forceClearTokenData();
+        _toastService.queueToast(ToastData(type: ToastType.Error, title: "WE DONT HAVE PERMISSION... ABORTING..."));
+        break;
+
+      case HttpStatus.notFound:
+        break;
+
+      case HttpStatus.tooManyRequests:
+        break;
+
+      case HttpStatus.internalServerError:
+        break;
+
+      case HttpStatus.badGateway:
+        break;
+
+      case HttpStatus.serviceUnavailable:
+        break;
+
+      case -1:
+        _toastService.queueToast(ToastData(type: ToastType.Error, title: "Unknown error occurred..."));
+        debugPrint("Unknown error: ${error.error.message}");
+        break;
+
+      default:
+        break;
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'spotify_error_def.g.dart';
@@ -7,7 +8,9 @@ class SpotifyErrorDef {
   @JsonKey(name: "error", required: true)
   final SpotifyErrorDetailsDef error;
 
-  SpotifyErrorDef({required this.error});
+  RpcData? rpcData;
+
+  SpotifyErrorDef({required this.error, this.rpcData});
 
   factory SpotifyErrorDef.fromJson(Map<String, dynamic> json) => _$SpotifyErrorDefFromJson(json);
 

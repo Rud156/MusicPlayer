@@ -40,7 +40,9 @@ class PlayerController {
 
   // Timers
   Timer? _favoritesRefreshTimer;
+  int _favoritesPauseCount = 0;
   Timer? _remotePlayerPollTimer;
+  int _remotePlayerPauseCount = 0;
   Timer? _trackProgressTimer;
 
   // Data
@@ -94,6 +96,7 @@ class PlayerController {
 
   void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
+      if (error.error.status == HttpStatus.tooManyRequests) {}
       return;
     }
 
@@ -147,11 +150,9 @@ class PlayerController {
 
   void _handleIsItemInLibraryFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
-      _toastService.queueToast(ToastData(type: ToastType.Error, title: error.error.message));
       return;
     }
 
-    assert(response != null && response.data != null);
     final List<dynamic> isFavorite = response!.data;
     _playerService.playerStateModel.isFavorite.value = isFavorite.isNotEmpty ? isFavorite[0] as bool : false;
   }

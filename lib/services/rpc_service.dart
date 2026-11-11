@@ -114,14 +114,16 @@ class RpcService {
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
-        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse);
+        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse..rpcData = rpcData);
       }
       rpcData.finishedCallback?.call(null, errorResponse);
     } catch (e) {
-      rpcData.finishedCallback?.call(
-        null,
-        SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: e.toString())),
+      final SpotifyErrorDef errorResponse = SpotifyErrorDef(
+        error: SpotifyErrorDetailsDef(status: -1, message: e.toString()),
+        rpcData: rpcData,
       );
+      rpcData.finishedCallback?.call(null, errorResponse);
+      _errorService.handleError(errorResponse);
     }
   }
 
@@ -137,14 +139,16 @@ class RpcService {
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
-        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse);
+        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse..rpcData = rpcData);
       }
       rpcData.finishedCallback?.call(null, errorResponse);
     } catch (e) {
-      rpcData.finishedCallback?.call(
-        null,
-        SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: e.toString())),
+      final SpotifyErrorDef errorResponse = SpotifyErrorDef(
+        error: SpotifyErrorDetailsDef(status: -1, message: e.toString()),
+        rpcData: rpcData,
       );
+      rpcData.finishedCallback?.call(null, errorResponse);
+      _errorService.handleError(errorResponse);
     }
   }
 
@@ -160,14 +164,16 @@ class RpcService {
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
-        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse);
+        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse..rpcData = rpcData);
       }
       rpcData.finishedCallback?.call(null, errorResponse);
     } catch (e) {
-      rpcData.finishedCallback?.call(
-        null,
-        SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: e.toString())),
+      final SpotifyErrorDef errorResponse = SpotifyErrorDef(
+        error: SpotifyErrorDetailsDef(status: -1, message: e.toString()),
+        rpcData: rpcData,
       );
+      rpcData.finishedCallback?.call(null, errorResponse);
+      _errorService.handleError(errorResponse);
     }
   }
 
@@ -183,14 +189,16 @@ class RpcService {
     } on DioException catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
-        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse);
+        _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse..rpcData = rpcData);
       }
       rpcData.finishedCallback?.call(null, errorResponse);
     } catch (e) {
-      rpcData.finishedCallback?.call(
-        null,
-        SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: e.toString())),
+      final SpotifyErrorDef errorResponse = SpotifyErrorDef(
+        error: SpotifyErrorDetailsDef(status: -1, message: e.toString()),
+        rpcData: rpcData,
       );
+      rpcData.finishedCallback?.call(null, errorResponse);
+      _errorService.handleError(errorResponse);
     }
   }
 }
