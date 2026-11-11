@@ -131,7 +131,6 @@ class PlayerController {
     // This means that the track has reached the end...
     // So we can safely request the next track details...
     if (mappedTrackProgress >= trackDuration) {
-      _playerService.getPlayerState(_handlePlayerStateResponse);
       _trackProgressTimer!.cancel();
       _trackProgressTimer = null;
     }
