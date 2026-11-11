@@ -43,6 +43,7 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
   Widget build(BuildContext context) {
     return ToastificationWrapper(
       child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
         title: "Music Player",
         theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: ColorValues.SpotifyMainColor)),
         routerConfig: _router,

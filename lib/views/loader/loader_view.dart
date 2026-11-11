@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
@@ -22,7 +24,6 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   void initState() {
     _playerController = PlayerController();
-    _playerController.initialize();
     _playerController.initialDataLoaded.addListener(_handleInitialDataUpdated);
 
     _handleInitialDataLoading();
@@ -38,7 +39,10 @@ class _LoaderViewState extends State<LoaderView> {
   void _handleInitialDataLoading() {
     final TokenService tokenService = TokenService();
     if (tokenService.accessToken == null) {
-      context.goNamed(AppRoutes.Login);
+      // We need to do this since we cannot redirect on initState...
+      Timer(const Duration(milliseconds: StyleValues.AnimDurationShort), () {
+        context.goNamed(AppRoutes.Login);
+      });
     }
   }
 
