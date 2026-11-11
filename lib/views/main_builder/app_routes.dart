@@ -42,6 +42,15 @@ sealed class AppRoutes {
           return const LoginView();
         },
       ),
+
+      GoRoute(
+        path: "/$Loader",
+        name: Loader,
+        builder: (BuildContext _, GoRouterState _) {
+          return const LoaderView();
+        },
+      ),
+
       ShellRoute(
         builder: (BuildContext context, GoRouterState state, Widget child) {
           return Scaffold(
@@ -63,14 +72,6 @@ sealed class AppRoutes {
           );
         },
         routes: [
-          GoRoute(
-            path: Loader,
-            name: Loader,
-            builder: (BuildContext _, GoRouterState _) {
-              return const LoaderView();
-            },
-          ),
-
           GoRoute(
             path: "/$Home",
             name: Home,

@@ -11,6 +11,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_image_swapper.dart';
@@ -90,7 +91,9 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     });
 
     ToastService toastService = ToastService();
-    toastService.queueToast(ToastData(type: ToastType.Error, title: errorMessage)..toastDuration = 30000);
+    toastService.queueToast(
+      ToastData(type: ToastType.Error, title: errorMessage)..toastDuration = 30 * ClockUtils.MillisecondsInSecond,
+    );
   }
 
   void _handleLoginRedirect() => context.goNamed(AppRoutes.Loader);
