@@ -8,7 +8,7 @@ class PlayerStateModel {
   PlayerStateDef? playerStateDef;
 
   // Core Data
-  ValueNotifier<String> trackUri = ValueNotifier("This is some invalid URI");
+  ValueNotifier<String> trackUri = ValueNotifier("");
 
   // Visual Display
   // Track Display Details

@@ -12,6 +12,7 @@ import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
+import 'package:idk_some_flutter_app/utils/string_utils.dart';
 
 class PlayerController {
   // Singleton
@@ -27,7 +28,7 @@ class PlayerController {
   }
 
   // Constant
-  static const int PreviousTrackThresholdMs = 3000;
+  static const int PreviousTrackThresholdMs = ClockUtils.MillisecondsInSecond * 3;
   static const Duration _RemotePlayerPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 2);
   static const Duration _FavoritesPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 3);
   static const Duration _TrackProgressUpdateDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
@@ -138,12 +139,13 @@ class PlayerController {
 
   void _handleTrackUriUpdated() {
     final String trackUri = _playerService.playerStateModel.trackUri.value;
-    _userService.checkItemsInLibrary(SpotifyItemTypesDef.Track, [trackUri], _handleIsItemInLibraryFetched);
+    if (!trackUri.isNullOrEmpty()) {
+      _userService.checkItemsInLibrary(SpotifyItemTypesDef.Track, [trackUri], _handleIsItemInLibraryFetched);
+    }
   }
 
   void _handleFavoritesTimerUpdated(_) {
-    final String trackUri = _playerService.playerStateModel.trackUri.value;
-    _userService.checkItemsInLibrary(SpotifyItemTypesDef.Track, [trackUri], _handleIsItemInLibraryFetched);
+    _handleTrackUriUpdated();
   }
 
   void _handleIsItemInLibraryFetched(Response<dynamic>? response, SpotifyErrorDef? error) {

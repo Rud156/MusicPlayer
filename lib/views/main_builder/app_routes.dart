@@ -24,7 +24,7 @@ sealed class AppRoutes {
   static const String Library = "library";
 
   static GoRouter getRoutesData() => GoRouter(
-    initialLocation: "/login",
+    initialLocation: "/$Loader",
     refreshListenable: TokenService(),
     redirect: (BuildContext context, GoRouterState state) {
       TokenService tokenService = TokenService();
@@ -34,7 +34,7 @@ sealed class AppRoutes {
 
       return null;
     },
-    routes: <RouteBase>[
+    routes: [
       GoRoute(
         path: "/$Login",
         name: Login,
