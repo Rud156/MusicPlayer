@@ -47,7 +47,7 @@ Future<void> main() async {
   rpcService.initialize(tokenService: tokenService, errorService: errorService);
   await storageService.initialize();
   toastService.initialize();
-  errorService.initialize(toastService: toastService, tokenService: tokenService);
+  errorService.initialize(toastService: toastService, tokenService: tokenService, rpcService: rpcService);
   tokenService.initialize(storageService: storageService, rpcService: rpcService, toastService: toastService);
   // Now we can initialize all the other services
   loginServerService.initialize(tokenService: tokenService);

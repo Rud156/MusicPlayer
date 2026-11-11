@@ -34,6 +34,7 @@ class RpcService {
   // Data
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
+  bool _isRequestsPaused = false;
 
   void initialize({required TokenService tokenService, required ErrorService errorService}) {
     _errorService = errorService;
@@ -53,6 +54,10 @@ class RpcService {
 
     _requestTimer?.cancel();
     _requestTimer = null;
+  }
+
+  void setRequestsPaused(bool isPaused) {
+    _isRequestsPaused = isPaused;
   }
 
   Options getDefaultSpotifyHeader() {
@@ -79,7 +84,7 @@ class RpcService {
   }
 
   void _fireRequests() {
-    if (_rpcQueue.isEmpty) {
+    if (_rpcQueue.isEmpty || _isRequestsPaused) {
       return;
     }
 

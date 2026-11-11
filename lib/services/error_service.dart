@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 
 class ErrorService {
   // Singleton
@@ -19,25 +21,41 @@ class ErrorService {
   }
 
   // Constants
-  static const int _ErrorThresholdLimit = 3;
+  static const int _ErrorThresholdLimit = 5;
+  static const int _InitialBackoffTime = ClockUtils.SecondsInMinute * 30;
 
   // Services
+  late final RpcService _rpcService;
   late final ToastService _toastService;
   late final TokenService _tokenService;
 
+  // Timers
+  Timer? _rateLimitTimer;
+
   // Data
   int _errorThresholdCounter = 0;
+  bool _isRateLimited = false;
+  int _initialBackoffMultiplier = 1;
 
-  void initialize({required ToastService toastService, required TokenService tokenService}) {
+  void initialize({
+    required ToastService toastService,
+    required TokenService tokenService,
+    required RpcService rpcService,
+  }) {
+    _rpcService = rpcService;
     _toastService = toastService;
     _tokenService = tokenService;
   }
 
-  void deinitialize() {}
+  void deinitialize() {
+    _rateLimitTimer?.cancel();
+    _rateLimitTimer = null;
+  }
 
   void rpcTokenErrorThresholdUpdate({required bool success, SpotifyErrorDef? error}) {
     if (success) {
       _errorThresholdCounter = 0;
+      _initialBackoffMultiplier = 1;
     } else {
       _errorThresholdCounter += 1;
     }
@@ -70,6 +88,7 @@ class ErrorService {
         break;
 
       case HttpStatus.tooManyRequests:
+        _isRateLimited = true;
         break;
 
       case HttpStatus.internalServerError:
@@ -89,5 +108,8 @@ class ErrorService {
       default:
         break;
     }
+
+    // This means we need to pause RPCs for a bit...
+    if (_isRateLimited) {}
   }
 }

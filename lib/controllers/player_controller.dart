@@ -40,9 +40,7 @@ class PlayerController {
 
   // Timers
   Timer? _favoritesRefreshTimer;
-  int _favoritesPauseCount = 0;
   Timer? _remotePlayerPollTimer;
-  int _remotePlayerPauseCount = 0;
   Timer? _trackProgressTimer;
 
   // Data
