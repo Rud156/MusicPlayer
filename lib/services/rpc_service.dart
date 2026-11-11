@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/error_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
@@ -35,6 +36,7 @@ class RpcService {
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
   bool _isRequestsPaused = false;
+  ValueNotifier<int> rpcCounter = ValueNotifier(0);
 
   void initialize({required TokenService tokenService, required ErrorService errorService}) {
     _errorService = errorService;
@@ -92,6 +94,8 @@ class RpcService {
       if (_rpcQueue.isEmpty) {
         break;
       }
+
+      rpcCounter.value += 1;
 
       final RpcData rpcData = _rpcQueue.removeFirst();
       switch (rpcData.rpcType) {
