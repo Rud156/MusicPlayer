@@ -48,6 +48,10 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
       duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
     );
 
+    if (_tokenService.accessToken != null) {
+      _handleLoginRedirect();
+    }
+
     super.initState();
   }
 

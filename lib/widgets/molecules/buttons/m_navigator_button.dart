@@ -28,21 +28,23 @@ class _MNavigatorButtonState extends State<MNavigatorButton> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      spacing: StyleValues.Space200,
-      children: [
-        // Home Buttons
-        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.house), iconColor: _activeColor(_isActive(_HomeRoutes))),
+    return widget.route == AppRoutes.Loader
+        ? Container()
+        : Column(
+            spacing: StyleValues.Space200,
+            children: [
+              // Home Buttons
+              AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.house), iconColor: _activeColor(_isActive(_HomeRoutes))),
 
-        // Search Button
-        AIconOnlyButton(
-          icon: FaIcon(FontAwesomeIcons.magnifyingGlass),
-          iconColor: _activeColor(_isActive(_SearchRoutes)),
-        ),
+              // Search Button
+              AIconOnlyButton(
+                icon: FaIcon(FontAwesomeIcons.magnifyingGlass),
+                iconColor: _activeColor(_isActive(_SearchRoutes)),
+              ),
 
-        // Library Button
-        AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.book), iconColor: _activeColor(_isActive(_LibraryRoutes))),
-      ],
-    );
+              // Library Button
+              AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.book), iconColor: _activeColor(_isActive(_LibraryRoutes))),
+            ],
+          );
   }
 }
