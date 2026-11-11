@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
-import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_player_sdk.dart';
 
 class MWebSdkManager extends StatefulWidget {
@@ -17,8 +16,6 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
   @override
   void initState() {
     _playerController = PlayerController();
-    _playerController.initialize();
-
     super.initState();
   }
 

@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_web_player_events_def.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:webview_all/webview_all.dart';
@@ -15,13 +14,10 @@ class MWebPlayerSdk extends StatefulWidget {
 
 class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   // Controllers
-  late final PlayerController _playerController;
   late final WebViewController _webViewController;
 
   @override
   void initState() {
-    _playerController = PlayerController();
-
     _webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.JSChannel, onMessageReceived: _handleMessageReceivedFromChannel)

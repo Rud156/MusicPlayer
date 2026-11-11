@@ -4,7 +4,6 @@ import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
-import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_image_swapper.dart';
@@ -17,16 +16,13 @@ class LoaderView extends StatefulWidget {
 }
 
 class _LoaderViewState extends State<LoaderView> {
-  // Services
-  late final PlayerService _playerService;
-
   // Controllers
   late final PlayerController _playerController;
 
   @override
   void initState() {
-    _playerService = PlayerService();
     _playerController = PlayerController();
+    _playerController.initialize();
     _playerController.initialDataLoaded.addListener(_handleInitialDataUpdated);
 
     _handleInitialDataLoading();

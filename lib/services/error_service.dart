@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -79,7 +80,7 @@ class ErrorService {
 
       case HttpStatus.unauthorized:
       case HttpStatus.forbidden:
-        // Yeah we fcked up. We get out...
+        // Yeah we fucked up. We get out...
         _tokenService.forceClearTokenData();
         _toastService.queueToast(ToastData(type: ToastType.Error, title: "WE DONT HAVE PERMISSION... ABORTING..."));
         break;
@@ -89,6 +90,7 @@ class ErrorService {
 
       case HttpStatus.tooManyRequests:
         _isRateLimited = true;
+        _rpcService.setRequestsPaused(true);
         break;
 
       case HttpStatus.internalServerError:
@@ -110,6 +112,12 @@ class ErrorService {
     }
 
     // This means we need to pause RPCs for a bit...
-    if (_isRateLimited) {}
+    if (_isRateLimited && _rateLimitTimer == null) {
+      _rateLimitTimer = Timer(Duration(seconds: _InitialBackoffTime * _initialBackoffMultiplier), () {
+        _isRateLimited = false;
+        _initialBackoffMultiplier += 1;
+        _rpcService.setRequestsPaused(false);
+      });
+    }
   }
 }
