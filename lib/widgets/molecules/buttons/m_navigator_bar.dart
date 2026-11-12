@@ -5,16 +5,16 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 
-class MNavigatorButton extends StatefulWidget {
+class MNavigatorBar extends StatefulWidget {
   final String? route;
 
-  const MNavigatorButton({super.key, required this.route});
+  const MNavigatorBar({super.key, required this.route});
 
   @override
-  State<MNavigatorButton> createState() => _MNavigatorButtonState();
+  State<MNavigatorBar> createState() => _MNavigatorBarState();
 }
 
-class _MNavigatorButtonState extends State<MNavigatorButton> {
+class _MNavigatorBarState extends State<MNavigatorBar> {
   // Constants
   static const List<String> _HomeRoutes = [AppRoutes.Home, AppRoutes.Track, AppRoutes.Artist, AppRoutes.Playlist];
   static const List<String> _SearchRoutes = [AppRoutes.Search];
@@ -34,11 +34,11 @@ class _MNavigatorButtonState extends State<MNavigatorButton> {
             spacing: StyleValues.Space200,
             children: [
               // Home Buttons
-              AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.house), iconColor: _activeColor(_isActive(_HomeRoutes))),
+              AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.solidHouse), iconColor: _activeColor(_isActive(_HomeRoutes))),
 
               // Search Button
               AIconOnlyButton(
-                icon: FaIcon(FontAwesomeIcons.magnifyingGlass),
+                icon: FaIcon(FontAwesomeIcons.magnifyingGlassChart),
                 iconColor: _activeColor(_isActive(_SearchRoutes)),
               ),
 

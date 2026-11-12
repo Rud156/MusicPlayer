@@ -11,7 +11,7 @@ import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
 import 'package:idk_some_flutter_app/views/search/search_view.dart';
 import 'package:idk_some_flutter_app/views/track/track_view.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_logout_button.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_navigator_button.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_navigator_bar.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_sdk_manager.dart';
 
 sealed class AppRoutes {
@@ -65,7 +65,7 @@ sealed class AppRoutes {
                   alignment: Alignment.topLeft,
                   child: Padding(
                     padding: const EdgeInsets.only(left: StyleValues.Space200, top: StyleValues.Space200),
-                    child: MNavigatorButton(route: state.topRoute?.name),
+                    child: MNavigatorBar(route: state.topRoute?.name),
                   ),
                 ),
               ],
