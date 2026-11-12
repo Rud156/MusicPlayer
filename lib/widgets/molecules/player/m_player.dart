@@ -53,7 +53,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   // Volume Hover Display
   Timer? _volumeDebounceTimer;
-  bool _volumeInputted = false;
+  VolumeDebounceState _volumeDebounceState = VolumeDebounceState.Debouncing;
   Timer? _volumeOverlayHideTimer;
   late final LayerLink _volumeOverlayLink;
   OverlayEntry? _volumeOverlay;
@@ -187,6 +187,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _volumeOverlay = _createVolumeOverlay();
       Overlay.of(context).insert(_volumeOverlay!);
 
+      _volumeDebounceState = VolumeDebounceState.Debouncing;
       _volumeDebounceTimer = Timer.periodic(
         const Duration(milliseconds: StyleValues.AnimDurationLong),
         _handleVolumeDebounce,
@@ -195,10 +196,17 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleVolumeDebounce(_) {
-    if (_volumeInputted) {
-      _volumeInputted = false;
-    } else {
-      _playerController.setVolume(_playerService.playerStateModel.volumePercent.value.toDouble());
+    switch (_volumeDebounceState) {
+      case VolumeDebounceState.Debouncing:
+        _volumeDebounceState = VolumeDebounceState.Idle;
+        break;
+      case VolumeDebounceState.Idle:
+        _playerController.setVolume(_playerService.playerStateModel.volumePercent.value.toDouble());
+        _volumeDebounceState = VolumeDebounceState.RequestSent;
+        break;
+      case VolumeDebounceState.RequestSent:
+        // Do nothing here...
+        break;
     }
   }
 
@@ -221,7 +229,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
         .clamp(DeviceDef.MinVolume, DeviceDef.MaxVolume)
         .toInt();
 
-    _volumeInputted = true;
+    _volumeDebounceState = VolumeDebounceState.Debouncing;
   }
 
   void _handleShufflePressed() {
@@ -676,3 +684,5 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     );
   }
 }
+
+enum VolumeDebounceState { Debouncing, Idle, RequestSent }
