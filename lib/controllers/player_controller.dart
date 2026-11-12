@@ -184,6 +184,10 @@ class PlayerController {
   }
 
   void seekToPosition(double positionMs) {
+    if (_playerService.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
     final int maxPosition = _playerService.playerStateModel.playerStateDef!.track!.durationMs;
     final int mappedPosition = positionMs.ceil().clamp(0, maxPosition);
@@ -191,11 +195,19 @@ class PlayerController {
   }
 
   void skipToNextTrack() {
+    if (_playerService.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
     _playerService.skipToNext(deviceId: deviceId);
   }
 
   void checkAndSkipToPreviousTrack() {
+    if (_playerService.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
     final int trackProgress = _playerService.playerStateModel.trackProgress.value;
     if (trackProgress < PreviousTrackThresholdMs) {
@@ -207,6 +219,10 @@ class PlayerController {
   }
 
   void toggleShuffle() {
+    if (_playerService.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
     final bool isShuffleActive = !_playerService.playerStateModel.isShuffleActive.value;
     _playerService.setShuffleState(shuffleState: isShuffleActive, deviceId: deviceId);
@@ -214,6 +230,10 @@ class PlayerController {
   }
 
   void incrementRepeat() {
+    if (_playerService.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
     final RepeatState currentRepeatState = _playerService.playerStateModel.repeatState.value;
     final RepeatState newRepeatState;
@@ -234,6 +254,10 @@ class PlayerController {
   }
 
   void setVolume(double volumePercent) {
+    if (_playerService.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
     final int clampedVolume = volumePercent.ceil().clamp(DeviceDef.MinVolume, DeviceDef.MaxVolume);
     _playerService.setVolume(volumePercent: clampedVolume, deviceId: deviceId);
@@ -241,6 +265,10 @@ class PlayerController {
   }
 
   void toggleMute() {
+    if (_playerService.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
 
     if (_playerService.playerStateModel.volumePercent.value > 0) {
