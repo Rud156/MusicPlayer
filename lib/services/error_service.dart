@@ -23,7 +23,7 @@ class ErrorService {
 
   // Constants
   static const int _ErrorThresholdLimit = 5;
-  static const int _InitialBackoffTime = ClockUtils.SecondsInMinute * 30;
+  static const int _InitialBackoffTime = ClockUtils.SecondsInMinute * 1;
 
   // Services
   late final RpcService _rpcService;
