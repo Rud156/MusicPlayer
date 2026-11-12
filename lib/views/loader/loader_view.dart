@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
