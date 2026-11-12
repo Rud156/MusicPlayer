@@ -33,6 +33,7 @@ class PlayerController {
   Timer? _favoritesRefreshTimer;
   Timer? _remotePlayerPollTimer;
   Timer? _trackProgressTimer;
+  Timer? _trackEndRefreshTimer;
 
   // Data
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
@@ -85,6 +86,9 @@ class PlayerController {
 
     _trackProgressTimer?.cancel();
     _trackProgressTimer = null;
+
+    _trackEndRefreshTimer?.cancel();
+    _trackEndRefreshTimer = null;
   }
 
   void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -128,7 +132,8 @@ class PlayerController {
       _trackProgressTimer!.cancel();
       _trackProgressTimer = null;
 
-      Timer(_TrackEndRefreshDuration, () {
+      _trackEndRefreshTimer?.cancel(); // Ideally this line should never run...
+      _trackEndRefreshTimer = Timer(_TrackEndRefreshDuration, () {
         _playerService.getPlayerState(_handlePlayerStateResponse);
       });
     }
