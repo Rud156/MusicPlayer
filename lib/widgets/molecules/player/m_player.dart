@@ -116,7 +116,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _toggleVolumeOverlay(true);
 
     _volumeOverlay?.remove();
+    _volumeOverlay?.dispose();
     _additionalArtistCountOverlay?.remove();
+    _additionalArtistCountOverlay?.dispose();
 
     super.dispose();
   }
@@ -180,6 +182,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   void _toggleVolumeOverlay(bool destroy) {
     if (destroy) {
       _volumeOverlay?.remove();
+      _volumeOverlay?.dispose();
       _volumeDebounceTimer?.cancel();
       _volumeOverlay = null;
       _volumeDebounceTimer = null;
