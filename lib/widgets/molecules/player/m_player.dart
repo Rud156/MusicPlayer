@@ -347,7 +347,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                 builder: (BuildContext context, int additionalArtistCount, Widget? child) {
                   return additionalArtistCount > 1
                       ? AUnderlineAnimatedText(
-                          text: "+$additionalArtistCount",
+                          text: "+${additionalArtistCount - 1}",
                           style: GoogleFonts.nunito(
                             fontWeight: FontWeight.w400,
                             fontSize: FontValues.TextSize_100,
