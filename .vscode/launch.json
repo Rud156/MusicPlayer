@@ -8,26 +8,30 @@
             "name": "Flutter: Run All Tests",
             "type": "dart",
             "request": "launch",
-            "program": "./test/"
+            "program": "./test/",
+            "args": ["-v"]
         },
         {
             "name": "Flutter: Attach to Device",
             "type": "dart",
-            "request": "attach"
+            "request": "attach",
+            "args": ["-v"]
         },
         {
             "name": "Flutter: Release",
             "type": "dart",
             "request": "launch",
             "program": "lib/main.dart",
-            "flutterMode": "release"
+            "flutterMode": "release",
+            "args": ["-v"]
         },
         {
             "name": "Flutter: Profile",
             "type": "dart",
             "request": "launch",
             "program": "lib/main.dart",
-            "flutterMode": "profile"
+            "flutterMode": "profile",
+            "args": ["-v"]
         },
         {
             "name": "Flutter: Debug",
