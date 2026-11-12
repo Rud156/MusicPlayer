@@ -52,6 +52,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   late final PlayerService _playerService;
 
   // Volume Hover Display
+  Timer? _volumeDebounceTimer;
+  bool _volumeInputted = false;
   Timer? _volumeOverlayHideTimer;
   late final LayerLink _volumeOverlayLink;
   OverlayEntry? _volumeOverlay;
@@ -107,6 +109,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerService.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
     _playerService.playerStateModel.albumArt.removeListener(_handleAlbumArtUpdated);
 
+    _volumeDebounceTimer?.cancel();
+    _volumeDebounceTimer = null;
     _volumeOverlayHideTimer?.cancel();
     _volumeOverlayHideTimer = null;
     _toggleVolumeOverlay(true);
@@ -168,7 +172,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleVolumeIconExited(PointerExitEvent event) {
-    _volumeOverlayHideTimer = Timer(Duration(milliseconds: _VolumeOverlayHideDelay), () {
+    _volumeOverlayHideTimer = Timer(const Duration(milliseconds: _VolumeOverlayHideDelay), () {
       _toggleVolumeOverlay(true);
     });
   }
@@ -176,10 +180,27 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   void _toggleVolumeOverlay(bool destroy) {
     if (destroy) {
       _volumeOverlay?.remove();
+      _volumeDebounceTimer?.cancel();
       _volumeOverlay = null;
+      _volumeDebounceTimer = null;
     } else {
       _volumeOverlay = _createVolumeOverlay();
       Overlay.of(context).insert(_volumeOverlay!);
+
+      _volumeDebounceTimer = Timer.periodic(
+        const Duration(milliseconds: StyleValues.AnimDurationLong),
+        _handleVolumeDebounce,
+      );
+    }
+  }
+
+  void _handleVolumeDebounce(_) {
+    if (_volumeInputted) {
+      _volumeInputted = false;
+    } else {
+      _volumeDebounceTimer?.cancel();
+      _volumeDebounceTimer = null;
+      _playerController.setVolume(_playerService.playerStateModel.volumePercent.value.toDouble());
     }
   }
 
@@ -189,6 +210,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleVolumeChange(double value) {
     _playerService.playerStateModel.volumePercent.value = value.toInt();
+    _volumeInputted = true;
   }
 
   void _handleVolumeChangeEnd(double value) {
@@ -198,7 +220,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   void _handleVolumeScrolledEvent(PointerScrollEvent event) {
     final double newValue =
         _playerService.playerStateModel.volumePercent.value - event.scrollDelta.dy * _VolumeOverlayScrollMultiplier;
-    _playerController.setVolume(newValue);
+    _playerService.playerStateModel.volumePercent.value = newValue
+        .clamp(DeviceDef.MinVolume, DeviceDef.MaxVolume)
+        .toInt();
   }
 
   void _handleShufflePressed() {
