@@ -27,7 +27,7 @@ class PlayerService {
   // Data
   late PlayerStateModel playerStateModel;
 
-  void initialize({required RpcService rpcService,}) {
+  void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
 
     playerStateModel = PlayerStateModel();

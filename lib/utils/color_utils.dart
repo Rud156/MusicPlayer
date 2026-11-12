@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 sealed class ColorUtils {
   static Future<ColorScheme> getColorSchemeFromImage(String imageUrl) async {

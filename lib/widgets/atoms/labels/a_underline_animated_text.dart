@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 
 class AUnderlineAnimatedText extends StatefulWidget {

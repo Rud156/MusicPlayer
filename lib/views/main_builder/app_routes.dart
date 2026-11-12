@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
@@ -11,7 +11,7 @@ import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
 import 'package:idk_some_flutter_app/views/search/search_view.dart';
 import 'package:idk_some_flutter_app/views/track/track_view.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_logout_button.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_navigator_bar.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/misc/m_navigator_bar.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_sdk_manager.dart';
 
 sealed class AppRoutes {
