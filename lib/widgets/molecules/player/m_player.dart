@@ -198,8 +198,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     if (_volumeInputted) {
       _volumeInputted = false;
     } else {
-      _volumeDebounceTimer?.cancel();
-      _volumeDebounceTimer = null;
       _playerController.setVolume(_playerService.playerStateModel.volumePercent.value.toDouble());
     }
   }
@@ -210,7 +208,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleVolumeChange(double value) {
     _playerService.playerStateModel.volumePercent.value = value.toInt();
-    _volumeInputted = true;
   }
 
   void _handleVolumeChangeEnd(double value) {
@@ -223,6 +220,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerService.playerStateModel.volumePercent.value = newValue
         .clamp(DeviceDef.MinVolume, DeviceDef.MaxVolume)
         .toInt();
+
+    _volumeInputted = true;
   }
 
   void _handleShufflePressed() {
