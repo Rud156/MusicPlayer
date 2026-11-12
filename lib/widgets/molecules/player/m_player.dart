@@ -68,30 +68,30 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   @override
   void initState() {
     _playerService = PlayerService();
-    _playerController = PlayerController();
+    _playerController = _playerService.playerController;
 
     _isPlayingAnimController = AnimationController(
       vsync: this,
-      value: _playerService.playerStateModel.isPlaying.value ? 1 : 0,
+      value: _playerController.playerStateModel.isPlaying.value ? 1 : 0,
       duration: Duration(milliseconds: StyleValues.AnimDurationShort),
     );
     _favoriteAnimController = AnimationController(
       vsync: this,
-      value: _playerService.playerStateModel.isFavorite.value ? 0 : 1,
+      value: _playerController.playerStateModel.isFavorite.value ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
     _volumeOverlayLink = LayerLink();
-
     _additionalArtistCountLink = LayerLink();
-    Timer(const Duration(milliseconds: StyleValues.AnimDurationShort), () {
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _additionalArtistCountOverlay = _createAdditionalArtistOverlay();
       Overlay.of(context).insert(_additionalArtistCountOverlay!);
     });
 
-    _playerService.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
-    _playerService.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
-    _playerService.playerStateModel.albumArt.addListener(_handleAlbumArtUpdated);
+    _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
+    _playerController.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
+    _playerController.playerStateModel.albumArt.addListener(_handleAlbumArtUpdated);
 
     _handleIsFavoriteUpdated();
     _handlePlayPauseUpdated();
@@ -105,9 +105,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _isPlayingAnimController.dispose();
     _favoriteAnimController.dispose();
 
-    _playerService.playerStateModel.isFavorite.removeListener(_handleIsFavoriteUpdated);
-    _playerService.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
-    _playerService.playerStateModel.albumArt.removeListener(_handleAlbumArtUpdated);
+    _playerController.playerStateModel.isFavorite.removeListener(_handleIsFavoriteUpdated);
+    _playerController.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
+    _playerController.playerStateModel.albumArt.removeListener(_handleAlbumArtUpdated);
 
     _volumeDebounceTimer?.cancel();
     _volumeDebounceTimer = null;
@@ -126,7 +126,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleIsFavoriteUpdated() {
-    if (_playerService.playerStateModel.isFavorite.value) {
+    if (_playerController.playerStateModel.isFavorite.value) {
       // This means we are going to favorite the track
       _favoriteAnimController.value = 1;
       _favoriteAnimController.reverse();
@@ -142,7 +142,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handlePlayPauseUpdated() {
-    if (_playerService.playerStateModel.isPlaying.value) {
+    if (_playerController.playerStateModel.isPlaying.value) {
       _isPlayingAnimController.forward();
     } else {
       _isPlayingAnimController.reverse();
@@ -150,7 +150,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleTrackPositionChanged(double value) {
-    _playerService.playerStateModel.trackProgress.value = value.ceil();
+    _playerController.playerStateModel.trackProgress.value = value.ceil();
   }
 
   void _handleTrackPositionChangeEnd(double value) {
@@ -201,7 +201,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
         _volumeDebounceState = VolumeDebounceState.Idle;
         break;
       case VolumeDebounceState.Idle:
-        _playerController.setVolume(_playerService.playerStateModel.volumePercent.value.toDouble());
+        _playerController.setVolume(_playerController.playerStateModel.volumePercent.value.toDouble());
         _volumeDebounceState = VolumeDebounceState.RequestSent;
         break;
       case VolumeDebounceState.RequestSent:
@@ -215,7 +215,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleVolumeChange(double value) {
-    _playerService.playerStateModel.volumePercent.value = value.toInt();
+    _playerController.playerStateModel.volumePercent.value = value.toInt();
   }
 
   void _handleVolumeChangeEnd(double value) {
@@ -224,8 +224,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleVolumeScrolledEvent(PointerScrollEvent event) {
     final double newValue =
-        _playerService.playerStateModel.volumePercent.value - event.scrollDelta.dy * _VolumeOverlayScrollMultiplier;
-    _playerService.playerStateModel.volumePercent.value = newValue
+        _playerController.playerStateModel.volumePercent.value - event.scrollDelta.dy * _VolumeOverlayScrollMultiplier;
+    _playerController.playerStateModel.volumePercent.value = newValue
         .clamp(DeviceDef.MinVolume, DeviceDef.MaxVolume)
         .toInt();
 
@@ -262,7 +262,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleAlbumArtUpdated() async {
     final ColorScheme albumColorScheme = await ColorUtils.getColorSchemeFromImage(
-      _playerService.playerStateModel.albumArt.value,
+      _playerController.playerStateModel.albumArt.value,
     );
 
     setState(() {
@@ -307,7 +307,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
                       ),
                       child: ValueListenableBuilder<int>(
-                        valueListenable: _playerService.playerStateModel.volumePercent,
+                        valueListenable: _playerController.playerStateModel.volumePercent,
                         builder: (BuildContext context, int volumePercent, Widget? child) {
                           return Slider(
                             value: volumePercent.toDouble(),
@@ -343,7 +343,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             child: Material(
               type: MaterialType.transparency,
               child: ValueListenableBuilder<int>(
-                valueListenable: _playerService.playerStateModel.additionalArtistCount,
+                valueListenable: _playerController.playerStateModel.additionalArtistCount,
                 builder: (BuildContext context, int additionalArtistCount, Widget? child) {
                   return additionalArtistCount > 1
                       ? AUnderlineAnimatedText(
@@ -375,7 +375,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             child: ColorFiltered(
               colorFilter: ColorFilter.mode(ColorValues.SpotifyMainGray.withValues(alpha: 0.3), ui.BlendMode.multiply),
               child: ValueListenableBuilder<String>(
-                valueListenable: _playerService.playerStateModel.albumArt,
+                valueListenable: _playerController.playerStateModel.albumArt,
                 builder: (BuildContext context, String albumArtUrl, Widget? child) {
                   return Image.network(albumArtUrl, width: double.infinity, height: double.infinity, fit: BoxFit.cover);
                 },
@@ -395,7 +395,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     child: ClipRRect(
                       borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                       child: ValueListenableBuilder<String>(
-                        valueListenable: _playerService.playerStateModel.albumArt,
+                        valueListenable: _playerController.playerStateModel.albumArt,
                         builder: (BuildContext context, String albumArtUrl, Widget? child) {
                           return Image.network(albumArtUrl, fit: BoxFit.cover);
                         },
@@ -405,7 +405,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                   // Track Name
                   ValueListenableBuilder<String>(
-                    valueListenable: _playerService.playerStateModel.trackName,
+                    valueListenable: _playerController.playerStateModel.trackName,
                     builder: (BuildContext context, String trackName, Widget? child) {
                       return AUnderlineAnimatedText(
                         onPressed: _handleTrackNamePressed,
@@ -429,7 +429,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       CompositedTransformTarget(
                         link: _additionalArtistCountLink,
                         child: ValueListenableBuilder<String>(
-                          valueListenable: _playerService.playerStateModel.artistName,
+                          valueListenable: _playerController.playerStateModel.artistName,
                           builder: (BuildContext context, String artistName, Widget? child) {
                             return AUnderlineAnimatedText(
                               onPressed: _handleArtistNamePressed,
@@ -452,7 +452,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                           borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                         ),
                         child: ValueListenableBuilder<String>(
-                          valueListenable: _playerService.playerStateModel.albumName,
+                          valueListenable: _playerController.playerStateModel.albumName,
                           builder: (BuildContext context, String albumName, Widget? child) {
                             return AUnderlineAnimatedText(
                               onPressed: _handleAlbumNamePressed,
@@ -476,7 +476,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     children: [
                       // Current Time
                       ValueListenableBuilder<int>(
-                        valueListenable: _playerService.playerStateModel.trackProgress,
+                        valueListenable: _playerController.playerStateModel.trackProgress,
                         builder: (BuildContext context, int trackProgress, Widget? child) {
                           return Text(
                             trackProgress.durationMillisToString(),
@@ -504,12 +504,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                             thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
                           ),
                           child: ValueListenableBuilder<int>(
-                            valueListenable: _playerService.playerStateModel.trackProgress,
+                            valueListenable: _playerController.playerStateModel.trackProgress,
                             builder: (BuildContext context, int value, Widget? child) {
                               return Slider(
                                 value: value.toDouble(),
                                 min: 0,
-                                max: _playerService.playerStateModel.trackLengthMs.value.toDouble(),
+                                max: _playerController.playerStateModel.trackLengthMs.value.toDouble(),
                                 onChanged: _handleTrackPositionChanged,
                                 onChangeEnd: _handleTrackPositionChangeEnd,
                               );
@@ -520,7 +520,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                       // Total Time
                       ValueListenableBuilder<int>(
-                        valueListenable: _playerService.playerStateModel.trackLengthMs,
+                        valueListenable: _playerController.playerStateModel.trackLengthMs,
                         builder: (BuildContext context, int trackLengthMs, Widget? child) {
                           return Text(
                             trackLengthMs.durationMillisToString(),
@@ -543,7 +543,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     children: [
                       // Shuffle Button
                       ValueListenableBuilder<bool>(
-                        valueListenable: _playerService.playerStateModel.isShuffleActive,
+                        valueListenable: _playerController.playerStateModel.isShuffleActive,
                         builder: (BuildContext context, bool isShuffleActive, Widget? child) {
                           return AIconOnlyButton(
                             icon: FaIcon(FontAwesomeIcons.shuffle),
@@ -586,7 +586,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       AIconOnlyButton(
                         iconSize: StyleValues.IconSizeSmall - 6,
                         icon: ValueListenableBuilder<RepeatState>(
-                          valueListenable: _playerService.playerStateModel.repeatState,
+                          valueListenable: _playerController.playerStateModel.repeatState,
                           builder: (BuildContext context, RepeatState repeatState, Widget? child) {
                             return Icon(
                               PlayerUtils.resolveRepeatIcon(repeatState),
@@ -619,7 +619,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   },
                   child: AIconOnlyButton(
                     icon: ValueListenableBuilder<int>(
-                      valueListenable: _playerService.playerStateModel.volumePercent,
+                      valueListenable: _playerController.playerStateModel.volumePercent,
                       builder: (BuildContext context, int volumePercent, Widget? child) {
                         return FaIcon(PlayerUtils.resolveVolumeIcon(volumePercent));
                       },
@@ -647,10 +647,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   AIconOnlyButton(
                     iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
                     icon: ValueListenableBuilder<DeviceType>(
-                      valueListenable: _playerService.playerStateModel.deviceType,
+                      valueListenable: _playerController.playerStateModel.deviceType,
                       builder: (BuildContext context, DeviceType deviceType, Widget? child) {
                         return Icon(
-                          PlayerUtils.resolveDeviceIcon(_playerService.playerStateModel.deviceType.value),
+                          PlayerUtils.resolveDeviceIcon(_playerController.playerStateModel.deviceType.value),
                           color: ColorValues.OffWhite,
                         );
                       },
@@ -666,10 +666,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                   // Favorite Button
                   ValueListenableBuilder<bool>(
-                    valueListenable: _playerService.playerStateModel.isFavorite,
+                    valueListenable: _playerController.playerStateModel.isFavorite,
                     builder: (BuildContext context, bool isFavorite, Widget? child) {
                       return MFavoriteButton(
-                        isFavorite: _playerService.playerStateModel.isFavorite.value,
+                        isFavorite: _playerController.playerStateModel.isFavorite.value,
                         favAnimController: _favoriteAnimController,
                         onPressed: _handleFavoriteButtonPressed,
                       );

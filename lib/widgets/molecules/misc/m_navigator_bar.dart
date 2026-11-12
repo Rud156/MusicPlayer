@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
@@ -37,16 +38,22 @@ class _MNavigatorBarState extends State<MNavigatorBar> {
               AIconOnlyButton(
                 icon: FaIcon(FontAwesomeIcons.solidHouse),
                 iconColor: _activeColor(_isActive(_HomeRoutes)),
+                onPressed: () => context.pushNamed(AppRoutes.Home),
               ),
 
               // Search Button
               AIconOnlyButton(
                 icon: FaIcon(FontAwesomeIcons.magnifyingGlassChart),
                 iconColor: _activeColor(_isActive(_SearchRoutes)),
+                onPressed: () => context.pushNamed(AppRoutes.Search),
               ),
 
               // Library Button
-              AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.book), iconColor: _activeColor(_isActive(_LibraryRoutes))),
+              AIconOnlyButton(
+                icon: FaIcon(FontAwesomeIcons.book),
+                iconColor: _activeColor(_isActive(_LibraryRoutes)),
+                onPressed: () => context.pushNamed(AppRoutes.Library),
+              ),
             ],
           );
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
@@ -15,18 +16,6 @@ import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 
 class PlayerController {
-  // Singleton
-  static PlayerController? _instance;
-
-  // Private Constructor
-  PlayerController._();
-
-  // Factory Constructor
-  factory PlayerController() {
-    _instance ??= PlayerController._();
-    return _instance!;
-  }
-
   // Constant
   static const int PreviousTrackThresholdMs = ClockUtils.MillisecondsInSecond * 3;
   static const Duration _RemotePlayerPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 2);
@@ -49,22 +38,26 @@ class PlayerController {
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
   ValueNotifier<bool> initialDataLoaded = ValueNotifier(false);
 
+  // Model
+  late final PlayerStateModel playerStateModel;
+
   void initialize() {
+    playerStateModel = PlayerStateModel();
     isPlayingLocally.value = false;
     initialDataLoaded.value = false;
 
-    _playerService.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+    playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
 
     _handleTrackUriUpdated();
     _setupInitialSystems();
   }
 
   void deinitialize() {
+    playerStateModel.dispose();
     isPlayingLocally.dispose();
     initialDataLoaded.dispose();
 
-    _playerService.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
-    _playerService.resetPlayerService(true);
+    playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
 
     _stopAllTimers();
   }
@@ -102,7 +95,7 @@ class PlayerController {
 
     if (response!.statusCode == HttpStatus.ok) {
       final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
-      _playerService.playerStateModel.updatePlayerState(playerStateDef);
+      playerStateModel.updatePlayerState(playerStateDef);
       initialDataLoaded.value = true;
 
       if (_trackProgressTimer != null) {
@@ -123,11 +116,11 @@ class PlayerController {
   }
 
   void _handlePlaybackTimerUpdated(_) {
-    final int trackProgress = _playerService.playerStateModel.trackProgress.value;
-    final int trackDuration = _playerService.playerStateModel.playerStateDef!.track!.durationMs;
+    final int trackProgress = playerStateModel.trackProgress.value;
+    final int trackDuration = playerStateModel.playerStateDef!.track!.durationMs;
     final int mappedTrackProgress = (trackProgress + ClockUtils.MillisecondsInSecond).clamp(0, trackDuration);
 
-    _playerService.playerStateModel.trackProgress.value = mappedTrackProgress;
+    playerStateModel.trackProgress.value = mappedTrackProgress;
 
     // This means that the track has reached the end...
     // So we can safely request the next track details...
@@ -142,7 +135,7 @@ class PlayerController {
   }
 
   void _handleTrackUriUpdated() {
-    final String trackUri = _playerService.playerStateModel.trackUri.value;
+    final String trackUri = playerStateModel.trackUri.value;
     if (!trackUri.isNullOrEmpty()) {
       _userService.checkItemsInLibrary(SpotifyItemTypesDef.Track, [trackUri], _handleIsItemInLibraryFetched);
     }
@@ -158,14 +151,14 @@ class PlayerController {
     }
 
     final List<dynamic> isFavorite = response!.data;
-    _playerService.playerStateModel.isFavorite.value = isFavorite.isNotEmpty ? isFavorite[0] as bool : false;
+    playerStateModel.isFavorite.value = isFavorite.isNotEmpty ? isFavorite[0] as bool : false;
   }
 
   void togglePlayback() {
-    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
-    _playerService.playerStateModel.isPlaying.value = !_playerService.playerStateModel.isPlaying.value;
+    final String deviceId = playerStateModel.playerStateDef!.device.id;
+    playerStateModel.isPlaying.value = !playerStateModel.isPlaying.value;
 
-    if (_playerService.playerStateModel.isPlaying.value) {
+    if (playerStateModel.isPlaying.value) {
       // TODO: Figure out how resume playback works...
     } else {
       _playerService.pausePlayback(deviceId: deviceId);
@@ -173,10 +166,10 @@ class PlayerController {
   }
 
   void toggleFavorite() {
-    final String trackUri = _playerService.playerStateModel.trackUri.value;
-    _playerService.playerStateModel.isFavorite.value = !_playerService.playerStateModel.isFavorite.value;
+    final String trackUri = playerStateModel.trackUri.value;
+    playerStateModel.isFavorite.value = !playerStateModel.isFavorite.value;
 
-    if (_playerService.playerStateModel.isFavorite.value) {
+    if (playerStateModel.isFavorite.value) {
       _userService.saveItemsToLibrary(SpotifyItemTypesDef.Track, [trackUri], null);
     } else {
       _userService.removeItemsFromLibrary(SpotifyItemTypesDef.Track, [trackUri], null);
@@ -184,58 +177,58 @@ class PlayerController {
   }
 
   void seekToPosition(double positionMs) {
-    if (_playerService.playerStateModel.playerStateDef == null) {
+    if (playerStateModel.playerStateDef == null) {
       return;
     }
 
-    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
-    final int maxPosition = _playerService.playerStateModel.playerStateDef!.track!.durationMs;
+    final String deviceId = playerStateModel.playerStateDef!.device.id;
+    final int maxPosition = playerStateModel.playerStateDef!.track!.durationMs;
     final int mappedPosition = positionMs.ceil().clamp(0, maxPosition);
     _playerService.seekToPosition(positionMs: mappedPosition, deviceId: deviceId);
   }
 
   void skipToNextTrack() {
-    if (_playerService.playerStateModel.playerStateDef == null) {
+    if (playerStateModel.playerStateDef == null) {
       return;
     }
 
-    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
+    final String deviceId = playerStateModel.playerStateDef!.device.id;
     _playerService.skipToNext(deviceId: deviceId);
   }
 
   void checkAndSkipToPreviousTrack() {
-    if (_playerService.playerStateModel.playerStateDef == null) {
+    if (playerStateModel.playerStateDef == null) {
       return;
     }
 
-    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
-    final int trackProgress = _playerService.playerStateModel.trackProgress.value;
+    final String deviceId = playerStateModel.playerStateDef!.device.id;
+    final int trackProgress = playerStateModel.trackProgress.value;
     if (trackProgress < PreviousTrackThresholdMs) {
       _playerService.skipToPrevious(deviceId: deviceId);
     } else {
       _playerService.seekToPosition(deviceId: deviceId, positionMs: 0);
-      _playerService.playerStateModel.trackProgress.value = 0;
+      playerStateModel.trackProgress.value = 0;
     }
   }
 
   void toggleShuffle() {
-    if (_playerService.playerStateModel.playerStateDef == null) {
+    if (playerStateModel.playerStateDef == null) {
       return;
     }
 
-    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
-    final bool isShuffleActive = !_playerService.playerStateModel.isShuffleActive.value;
+    final String deviceId = playerStateModel.playerStateDef!.device.id;
+    final bool isShuffleActive = !playerStateModel.isShuffleActive.value;
     _playerService.setShuffleState(shuffleState: isShuffleActive, deviceId: deviceId);
-    _playerService.playerStateModel.isShuffleActive.value = isShuffleActive;
+    playerStateModel.isShuffleActive.value = isShuffleActive;
   }
 
   void incrementRepeat() {
-    if (_playerService.playerStateModel.playerStateDef == null) {
+    if (playerStateModel.playerStateDef == null) {
       return;
     }
 
-    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
-    final RepeatState currentRepeatState = _playerService.playerStateModel.repeatState.value;
+    final String deviceId = playerStateModel.playerStateDef!.device.id;
+    final RepeatState currentRepeatState = playerStateModel.repeatState.value;
     final RepeatState newRepeatState;
 
     switch (currentRepeatState) {
@@ -250,37 +243,34 @@ class PlayerController {
         break;
     }
     _playerService.setRepeatMode(repeatState: newRepeatState, deviceId: deviceId);
-    _playerService.playerStateModel.repeatState.value = newRepeatState;
+    playerStateModel.repeatState.value = newRepeatState;
   }
 
   void setVolume(double volumePercent) {
-    if (_playerService.playerStateModel.playerStateDef == null) {
+    if (playerStateModel.playerStateDef == null) {
       return;
     }
 
-    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
+    final String deviceId = playerStateModel.playerStateDef!.device.id;
     final int clampedVolume = volumePercent.ceil().clamp(DeviceDef.MinVolume, DeviceDef.MaxVolume);
     _playerService.setVolume(volumePercent: clampedVolume, deviceId: deviceId);
-    _playerService.playerStateModel.volumePercent.value = clampedVolume;
+    playerStateModel.volumePercent.value = clampedVolume;
   }
 
   void toggleMute() {
-    if (_playerService.playerStateModel.playerStateDef == null) {
+    if (playerStateModel.playerStateDef == null) {
       return;
     }
 
-    final String deviceId = _playerService.playerStateModel.playerStateDef!.device.id;
+    final String deviceId = playerStateModel.playerStateDef!.device.id;
 
-    if (_playerService.playerStateModel.volumePercent.value > 0) {
+    if (playerStateModel.volumePercent.value > 0) {
       _playerService.setVolume(volumePercent: 0, deviceId: deviceId);
-      _playerService.playerStateModel.previousVolumePercent = _playerService.playerStateModel.volumePercent.value;
-      _playerService.playerStateModel.volumePercent.value = 0;
+      playerStateModel.previousVolumePercent = playerStateModel.volumePercent.value;
+      playerStateModel.volumePercent.value = 0;
     } else {
-      _playerService.setVolume(
-        volumePercent: _playerService.playerStateModel.previousVolumePercent,
-        deviceId: deviceId,
-      );
-      _playerService.playerStateModel.volumePercent.value = _playerService.playerStateModel.previousVolumePercent;
+      _playerService.setVolume(volumePercent: playerStateModel.previousVolumePercent, deviceId: deviceId);
+      playerStateModel.volumePercent.value = playerStateModel.previousVolumePercent;
     }
   }
 }

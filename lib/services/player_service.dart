@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 
@@ -21,27 +21,27 @@ class PlayerService {
   // Constants
   static const String _SpotifyPlayerUrl = "${SpotifyUrlService.ApiBase}/me/player";
 
+  // Controllers
+  PlayerController? _playerController;
+
   // Services
   late final RpcService _rpcService;
 
-  // Data
-  late PlayerStateModel playerStateModel;
-
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
-
-    playerStateModel = PlayerStateModel();
   }
 
-  void deinitialize() {
-    resetPlayerService(false);
+  void deinitialize() {}
+
+  void activatePlayerController() {
+    _playerController!.initialize();
   }
 
-  void resetPlayerService(bool createNewModel) {
-    playerStateModel.dispose();
-    if (createNewModel) {
-      playerStateModel = PlayerStateModel();
-    }
+  PlayerController get playerController => _playerController ??= PlayerController();
+
+  void deactivatePlayerController() {
+    _playerController!.deinitialize();
+    _playerController = null;
   }
 
   void getPlayerState(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
