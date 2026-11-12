@@ -38,21 +38,21 @@ class _MNavigatorBarState extends State<MNavigatorBar> {
               AIconOnlyButton(
                 icon: FaIcon(FontAwesomeIcons.solidHouse),
                 iconColor: _activeColor(_isActive(_HomeRoutes)),
-                onPressed: () => context.pushNamed(AppRoutes.Home),
+                onPressed: () => context.goNamed(AppRoutes.Home),
               ),
 
               // Search Button
               AIconOnlyButton(
                 icon: FaIcon(FontAwesomeIcons.magnifyingGlassChart),
                 iconColor: _activeColor(_isActive(_SearchRoutes)),
-                onPressed: () => context.pushNamed(AppRoutes.Search),
+                onPressed: () => context.goNamed(AppRoutes.Search),
               ),
 
               // Library Button
               AIconOnlyButton(
                 icon: FaIcon(FontAwesomeIcons.book),
                 iconColor: _activeColor(_isActive(_LibraryRoutes)),
-                onPressed: () => context.pushNamed(AppRoutes.Library),
+                onPressed: () => context.goNamed(AppRoutes.Library),
               ),
             ],
           );
