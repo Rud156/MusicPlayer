@@ -96,7 +96,11 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     );
   }
 
-  void _handleLoginRedirect() => context.goNamed(AppRoutes.Loader);
+  void _handleLoginRedirect() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.goNamed(AppRoutes.Loader);
+    });
+  }
 
   void _handleMouseHoverEffect(PointerHoverEvent event) {
     // Horizontal Angle: Basically the value with some sort of multiplier

@@ -39,8 +39,7 @@ class _LoaderViewState extends State<LoaderView> {
   void _handleInitialDataLoading() {
     final TokenService tokenService = TokenService();
     if (tokenService.accessToken == null) {
-      // We need to do this since we cannot redirect on initState...
-      Timer(const Duration(milliseconds: StyleValues.AnimDurationShort), () {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         context.goNamed(AppRoutes.Login);
       });
     }
@@ -48,7 +47,9 @@ class _LoaderViewState extends State<LoaderView> {
 
   void _handleInitialDataUpdated() {
     if (_playerController.initialDataLoaded.value) {
-      context.goNamed(AppRoutes.Home);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.goNamed(AppRoutes.Home);
+      });
     }
   }
 
