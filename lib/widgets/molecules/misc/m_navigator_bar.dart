@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -34,7 +34,10 @@ class _MNavigatorBarState extends State<MNavigatorBar> {
             spacing: StyleValues.Space200,
             children: [
               // Home Buttons
-              AIconOnlyButton(icon: FaIcon(FontAwesomeIcons.solidHouse), iconColor: _activeColor(_isActive(_HomeRoutes))),
+              AIconOnlyButton(
+                icon: FaIcon(FontAwesomeIcons.solidHouse),
+                iconColor: _activeColor(_isActive(_HomeRoutes)),
+              ),
 
               // Search Button
               AIconOnlyButton(
