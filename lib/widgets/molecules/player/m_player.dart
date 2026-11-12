@@ -56,6 +56,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   late final LayerLink _volumeOverlayLink;
   OverlayEntry? _volumeOverlay;
 
+  late final LayerLink _additionalArtistCountLink;
+  OverlayEntry? _additionalArtistCountOverlay;
+
   // Data
   Color _albumPrimaryColor = ColorValues.SpotifyMainGray;
   Color _albumContrastingColor = ColorValues.OffWhite;
@@ -77,6 +80,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     );
 
     _volumeOverlayLink = LayerLink();
+
+    _additionalArtistCountLink = LayerLink();
+    Timer(const Duration(milliseconds: StyleValues.AnimDurationShort), () {
+      _additionalArtistCountOverlay = _createAdditionalArtistOverlay();
+      Overlay.of(context).insert(_additionalArtistCountOverlay!);
+    });
 
     _playerService.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
     _playerService.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
@@ -101,6 +110,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _volumeOverlayHideTimer?.cancel();
     _volumeOverlayHideTimer = null;
     _toggleVolumeOverlay(true);
+
+    _volumeOverlay?.remove();
+    _additionalArtistCountOverlay?.remove();
 
     super.dispose();
   }
@@ -286,6 +298,42 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     );
   }
 
+  OverlayEntry _createAdditionalArtistOverlay() {
+    return OverlayEntry(
+      builder: (BuildContext context) {
+        return UnconstrainedBox(
+          child: CompositedTransformFollower(
+            link: _additionalArtistCountLink,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.topRight,
+            followerAnchor: Alignment.bottomLeft,
+            offset: const Offset(0, StyleValues.Space200),
+
+            child: Material(
+              type: MaterialType.transparency,
+              child: ValueListenableBuilder<int>(
+                valueListenable: _playerService.playerStateModel.additionalArtistCount,
+                builder: (BuildContext context, int additionalArtistCount, Widget? child) {
+                  return additionalArtistCount > 1
+                      ? AUnderlineAnimatedText(
+                          text: "+$additionalArtistCount",
+                          style: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w400,
+                            fontSize: FontValues.TextSize_100,
+                            color: ColorValues.OffWhite,
+                          ),
+                          onPressed: () {},
+                        )
+                      : SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox.expand(
@@ -347,19 +395,22 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     spacing: StyleValues.Space400,
                     children: [
                       // Artist Name
-                      ValueListenableBuilder<String>(
-                        valueListenable: _playerService.playerStateModel.artistName,
-                        builder: (BuildContext context, String artistName, Widget? child) {
-                          return AUnderlineAnimatedText(
-                            onPressed: _handleArtistNamePressed,
-                            text: artistName.truncate(_MaxArtistNameLength),
-                            style: GoogleFonts.nunito(
-                              fontWeight: FontWeight.w400,
-                              fontSize: FontValues.TextSize50,
-                              color: ColorValues.OffWhite,
-                            ),
-                          );
-                        },
+                      CompositedTransformTarget(
+                        link: _additionalArtistCountLink,
+                        child: ValueListenableBuilder<String>(
+                          valueListenable: _playerService.playerStateModel.artistName,
+                          builder: (BuildContext context, String artistName, Widget? child) {
+                            return AUnderlineAnimatedText(
+                              onPressed: _handleArtistNamePressed,
+                              text: artistName.truncate(_MaxArtistNameLength),
+                              style: GoogleFonts.nunito(
+                                fontWeight: FontWeight.w400,
+                                fontSize: FontValues.TextSize50,
+                                color: ColorValues.OffWhite,
+                              ),
+                            );
+                          },
+                        ),
                       ),
 
                       // Album Name

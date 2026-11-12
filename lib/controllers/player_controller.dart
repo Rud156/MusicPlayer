@@ -32,6 +32,7 @@ class PlayerController {
   static const Duration _RemotePlayerPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 2);
   static const Duration _FavoritesPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 3);
   static const Duration _TrackProgressUpdateDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
+  static const Duration _TrackEndRefreshDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5);
 
   // Services
   final PlayerService _playerService = PlayerService();
@@ -55,7 +56,7 @@ class PlayerController {
     _playerService.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
 
     _handleTrackUriUpdated();
-    _setupInitialServices();
+    _setupInitialSystems();
   }
 
   void deinitialize() {
@@ -68,7 +69,7 @@ class PlayerController {
     _stopAllTimers();
   }
 
-  void _setupInitialServices() {
+  void _setupInitialSystems() {
     _favoritesRefreshTimer = Timer.periodic(_FavoritesPollDuration, _handleFavoritesTimerUpdated);
 
     _playerService.getPlayerState(_handlePlayerStateResponse);
@@ -133,6 +134,10 @@ class PlayerController {
     if (mappedTrackProgress >= trackDuration) {
       _trackProgressTimer!.cancel();
       _trackProgressTimer = null;
+
+      Timer(_TrackEndRefreshDuration, () {
+        _playerService.getPlayerState(_handlePlayerStateResponse);
+      });
     }
   }
 
