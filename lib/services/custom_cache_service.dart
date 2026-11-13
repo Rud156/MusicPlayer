@@ -17,6 +17,7 @@ class CustomCacheService extends CacheManager {
           stalePeriod: _CacheDuration,
           maxNrOfCacheObjects: _MaxCacheObjects,
           repo: JsonCacheInfoRepository(databaseName: _Key),
+          fileSystem: IOFileSystem(_Key),
           fileService: HttpFileService(),
         ),
       );

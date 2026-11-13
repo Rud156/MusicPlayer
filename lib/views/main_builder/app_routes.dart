@@ -1,3 +1,8 @@
+import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/playlist/playlist_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
+import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -7,7 +12,7 @@ import 'package:idk_some_flutter_app/views/home/home_view.dart';
 import 'package:idk_some_flutter_app/views/library/library_view.dart';
 import 'package:idk_some_flutter_app/views/loader/loader_view.dart';
 import 'package:idk_some_flutter_app/views/login/login_view.dart';
-import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
+import 'package:idk_some_flutter_app/views/album/album_view.dart';
 import 'package:idk_some_flutter_app/views/search/search_view.dart';
 import 'package:idk_some_flutter_app/views/track/track_view.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_logout_button.dart';
@@ -52,13 +57,13 @@ sealed class AppRoutes {
               children: [
                 child,
 
-                MWebSdkManager(),
+                const MWebSdkManager(),
 
                 Align(
                   alignment: Alignment.topRight,
                   child: Padding(
                     padding: const EdgeInsets.only(right: StyleValues.Space200, top: StyleValues.Space200),
-                    child: MLogoutButton(),
+                    child: const MLogoutButton(),
                   ),
                 ),
 
@@ -91,11 +96,11 @@ sealed class AppRoutes {
 
             routes: [
               GoRoute(
-                path: "$Track/:id",
+                path: Track,
                 name: Track,
                 builder: (BuildContext _, GoRouterState state) {
-                  final String id = state.pathParameters["id"]!;
-                  return TrackView(trackId: id);
+                  final TrackDef trackDef = state.extra as TrackDef;
+                  return TrackView(trackDef: trackDef);
                 },
               ),
 
@@ -104,16 +109,17 @@ sealed class AppRoutes {
                 name: Album,
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
-                  return PlaylistView(playlistId: id, isAlbum: true);
+                  final AlbumLiteDef albumLiteDef = state.extra as AlbumLiteDef;
+                  return AlbumView(albumId: id, albumLiteDef: albumLiteDef);
                 },
               ),
 
               GoRoute(
-                path: "$Playlist/:id",
+                path: Playlist,
                 name: Playlist,
                 builder: (BuildContext _, GoRouterState state) {
-                  final String id = state.pathParameters["id"]!;
-                  return PlaylistView(playlistId: id, isAlbum: false);
+                  final PlaylistDef playlistDef = state.extra as PlaylistDef;
+                  return PlaylistView(playlistDef: playlistDef);
                 },
               ),
 
@@ -122,7 +128,8 @@ sealed class AppRoutes {
                 name: Artist,
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
-                  return ArtistView(artistId: id);
+                  final ArtistLiteDef artistLiteDef = state.extra as ArtistLiteDef;
+                  return ArtistView(artistId: id, artistLiteDef: artistLiteDef);
                 },
               ),
 
@@ -130,7 +137,7 @@ sealed class AppRoutes {
                 path: Search,
                 name: Search,
                 builder: (BuildContext _, GoRouterState _) {
-                  return SearchView();
+                  return const SearchView();
                 },
               ),
 
@@ -138,7 +145,7 @@ sealed class AppRoutes {
                 path: Library,
                 name: Library,
                 builder: (BuildContext _, GoRouterState _) {
-                  return LibraryView();
+                  return const LibraryView();
                 },
               ),
             ],

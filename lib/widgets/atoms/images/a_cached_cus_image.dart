@@ -5,16 +5,27 @@ import 'package:material_ui/material_ui.dart';
 
 class ACachedCusImage extends StatelessWidget {
   final String _imageUrl;
+
   final double _imageWidth;
   final double _imageHeight;
+  final BoxFit _fit;
 
-  const ACachedCusImage({super.key, required this._imageUrl, required this._imageWidth, required this._imageHeight});
+  const ACachedCusImage({
+    super.key,
+
+    required this._imageUrl,
+
+    required this._imageWidth,
+    required this._imageHeight,
+    this._fit = BoxFit.cover,
+  });
 
   @override
   Widget build(BuildContext context) {
     return CachedNetworkImage(
       imageUrl: _imageUrl,
       cacheManager: CustomCacheService(),
+      fit: _fit,
       placeholder: (BuildContext context, String url) {
         return Container(
           width: _imageWidth,

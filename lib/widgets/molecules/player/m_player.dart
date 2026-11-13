@@ -253,23 +253,37 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleTrackNamePressed() {
+    if (_playerController.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     context.goNamed(
       AppRoutes.Track,
-      pathParameters: {"id": _playerController.playerStateModel.playerStateDef!.track!.id},
+      extra: _playerController.playerStateModel.playerStateDef!.track!,
     );
   }
 
   void _handleArtistNamePressed() {
+    if (_playerController.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     context.goNamed(
       AppRoutes.Artist,
       pathParameters: {"id": _playerController.playerStateModel.playerStateDef!.track!.artists.first.id},
+      extra: _playerController.playerStateModel.playerStateDef!.track!.artists.first,
     );
   }
 
   void _handleAlbumNamePressed() {
+    if (_playerController.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
     context.goNamed(
       AppRoutes.Album,
       pathParameters: {"id": _playerController.playerStateModel.playerStateDef!.track!.album.id},
+      extra: _playerController.playerStateModel.playerStateDef!.track!.album,
     );
   }
 

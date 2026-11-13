@@ -38,7 +38,7 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
     return ValueListenableBuilder<bool>(
       valueListenable: _playerController.isPlayingLocally,
       builder: (BuildContext context, bool isPlayingLocally, Widget? child) {
-        return isPlayingLocally ? MWebPlayerSdk() : Container();
+        return isPlayingLocally ? MWebPlayerSdk() : const SizedBox.shrink();
       },
     );
   }

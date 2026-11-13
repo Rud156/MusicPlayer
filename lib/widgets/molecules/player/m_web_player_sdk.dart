@@ -76,6 +76,6 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
   @override
   Widget build(BuildContext context) {
-    return Container();
+    return const SizedBox.shrink();
   }
 }

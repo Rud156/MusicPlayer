@@ -36,7 +36,7 @@ class _MNavigatorBarState extends State<MNavigatorBar> {
   @override
   Widget build(BuildContext context) {
     return widget.route == AppRoutes.Loader
-        ? Container()
+        ? const SizedBox.shrink()
         : Column(
             spacing: StyleValues.Space200,
             children: [

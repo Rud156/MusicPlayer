@@ -26,6 +26,7 @@ Future<void> main() async {
   // Create All Services
   final RpcService rpcService = RpcService();
   final StorageService storageService = StorageService();
+  final CustomCacheService customCacheService = CustomCacheService();
   final ToastService toastService = ToastService();
   final ErrorService errorService = ErrorService();
   final TokenService tokenService = TokenService();
@@ -38,11 +39,11 @@ Future<void> main() async {
   final SearchService searchService = SearchService();
   final LastFmService lastFmService = LastFmService();
   final UserService userService = UserService();
-  final CustomCacheService customCacheService = CustomCacheService();
 
   // Initialize All Services
   rpcService.initialize(tokenService: tokenService, errorService: errorService);
   await storageService.initialize();
+  customCacheService.initialize();
   toastService.initialize();
   errorService.initialize(toastService: toastService, tokenService: tokenService, rpcService: rpcService);
   tokenService.initialize(storageService: storageService, rpcService: rpcService, toastService: toastService);
@@ -56,13 +57,11 @@ Future<void> main() async {
   searchService.initialize(rpcService: rpcService);
   lastFmService.initialize(rpcService: rpcService);
   userService.initialize(rpcService: rpcService);
-  customCacheService.initialize();
 
   // Run The App
   runApp(
     MusicPlayerApp(
       onExit: () async {
-        customCacheService.deinitialize();
         userService.deinitialize();
         lastFmService.deinitialize();
         searchService.deinitialize();
@@ -74,6 +73,7 @@ Future<void> main() async {
         loginServerService.deinitialize();
         tokenService.deinitialize();
         toastService.deinitialize();
+        customCacheService.deinitialize();
         await storageService.deinitialize();
         rpcService.deinitialize();
       },
