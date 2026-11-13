@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -67,6 +67,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   @override
   void initState() {
+    super.initState();
+
     _playerService = PlayerService();
     _playerController = _playerService.playerController;
 
@@ -96,8 +98,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _handleIsFavoriteUpdated();
     _handlePlayPauseUpdated();
     _handleAlbumArtUpdated();
-
-    super.initState();
   }
 
   @override
@@ -190,7 +190,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _volumeOverlay = _createVolumeOverlay();
       Overlay.of(context).insert(_volumeOverlay!);
 
-      _volumeDebounceState = VolumeDebounceState.Debouncing;
+      _volumeDebounceState = VolumeDebounceState.RequestSent;
       _volumeDebounceTimer = Timer.periodic(
         const Duration(milliseconds: StyleValues.AnimDurationLong),
         _handleVolumeDebounce,
@@ -252,15 +252,24 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleTrackNamePressed() {
-    context.goNamed(AppRoutes.Track, pathParameters: {});
+    context.goNamed(
+      AppRoutes.Track,
+      pathParameters: {"id": _playerController.playerStateModel.playerStateDef!.track!.id},
+    );
   }
 
   void _handleArtistNamePressed() {
-    context.goNamed(AppRoutes.Artist, pathParameters: {});
+    context.goNamed(
+      AppRoutes.Artist,
+      pathParameters: {"id": _playerController.playerStateModel.playerStateDef!.track!.artists.first.id},
+    );
   }
 
   void _handleAlbumNamePressed() {
-    context.goNamed(AppRoutes.Playlist, pathParameters: {"isAlbum": "true"});
+    context.goNamed(
+      AppRoutes.Album,
+      pathParameters: {"id": _playerController.playerStateModel.playerStateDef!.track!.album.id},
+    );
   }
 
   void _handleAlbumArtUpdated() async {
@@ -373,17 +382,18 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     return SizedBox.expand(
       child: Stack(
         children: [
-          ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(sigmaX: _BackgroundBlurAmount, sigmaY: _BackgroundBlurAmount),
-            child: ColorFiltered(
-              colorFilter: ColorFilter.mode(ColorValues.SpotifyMainGray.withValues(alpha: 0.3), ui.BlendMode.multiply),
-              child: ValueListenableBuilder<String>(
-                valueListenable: _playerController.playerStateModel.albumArt,
-                builder: (BuildContext context, String albumArtUrl, Widget? child) {
-                  return Image.network(albumArtUrl, width: double.infinity, height: double.infinity, fit: BoxFit.cover);
-                },
-              ),
-            ),
+          ValueListenableBuilder<String>(
+            valueListenable: _playerController.playerStateModel.albumArt,
+            builder: (BuildContext context, String albumArtUrl, Widget? child) {
+              return ABlurImage(
+                backgroundBlurX: _BackgroundBlurAmount,
+                backgroundBlurY: _BackgroundBlurAmount,
+                backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
+                imageUrl: albumArtUrl,
+                imageWidth: double.infinity,
+                imageHeight: double.infinity,
+              );
+            },
           ),
 
           Center(

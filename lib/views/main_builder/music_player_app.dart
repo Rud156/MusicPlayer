@@ -21,14 +21,14 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
 
   @override
   void initState() {
+    super.initState();
+
     _listener = AppLifecycleListener(
       onExitRequested: () async {
         await widget.onExit();
         return AppExitResponse.exit;
       },
     );
-
-    super.initState();
   }
 
   @override

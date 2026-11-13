@@ -17,7 +17,13 @@ class MNavigatorBar extends StatefulWidget {
 
 class _MNavigatorBarState extends State<MNavigatorBar> {
   // Constants
-  static const List<String> _HomeRoutes = [AppRoutes.Home, AppRoutes.Track, AppRoutes.Artist, AppRoutes.Playlist];
+  static const List<String> _HomeRoutes = [
+    AppRoutes.Home,
+    AppRoutes.Track,
+    AppRoutes.Artist,
+    AppRoutes.Album,
+    AppRoutes.Playlist,
+  ];
   static const List<String> _SearchRoutes = [AppRoutes.Search];
   static const List<String> _LibraryRoutes = [AppRoutes.Library];
 

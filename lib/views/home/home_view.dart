@@ -9,7 +9,7 @@ class HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorValues.SpotifyMainGray,
-      body: Center(child: Stack(children: [MPlayer()])),
+      body: Stack(children: [MPlayer()]),
     );
   }
 }

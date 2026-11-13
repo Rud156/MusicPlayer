@@ -21,9 +21,10 @@ class _MLogoutButtonState extends State<MLogoutButton> {
 
   @override
   void initState() {
+    super.initState();
+
     _rpcService = RpcService();
     _tokenService = TokenService();
-    super.initState();
   }
 
   void _handleLogoutPressed() {

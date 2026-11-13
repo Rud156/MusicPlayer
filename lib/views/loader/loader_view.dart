@@ -22,11 +22,12 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   void initState() {
+    super.initState();
+
     _playerController = PlayerService().playerController;
     _playerController.initialDataLoaded.addListener(_handleInitialDataUpdated);
 
     _handleInitialDataLoading();
-    super.initState();
   }
 
   @override

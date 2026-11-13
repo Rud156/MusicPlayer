@@ -1,10 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-class ArtistView extends StatelessWidget {
-  const ArtistView({super.key});
+class ArtistView extends StatefulWidget {
+  final String artistId;
+
+  const ArtistView({super.key, required this.artistId});
 
   @override
+  State<ArtistView> createState() => _ArtistViewState();
+}
+
+class _ArtistViewState extends State<ArtistView> {
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(body: Center(child: Text('Artist View')));
+    return Scaffold(body: Center(child: Text('Artist View: ${widget.artistId}')));
   }
 }

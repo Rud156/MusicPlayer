@@ -19,11 +19,11 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
 
   @override
   void initState() {
+    super.initState();
+
     _playerService = PlayerService();
     _playerService.activatePlayerController();
     _playerController = _playerService.playerController;
-
-    super.initState();
   }
 
   @override

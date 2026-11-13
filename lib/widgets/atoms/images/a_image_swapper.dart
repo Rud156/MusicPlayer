@@ -26,14 +26,14 @@ class _AImageSwapperState extends State<AImageSwapper> {
 
   @override
   void initState() {
+    super.initState();
+
     _crossFadeImageTimer = Timer.periodic(_BackgroundSwitchDelay, (_) {
       setState(() {
         _crossFadeIndex += 1;
         _crossFadeIndex %= AssetValues.BackgroundImagePaths.length;
       });
     });
-
-    super.initState();
   }
 
   @override

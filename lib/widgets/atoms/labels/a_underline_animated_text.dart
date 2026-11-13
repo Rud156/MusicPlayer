@@ -25,6 +25,8 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
 
   @override
   void initState() {
+    super.initState();
+
     _textKey = GlobalKey();
 
     _controller = AnimationController(
@@ -32,8 +34,6 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
       duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
     );
     _animation = CurvedAnimation(curve: Curves.easeInOut, parent: _controller);
-
-    super.initState();
   }
 
   @override

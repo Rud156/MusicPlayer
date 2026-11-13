@@ -20,6 +20,7 @@ sealed class AppRoutes {
   static const String Home = "home";
   static const String Track = "track";
   static const String Playlist = "playlist";
+  static const String Album = "album";
   static const String Artist = "artist";
   static const String Search = "search";
   static const String Library = "library";
@@ -92,24 +93,36 @@ sealed class AppRoutes {
               GoRoute(
                 path: "$Track/:id",
                 name: Track,
-                builder: (BuildContext _, GoRouterState _) {
-                  return TrackView();
+                builder: (BuildContext _, GoRouterState state) {
+                  final String id = state.pathParameters["id"]!;
+                  return TrackView(trackId: id);
+                },
+              ),
+
+              GoRoute(
+                path: "$Album/:id",
+                name: Album,
+                builder: (BuildContext _, GoRouterState state) {
+                  final String id = state.pathParameters["id"]!;
+                  return PlaylistView(playlistId: id, isAlbum: true);
                 },
               ),
 
               GoRoute(
                 path: "$Playlist/:id",
                 name: Playlist,
-                builder: (BuildContext _, GoRouterState _) {
-                  return PlaylistView();
+                builder: (BuildContext _, GoRouterState state) {
+                  final String id = state.pathParameters["id"]!;
+                  return PlaylistView(playlistId: id, isAlbum: false);
                 },
               ),
 
               GoRoute(
                 path: "$Artist/:id",
                 name: Artist,
-                builder: (BuildContext _, GoRouterState _) {
-                  return ArtistView();
+                builder: (BuildContext _, GoRouterState state) {
+                  final String id = state.pathParameters["id"]!;
+                  return ArtistView(artistId: id);
                 },
               ),
 

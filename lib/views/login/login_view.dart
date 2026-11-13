@@ -41,6 +41,8 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
 
   @override
   void initState() {
+    super.initState();
+
     _tokenService = TokenService();
     _tokenService.addListener(_handleLoginRedirect);
 
@@ -52,8 +54,6 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     if (_tokenService.accessToken != null) {
       _handleLoginRedirect();
     }
-
-    super.initState();
   }
 
   @override
