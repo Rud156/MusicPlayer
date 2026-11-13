@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 
 class TrackService {
@@ -18,6 +19,7 @@ class TrackService {
 
   // Constants
   static const String _SpotifyTrackUrl = "${SpotifyUrlService.ApiBase}/tracks";
+  static const Duration _DefaultTrackCacheDuration = Duration(minutes: ClockUtils.MinutesInHour);
 
   // Services
   late final RpcService _rpcService;
@@ -33,8 +35,8 @@ class TrackService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: trackDetailsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
+      cacheDuration: _DefaultTrackCacheDuration,
     );
     _rpcService.queue(rpcData: rpcData);
   }
@@ -56,7 +58,7 @@ class TrackService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: "$trackRecommendationsUrl?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);

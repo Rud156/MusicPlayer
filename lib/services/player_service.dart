@@ -45,12 +45,7 @@ class PlayerService {
   }
 
   void getPlayerState(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: _SpotifyPlayerUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: _SpotifyPlayerUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -58,7 +53,6 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
       url: _SpotifyPlayerUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       jsonData: {
         "device_ids": [deviceId],
       },
@@ -69,23 +63,13 @@ class PlayerService {
 
   void getAvailableDevices(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String availableDevicesUrl = "$_SpotifyPlayerUrl/devices";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: availableDevicesUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: availableDevicesUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
   void getCurrentlyPlaying(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String currentlyPlayingUrl = "$_SpotifyPlayerUrl/currently-playing";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: currentlyPlayingUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: currentlyPlayingUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -102,7 +86,6 @@ class PlayerService {
       rpcFilterType: RpcFilterType.PlayerPlayPause,
       rpcType: RpcEnum.PUT,
       url: startPlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       jsonData: {
         "context_uri": [contextUri],
         if (offsetPosition != null) "offset": {"position": offsetPosition},
@@ -120,7 +103,6 @@ class PlayerService {
       rpcFilterType: RpcFilterType.PlayerPlayPause,
       rpcType: RpcEnum.PUT,
       url: pausePlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -132,7 +114,6 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: skipToNextUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -144,7 +125,7 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: skipToPreviousUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -163,7 +144,7 @@ class PlayerService {
       url:
           seekToPositionUrl +
           (deviceId != null ? "?device_id=$deviceId&position_ms=$positionMs" : "?position_ms=$positionMs"),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -183,7 +164,7 @@ class PlayerService {
           (deviceId != null
               ? "?device_id=$deviceId&state=${repeatState.repeatState}"
               : "?state=${repeatState.repeatState}"),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -202,7 +183,7 @@ class PlayerService {
       url:
           setVolumeUrl +
           (deviceId != null ? "?device_id=$deviceId&volume_percent=$volumePercent" : "?volume_percent=$volumePercent"),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -219,7 +200,7 @@ class PlayerService {
       rpcFilterType: RpcFilterType.PlayerShuffleState,
       rpcType: RpcEnum.PUT,
       url: toggleShuffleUrl + (deviceId != null ? "?device_id=$deviceId&state=$shuffleState" : "?state=$shuffleState"),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -228,24 +209,14 @@ class PlayerService {
   void getRecentlyPlayed({void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
     final String recentlyPlayedUrl = "$_SpotifyPlayerUrl/recently-played";
 
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: recentlyPlayedUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: recentlyPlayedUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
   void getQueue({void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
     final String queueUrl = "$_SpotifyPlayerUrl/queue";
 
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: queueUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: queueUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -259,7 +230,7 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: addToQueueUrl + (deviceId != null ? "?device_id=$deviceId&uri=$trackUri" : "?uri=$trackUri"),
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);

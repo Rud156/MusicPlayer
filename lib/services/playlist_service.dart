@@ -30,12 +30,7 @@ class PlaylistService {
 
   void getPlaylistDetails(String playlistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String playlistDetailsUrl = "$_SpotifyPlaylistUrl/$playlistId";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: playlistDetailsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: playlistDetailsUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -51,7 +46,7 @@ class PlaylistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
       url: playlistDetailsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       jsonData: {"name": name, "description": description, "public": isPublic, "collaborative": isCollaborative},
       finishedCallback: finishedCallback,
     );
@@ -60,12 +55,7 @@ class PlaylistService {
 
   void getPlaylistItems(String playlistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String playlistItemsUrl = "$_SpotifyPlaylistUrl/$playlistId/items";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: playlistItemsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: playlistItemsUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -78,7 +68,7 @@ class PlaylistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: playlistItemsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       jsonData: {"uris": trackIds.map((id) => "spotify:track:$id").toList()},
       finishedCallback: finishedCallback,
     );
@@ -94,7 +84,7 @@ class PlaylistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
       url: playlistCustomImageUrl,
-      urlOptions: _rpcService.getCustomSpotifyHeader(contentType: "image/jpeg"),
+      contentType: "image/jpeg",
       data: base64Image,
       finishedCallback: finishedCallback,
     );
@@ -114,7 +104,7 @@ class PlaylistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
       url: playlistItemsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       jsonData: {
         "range_start": rangeStart,
         "insert_before": insertBefore,
@@ -139,7 +129,7 @@ class PlaylistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.DELETE,
       url: playlistItemsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       jsonData: {"items": itemsList, "snapshot_id": snapshotId},
       finishedCallback: finishedCallback,
     );
@@ -152,7 +142,7 @@ class PlaylistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: featuredPlaylistsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);

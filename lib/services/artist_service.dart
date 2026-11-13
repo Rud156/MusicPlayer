@@ -33,7 +33,6 @@ class ArtistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: artistDetailsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -44,7 +43,6 @@ class ArtistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: artistAlbumsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -60,7 +58,6 @@ class ArtistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: artistTopTracksUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -72,7 +69,6 @@ class ArtistService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: artistRelatedArtistsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);

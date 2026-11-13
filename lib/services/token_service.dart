@@ -55,6 +55,7 @@ class TokenService with ChangeNotifier {
   DateTime? _expiresIn;
   late String _state;
 
+  // Getters
   String? get accessToken => _accessToken;
 
   void initialize({
@@ -114,10 +115,8 @@ class TokenService with ChangeNotifier {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: SpotifyUrlService.AccessTokenUrl,
-      urlOptions: Options(
-        contentType: Headers.formUrlEncodedContentType,
-        headers: {"Authorization": "Basic $encodedAuthString"},
-      ),
+      contentType: Headers.formUrlEncodedContentType,
+      headers: {"Authorization": "Basic $encodedAuthString"},
       jsonData: {"code": code, "redirect_uri": _spotifyRedirectUri, "grant_type": "authorization_code"},
       finishedCallback: _handleAccessTokenResponse,
     );
@@ -132,10 +131,8 @@ class TokenService with ChangeNotifier {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: SpotifyUrlService.AccessTokenUrl,
-      urlOptions: Options(
-        contentType: Headers.formUrlEncodedContentType,
-        headers: {"Authorization": "Basic $encodedAuthString"},
-      ),
+      contentType: Headers.formUrlEncodedContentType,
+      headers: {"Authorization": "Basic $encodedAuthString"},
       jsonData: {"refresh_token": refreshToken, "client_id": _spotifyClientId, "grant_type": "refresh_token"},
       finishedCallback: _handleAccessTokenResponse,
     );

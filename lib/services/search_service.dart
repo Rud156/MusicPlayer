@@ -39,7 +39,6 @@ class SearchService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: "$_SpotifySearchUrl?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);

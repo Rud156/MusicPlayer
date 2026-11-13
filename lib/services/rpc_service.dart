@@ -32,6 +32,8 @@ class RpcService {
   late final ErrorService _errorService;
   late final TokenService _tokenService;
 
+  Map<String, dynamic> get defaultHeaders => {"Authorization": "Bearer ${_tokenService.accessToken}"};
+
   // Timers
   Timer? _requestTimer;
 
@@ -47,16 +49,7 @@ class RpcService {
 
     _dio = Dio();
     _dio.interceptors.add(
-      DioCacheInterceptor(
-        options: CacheOptions(
-          // TODO: Move this cache store out since we need to clear the store if we get logged out...
-          store: HiveCacheStore(_RpcCacheKey),
-          policy: CachePolicy.request,
-          // TODO: Once we have Playlists and Search. We need to add additional options to RPC Data for Caching...
-          maxStale: const Duration(seconds: ClockUtils.SecondsInMinute * 60),
-          priority: CachePriority.normal,
-        ),
-      ),
+      DioCacheInterceptor(options: _getDefaultCacheOptions(const Duration(seconds: ClockUtils.SecondsInMinute * 10))),
     );
 
     _rpcQueue = Queue<RpcData>();
@@ -76,17 +69,6 @@ class RpcService {
 
   void setRequestsPaused(bool isPaused) {
     _isRequestsPaused = isPaused;
-  }
-
-  Options getDefaultSpotifyHeader() {
-    return Options(
-      contentType: Headers.jsonContentType,
-      headers: {"Authorization": "Bearer ${_tokenService.accessToken}"},
-    );
-  }
-
-  Options getCustomSpotifyHeader({required String contentType}) {
-    return Options(contentType: contentType, headers: {"Authorization": "Bearer ${_tokenService.accessToken}"});
   }
 
   void queue({required RpcData rpcData, bool fireImmediately = false}) {
@@ -133,7 +115,12 @@ class RpcService {
 
   void _fireGetRequest(RpcData rpcData) async {
     try {
-      final Response response = await _dio.get(rpcData.url, options: rpcData.urlOptions);
+      final CacheOptions cacheOptions = _getDefaultCacheOptions(rpcData.cacheDuration);
+      final Options options = cacheOptions.toOptions()
+        ..contentType = rpcData.contentType
+        ..headers = rpcData.headers ?? defaultHeaders;
+
+      final Response response = await _dio.get(rpcData.url, options: options);
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
@@ -154,10 +141,15 @@ class RpcService {
 
   void _firePostRequest(RpcData rpcData) async {
     try {
+      final CacheOptions cacheOptions = _getDefaultCacheOptions(rpcData.cacheDuration);
+      final Options options = cacheOptions.toOptions()
+        ..contentType = rpcData.contentType
+        ..headers = rpcData.headers ?? defaultHeaders;
+
       final Response response = await _dio.post(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-        options: rpcData.urlOptions,
+        options: options,
       );
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
@@ -179,10 +171,15 @@ class RpcService {
 
   void _firePutRequest(RpcData rpcData) async {
     try {
+      final CacheOptions cacheOptions = _getDefaultCacheOptions(rpcData.cacheDuration);
+      final Options options = cacheOptions.toOptions()
+        ..contentType = rpcData.contentType
+        ..headers = rpcData.headers ?? defaultHeaders;
+
       final Response response = await _dio.put(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-        options: rpcData.urlOptions,
+        options: options,
       );
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
@@ -204,10 +201,15 @@ class RpcService {
 
   void _fireDeleteRequest(RpcData rpcData) async {
     try {
+      final CacheOptions cacheOptions = _getDefaultCacheOptions(rpcData.cacheDuration);
+      final Options options = cacheOptions.toOptions()
+        ..contentType = rpcData.contentType
+        ..headers = rpcData.headers ?? defaultHeaders;
+
       final Response response = await _dio.delete(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
-        options: rpcData.urlOptions,
+        options: options,
       );
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
@@ -226,6 +228,17 @@ class RpcService {
       _errorService.handleError(errorResponse);
     }
   }
+
+  CacheOptions _getDefaultCacheOptions(Duration duration) {
+    return CacheOptions(
+      store: HiveCacheStore(_RpcCacheKey),
+      policy: CachePolicy.request,
+      maxStale: duration,
+      priority: CachePriority.normal,
+      allowPostMethod: false,
+      hitCacheOnNetworkFailure: true,
+    );
+  }
 }
 
 class RpcData {
@@ -233,7 +246,10 @@ class RpcData {
   final RpcEnum rpcType;
 
   final String url;
-  final Options urlOptions;
+  final String contentType;
+  final Map<String, dynamic>? headers;
+
+  final Duration cacheDuration;
 
   FormData? formData;
   Map<String, Object>? jsonData;
@@ -246,7 +262,10 @@ class RpcData {
     required this.rpcType,
 
     required this.url,
-    required this.urlOptions,
+
+    this.contentType = Headers.jsonContentType,
+    this.headers,
+    this.cacheDuration = const Duration(seconds: 10),
 
     this.formData,
     this.jsonData,

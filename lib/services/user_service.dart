@@ -33,12 +33,7 @@ class UserService {
   void deinitialize() {}
 
   void getProfile(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: _SpotifyUserUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: _SpotifyUserUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -48,12 +43,7 @@ class UserService {
 
   void getTopItems(String type, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String userTopItemsUrl = "$_SpotifyUserUrl/top/$type";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: userTopItemsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: userTopItemsUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -72,7 +62,7 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: "$_SpotifyLibraryUrl/contains?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -93,7 +83,7 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.PUT,
       url: "$_SpotifyLibraryUrl?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -115,7 +105,7 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.DELETE,
       url: "$_SpotifyLibraryUrl?${queryParams.toString()}",
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -127,12 +117,7 @@ class UserService {
 
   void getUserSavedAlbums(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String savedAlbumsUrl = "$_SpotifyUserUrl/albums";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: savedAlbumsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: savedAlbumsUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -143,12 +128,7 @@ class UserService {
   void getFollowedArtists(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String followedArtistUrl = "$_SpotifyUserUrl/following?type=${SpotifyItemTypesDef.Artist}";
 
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: followedArtistUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: followedArtistUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -158,12 +138,7 @@ class UserService {
 
   void getSavedTracks(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String savedTracksUrl = "$_SpotifyUserUrl/tracks";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: savedTracksUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: savedTracksUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -181,7 +156,7 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.POST,
       url: _SpotifyUserPlaylistsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       jsonData: {"name": name, "description": description, "public": isPublic, "collaborative": isCollaborative},
       finishedCallback: finishedCallback,
     );
@@ -192,7 +167,7 @@ class UserService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifyUserPlaylistsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
+
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
@@ -200,12 +175,7 @@ class UserService {
 
   void getPlaylistsWithUserId(String userId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String savedPlaylistsUrl = "$_SpotifyUsersUrl/$userId/playlists";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: savedPlaylistsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: savedPlaylistsUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 }

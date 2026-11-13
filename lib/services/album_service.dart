@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 
 class AlbumService {
@@ -19,6 +20,7 @@ class AlbumService {
   // Constants
   static const String _SpotifyAlbumUrl = "${SpotifyUrlService.ApiBase}/albums";
   static const String _SpotifyNewReleasesUrl = "${SpotifyUrlService.ApiBase}/browse/new-releases";
+  static const Duration _DefaultAlbumCacheDuration = Duration(minutes: ClockUtils.MinutesInHour);
 
   // Services
   late final RpcService _rpcService;
@@ -34,8 +36,8 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: albumDetailsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
+      cacheDuration: _DefaultAlbumCacheDuration,
     );
     _rpcService.queue(rpcData: rpcData);
   }
@@ -45,8 +47,8 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: multipleAlbumsUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
+      cacheDuration: _DefaultAlbumCacheDuration,
     );
     _rpcService.queue(rpcData: rpcData);
   }
@@ -56,8 +58,8 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: albumTracksUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
+      cacheDuration: _DefaultAlbumCacheDuration,
     );
     _rpcService.queue(rpcData: rpcData);
   }
@@ -67,7 +69,6 @@ class AlbumService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifyNewReleasesUrl,
-      urlOptions: _rpcService.getDefaultSpotifyHeader(),
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
