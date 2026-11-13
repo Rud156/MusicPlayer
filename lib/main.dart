@@ -1,4 +1,4 @@
-import 'package:idk_some_flutter_app/services/custom_cache_service.dart';
+import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
@@ -26,7 +26,7 @@ Future<void> main() async {
   // Create All Services
   final RpcService rpcService = RpcService();
   final StorageService storageService = StorageService();
-  final CustomCacheService customCacheService = CustomCacheService();
+  final CustomImageCacheService customCacheService = CustomImageCacheService();
   final ToastService toastService = ToastService();
   final ErrorService errorService = ErrorService();
   final TokenService tokenService = TokenService();

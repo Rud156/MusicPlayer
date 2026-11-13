@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
-import 'package:idk_some_flutter_app/services/custom_cache_service.dart';
+import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ACachedCusImage extends StatelessWidget {
@@ -26,7 +26,7 @@ class ACachedCusImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CachedNetworkImage(
       imageUrl: _imageUrl,
-      cacheManager: CustomCacheService(),
+      cacheManager: CustomImageCacheService(),
       fit: _fit,
       fadeInDuration: const Duration(milliseconds: StyleValues.AnimDurationShort),
       fadeOutDuration: const Duration(milliseconds: StyleValues.AnimDurationShort),

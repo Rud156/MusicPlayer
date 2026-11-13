@@ -1,16 +1,16 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 
-class CustomCacheService extends CacheManager {
-  static const _Key = "MusicPlayerCacheManager";
+class CustomImageCacheService extends CacheManager {
+  static const _Key = "_ImageCache";
   static const Duration _CacheDuration = Duration(days: ClockUtils.DaysInWeek);
   static const int _MaxCacheObjects = 200;
 
   // Singleton
-  static CustomCacheService? _instance;
+  static CustomImageCacheService? _instance;
 
   // Private Constructor
-  CustomCacheService._()
+  CustomImageCacheService._()
     : super(
         Config(
           _Key,
@@ -23,8 +23,8 @@ class CustomCacheService extends CacheManager {
       );
 
   // Factory Constructor
-  factory CustomCacheService() {
-    _instance ??= CustomCacheService._();
+  factory CustomImageCacheService() {
+    _instance ??= CustomImageCacheService._();
     return _instance!;
   }
 

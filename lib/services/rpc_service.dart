@@ -3,6 +3,8 @@ import 'dart:collection';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
+import 'package:http_cache_hive_store/http_cache_hive_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/error_service.dart';
@@ -23,6 +25,7 @@ class RpcService {
   }
 
   // Constants
+  static const String _RpcCacheKey = "_RpcCache";
   static const int _MaxRequestsPerBatch = 5;
 
   // Services
@@ -43,6 +46,19 @@ class RpcService {
     _tokenService = tokenService;
 
     _dio = Dio();
+    _dio.interceptors.add(
+      DioCacheInterceptor(
+        options: CacheOptions(
+          // TODO: Move this cache store out since we need to clear the store if we get logged out...
+          store: HiveCacheStore(_RpcCacheKey),
+          policy: CachePolicy.request,
+          // TODO: Once we have Playlists and Search. We need to add additional options to RPC Data for Caching...
+          maxStale: const Duration(seconds: ClockUtils.SecondsInMinute * 60),
+          priority: CachePriority.normal,
+        ),
+      ),
+    );
+
     _rpcQueue = Queue<RpcData>();
 
     _requestTimer = Timer.periodic(const Duration(milliseconds: ClockUtils.MillisecondsInSecond), (_) {
