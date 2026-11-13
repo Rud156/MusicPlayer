@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -410,7 +411,11 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       child: ValueListenableBuilder<String>(
                         valueListenable: _playerController.playerStateModel.albumArt,
                         builder: (BuildContext context, String albumArtUrl, Widget? child) {
-                          return Image.network(albumArtUrl, fit: BoxFit.cover);
+                          return ACachedCusImage(
+                            imageUrl: albumArtUrl,
+                            imageWidth: StyleValues.Size700,
+                            imageHeight: StyleValues.Size700,
+                          );
                         },
                       ),
                     ),

@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ABlurImage extends StatelessWidget {
@@ -13,6 +14,8 @@ class ABlurImage extends StatelessWidget {
   final double _imageWidth;
   final double _imageHeight;
 
+  final bool _isNetworkImage;
+
   const ABlurImage({
     super.key,
 
@@ -23,6 +26,8 @@ class ABlurImage extends StatelessWidget {
     required this._imageUrl,
     required this._imageWidth,
     required this._imageHeight,
+
+    this._isNetworkImage = true,
   });
 
   @override
@@ -31,7 +36,9 @@ class ABlurImage extends StatelessWidget {
       imageFilter: ui.ImageFilter.blur(sigmaX: _backgroundBlurX, sigmaY: _backgroundBlurY),
       child: ColorFiltered(
         colorFilter: ColorFilter.mode(_backgroundOverlayColor, ui.BlendMode.multiply),
-        child: Image.network(_imageUrl, width: _imageWidth, height: _imageHeight, fit: BoxFit.cover),
+        child: _isNetworkImage
+            ? ACachedCusImage(imageUrl: _imageUrl, imageWidth: _imageWidth, imageHeight: _imageHeight)
+            : Image.asset(_imageUrl, width: _imageWidth, height: _imageHeight, fit: BoxFit.cover),
       ),
     );
   }

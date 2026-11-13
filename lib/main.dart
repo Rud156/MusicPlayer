@@ -1,3 +1,4 @@
+import 'package:idk_some_flutter_app/services/custom_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
@@ -16,13 +17,8 @@ import 'package:idk_some_flutter_app/services/track_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/music_player_app.dart';
 
-class MusicWidgetsBinding extends WidgetsFlutterBinding {
-  @override
-  ImageCache createImageCache() => ImageCache();
-}
-
 Future<void> main() async {
-  MusicWidgetsBinding();
+  WidgetsFlutterBinding.ensureInitialized();
 
   // Load Environment File
   await dotenv.load();
@@ -42,6 +38,7 @@ Future<void> main() async {
   final SearchService searchService = SearchService();
   final LastFmService lastFmService = LastFmService();
   final UserService userService = UserService();
+  final CustomCacheService customCacheService = CustomCacheService();
 
   // Initialize All Services
   rpcService.initialize(tokenService: tokenService, errorService: errorService);
@@ -59,11 +56,13 @@ Future<void> main() async {
   searchService.initialize(rpcService: rpcService);
   lastFmService.initialize(rpcService: rpcService);
   userService.initialize(rpcService: rpcService);
+  customCacheService.initialize();
 
   // Run The App
   runApp(
     MusicPlayerApp(
       onExit: () async {
+        customCacheService.deinitialize();
         userService.deinitialize();
         lastFmService.deinitialize();
         searchService.deinitialize();
