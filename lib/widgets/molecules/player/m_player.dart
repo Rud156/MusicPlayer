@@ -257,10 +257,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       return;
     }
 
-    context.goNamed(
-      AppRoutes.Track,
-      extra: _playerController.playerStateModel.playerStateDef!.track!,
-    );
+    context.goNamed(AppRoutes.Track, extra: _playerController.playerStateModel.playerStateDef!.track!);
   }
 
   void _handleArtistNamePressed() {

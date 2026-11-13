@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/custom_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,20 +28,40 @@ class ACachedCusImage extends StatelessWidget {
       imageUrl: _imageUrl,
       cacheManager: CustomCacheService(),
       fit: _fit,
+      fadeInDuration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+      fadeOutDuration: const Duration(milliseconds: StyleValues.AnimDurationShort),
       placeholder: (BuildContext context, String url) {
+        return Center(
+          child: SizedBox(
+            width: _imageWidth,
+            height: _imageHeight,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CircularProgressIndicator(
+                  color: ColorValues.SpotifyMainColor,
+                  backgroundColor: ColorValues.SpotifyMainGray,
+                  strokeWidth: StyleValues.StrokeWidth,
+                  semanticsLabel: "Loading Infinitely",
+                ),
+
+                Padding(
+                  padding: EdgeInsets.all(StyleValues.Space100),
+                  child: Image(image: AssetImage(AssetValues.SpotifyLogoPath), semanticLabel: "Spotify Icon"),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+      errorWidget: (BuildContext context, String url, Object error) {
         return Container(
           width: _imageWidth,
           height: _imageHeight,
           color: ColorValues.SpotifyMainGray,
-          child: const Center(child: CircularProgressIndicator(color: ColorValues.SpotifyMainColor)),
+          child: const Icon(Icons.error, color: ColorValues.ErrorColor, size: StyleValues.IconSizeLarge),
         );
       },
-      errorWidget: (context, url, error) => Container(
-        width: _imageWidth,
-        height: _imageHeight,
-        color: ColorValues.SpotifyMainGray,
-        child: const Icon(Icons.error, color: ColorValues.ErrorColor),
-      ),
     );
   }
 }

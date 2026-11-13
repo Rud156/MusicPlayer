@@ -56,7 +56,6 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyMainGray,
       body: Stack(
         fit: StackFit.expand,
         children: [

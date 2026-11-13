@@ -45,7 +45,10 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
         title: "Music Player",
-        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: ColorValues.SpotifyMainColor)),
+        theme: ThemeData(
+          colorSchemeSeed: ColorValues.SpotifyMainGray,
+          scaffoldBackgroundColor: ColorValues.SpotifyMainGray,
+        ),
         routerConfig: _router,
       ),
     );

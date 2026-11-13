@@ -133,7 +133,6 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyMainGray,
       body: MouseRegion(
         onHover: _handleMouseHoverEffect,
         child: Stack(

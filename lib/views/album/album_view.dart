@@ -1,5 +1,5 @@
 import 'package:idk_some_flutter_app/constants/color_values.dart';
-import 'package:idk_some_flutter_app/controllers/playlist_controller.dart';
+import 'package:idk_some_flutter_app/controllers/album_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
@@ -36,27 +36,27 @@ class _AlbumViewState extends State<AlbumView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorValues.SpotifyMainGray,
       body: Stack(
         children: [
           ValueListenableBuilder<AlbumDef?>(
             valueListenable: _playlistController.albumDef,
             builder: (BuildContext context, AlbumDef? albumDef, Widget? child) {
               // Initially populate with AlbumLiteDef data...
-              String imageUrl = widget.albumLiteDef.images.getBestImage().url;
+              String albumArt = widget.albumLiteDef.images.getBestImage().url;
 
               // Update with actual data when we have it...
               if (albumDef != null) {
-                imageUrl = albumDef.images.getBestImage().url;
+                albumArt = albumDef.images.getBestImage().url;
               }
 
               return Stack(
                 children: [
+                  // Background
                   ABlurImage(
                     backgroundBlurX: _BackgroundBlurAmount,
                     backgroundBlurY: _BackgroundBlurAmount,
                     backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
-                    imageUrl: imageUrl,
+                    imageUrl: albumArt,
                     imageWidth: double.infinity,
                     imageHeight: double.infinity,
                   ),
