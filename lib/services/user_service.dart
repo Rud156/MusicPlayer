@@ -18,6 +18,7 @@ class UserService {
   }
 
   // Constants
+  static const int MaxFavoritesInBatch = 40;
   static const String _SpotifyUserUrl = "${SpotifyUrlService.ApiBase}/me";
   static const String _SpotifyLibraryUrl = "$_SpotifyUserUrl/library";
   static const String _SpotifyUsersUrl = "${SpotifyUrlService.ApiBase}/users";

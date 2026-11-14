@@ -79,11 +79,36 @@ class AlbumController {
 
     final AlbumDef album = AlbumDef.fromJson(response!.data);
     albumDef.value = album;
-    _recursivelyFetchAllAlbumTracks();
+    albumTrackFavorites = [];
 
-    final List<String> trackUris = album.tracks.tracks.map((track) => track.uri).toList();
-    trackUris.add(album.uri);
-    _userService.checkItemsInLibrary(trackUris, _handleCheckItemsInLibrary);
+    _recursivelyFetchAllAlbumFavorites();
+    _recursivelyFetchAllAlbumTracks();
+  }
+
+  void _recursivelyFetchAllAlbumFavorites() {
+    final AlbumDef album = albumDef.value!;
+    final List<String> uris = [];
+    int startIndex = 0;
+
+    // This means we are doing this for the first time
+    // So we need to add the Album URI in it too
+    if (albumTrackFavorites.isEmpty) {
+      uris.add(album.uri);
+      startIndex = 0;
+    } else {
+      startIndex = albumTrackFavorites.length - 1;
+    }
+
+    for (int i = startIndex; i < album.tracks.tracks.length; i++) {
+      final track = album.tracks.tracks[i];
+      uris.add(track.uri);
+
+      if (uris.length >= UserService.MaxFavoritesInBatch) {
+        break;
+      }
+    }
+
+    _userService.checkItemsInLibrary(uris, _handleCheckItemsInLibrary);
   }
 
   void _handleCheckItemsInLibrary(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -92,8 +117,12 @@ class AlbumController {
     }
 
     final List<dynamic> isFavorite = response!.data;
-    albumTrackFavorites = isFavorite.map((item) => item as bool).toList();
+    for (var item in isFavorite) {
+      albumTrackFavorites.add(item as bool);
+    }
     albumFavoritesUpdated.notify();
+
+    _recursivelyFetchAllAlbumFavorites();
   }
 
   void _recursivelyFetchAllAlbumTracks() {
