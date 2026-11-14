@@ -96,11 +96,12 @@ sealed class AppRoutes {
 
             routes: [
               GoRoute(
-                path: Track,
+                path: "$Track/:id",
                 name: Track,
                 builder: (BuildContext _, GoRouterState state) {
+                  final String id = state.pathParameters["id"]!;
                   final TrackDef trackDef = state.extra as TrackDef;
-                  return TrackView(trackDef: trackDef);
+                  return TrackView(trackId: id, trackDef: trackDef);
                 },
               ),
 

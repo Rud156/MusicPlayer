@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
@@ -10,12 +11,14 @@ class MFavoriteButton extends StatelessWidget {
   final void Function() _onPressed;
   final AnimationController _favAnimController;
   final bool _isFavorite;
+  final double _iconSize;
 
   const MFavoriteButton({
     super.key,
     required this._isFavorite,
     required this._favAnimController,
     required this._onPressed,
+    this._iconSize = StyleValues.IconSizeTiny,
   });
 
   @override
@@ -59,6 +62,7 @@ class MFavoriteButton extends StatelessWidget {
         return AIconOnlyButton(
           iconColor: iconColor!,
           onPressed: _onPressed,
+          iconSize: _iconSize,
           icon: Transform.rotate(
             angle: shakeAngle,
             child: Transform.scale(

@@ -54,6 +54,7 @@ sealed class StyleValues {
   static const double ButtonHeightAction = 64;
 
   // Icons
+  static const double IconSizeXXSTiny = 12;
   static const double IconSizeTiny = 16;
   static const double IconSizeSmall = 24;
   static const double IconSizeDefault = 32;

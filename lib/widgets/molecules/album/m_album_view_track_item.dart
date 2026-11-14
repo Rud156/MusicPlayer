@@ -1,0 +1,214 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/constants/font_values.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
+import 'package:idk_some_flutter_app/utils/math_utils.dart';
+import 'package:idk_some_flutter_app/utils/string_utils.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MAlbumViewTrackItem extends StatefulWidget {
+  final TrackLiteDef track;
+
+  const MAlbumViewTrackItem({super.key, required this.track});
+
+  @override
+  State<MAlbumViewTrackItem> createState() => _MAlbumViewTrackItemState();
+}
+
+class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTickerProviderStateMixin {
+  // Constants
+  static const int _TrackNameMaxLength = 27;
+
+  // Controllers
+  late final AnimationController _favoriteAnimController;
+
+  // Data
+  bool _isFavorite = true;
+  bool _isHovered = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _favoriteAnimController = AnimationController(
+      vsync: this,
+      value: _isFavorite ? 0 : 1,
+      duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
+    );
+  }
+
+  @override
+  void dispose() {
+    _favoriteAnimController.dispose();
+
+    super.dispose();
+  }
+
+  void _handleFavoritePressed() {
+    setState(() {
+      _isFavorite = !_isFavorite;
+
+      if (_isFavorite) {
+        // This means we are going to favorite the track
+        _favoriteAnimController.value = 1;
+        _favoriteAnimController.reverse();
+      } else {
+        // This means we are going to un-favorite the track
+        _favoriteAnimController.value = 0;
+        _favoriteAnimController.forward();
+      }
+    });
+  }
+
+  void _handleMouseEnter(_) {
+    setState(() {
+      _isHovered = true;
+    });
+  }
+
+  void _handleMouseExit(_) {
+    setState(() {
+      _isHovered = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: StyleValues.ListItemHeightSmall,
+      child: MouseRegion(
+        onEnter: _handleMouseEnter,
+        onExit: _handleMouseExit,
+
+        child: Stack(
+          children: [
+            if (_isHovered)
+              ClipRRect(
+                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                child: SizedBox.expand(child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: 0.25))),
+              ),
+
+            Padding(
+              padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
+              child: Stack(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: StyleValues.Space300,
+
+                      children: [
+                        // Number
+                        Text(
+                          widget.track.trackNumber.toString(),
+                          style: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w400,
+                            fontSize: FontValues.TextSize50,
+                            color: ColorValues.OffWhite,
+                          ),
+                        ),
+
+                        // Track Name, Artist Name
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+
+                          children: [
+                            // Track Name
+                            Text(
+                              widget.track.name.truncate(_TrackNameMaxLength),
+                              style: GoogleFonts.nunito(
+                                fontWeight: FontWeight.w400,
+                                fontSize: FontValues.TextSize25,
+                                color: ColorValues.OffWhite,
+                              ),
+                            ),
+
+                            // Artist Name
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: StyleValues.Space200,
+
+                              children: widget.track.artists.map((artistDetail) {
+                                return AUnderlineAnimatedText(
+                                  text: artistDetail.name,
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize_25,
+                                    color: ColorValues.Grey,
+                                  ),
+                                  onPressed: () {
+                                    context.goNamed(
+                                      AppRoutes.Artist,
+                                      pathParameters: {"id": artistDetail.id},
+                                      extra: artistDetail,
+                                    );
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: StyleValues.Space200,
+
+                      children: [
+                        // Duration
+                        Text(
+                          widget.track.durationMs.durationMillisToString(),
+                          style: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w400,
+                            fontSize: FontValues.TextSize25,
+                            color: ColorValues.Grey,
+                          ),
+                        ),
+
+                        // Favorites Button
+                        MFavoriteButton(
+                          favAnimController: _favoriteAnimController,
+                          isFavorite: _isFavorite,
+                          onPressed: _handleFavoritePressed,
+                          iconSize: StyleValues.IconSizeXXSTiny,
+                        ),
+
+                        // Additional Actions
+                        AIconOnlyButton(
+                          icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                          onPressed: () {},
+                          iconSize: StyleValues.IconSizeXXSTiny,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

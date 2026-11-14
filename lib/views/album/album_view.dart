@@ -1,3 +1,5 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
@@ -5,11 +7,18 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/album_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/album/m_album_view_track_item.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AlbumView extends StatefulWidget {
@@ -22,11 +31,12 @@ class AlbumView extends StatefulWidget {
   State<AlbumView> createState() => _AlbumViewState();
 }
 
-class _AlbumViewState extends State<AlbumView> {
+class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMixin {
   // Constants
   static const double _BackgroundBlurAmount = 14;
 
   // Controllers
+  late final AnimationController _isPlayingAnimController;
   late final AlbumController _playlistController;
 
   @override
@@ -36,6 +46,28 @@ class _AlbumViewState extends State<AlbumView> {
     _playlistController = AlbumController();
     _playlistController.initialize(albumService: AlbumService());
     _playlistController.fetchAlbumDetails(widget.albumId);
+
+    _isPlayingAnimController = AnimationController(
+      vsync: this,
+      value: 1,
+      duration: Duration(milliseconds: StyleValues.AnimDurationShort),
+    );
+  }
+
+  @override
+  void dispose() {
+    _isPlayingAnimController.dispose();
+    _playlistController.deinitialize();
+
+    super.dispose();
+  }
+
+  void _handlePlayPauseButtonPressed() {
+    if (_isPlayingAnimController.isCompleted) {
+      _isPlayingAnimController.reverse();
+    } else {
+      _isPlayingAnimController.forward();
+    }
   }
 
   @override
@@ -51,14 +83,29 @@ class _AlbumViewState extends State<AlbumView> {
               String albumName = widget.albumLiteDef.name;
               String releaseDate = widget.albumLiteDef.releaseDate.toDateString();
               String trackCount =
-                  "${widget.albumLiteDef.trackCount.toString()} track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
+                  "${widget.albumLiteDef.trackCount.toString()} Track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
+              List<ArtistLiteDef> artistDetails = widget.albumLiteDef.artists;
+
+              List<MapEntry<AlbumViewSection, dynamic>> albumViewSections = [];
+              albumViewSections.add(MapEntry(AlbumViewSection.Header, null));
+              albumViewSections.add(MapEntry(AlbumViewSection.ArtistNameNControls, null));
 
               // Update with actual data when we have it...
               if (albumDef != null) {
-                albumArt = albumDef.images.getBestImage().url;
-                albumName = albumDef.name;
-                releaseDate = albumDef.releaseDate.toDateString();
-                trackCount = "${albumDef.trackCount.toString()} track${albumDef.trackCount == 1 ? "" : "s"}";
+                for (var track in albumDef.tracks.tracks) {
+                  albumViewSections.add(MapEntry(AlbumViewSection.Track, track));
+                }
+
+                for (var copyRight in albumDef.copyrights) {
+                  switch (copyRight.copyrightType) {
+                    case CopyRightType.CopyRight:
+                      albumViewSections.add(MapEntry(AlbumViewSection.Footer, copyRight.copyrightDetails));
+                      break;
+                    case CopyRightType.Performance:
+                      albumViewSections.add(MapEntry(AlbumViewSection.Footer, copyRight.copyrightDetails));
+                      break;
+                  }
+                }
               }
 
               return Stack(
@@ -73,97 +120,227 @@ class _AlbumViewState extends State<AlbumView> {
                     imageHeight: double.infinity,
                   ),
 
-                  // Top Layout
-                  SizedBox(
-                    width: double.infinity,
-                    height: StyleValues.Size500 + StyleValues.Space300,
-
+                  SizedBox.expand(
                     child: Padding(
                       padding: const EdgeInsets.only(
-                        left: StyleValues.Space200,
-                        right: StyleValues.Space200,
-                        top: StyleValues.Space300,
+                        left: StyleValues.Space200 + StyleValues.Space800,
+                        right: StyleValues.Space200 + StyleValues.Space800,
+                        top: StyleValues.Space200,
+                        bottom: StyleValues.Space200,
                       ),
+                      child: ScrollConfiguration(
+                        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
 
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: StyleValues.Space400,
-                        children: [
-                          // Album Art
-                          Padding(
-                            padding: const EdgeInsets.only(left: StyleValues.Space800),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                              child: ACachedCusImage(
-                                imageWidth: StyleValues.Size500,
-                                imageHeight: StyleValues.Size500,
-                                imageUrl: albumArt,
-                              ),
-                            ),
-                          ),
+                        child: ListView.builder(
+                          itemCount: albumViewSections.length,
+                          scrollDirection: Axis.vertical,
 
-                          // Album Name, Album Artist, and other details...
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: StyleValues.Space200,
+                          itemBuilder: (BuildContext context, int index) {
+                            final MapEntry<AlbumViewSection, dynamic> item = albumViewSections[index];
+                            switch (item.key) {
+                              case AlbumViewSection.Header:
+                                {
+                                  return SizedBox(
+                                    width: double.infinity,
+                                    height: StyleValues.Size500 + StyleValues.Space300,
 
-                            children: [
-                              // Album Name
-                              SizedBox(
-                                width: StyleValues.Size800,
-                                child: Text(
-                                  albumName,
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 3,
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: FontValues.TextSize100,
-                                    color: ColorValues.OffWhite,
-                                  ),
-                                ),
-                              ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      mainAxisSize: MainAxisSize.min,
+                                      spacing: StyleValues.Space400,
+                                      children: [
+                                        // Album Art
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.all(
+                                            Radius.circular(StyleValues.BorderRadiusDefault),
+                                          ),
+                                          child: ACachedCusImage(
+                                            imageWidth: StyleValues.Size500,
+                                            imageHeight: StyleValues.Size500,
+                                            imageUrl: albumArt,
+                                          ),
+                                        ),
 
-                              // Release Date, Track Count
-                              Row(
-                                spacing: StyleValues.Space200,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  // Release Date
-                                  Text(
-                                    releaseDate,
-                                    style: GoogleFonts.nunito(
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: FontValues.TextSize25,
-                                      color: ColorValues.SpotifyGray_3,
+                                        // Album Name, Album Artist, and other details...
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          mainAxisSize: MainAxisSize.min,
+                                          spacing: StyleValues.Space200,
+
+                                          children: [
+                                            // Album Name
+                                            SizedBox(
+                                              width: StyleValues.Size800,
+                                              child: Text(
+                                                albumName,
+                                                overflow: TextOverflow.ellipsis,
+                                                maxLines: 3,
+                                                style: GoogleFonts.nunito(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: FontValues.TextSize100,
+                                                  color: ColorValues.OffWhite,
+                                                ),
+                                              ),
+                                            ),
+
+                                            // Release Date, Track Count
+                                            Row(
+                                              spacing: StyleValues.Space200,
+                                              crossAxisAlignment: CrossAxisAlignment.end,
+                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                // Release Date
+                                                Text(
+                                                  releaseDate,
+                                                  style: GoogleFonts.nunito(
+                                                    fontWeight: FontWeight.w400,
+                                                    fontSize: FontValues.TextSize_25,
+                                                    color: ColorValues.Grey,
+                                                  ),
+                                                ),
+
+                                                Text(
+                                                  "／",
+                                                  style: GoogleFonts.nunito(
+                                                    fontWeight: FontWeight.w400,
+                                                    fontSize: FontValues.TextSize_25,
+                                                    color: ColorValues.Grey,
+                                                  ),
+                                                ),
+
+                                                // Track Count
+                                                Text(
+                                                  trackCount,
+                                                  style: GoogleFonts.nunito(
+                                                    fontWeight: FontWeight.w400,
+                                                    fontSize: FontValues.TextSize_25,
+                                                    color: ColorValues.Grey,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                  ),
+                                  );
+                                }
 
-                                  Text(
-                                    "・",
-                                    style: GoogleFonts.nunito(
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: FontValues.TextSize25,
-                                      color: ColorValues.SpotifyGray_3,
-                                    ),
-                                  ),
+                              case AlbumViewSection.ArtistNameNControls:
+                                {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: StyleValues.Space400),
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      height: StyleValues.IconSizeLarge,
+                                      child: Stack(
+                                        children: [
+                                          // Play Button, Add To Library, Additional Options
+                                          Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.center,
+                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                // Play Button
+                                                Container(
+                                                  width: StyleValues.Size100 + StyleValues.Space200,
+                                                  height: StyleValues.Size100 + StyleValues.Space200,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                      color: ColorValues.OffWhite,
+                                                      width: StyleValues.StrokeWidth,
+                                                    ),
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  child: AIconOnlyButton(
+                                                    onPressed: _handlePlayPauseButtonPressed,
+                                                    icon: AnimatedIcon(
+                                                      icon: AnimatedIcons.play_pause,
+                                                      progress: _isPlayingAnimController,
+                                                    ),
+                                                  ),
+                                                ),
 
-                                  // Track Count
-                                  Text(
-                                    trackCount,
-                                    style: GoogleFonts.nunito(
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: FontValues.TextSize25,
-                                      color: ColorValues.SpotifyGray_3,
+                                                // Add To Playlist
+                                                Padding(
+                                                  padding: const EdgeInsets.only(left: StyleValues.Space200),
+                                                  child: AIconOnlyButton(
+                                                    icon: FaIcon(
+                                                      FontAwesomeIcons.circlePlus,
+                                                      color: ColorValues.OffWhite,
+                                                    ),
+                                                    onPressed: () {},
+                                                  ),
+                                                ),
+
+                                                // Additional Options
+                                                AIconOnlyButton(
+                                                  icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
+                                                  onPressed: () {},
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+
+                                          // Artists
+                                          Align(
+                                            alignment: Alignment.centerRight,
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.center,
+                                              mainAxisAlignment: MainAxisAlignment.end,
+                                              mainAxisSize: MainAxisSize.min,
+                                              spacing: StyleValues.Space200,
+
+                                              children: artistDetails.map((artistDetail) {
+                                                return AUnderlineAnimatedText(
+                                                  text: artistDetail.name,
+                                                  style: GoogleFonts.nunito(
+                                                    fontWeight: FontWeight.w400,
+                                                    fontSize: FontValues.TextSize25,
+                                                    color: ColorValues.OffWhite,
+                                                  ),
+                                                  onPressed: () {
+                                                    context.goNamed(
+                                                      AppRoutes.Artist,
+                                                      pathParameters: {"id": artistDetail.id},
+                                                      extra: artistDetail,
+                                                    );
+                                                  },
+                                                );
+                                              }).toList(),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
+                                  );
+                                }
+
+                              case AlbumViewSection.Track:
+                                {
+                                  final TrackLiteDef track = albumViewSections[index].value as TrackLiteDef;
+                                  return MAlbumViewTrackItem(track: track);
+                                }
+
+                              case AlbumViewSection.Footer:
+                                {
+                                  final String copyrightString = albumViewSections[index].value as String;
+                                  return Text(
+                                    copyrightString,
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: FontValues.TextSize_50,
+                                      color: ColorValues.Grey,
+                                    ),
+                                  );
+                                }
+                            }
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -176,3 +353,5 @@ class _AlbumViewState extends State<AlbumView> {
     );
   }
 }
+
+enum AlbumViewSection { Header, ArtistNameNControls, Track, Footer }
