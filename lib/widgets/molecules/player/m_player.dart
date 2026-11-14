@@ -619,7 +619,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                       // Repeat Button
                       AIconOnlyButton(
-                        iconSize: StyleValues.IconSizeSmall - 6,
+                        iconSize: StyleValues.GoogleFontIconSizeTiny,
                         icon: ValueListenableBuilder<RepeatState>(
                           valueListenable: _playerController.playerStateModel.repeatState,
                           builder: (BuildContext context, RepeatState repeatState, Widget? child) {

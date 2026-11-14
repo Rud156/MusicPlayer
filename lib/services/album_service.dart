@@ -64,6 +64,19 @@ class AlbumService {
     _rpcService.queue(rpcData: rpcData);
   }
 
+  void getAlbumTracksFromUrl(
+    String albumTracksUrl,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
+    final RpcData rpcData = RpcData(
+      rpcType: RpcEnum.GET,
+      url: albumTracksUrl,
+      finishedCallback: finishedCallback,
+      cacheDuration: _DefaultAlbumCacheDuration,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
   // NOTE: This is deprecated but still works for now...
   void getNewReleases(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final RpcData rpcData = RpcData(

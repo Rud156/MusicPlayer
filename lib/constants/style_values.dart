@@ -57,6 +57,7 @@ sealed class StyleValues {
   static const double IconSizeXXSTiny = 12;
   static const double IconSizeTiny = 16;
   static const double IconSizeSmall = 24;
+  static const double GoogleFontIconSizeTiny = IconSizeSmall - (Space50 + Space100);
   static const double IconSizeDefault = 32;
   static const double IconSizeLarge = 48;
   static const double IconSizeButton = 64;

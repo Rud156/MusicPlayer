@@ -296,7 +296,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                                 Padding(
                                                   padding: const EdgeInsets.only(left: StyleValues.Space200),
                                                   child: AIconOnlyButton(
-                                                    iconSize: StyleValues.IconSizeSmall - 6,
+                                                    iconSize: StyleValues.GoogleFontIconSizeTiny,
                                                     icon: Icon(
                                                       _isSavedToLibrary ? Icons.check_circle : Icons.add_circle,
                                                       color: _isSavedToLibrary

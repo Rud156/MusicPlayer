@@ -26,18 +26,19 @@ class MAlbumViewTrackItem extends StatefulWidget {
   State<MAlbumViewTrackItem> createState() => _MAlbumViewTrackItemState();
 }
 
-class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTickerProviderStateMixin {
+class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerProviderStateMixin {
   // Constants
   static const int _TrackNameMaxLength = 22;
 
   // Controllers
   late final PlayerController _playerController;
   late final AnimationController _favoriteAnimController;
+  late final AnimationController _playPauseAnimController;
 
   // Data
   bool _isHovered = false;
   bool _isFavorited = false;
-  bool _isPlayingCurrentTrack = false;
+  bool _isCurrentTrack = false;
 
   @override
   void initState() {
@@ -45,7 +46,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
 
     _playerController = PlayerService().playerController;
 
-    _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+    _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
+    _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
     widget.albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 
     _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber - 1);
@@ -54,17 +56,23 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
       value: _isFavorited ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
+    _playPauseAnimController = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: StyleValues.AnimDurationXLong),
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _handleTrackUriUpdated();
+      _handlePlaybackUpdated();
     });
   }
 
   @override
   void dispose() {
     _favoriteAnimController.dispose();
+    _playPauseAnimController.dispose();
 
-    _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackUpdated);
+    _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackUpdated);
     widget.albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
 
     super.dispose();
@@ -93,9 +101,17 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
     });
   }
 
-  void _handleTrackUriUpdated() {
+  void _handlePlaybackUpdated() {
     setState(() {
-      _isPlayingCurrentTrack = _playerController.playerStateModel.trackUri.value == widget.track.uri;
+      _isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget.track.uri;
+      final bool isPlaying = _playerController.playerStateModel.isPlaying.value;
+
+      if (_isCurrentTrack && isPlaying) {
+        _playPauseAnimController.repeat();
+      } else {
+        _playPauseAnimController.stop();
+        _playPauseAnimController.value = 0;
+      }
     });
   }
 
@@ -142,7 +158,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
 
                       children: [
                         // Number
-                        if (!_isPlayingCurrentTrack)
+                        if (!_isCurrentTrack)
                           Text(
                             widget.track.trackNumber.toString(),
                             style: GoogleFonts.nunito(
@@ -152,11 +168,17 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
                             ),
                           ),
 
-                        if (_isPlayingCurrentTrack)
-                          FaIcon(
-                            FontAwesomeIcons.compactDisc,
-                            color: ColorValues.SpotifyMainColor,
-                            size: StyleValues.IconSizeTiny,
+                        if (_isCurrentTrack)
+                          RotationTransition(
+                            turns: _playPauseAnimController,
+                            child: SizedBox.square(
+                              dimension: StyleValues.IconSizeTiny,
+                              child: const FaIcon(
+                                FontAwesomeIcons.compactDisc,
+                                color: ColorValues.SpotifyMainColor,
+                                size: StyleValues.IconSizeTiny,
+                              ),
+                            ),
                           ),
 
                         // Track Name, Artist Name
@@ -172,7 +194,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
                               style: GoogleFonts.nunito(
                                 fontWeight: FontWeight.w400,
                                 fontSize: FontValues.TextSize25,
-                                color: _isPlayingCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                               ),
                             ),
 

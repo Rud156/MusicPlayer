@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/album/album_def.dart';
+import 'package:idk_some_flutter_app/data/album/album_tracks_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
@@ -78,6 +79,7 @@ class AlbumController {
 
     final AlbumDef album = AlbumDef.fromJson(response!.data);
     albumDef.value = album;
+    _recursivelyFetchAllAlbumTracks();
 
     final List<String> trackUris = album.tracks.tracks.map((track) => track.uri).toList();
     trackUris.add(album.uri);
@@ -92,6 +94,29 @@ class AlbumController {
     final List<dynamic> isFavorite = response!.data;
     albumTrackFavorites = isFavorite.map((item) => item as bool).toList();
     albumFavoritesUpdated.notify();
+  }
+
+  void _recursivelyFetchAllAlbumTracks() {
+    final AlbumDef album = albumDef.value!;
+    final String nextPageUrl = album.tracks.nextPageAdditionalTrackDetailsUrl;
+    if (nextPageUrl.isEmpty) {
+      return;
+    }
+
+    _albumService.getAlbumTracksFromUrl(nextPageUrl, _handleAlbumTracksFetched);
+  }
+
+  void _handleAlbumTracksFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
+    if (error != null) {
+      return;
+    }
+
+    final AlbumTracksDef albumTracks = AlbumTracksDef.fromJson(response!.data);
+    albumDef.value!.tracks.tracks.addAll(albumTracks.tracks);
+
+    albumDef.value!.tracks.previousPageAdditionalTrackDetailsUrl = albumTracks.previousPageAdditionalTrackDetailsUrl;
+    albumDef.value!.tracks.nextPageAdditionalTrackDetailsUrl = albumTracks.nextPageAdditionalTrackDetailsUrl;
+    _recursivelyFetchAllAlbumTracks();
   }
 }
 
