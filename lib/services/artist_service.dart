@@ -30,21 +30,13 @@ class ArtistService {
 
   void getArtistDetails(String artistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String artistDetailsUrl = "$_SpotifyArtistUrl/$artistId";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: artistDetailsUrl,
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: artistDetailsUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
   void getArtistAlbums(String artistId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String artistAlbumsUrl = "$_SpotifyArtistUrl/$artistId/albums";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: artistAlbumsUrl,
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: artistAlbumsUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 
@@ -55,11 +47,7 @@ class ArtistService {
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
     final String artistTopTracksUrl = "$_SpotifyArtistUrl/$artistId/top-tracks";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: artistTopTracksUrl,
-      finishedCallback: finishedCallback,
-    );
+    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: artistTopTracksUrl, finishedCallback: finishedCallback);
     _rpcService.queue(rpcData: rpcData);
   }
 

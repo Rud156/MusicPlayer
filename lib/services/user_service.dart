@@ -47,10 +47,7 @@ class UserService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  // Note: This does not allow different types just for sanity sake
-  // The Spotify URL does allow multiple types in one request but here I have restricted it...
   void checkItemsInLibrary(
-    String type,
     List<String> itemUris,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
@@ -68,10 +65,7 @@ class UserService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  // Note: This does not allow different types just for sanity sake
-  // The Spotify URL does allow multiple types in one request but here I have restricted it...
   void saveItemsToLibrary(
-    String type,
     List<String> itemUris,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
@@ -89,10 +83,7 @@ class UserService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  // Note: This does not allow different types just for sanity sake
-  // The Spotify URL does allow multiple types in one request but here I have restricted it...
   void removeItemsFromLibrary(
-    String type,
     List<String> itemUris,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {

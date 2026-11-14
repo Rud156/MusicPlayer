@@ -14,12 +14,12 @@ import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/album/m_album_view_track_item.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/album/m_album_view_track_item.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AlbumView extends StatefulWidget {
@@ -38,29 +38,46 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
   // Controllers
   late final AnimationController _isPlayingAnimController;
-  late final AlbumController _playlistController;
+  late final AlbumController _albumController;
+
+  // Data
+  bool _isSavedToLibrary = false;
 
   @override
   void initState() {
     super.initState();
 
-    _playlistController = AlbumController();
-    _playlistController.initialize(albumService: AlbumService(), userService: UserService());
-    _playlistController.fetchAlbumDetails(widget.albumId);
+    _albumController = AlbumController();
+    _albumController.initialize(albumService: AlbumService(), userService: UserService());
+    _albumController.fetchAlbumDetails(widget.albumId);
+    _albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 
     _isPlayingAnimController = AnimationController(
       vsync: this,
       value: 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationShort),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handleAlbumFavoritesUpdated();
+    });
   }
 
   @override
   void dispose() {
     _isPlayingAnimController.dispose();
-    _playlistController.deinitialize();
+
+    _albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
+    _albumController.deinitialize();
 
     super.dispose();
+  }
+
+  void _handleAlbumFavoritesUpdated() {
+    setState(() {
+      final int trackCount = _albumController.albumDef.value?.trackCount ?? -1;
+      _isSavedToLibrary = _albumController.isTrackFavorited(trackCount);
+    });
   }
 
   void _handlePlayPauseButtonPressed() {
@@ -71,13 +88,19 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     }
   }
 
+  void _handleAddToLibraryPressed() {
+    _albumController.toggleAlbumSaveToLibrary();
+  }
+
+  void _handleAdditionalOptionsPressed() {}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [
           ValueListenableBuilder<AlbumDef?>(
-            valueListenable: _playlistController.albumDef,
+            valueListenable: _albumController.albumDef,
             builder: (BuildContext context, AlbumDef? albumDef, Widget? child) {
               // Initially populate with AlbumLiteDef data...
               String albumArt = widget.albumLiteDef.images.getBestImage().url;
@@ -269,22 +292,25 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                                   ),
                                                 ),
 
-                                                // Add To Playlist
+                                                // Add To Library
                                                 Padding(
                                                   padding: const EdgeInsets.only(left: StyleValues.Space200),
                                                   child: AIconOnlyButton(
-                                                    icon: FaIcon(
-                                                      FontAwesomeIcons.circlePlus,
-                                                      color: ColorValues.OffWhite,
+                                                    iconSize: StyleValues.IconSizeSmall - 6,
+                                                    icon: Icon(
+                                                      _isSavedToLibrary ? Icons.check_circle : Icons.add_circle,
+                                                      color: _isSavedToLibrary
+                                                          ? ColorValues.SpotifyMainColor
+                                                          : ColorValues.OffWhite,
                                                     ),
-                                                    onPressed: () {},
+                                                    onPressed: _handleAddToLibraryPressed,
                                                   ),
                                                 ),
 
                                                 // Additional Options
                                                 AIconOnlyButton(
                                                   icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
-                                                  onPressed: () {},
+                                                  onPressed: _handleAdditionalOptionsPressed,
                                                 ),
                                               ],
                                             ),
@@ -327,7 +353,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                               case AlbumViewSection.Track:
                                 {
                                   final TrackLiteDef track = albumViewSections[index].value as TrackLiteDef;
-                                  return MAlbumViewTrackItem(track: track, albumController: _playlistController);
+                                  return MAlbumViewTrackItem(track: track, albumController: _albumController);
                                 }
 
                               case AlbumViewSection.Footer:

@@ -2,18 +2,17 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PlayerController {
   // Constant
@@ -142,7 +141,7 @@ class PlayerController {
   void _handleTrackUriUpdated() {
     final String trackUri = playerStateModel.trackUri.value;
     if (!trackUri.isNullOrEmpty()) {
-      _userService.checkItemsInLibrary(SpotifyItemTypesDef.Track, [trackUri], _handleIsItemInLibraryFetched);
+      _userService.checkItemsInLibrary([trackUri], _handleIsItemInLibraryFetched);
     }
   }
 
@@ -175,9 +174,9 @@ class PlayerController {
     playerStateModel.isFavorite.value = !playerStateModel.isFavorite.value;
 
     if (playerStateModel.isFavorite.value) {
-      _userService.saveItemsToLibrary(SpotifyItemTypesDef.Track, [trackUri], null);
+      _userService.saveItemsToLibrary([trackUri], null);
     } else {
-      _userService.removeItemsFromLibrary(SpotifyItemTypesDef.Track, [trackUri], null);
+      _userService.removeItemsFromLibrary([trackUri], null);
     }
   }
 

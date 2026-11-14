@@ -5,7 +5,9 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/album_controller.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
@@ -29,17 +31,22 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
   static const int _TrackNameMaxLength = 22;
 
   // Controllers
+  late final PlayerController _playerController;
   late final AnimationController _favoriteAnimController;
 
   // Data
   bool _isHovered = false;
   bool _isFavorited = false;
+  bool _isPlayingCurrentTrack = false;
 
   @override
   void initState() {
     super.initState();
 
-    widget.albumController.trackFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
+    _playerController = PlayerService().playerController;
+
+    _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+    widget.albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 
     _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber - 1);
     _favoriteAnimController = AnimationController(
@@ -47,18 +54,24 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
       value: _isFavorited ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handleTrackUriUpdated();
+    });
   }
 
   @override
   void dispose() {
     _favoriteAnimController.dispose();
-    widget.albumController.trackFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
+
+    _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    widget.albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
 
     super.dispose();
   }
 
   void _handleFavoritePressed() {
-    widget.albumController.toggleFavorite(widget.track.trackNumber - 1);
+    widget.albumController.toggleTrackFavorite(widget.track.trackNumber - 1);
   }
 
   void _handleAlbumFavoritesUpdated() {
@@ -77,6 +90,12 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
         _favoriteAnimController.value = 0;
         _favoriteAnimController.forward();
       }
+    });
+  }
+
+  void _handleTrackUriUpdated() {
+    setState(() {
+      _isPlayingCurrentTrack = _playerController.playerStateModel.trackUri.value == widget.track.uri;
     });
   }
 
@@ -123,14 +142,22 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
 
                       children: [
                         // Number
-                        Text(
-                          widget.track.trackNumber.toString(),
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w400,
-                            fontSize: FontValues.TextSize50,
-                            color: ColorValues.OffWhite,
+                        if (!_isPlayingCurrentTrack)
+                          Text(
+                            widget.track.trackNumber.toString(),
+                            style: GoogleFonts.nunito(
+                              fontWeight: FontWeight.w400,
+                              fontSize: FontValues.TextSize50,
+                              color: ColorValues.OffWhite,
+                            ),
                           ),
-                        ),
+
+                        if (_isPlayingCurrentTrack)
+                          FaIcon(
+                            FontAwesomeIcons.compactDisc,
+                            color: ColorValues.SpotifyMainColor,
+                            size: StyleValues.IconSizeTiny,
+                          ),
 
                         // Track Name, Artist Name
                         Column(
@@ -145,7 +172,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
                               style: GoogleFonts.nunito(
                                 fontWeight: FontWeight.w400,
                                 fontSize: FontValues.TextSize25,
-                                color: ColorValues.OffWhite,
+                                color: _isPlayingCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                               ),
                             ),
 
