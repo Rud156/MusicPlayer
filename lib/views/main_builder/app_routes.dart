@@ -100,7 +100,13 @@ sealed class AppRoutes {
                 name: Track,
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
-                  final TrackDef trackDef = state.extra as TrackDef;
+                  TrackDef trackDef;
+                  try {
+                    trackDef = state.extra as TrackDef;
+                  } catch (e) {
+                    trackDef = TrackDef.fromJson(state.extra as Map<String, dynamic>);
+                  }
+
                   return TrackView(trackId: id, trackDef: trackDef);
                 },
               ),
@@ -110,7 +116,13 @@ sealed class AppRoutes {
                 name: Album,
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
-                  final AlbumLiteDef albumLiteDef = state.extra as AlbumLiteDef;
+                  AlbumLiteDef albumLiteDef;
+                  try {
+                    albumLiteDef = state.extra as AlbumLiteDef;
+                  } catch (e) {
+                    albumLiteDef = AlbumLiteDef.fromJson(state.extra as Map<String, dynamic>);
+                  }
+
                   return AlbumView(albumId: id, albumLiteDef: albumLiteDef);
                 },
               ),
@@ -119,7 +131,13 @@ sealed class AppRoutes {
                 path: Playlist,
                 name: Playlist,
                 builder: (BuildContext _, GoRouterState state) {
-                  final PlaylistDef playlistDef = state.extra as PlaylistDef;
+                  PlaylistDef playlistDef;
+                  try {
+                    playlistDef = state.extra as PlaylistDef;
+                  } catch (e) {
+                    playlistDef = PlaylistDef.fromJson(state.extra as Map<String, dynamic>);
+                  }
+
                   return PlaylistView(playlistDef: playlistDef);
                 },
               ),
@@ -129,7 +147,13 @@ sealed class AppRoutes {
                 name: Artist,
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
-                  final ArtistLiteDef artistLiteDef = state.extra as ArtistLiteDef;
+                  ArtistLiteDef artistLiteDef;
+                  try {
+                    artistLiteDef = state.extra as ArtistLiteDef;
+                  } catch (e) {
+                    artistLiteDef = ArtistLiteDef.fromJson(state.extra as Map<String, dynamic>);
+                  }
+
                   return ArtistView(artistId: id, artistLiteDef: artistLiteDef);
                 },
               ),

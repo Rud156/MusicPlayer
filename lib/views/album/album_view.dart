@@ -75,8 +75,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
   void _handleAlbumFavoritesUpdated() {
     setState(() {
-      final int trackCount = _albumController.albumDef.value?.trackCount ?? -1;
-      _isSavedToLibrary = _albumController.isTrackFavorited(trackCount);
+      _isSavedToLibrary = _albumController.isTrackFavorited(0);
     });
   }
 

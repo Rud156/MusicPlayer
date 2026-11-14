@@ -9,7 +9,6 @@ import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
-import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
@@ -27,9 +26,6 @@ class MAlbumViewTrackItem extends StatefulWidget {
 }
 
 class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerProviderStateMixin {
-  // Constants
-  static const int _TrackNameMaxLength = 22;
-
   // Controllers
   late final PlayerController _playerController;
   late final AnimationController _favoriteAnimController;
@@ -50,7 +46,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
     widget.albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 
-    _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber - 1);
+    _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber);
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _isFavorited ? 0 : 1,
@@ -58,7 +54,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     );
     _playPauseAnimController = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: StyleValues.AnimDurationXLong),
+      duration: Duration(milliseconds: StyleValues.AnimDurationXLong * 2),
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -79,16 +75,16 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   }
 
   void _handleFavoritePressed() {
-    widget.albumController.toggleTrackFavorite(widget.track.trackNumber - 1);
+    widget.albumController.toggleTrackFavorite(widget.track.trackNumber);
   }
 
   void _handleAlbumFavoritesUpdated() {
-    if (_isFavorited == widget.albumController.isTrackFavorited(widget.track.trackNumber - 1)) {
+    if (_isFavorited == widget.albumController.isTrackFavorited(widget.track.trackNumber)) {
       return;
     }
 
     setState(() {
-      _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber - 1);
+      _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber);
       if (_isFavorited) {
         // This means we are going to favorite the track
         _favoriteAnimController.value = 1;
@@ -171,6 +167,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                         if (_isCurrentTrack)
                           RotationTransition(
                             turns: _playPauseAnimController,
+                            alignment: Alignment.center,
                             child: SizedBox.square(
                               dimension: StyleValues.IconSizeTiny,
                               child: const FaIcon(
@@ -189,12 +186,18 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
                           children: [
                             // Track Name
-                            Text(
-                              widget.track.name.truncate(_TrackNameMaxLength),
-                              style: GoogleFonts.nunito(
-                                fontWeight: FontWeight.w400,
-                                fontSize: FontValues.TextSize25,
-                                color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                            SizedBox(
+                              width: StyleValues.Size700 - StyleValues.Space300,
+                              height: StyleValues.Size50,
+                              child: Text(
+                                widget.track.name,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: FontValues.TextSize25,
+                                  color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                ),
                               ),
                             ),
 

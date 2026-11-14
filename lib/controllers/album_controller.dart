@@ -108,6 +108,11 @@ class AlbumController {
       }
     }
 
+    // This means we reached the end of the current batch of URIs to check...
+    if (uris.isEmpty) {
+      return;
+    }
+
     _userService.checkItemsInLibrary(uris, _handleCheckItemsInLibrary);
   }
 
