@@ -26,7 +26,7 @@ Future<void> main() async {
   // Create All Services
   final RpcService rpcService = RpcService();
   final StorageService storageService = StorageService();
-  final CustomImageCacheService customCacheService = CustomImageCacheService();
+  final CustomImageCacheService customImageCacheService = CustomImageCacheService();
   final ToastService toastService = ToastService();
   final ErrorService errorService = ErrorService();
   final TokenService tokenService = TokenService();
@@ -43,7 +43,7 @@ Future<void> main() async {
   // Initialize All Services
   rpcService.initialize(tokenService: tokenService, errorService: errorService);
   await storageService.initialize();
-  customCacheService.initialize();
+  customImageCacheService.initialize();
   toastService.initialize();
   errorService.initialize(toastService: toastService, tokenService: tokenService, rpcService: rpcService);
   tokenService.initialize(storageService: storageService, rpcService: rpcService, toastService: toastService);
@@ -72,8 +72,9 @@ Future<void> main() async {
         albumService.deinitialize();
         loginServerService.deinitialize();
         tokenService.deinitialize();
+        errorService.deinitialize();
         toastService.deinitialize();
-        customCacheService.deinitialize();
+        customImageCacheService.deinitialize();
         await storageService.deinitialize();
         rpcService.deinitialize();
       },

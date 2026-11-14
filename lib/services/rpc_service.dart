@@ -69,9 +69,19 @@ class RpcService {
 
   void setRequestsPaused(bool isPaused) {
     _isRequestsPaused = isPaused;
+
+    // On pausing clear the queue...
+    if (isPaused) {
+      _rpcQueue.clear();
+    }
   }
 
   void queue({required RpcData rpcData, bool fireImmediately = false}) {
+    // We don't accept new requests when paused...
+    if (_isRequestsPaused) {
+      return;
+    }
+
     // If there is a filter applied remove the other ones that have come in earlier...
     if (rpcData.rpcFilterType != RpcFilterType.None) {
       _rpcQueue.removeWhere((RpcData data) => data.rpcFilterType == rpcData.rpcFilterType);

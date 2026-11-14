@@ -30,7 +30,10 @@ class LoginServerService {
     _tokenService = tokenService;
   }
 
-  void deinitialize() {}
+  void deinitialize() {
+    _server?.close(force: true);
+    _server = null;
+  }
 
   Future<bool> startServer({required bool killExisting, required void Function(String) onSeverStartError}) async {
     try {
