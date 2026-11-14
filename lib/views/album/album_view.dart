@@ -11,6 +11,7 @@ import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
+import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/album/m_album_view_track_item.dart';
@@ -44,7 +45,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     super.initState();
 
     _playlistController = AlbumController();
-    _playlistController.initialize(albumService: AlbumService());
+    _playlistController.initialize(albumService: AlbumService(), userService: UserService());
     _playlistController.fetchAlbumDetails(widget.albumId);
 
     _isPlayingAnimController = AnimationController(
@@ -92,10 +93,12 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
               // Update with actual data when we have it...
               if (albumDef != null) {
+                albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
                 for (var track in albumDef.tracks.tracks) {
                   albumViewSections.add(MapEntry(AlbumViewSection.Track, track));
                 }
 
+                albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
                 for (var copyRight in albumDef.copyrights) {
                   switch (copyRight.copyrightType) {
                     case CopyRightType.CopyRight:
@@ -129,7 +132,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                         bottom: StyleValues.Space200,
                       ),
                       child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+                        behavior: ScrollConfiguration.of(context)
+                            .copyWith(scrollbars: false, physics: BouncingScrollPhysics()),
 
                         child: ListView.builder(
                           itemCount: albumViewSections.length,
@@ -323,7 +327,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                               case AlbumViewSection.Track:
                                 {
                                   final TrackLiteDef track = albumViewSections[index].value as TrackLiteDef;
-                                  return MAlbumViewTrackItem(track: track);
+                                  return MAlbumViewTrackItem(track: track, albumController: _playlistController);
                                 }
 
                               case AlbumViewSection.Footer:
@@ -337,6 +341,12 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                       color: ColorValues.Grey,
                                     ),
                                   );
+                                }
+
+                              case AlbumViewSection.Spacer:
+                                {
+                                  final double spacerHeight = albumViewSections[index].value as double;
+                                  return SizedBox(width: double.infinity, height: spacerHeight);
                                 }
                             }
                           },
@@ -354,4 +364,4 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   }
 }
 
-enum AlbumViewSection { Header, ArtistNameNControls, Track, Footer }
+enum AlbumViewSection { Header, ArtistNameNControls, Track, Footer, Spacer }

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/controllers/album_controller.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
@@ -15,8 +16,9 @@ import 'package:material_ui/material_ui.dart';
 
 class MAlbumViewTrackItem extends StatefulWidget {
   final TrackLiteDef track;
+  final AlbumController albumController;
 
-  const MAlbumViewTrackItem({super.key, required this.track});
+  const MAlbumViewTrackItem({super.key, required this.track, required this.albumController});
 
   @override
   State<MAlbumViewTrackItem> createState() => _MAlbumViewTrackItemState();
@@ -24,22 +26,25 @@ class MAlbumViewTrackItem extends StatefulWidget {
 
 class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTickerProviderStateMixin {
   // Constants
-  static const int _TrackNameMaxLength = 27;
+  static const int _TrackNameMaxLength = 22;
 
   // Controllers
   late final AnimationController _favoriteAnimController;
 
   // Data
-  bool _isFavorite = true;
   bool _isHovered = false;
+  bool _isFavorited = false;
 
   @override
   void initState() {
     super.initState();
 
+    widget.albumController.trackFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
+
+    _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber - 1);
     _favoriteAnimController = AnimationController(
       vsync: this,
-      value: _isFavorite ? 0 : 1,
+      value: _isFavorited ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
   }
@@ -47,15 +52,23 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
   @override
   void dispose() {
     _favoriteAnimController.dispose();
+    widget.albumController.trackFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
 
     super.dispose();
   }
 
   void _handleFavoritePressed() {
-    setState(() {
-      _isFavorite = !_isFavorite;
+    widget.albumController.toggleFavorite(widget.track.trackNumber - 1);
+  }
 
-      if (_isFavorite) {
+  void _handleAlbumFavoritesUpdated() {
+    if (_isFavorited == widget.albumController.isTrackFavorited(widget.track.trackNumber - 1)) {
+      return;
+    }
+
+    setState(() {
+      _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber - 1);
+      if (_isFavorited) {
         // This means we are going to favorite the track
         _favoriteAnimController.value = 1;
         _favoriteAnimController.reverse();
@@ -189,7 +202,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
                         // Favorites Button
                         MFavoriteButton(
                           favAnimController: _favoriteAnimController,
-                          isFavorite: _isFavorite,
+                          isFavorite: _isFavorited,
                           onPressed: _handleFavoritePressed,
                           iconSize: StyleValues.IconSizeXXSTiny,
                         ),
