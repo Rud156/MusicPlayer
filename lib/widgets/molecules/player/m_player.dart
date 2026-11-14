@@ -415,19 +415,25 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                 spacing: StyleValues.Space400,
                 children: [
                   // Album Art
-                  SizedBox.square(
-                    dimension: StyleValues.Size700,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                      child: ValueListenableBuilder<String>(
-                        valueListenable: _playerController.playerStateModel.albumArt,
-                        builder: (BuildContext context, String albumArtUrl, Widget? child) {
-                          return ACachedCusImage(
-                            imageUrl: albumArtUrl,
-                            imageWidth: StyleValues.Size700,
-                            imageHeight: StyleValues.Size700,
-                          );
-                        },
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: _handleAlbumNamePressed,
+                      child: SizedBox.square(
+                        dimension: StyleValues.Size700,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                          child: ValueListenableBuilder<String>(
+                            valueListenable: _playerController.playerStateModel.albumArt,
+                            builder: (BuildContext context, String albumArtUrl, Widget? child) {
+                              return ACachedCusImage(
+                                imageUrl: albumArtUrl,
+                                imageWidth: StyleValues.Size700,
+                                imageHeight: StyleValues.Size700,
+                              );
+                            },
+                          ),
+                        ),
                       ),
                     ),
                   ),

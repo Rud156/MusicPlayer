@@ -25,6 +25,8 @@ class ACachedCusImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CachedNetworkImage(
+      width: _imageWidth,
+      height: _imageHeight,
       imageUrl: _imageUrl,
       cacheManager: CustomImageCacheService(),
       fit: _fit,
