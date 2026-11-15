@@ -61,11 +61,10 @@ class AlbumController {
       return;
     }
 
-    final int albumFavIndex = albumDef.value!.trackCount;
-    albumTrackFavorites[albumFavIndex] = !albumTrackFavorites[albumFavIndex];
+    albumTrackFavorites[0] = !albumTrackFavorites[0];
     albumFavoritesUpdated.notify();
 
-    if (albumTrackFavorites[albumFavIndex]) {
+    if (albumTrackFavorites[0]) {
       _userService.saveItemsToLibrary([albumDef.value!.uri], null);
     } else {
       _userService.removeItemsFromLibrary([albumDef.value!.uri], null);
