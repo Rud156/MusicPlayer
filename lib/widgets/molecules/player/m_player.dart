@@ -252,14 +252,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerController.incrementRepeat();
   }
 
-  void _handleTrackNamePressed() {
-    if (_playerController.playerStateModel.playerStateDef == null) {
-      return;
-    }
-
-    context.goNamed(AppRoutes.Track, extra: _playerController.playerStateModel.playerStateDef!.track!);
-  }
-
   void _handleArtistNamePressed() {
     if (_playerController.playerStateModel.playerStateDef == null) {
       return;
@@ -443,7 +435,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     valueListenable: _playerController.playerStateModel.trackName,
                     builder: (BuildContext context, String trackName, Widget? child) {
                       return AUnderlineAnimatedText(
-                        onPressed: _handleTrackNamePressed,
+                        onPressed: _handleAlbumNamePressed,
                         text: trackName.truncate(_MaxTrackNameLength),
                         style: GoogleFonts.nunito(
                           fontWeight: FontWeight.w700,
