@@ -6,6 +6,7 @@ import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/album_controller.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
@@ -26,6 +27,9 @@ class MAlbumViewTrackItem extends StatefulWidget {
 }
 
 class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerProviderStateMixin {
+  // Constants
+  static const int _MaxAdditionalArtists = 1;
+
   // Controllers
   late final PlayerController _playerController;
   late final AnimationController _favoriteAnimController;
@@ -111,6 +115,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     });
   }
 
+  void _handleAdditionalArtistsPressed() {}
+
   void _handleMouseEnter(_) {
     setState(() {
       _isHovered = true;
@@ -125,6 +131,41 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
   @override
   Widget build(BuildContext context) {
+    // We only need the first 2 artists...
+    List<AUnderlineAnimatedText> artistTexts = [];
+    for (int i = 0; i < widget.track.artists.length && i < _MaxAdditionalArtists; i++) {
+      final ArtistLiteDef artistDetail = widget.track.artists[i];
+
+      artistTexts.add(
+        AUnderlineAnimatedText(
+          text: artistDetail.name,
+          style: GoogleFonts.nunito(
+            fontWeight: FontWeight.w400,
+            fontSize: FontValues.TextSize_25,
+            color: ColorValues.Grey,
+          ),
+          onPressed: () {
+            context.goNamed(AppRoutes.Artist, pathParameters: {"id": artistDetail.id}, extra: artistDetail);
+          },
+        ),
+      );
+    }
+
+    if (widget.track.artists.length > _MaxAdditionalArtists) {
+      final int additionalArtistsCount = widget.track.artists.length - _MaxAdditionalArtists;
+      artistTexts.add(
+        AUnderlineAnimatedText(
+          text: "+$additionalArtistsCount",
+          style: GoogleFonts.nunito(
+            fontWeight: FontWeight.w400,
+            fontSize: FontValues.TextSize_25,
+            color: ColorValues.Grey,
+          ),
+          onPressed: _handleAdditionalArtistsPressed,
+        ),
+      );
+    }
+
     return SizedBox(
       width: double.infinity,
       height: StyleValues.ListItemHeightSmall,
@@ -207,24 +248,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                               mainAxisAlignment: MainAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               spacing: StyleValues.Space200,
-
-                              children: widget.track.artists.map((artistDetail) {
-                                return AUnderlineAnimatedText(
-                                  text: artistDetail.name,
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize_25,
-                                    color: ColorValues.Grey,
-                                  ),
-                                  onPressed: () {
-                                    context.goNamed(
-                                      AppRoutes.Artist,
-                                      pathParameters: {"id": artistDetail.id},
-                                      extra: artistDetail,
-                                    );
-                                  },
-                                );
-                              }).toList(),
+                              children: artistTexts,
                             ),
                           ],
                         ),
