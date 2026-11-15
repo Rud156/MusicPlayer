@@ -155,10 +155,10 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
       final int additionalArtistsCount = widget.track.artists.length - _MaxAdditionalArtists;
       artistTexts.add(
         AUnderlineAnimatedText(
-          text: "+$additionalArtistsCount",
+          text: "+$additionalArtistsCount more",
           style: GoogleFonts.nunito(
             fontWeight: FontWeight.w400,
-            fontSize: FontValues.TextSize_25,
+            fontSize: FontValues.TextSize_100,
             color: ColorValues.Grey,
           ),
           onPressed: _handleAdditionalArtistsPressed,
@@ -244,7 +244,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
                             // Artist Name
                             Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               mainAxisAlignment: MainAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               spacing: StyleValues.Space200,
