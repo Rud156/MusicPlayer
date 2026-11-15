@@ -179,6 +179,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
         child: MouseRegion(
           onEnter: _handleMouseEnter,
           onExit: _handleMouseExit,
+          cursor: SystemMouseCursors.click,
 
           child: Stack(
             children: [
@@ -202,7 +203,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
                         children: [
                           // Number
-                          if (!_isCurrentTrack)
+                          if (!_isCurrentTrack && !_isHovered)
                             Text(
                               widget.track.trackNumber.toString(),
                               style: GoogleFonts.nunito(
@@ -212,19 +213,22 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                               ),
                             ),
 
-                          if (_isCurrentTrack)
+                          if (_isCurrentTrack && !_isHovered)
                             RotationTransition(
                               turns: _playPauseAnimController,
                               alignment: Alignment.center,
-                              child: SizedBox.square(
+                              child: const SizedBox.square(
                                 dimension: StyleValues.IconSizeTiny,
-                                child: const FaIcon(
+                                child: FaIcon(
                                   FontAwesomeIcons.compactDisc,
                                   color: ColorValues.SpotifyMainColor,
                                   size: StyleValues.IconSizeTiny,
                                 ),
                               ),
                             ),
+
+                          if (_isHovered)
+                            FaIcon(FontAwesomeIcons.play, color: ColorValues.OffWhite, size: StyleValues.IconSizeTiny),
 
                           // Track Name, Artist Name
                           Column(

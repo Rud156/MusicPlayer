@@ -16,7 +16,6 @@ class AlbumController {
 
   // Services
   late final AlbumService _albumService;
-  late final PlayerService _playerService;
   late final UserService _userService;
 
   // Data
@@ -27,9 +26,8 @@ class AlbumController {
   void initialize() {
     _albumService = AlbumService();
     _userService = UserService();
-    _playerService = PlayerService();
 
-    _playerController = _playerService.playerController;
+    _playerController = PlayerService().playerController;
   }
 
   void deinitialize() {
@@ -54,7 +52,8 @@ class AlbumController {
       return;
     }
 
-    final String trackUri = albumDef.value!.tracks.tracks[trackIndex].uri;
+    // Since in albumFavorites we are storing the album URI at index 0...
+    final String trackUri = albumDef.value!.tracks.tracks[trackIndex - 1].uri;
     albumTrackFavorites[trackIndex] = !albumTrackFavorites[trackIndex];
     albumFavoritesUpdated.notify();
 
@@ -75,9 +74,8 @@ class AlbumController {
       _playerController.togglePlayback();
     } else {
       final String albumUri = albumDef.value!.uri;
-      final int offsetPosition = 0;
-
-      _playerService.startResumePlayback(contextUri: albumUri, offsetPosition: offsetPosition);
+      final String trackUri = albumDef.value!.tracks.tracks[0].uri;
+      _playerController.startAlbumPlayback(albumUri, trackUri);
     }
   }
 
@@ -98,7 +96,7 @@ class AlbumController {
 
   void playAlbumFromTrack(String trackUri) {
     final String albumUri = albumDef.value!.uri;
-    _playerService.startResumePlayback(contextUri: albumUri, trackUri: trackUri);
+    _playerController.startAlbumPlayback(albumUri, trackUri);
   }
 
   bool isNowPlayingContextCurrentAlbum(String albumUri) {

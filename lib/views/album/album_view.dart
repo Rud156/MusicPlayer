@@ -409,6 +409,20 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                       ),
                     ),
                   ),
+
+                  // Loader
+                  if (albumDef == null)
+                    Center(
+                      child: SizedBox.square(
+                        dimension: StyleValues.Size300,
+                        child: CircularProgressIndicator(
+                          color: ColorValues.SpotifyMainColor,
+                          backgroundColor: ColorValues.SpotifyMainGray,
+                          strokeWidth: StyleValues.LoaderStrokeWidth,
+                          semanticsLabel: "Loading Infinitely",
+                        ),
+                      ),
+                    ),
                 ],
               );
             },

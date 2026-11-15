@@ -20,7 +20,7 @@ class PlayerController {
   static const Duration _RemotePlayerPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 2);
   static const Duration _FavoritesPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 3);
   static const Duration _TrackProgressUpdateDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
-  static const Duration _TrackEndRefreshDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5);
+  static const Duration _ForcePlaybackRefreshDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5);
 
   // Services
   final PlayerService _playerService = PlayerService();
@@ -32,7 +32,7 @@ class PlayerController {
   Timer? _favoritesRefreshTimer;
   Timer? _remotePlayerPollTimer;
   Timer? _trackProgressTimer;
-  Timer? _trackEndRefreshTimer;
+  Timer? _forcePlaybackRefreshTimer;
 
   // Data
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
@@ -86,8 +86,8 @@ class PlayerController {
     _trackProgressTimer?.cancel();
     _trackProgressTimer = null;
 
-    _trackEndRefreshTimer?.cancel();
-    _trackEndRefreshTimer = null;
+    _forcePlaybackRefreshTimer?.cancel();
+    _forcePlaybackRefreshTimer = null;
   }
 
   void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -161,6 +161,11 @@ class PlayerController {
     } else {
       _playerService.pausePlayback();
     }
+  }
+
+  void startAlbumPlayback(String albumUri, String trackUri) {
+    _playerService.startResumePlayback(contextUri: albumUri, trackUri: trackUri);
+    _triggerForcePlaybackRefreshTimer();
   }
 
   void toggleFavorite() {
@@ -275,8 +280,8 @@ class PlayerController {
   }
 
   void _triggerForcePlaybackRefreshTimer() {
-    _trackEndRefreshTimer?.cancel(); // Ideally this line should never run...
-    _trackEndRefreshTimer = Timer(_TrackEndRefreshDuration, () {
+    _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
+    _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {
       _playerService.getPlayerState(_handlePlayerStateResponse);
     });
   }
