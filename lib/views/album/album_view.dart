@@ -5,12 +5,14 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/album_controller.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
@@ -39,18 +41,29 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   // Controllers
   late final AnimationController _isPlayingAnimController;
   late final AlbumController _albumController;
+  late final PlayerController _playerController;
 
   // Data
   bool _isSavedToLibrary = false;
+  bool _isAlbumContext = false;
+  bool _isPlaying = false;
 
   @override
   void initState() {
     super.initState();
 
     _albumController = AlbumController();
-    _albumController.initialize(albumService: AlbumService(), userService: UserService());
+    _albumController.initialize(
+      albumService: AlbumService(),
+      userService: UserService(),
+      playerService: PlayerService(),
+    );
     _albumController.fetchAlbumDetails(widget.albumId);
     _albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
+
+    _playerController = PlayerService().playerController;
+    _playerController.playerStateModel.trackUri.addListener(_handlePlayerTrackUriUpdated);
+    _playerController.playerStateModel.isPlaying.addListener(_handlePlayerTrackUriUpdated);
 
     _isPlayingAnimController = AnimationController(
       vsync: this,
@@ -59,6 +72,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handlePlayerTrackUriUpdated();
       _handleAlbumFavoritesUpdated();
     });
   }
@@ -70,7 +84,28 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
     _albumController.deinitialize();
 
+    _playerController.playerStateModel.trackUri.removeListener(_handlePlayerTrackUriUpdated);
+    _playerController.playerStateModel.isPlaying.removeListener(_handlePlayerTrackUriUpdated);
+
     super.dispose();
+  }
+
+  void _handlePlayerTrackUriUpdated() {
+    setState(() {
+      _isAlbumContext = _albumController.isNowPlayingContextCurrentAlbum(widget.albumLiteDef.uri);
+
+      if (_isAlbumContext) {
+        _isPlaying = _playerController.playerStateModel.isPlaying.value;
+      } else {
+        _isPlaying = false;
+      }
+
+      if (_isPlaying) {
+        _isPlayingAnimController.forward();
+      } else {
+        _isPlayingAnimController.reverse();
+      }
+    });
   }
 
   void _handleAlbumFavoritesUpdated() {
@@ -80,11 +115,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   }
 
   void _handlePlayPauseButtonPressed() {
-    if (_isPlayingAnimController.isCompleted) {
-      _isPlayingAnimController.reverse();
-    } else {
-      _isPlayingAnimController.forward();
-    }
+    _albumController.togglePlayPauseAlbum();
   }
 
   void _handleAddToLibraryPressed() {
@@ -277,13 +308,18 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                                   height: StyleValues.Size100 + StyleValues.Space200,
                                                   decoration: BoxDecoration(
                                                     border: Border.all(
-                                                      color: ColorValues.OffWhite,
+                                                      color: _isAlbumContext
+                                                          ? ColorValues.SpotifyMainColor
+                                                          : ColorValues.OffWhite,
                                                       width: StyleValues.StrokeWidth,
                                                     ),
                                                     shape: BoxShape.circle,
                                                   ),
                                                   child: AIconOnlyButton(
                                                     onPressed: _handlePlayPauseButtonPressed,
+                                                    iconColor: _isAlbumContext
+                                                        ? ColorValues.SpotifyMainColor
+                                                        : ColorValues.OffWhite,
                                                     icon: AnimatedIcon(
                                                       icon: AnimatedIcons.play_pause,
                                                       progress: _isPlayingAnimController,

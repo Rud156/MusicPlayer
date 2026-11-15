@@ -75,9 +75,9 @@ class PlayerService {
 
   void startResumePlayback({
     String? deviceId,
-    required String contextUri,
+    String? contextUri,
     int? offsetPosition,
-    required int positionMs,
+    int? positionMs,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   }) {
     final String startPlaybackUrl = "$_SpotifyPlayerUrl/play";
@@ -87,9 +87,9 @@ class PlayerService {
       rpcType: RpcEnum.PUT,
       url: startPlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
       jsonData: {
-        "context_uri": [contextUri],
+        "context_uri": ?contextUri,
         if (offsetPosition != null) "offset": {"position": offsetPosition},
-        "position_ms": positionMs,
+        "position_ms": ?positionMs,
       },
       finishedCallback: finishedCallback,
     );

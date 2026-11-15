@@ -92,7 +92,6 @@ class PlayerController {
 
   void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
-      if (error.error.status == HttpStatus.tooManyRequests) {}
       return;
     }
 
@@ -159,13 +158,11 @@ class PlayerController {
   }
 
   void togglePlayback() {
-    final String deviceId = playerStateModel.playerStateDef!.device.id;
     playerStateModel.isPlaying.value = !playerStateModel.isPlaying.value;
-
     if (playerStateModel.isPlaying.value) {
-      // TODO: Figure out how resume playback works...
+      _playerService.startResumePlayback();
     } else {
-      _playerService.pausePlayback(deviceId: deviceId);
+      _playerService.pausePlayback();
     }
   }
 

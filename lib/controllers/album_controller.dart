@@ -1,14 +1,22 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_tracks_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AlbumController {
+  // Controllers
+  late final PlayerController _playerController;
+
   // Services
   late final AlbumService _albumService;
+  late final PlayerService _playerService;
   late final UserService _userService;
 
   // Data
@@ -16,9 +24,16 @@ class AlbumController {
   AlbumFavoritesUpdated albumFavoritesUpdated = AlbumFavoritesUpdated();
   List<bool> albumTrackFavorites = [];
 
-  void initialize({required AlbumService albumService, required UserService userService}) {
+  void initialize({
+    required AlbumService albumService,
+    required UserService userService,
+    required PlayerService playerService,
+  }) {
     _albumService = albumService;
     _userService = userService;
+    _playerService = playerService;
+
+    _playerController = _playerService.playerController;
   }
 
   void deinitialize() {
@@ -54,7 +69,21 @@ class AlbumController {
     }
   }
 
-  void togglePlayPauseAlbum() {}
+  void togglePlayPauseAlbum() {
+    if (albumDef.value == null) {
+      return;
+    }
+
+    final bool isAlbumContext = isNowPlayingContextCurrentAlbum(albumDef.value!.uri);
+    if (isAlbumContext) {
+      _playerController.togglePlayback();
+    } else {
+      final String albumUri = albumDef.value!.uri;
+      final int offsetPosition = 0;
+
+      _playerService.startResumePlayback(contextUri: albumUri, offsetPosition: offsetPosition);
+    }
+  }
 
   void toggleAlbumSaveToLibrary() {
     if (albumDef.value == null) {
@@ -69,6 +98,20 @@ class AlbumController {
     } else {
       _userService.removeItemsFromLibrary([albumDef.value!.uri], null);
     }
+  }
+
+  bool isNowPlayingContextCurrentAlbum(String albumUri) {
+    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
+    if (playerStateDef == null) {
+      return false;
+    }
+
+    final SpotifyContextDef? contextDef = playerStateDef.context;
+    if (contextDef == null) {
+      return false;
+    }
+
+    return contextDef.uri == albumUri;
   }
 
   void _handleAlbumDetailsFetched(Response<dynamic>? response, SpotifyErrorDef? error) {

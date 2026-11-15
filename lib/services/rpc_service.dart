@@ -60,11 +60,13 @@ class RpcService {
   }
 
   void deinitialize() {
-    _dio.close(force: false);
+    _dio.close(force: true);
     _rpcQueue.clear();
 
     _requestTimer?.cancel();
     _requestTimer = null;
+
+    rpcCounter.dispose();
   }
 
   void setRequestsPaused(bool isPaused) {
