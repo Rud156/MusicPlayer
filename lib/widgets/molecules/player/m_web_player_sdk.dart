@@ -20,10 +20,15 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   void initState() {
     super.initState();
 
-    _webViewController = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel(SpotifyWebPlayerEventsDef.JSChannel, onMessageReceived: _handleMessageReceivedFromChannel)
-      ..loadFlutterAsset("assets/fake_player/index.html");
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _webViewController = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..addJavaScriptChannel(
+          SpotifyWebPlayerEventsDef.JSChannel,
+          onMessageReceived: _handleMessageReceivedFromChannel,
+        )
+        ..loadFlutterAsset("assets/fake_player/index.html");
+    });
   }
 
   void _handleMessageReceivedFromChannel(JavaScriptMessage jsMsg) {

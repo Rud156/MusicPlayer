@@ -39,6 +39,7 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
   @override
   void dispose() {
     _controller.dispose();
+
     super.dispose();
   }
 

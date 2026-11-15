@@ -90,15 +90,15 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _additionalArtistCountOverlay = _createAdditionalArtistOverlay();
       Overlay.of(context).insert(_additionalArtistCountOverlay!);
+
+      _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
+      _playerController.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
+      _playerController.playerStateModel.albumArt.addListener(_handleAlbumArtUpdated);
+
+      _handleIsFavoriteUpdated();
+      _handlePlayPauseUpdated();
+      _handleAlbumArtUpdated();
     });
-
-    _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
-    _playerController.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
-    _playerController.playerStateModel.albumArt.addListener(_handleAlbumArtUpdated);
-
-    _handleIsFavoriteUpdated();
-    _handlePlayPauseUpdated();
-    _handleAlbumArtUpdated();
   }
 
   @override

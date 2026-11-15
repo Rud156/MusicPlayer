@@ -8,4 +8,10 @@ class ArtistController {
 
   // Data
   ValueNotifier<ArtistDef?> artistDef = ValueNotifier<ArtistDef?>(null);
+
+  void initialize() {
+    _artistService = ArtistService();
+  }
+
+  void deinitialize() {}
 }

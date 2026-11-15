@@ -44,16 +44,18 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     super.initState();
 
     _tokenService = TokenService();
-    _tokenService.addListener(_handleLoginRedirect);
 
     _loadingAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: StyleValues.AnimDurationXLong),
     );
 
-    if (_tokenService.accessToken != null) {
-      _handleLoginRedirect();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tokenService.addListener(_handleLoginRedirect);
+      if (_tokenService.accessToken != null) {
+        _handleLoginRedirect();
+      }
+    });
   }
 
   @override
@@ -97,9 +99,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   }
 
   void _handleLoginRedirect() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.goNamed(AppRoutes.Loader);
-    });
+    context.goNamed(AppRoutes.Loader);
   }
 
   void _handleMouseHoverEffect(PointerHoverEvent event) {

@@ -46,10 +46,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
     _playerController = PlayerService().playerController;
 
-    _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
-    _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
-    widget.albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
-
     _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber);
     _favoriteAnimController = AnimationController(
       vsync: this,
@@ -62,6 +58,10 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
+      _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
+      widget.albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
+
       _handlePlaybackUpdated();
     });
   }

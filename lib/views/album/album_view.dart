@@ -53,11 +53,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _albumController = AlbumController();
     _albumController.initialize();
     _albumController.fetchAlbumDetails(widget.albumId);
-    _albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 
     _playerController = PlayerService().playerController;
-    _playerController.playerStateModel.trackUri.addListener(_handlePlayerTrackUriUpdated);
-    _playerController.playerStateModel.isPlaying.addListener(_handlePlayerTrackUriUpdated);
 
     _isPlayingAnimController = AnimationController(
       vsync: this,
@@ -66,6 +63,11 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
+
+      _playerController.playerStateModel.trackUri.addListener(_handlePlayerTrackUriUpdated);
+      _playerController.playerStateModel.isPlaying.addListener(_handlePlayerTrackUriUpdated);
+
       _handlePlayerTrackUriUpdated();
       _handleAlbumFavoritesUpdated();
     });
@@ -180,11 +182,12 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                       ),
                       child: ScrollConfiguration(
                         behavior: ScrollConfiguration.of(context)
-                            .copyWith(scrollbars: false, physics: BouncingScrollPhysics()),
+                            .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
 
                         child: ListView.builder(
                           itemCount: albumViewSections.length,
                           scrollDirection: Axis.vertical,
+                          shrinkWrap: true,
 
                           itemBuilder: (BuildContext context, int index) {
                             final MapEntry<AlbumViewSection, dynamic> item = albumViewSections[index];

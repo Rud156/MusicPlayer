@@ -25,9 +25,12 @@ class _LoaderViewState extends State<LoaderView> {
     super.initState();
 
     _playerController = PlayerService().playerController;
-    _playerController.initialDataLoaded.addListener(_handleInitialDataUpdated);
 
-    _handleInitialDataLoading();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playerController.initialDataLoaded.addListener(_handleInitialDataUpdated);
+
+      _handleInitialDataLoading();
+    });
   }
 
   @override
