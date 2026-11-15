@@ -11,9 +11,7 @@ import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
-import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
-import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
@@ -53,11 +51,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     super.initState();
 
     _albumController = AlbumController();
-    _albumController.initialize(
-      albumService: AlbumService(),
-      userService: UserService(),
-      playerService: PlayerService(),
-    );
+    _albumController.initialize();
     _albumController.fetchAlbumDetails(widget.albumId);
     _albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 

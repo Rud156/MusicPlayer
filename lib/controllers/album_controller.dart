@@ -24,14 +24,10 @@ class AlbumController {
   AlbumFavoritesUpdated albumFavoritesUpdated = AlbumFavoritesUpdated();
   List<bool> albumTrackFavorites = [];
 
-  void initialize({
-    required AlbumService albumService,
-    required UserService userService,
-    required PlayerService playerService,
-  }) {
-    _albumService = albumService;
-    _userService = userService;
-    _playerService = playerService;
+  void initialize() {
+    _albumService = AlbumService();
+    _userService = UserService();
+    _playerService = PlayerService();
 
     _playerController = _playerService.playerController;
   }
@@ -98,6 +94,11 @@ class AlbumController {
     } else {
       _userService.removeItemsFromLibrary([albumDef.value!.uri], null);
     }
+  }
+
+  void playAlbumFromTrack(String trackUri) {
+    final String albumUri = albumDef.value!.uri;
+    _playerService.startResumePlayback(contextUri: albumUri, trackUri: trackUri);
   }
 
   bool isNowPlayingContextCurrentAlbum(String albumUri) {

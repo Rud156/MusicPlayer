@@ -129,6 +129,10 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     });
   }
 
+  void _handleDoubleTapped() {
+    widget.albumController.playAlbumFromTrack(widget.track.uri);
+  }
+
   @override
   Widget build(BuildContext context) {
     // We only need the first 2 artists...
@@ -169,133 +173,137 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     return SizedBox(
       width: double.infinity,
       height: StyleValues.ListItemHeightSmall,
-      child: MouseRegion(
-        onEnter: _handleMouseEnter,
-        onExit: _handleMouseExit,
+      child: GestureDetector(
+        onDoubleTap: _handleDoubleTapped,
 
-        child: Stack(
-          children: [
-            if (_isHovered)
-              ClipRRect(
-                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                child: SizedBox.expand(child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: 0.25))),
-              ),
+        child: MouseRegion(
+          onEnter: _handleMouseEnter,
+          onExit: _handleMouseExit,
 
-            Padding(
-              padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
-              child: Stack(
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: StyleValues.Space300,
+          child: Stack(
+            children: [
+              if (_isHovered)
+                ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                  child: SizedBox.expand(child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: 0.25))),
+                ),
 
-                      children: [
-                        // Number
-                        if (!_isCurrentTrack)
-                          Text(
-                            widget.track.trackNumber.toString(),
-                            style: GoogleFonts.nunito(
-                              fontWeight: FontWeight.w400,
-                              fontSize: FontValues.TextSize50,
-                              color: ColorValues.OffWhite,
-                            ),
-                          ),
+              Padding(
+                padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
+                child: Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space300,
 
-                        if (_isCurrentTrack)
-                          RotationTransition(
-                            turns: _playPauseAnimController,
-                            alignment: Alignment.center,
-                            child: SizedBox.square(
-                              dimension: StyleValues.IconSizeTiny,
-                              child: const FaIcon(
-                                FontAwesomeIcons.compactDisc,
-                                color: ColorValues.SpotifyMainColor,
-                                size: StyleValues.IconSizeTiny,
+                        children: [
+                          // Number
+                          if (!_isCurrentTrack)
+                            Text(
+                              widget.track.trackNumber.toString(),
+                              style: GoogleFonts.nunito(
+                                fontWeight: FontWeight.w400,
+                                fontSize: FontValues.TextSize50,
+                                color: ColorValues.OffWhite,
                               ),
                             ),
-                          ),
 
-                        // Track Name, Artist Name
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-
-                          children: [
-                            // Track Name
-                            SizedBox(
-                              width: StyleValues.Size700 - StyleValues.Space300,
-                              height: StyleValues.Size50,
-                              child: Text(
-                                widget.track.name,
-                                overflow: TextOverflow.ellipsis,
-                                softWrap: false,
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize25,
-                                  color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                          if (_isCurrentTrack)
+                            RotationTransition(
+                              turns: _playPauseAnimController,
+                              alignment: Alignment.center,
+                              child: SizedBox.square(
+                                dimension: StyleValues.IconSizeTiny,
+                                child: const FaIcon(
+                                  FontAwesomeIcons.compactDisc,
+                                  color: ColorValues.SpotifyMainColor,
+                                  size: StyleValues.IconSizeTiny,
                                 ),
                               ),
                             ),
 
-                            // Artist Name
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: StyleValues.Space200,
-                              children: artistTexts,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                          // Track Name, Artist Name
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
 
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: StyleValues.Space200,
+                            children: [
+                              // Track Name
+                              SizedBox(
+                                width: StyleValues.Size700 - StyleValues.Space300,
+                                height: StyleValues.Size50,
+                                child: Text(
+                                  widget.track.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  softWrap: false,
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize25,
+                                    color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                  ),
+                                ),
+                              ),
 
-                      children: [
-                        // Duration
-                        Text(
-                          widget.track.durationMs.durationMillisToString(),
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w400,
-                            fontSize: FontValues.TextSize25,
-                            color: ColorValues.Grey,
+                              // Artist Name
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: StyleValues.Space200,
+                                children: artistTexts,
+                              ),
+                            ],
                           ),
-                        ),
-
-                        // Favorites Button
-                        MFavoriteButton(
-                          favAnimController: _favoriteAnimController,
-                          isFavorite: _isFavorited,
-                          onPressed: _handleFavoritePressed,
-                          iconSize: StyleValues.IconSizeXXSTiny,
-                        ),
-
-                        // Additional Actions
-                        AIconOnlyButton(
-                          icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                          onPressed: () {},
-                          iconSize: StyleValues.IconSizeXXSTiny,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space200,
+
+                        children: [
+                          // Duration
+                          Text(
+                            widget.track.durationMs.durationMillisToString(),
+                            style: GoogleFonts.nunito(
+                              fontWeight: FontWeight.w400,
+                              fontSize: FontValues.TextSize25,
+                              color: ColorValues.Grey,
+                            ),
+                          ),
+
+                          // Favorites Button
+                          MFavoriteButton(
+                            favAnimController: _favoriteAnimController,
+                            isFavorite: _isFavorited,
+                            onPressed: _handleFavoritePressed,
+                            iconSize: StyleValues.IconSizeXXSTiny,
+                          ),
+
+                          // Additional Actions
+                          AIconOnlyButton(
+                            icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                            onPressed: () {},
+                            iconSize: StyleValues.IconSizeXXSTiny,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

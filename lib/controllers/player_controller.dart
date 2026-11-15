@@ -130,10 +130,7 @@ class PlayerController {
       _trackProgressTimer!.cancel();
       _trackProgressTimer = null;
 
-      _trackEndRefreshTimer?.cancel(); // Ideally this line should never run...
-      _trackEndRefreshTimer = Timer(_TrackEndRefreshDuration, () {
-        _playerService.getPlayerState(_handlePlayerStateResponse);
-      });
+      _triggerForcePlaybackRefreshTimer();
     }
   }
 
@@ -195,6 +192,7 @@ class PlayerController {
 
     final String deviceId = playerStateModel.playerStateDef!.device.id;
     _playerService.skipToNext(deviceId: deviceId);
+    _triggerForcePlaybackRefreshTimer();
   }
 
   void checkAndSkipToPreviousTrack() {
@@ -206,6 +204,7 @@ class PlayerController {
     final int trackProgress = playerStateModel.trackProgress.value;
     if (trackProgress < PreviousTrackThresholdMs) {
       _playerService.skipToPrevious(deviceId: deviceId);
+      _triggerForcePlaybackRefreshTimer();
     } else {
       _playerService.seekToPosition(deviceId: deviceId, positionMs: 0);
       playerStateModel.trackProgress.value = 0;
@@ -273,5 +272,12 @@ class PlayerController {
       _playerService.setVolume(volumePercent: playerStateModel.previousVolumePercent, deviceId: deviceId);
       playerStateModel.volumePercent.value = playerStateModel.previousVolumePercent;
     }
+  }
+
+  void _triggerForcePlaybackRefreshTimer() {
+    _trackEndRefreshTimer?.cancel(); // Ideally this line should never run...
+    _trackEndRefreshTimer = Timer(_TrackEndRefreshDuration, () {
+      _playerService.getPlayerState(_handlePlayerStateResponse);
+    });
   }
 }

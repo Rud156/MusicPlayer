@@ -77,6 +77,7 @@ class PlayerService {
     String? deviceId,
     String? contextUri,
     int? offsetPosition,
+    String? trackUri,
     int? positionMs,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   }) {
@@ -88,7 +89,7 @@ class PlayerService {
       url: startPlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
       jsonData: {
         "context_uri": ?contextUri,
-        if (offsetPosition != null) "offset": {"position": offsetPosition},
+        if (offsetPosition != null || trackUri != null) "offset": {"position": ?offsetPosition, "uri": ?trackUri},
         "position_ms": ?positionMs,
       },
       finishedCallback: finishedCallback,
