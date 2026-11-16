@@ -11,38 +11,68 @@ class AContextActionButtonList extends StatelessWidget {
   // Constants
   static const double _BackgroundBlur = 14;
 
-  final List<MapEntry<String, void Function()>> actions;
+  final void Function() _onPressed;
 
-  const AContextActionButtonList({super.key, required this.actions});
+  final List<MapEntry<String, void Function()>> _actions;
+  final double _positionX;
+  final double _positionY;
+
+  const AContextActionButtonList({
+    super.key,
+
+    required this._onPressed,
+
+    required this._actions,
+    required this._positionX,
+    required this._positionY,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        ImageFiltered(
-          imageFilter: ui.ImageFilter.blur(sigmaX: _BackgroundBlur, sigmaY: _BackgroundBlur),
-          child: ColorFiltered(
-            colorFilter: ColorFilter.mode(ColorValues.OffWhite.withValues(alpha: 0.35), ui.BlendMode.multiply),
-            child: Column(
-              spacing: StyleValues.Space400,
-              children: actions
-                  .map(
-                    (action) => AUnderlineAnimatedText(
-                      text: action.key,
-                      onPressed: action.value,
+    return GestureDetector(
+      onTap: _onPressed,
 
-                      style: GoogleFonts.nunito(
-                        fontWeight: FontWeight.w700,
-                        fontSize: FontValues.TextSize100,
-                        color: ColorValues.OffWhite,
-                      ),
-                    ),
-                  )
-                  .toList(),
+      child: SizedBox.expand(
+        child: Stack(
+          children: [
+            ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(sigmaX: _BackgroundBlur, sigmaY: _BackgroundBlur),
+              child: ColorFiltered(
+                colorFilter: ColorFilter.mode(
+                  ColorValues.SpotifyMainGray.withValues(alpha: 0.35),
+                  ui.BlendMode.multiply,
+                ),
+                child: SizedBox.expand(child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: 0.35))),
+              ),
             ),
-          ),
+
+            Positioned(
+              left: _positionX,
+              top: _positionY,
+
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: StyleValues.Space200,
+
+                children: _actions.map((MapEntry<String, void Function()> action) {
+                  return AUnderlineAnimatedText(
+                    text: action.key,
+
+                    style: GoogleFonts.nunito(
+                      fontWeight: FontWeight.w400,
+                      fontSize: FontValues.TextSize25,
+                      color: ColorValues.OffWhite,
+                    ),
+                    onPressed: action.value,
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

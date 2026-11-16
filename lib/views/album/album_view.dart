@@ -15,6 +15,7 @@ import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_context_action_button_list.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
@@ -47,14 +48,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   bool _isPlaying = false;
 
   // Additional Actions Overlay
-  late final LayerLink _additionalActionsOverlayLayerLink;
-  OverlayEntry? _additionalActionsOverlayEntry;
+  final GlobalKey _additionalActionsOverlayKey = GlobalKey();
+  bool _isAdditionalActionsOverlayVisible = false;
+  double _additionalActionsPositionX = 0;
+  double _additionalActionsPositionY = 0;
 
   @override
   void initState() {
     super.initState();
-
-    _additionalActionsOverlayLayerLink = LayerLink();
 
     _albumController = AlbumController();
     _albumController.initialize();
@@ -76,6 +77,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
       _handlePlayerTrackUriUpdated();
       _handleAlbumFavoritesUpdated();
+
+      final RenderBox renderBox = _additionalActionsOverlayKey.currentContext?.findRenderObject() as RenderBox;
+      final Offset offset = renderBox.localToGlobal(Offset.zero);
+
+      setState(() {
+        _additionalActionsPositionX = offset.dx;
+        _additionalActionsPositionY = offset.dy;
+      });
     });
   }
 
@@ -124,45 +133,32 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _albumController.toggleAlbumSaveToLibrary();
   }
 
-  void _handleAdditionalOptionsPressed() {}
-
-  OverlayEntry _createAdditionalOptionsOverlay() {
-    return OverlayEntry(
-      builder: (BuildContext context) {
-        return UnconstrainedBox(
-          child: CompositedTransformFollower(
-            link: _additionalActionsOverlayLayerLink,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.bottomCenter,
-            followerAnchor: Alignment.topCenter,
-
-            child: Material(
-              type: MaterialType.transparency,
-              child: ValueListenableBuilder<int>(
-                valueListenable: _playerController.playerStateModel.additionalArtistCount,
-                builder: (BuildContext context, int additionalArtistCount, Widget? child) {
-                  return additionalArtistCount > 1
-                      ? AUnderlineAnimatedText(
-                          text: "+${additionalArtistCount - 1}",
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w400,
-                            fontSize: FontValues.TextSize_100,
-                            color: ColorValues.OffWhite,
-                          ),
-                          onPressed: () {},
-                        )
-                      : SizedBox.shrink();
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
+  void _handleAdditionalOptionsPressed() {
+    setState(() {
+      _isAdditionalActionsOverlayVisible = true;
+    });
   }
+
+  void _handleAdditionalOptionsOverlayPressed() {
+    setState(() {
+      _isAdditionalActionsOverlayVisible = false;
+    });
+  }
+
+  void _handleAddToQueuePressed() {}
+
+  void _handleAddToPlaylistPressed() {}
+
+  void _handleCopyAlbumLinkPressed() {}
 
   @override
   Widget build(BuildContext context) {
+    final List<MapEntry<String, void Function()>> additionalActions = [
+      MapEntry("Add To Queue", _handleAddToQueuePressed),
+      MapEntry("Add To Playlist", _handleAddToPlaylistPressed),
+      MapEntry("Copy Album Link", _handleCopyAlbumLinkPressed),
+    ];
+
     return Scaffold(
       body: Stack(
         children: [
@@ -176,6 +172,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
               String trackCount =
                   "${widget.albumLiteDef.trackCount.toString()} Track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
               List<ArtistLiteDef> artistDetails = widget.albumLiteDef.artists;
+              String totalAlbumLength = "";
 
               List<MapEntry<AlbumViewSection, dynamic>> albumViewSections = [];
               albumViewSections.add(MapEntry(AlbumViewSection.Header, null));
@@ -184,9 +181,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
               // Update with actual data when we have it...
               if (albumDef != null) {
                 albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+
+                int totalDuration = 0;
                 for (var track in albumDef.tracks.tracks) {
                   albumViewSections.add(MapEntry(AlbumViewSection.Track, track));
+
+                  totalDuration += track.durationMs;
                 }
+                totalAlbumLength = "Length: ${Duration(milliseconds: totalDuration).toTimeString()}";
 
                 albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
                 for (var copyRight in albumDef.copyrights) {
@@ -270,12 +272,22 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                               child: Text(
                                                 albumName,
                                                 overflow: TextOverflow.ellipsis,
-                                                maxLines: 3,
+                                                maxLines: 2,
                                                 style: GoogleFonts.nunito(
                                                   fontWeight: FontWeight.w700,
                                                   fontSize: FontValues.TextSize100,
                                                   color: ColorValues.OffWhite,
                                                 ),
+                                              ),
+                                            ),
+
+                                            // Total Album Length
+                                            Text(
+                                              totalAlbumLength,
+                                              style: GoogleFonts.nunito(
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: FontValues.TextSize_25,
+                                                color: ColorValues.Grey,
                                               ),
                                             ),
 
@@ -285,6 +297,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                               crossAxisAlignment: CrossAxisAlignment.end,
                                               mainAxisAlignment: MainAxisAlignment.start,
                                               mainAxisSize: MainAxisSize.min,
+
                                               children: [
                                                 // Release Date
                                                 Text(
@@ -382,6 +395,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
                                                 // Additional Options
                                                 AIconOnlyButton(
+                                                  key: _additionalActionsOverlayKey,
                                                   icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
                                                   onPressed: _handleAdditionalOptionsPressed,
                                                 ),
@@ -466,6 +480,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                           semanticsLabel: "Loading Infinitely",
                         ),
                       ),
+                    ),
+
+                  if (_isAdditionalActionsOverlayVisible)
+                    AContextActionButtonList(
+                      onPressed: _handleAdditionalOptionsOverlayPressed,
+                      actions: additionalActions,
+                      positionX: _additionalActionsPositionX + StyleValues.Space300,
+                      positionY: _additionalActionsPositionY + StyleValues.Space700,
                     ),
                 ],
               );
