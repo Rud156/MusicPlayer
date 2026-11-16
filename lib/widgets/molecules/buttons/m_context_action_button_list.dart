@@ -7,7 +7,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AContextActionButtonList extends StatelessWidget {
+class MContextActionButtonList extends StatelessWidget {
   // Constants
   static const double _BackgroundBlur = 14;
 
@@ -17,7 +17,7 @@ class AContextActionButtonList extends StatelessWidget {
   final double _positionX;
   final double _positionY;
 
-  const AContextActionButtonList({
+  const MContextActionButtonList({
     super.key,
 
     required this._onPressed,
