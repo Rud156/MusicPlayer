@@ -189,7 +189,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,
-          onHover: _handleMouseEnter,
           onExit: _handleMouseExit,
           cursor: SystemMouseCursors.click,
 

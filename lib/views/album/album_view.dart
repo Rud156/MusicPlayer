@@ -517,35 +517,47 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                   ),
 
                   // Loader
-                  AnimatedOpacity(
-                    opacity: albumDef == null ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                  IgnorePointer(
+                    ignoring: true,
 
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: StyleValues.Space800),
+                    child: AnimatedOpacity(
+                      opacity: albumDef == null ? 1 : 0,
+                      duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
 
-                        child: SizedBox.square(
-                          dimension: StyleValues.Size300,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: StyleValues.Space800),
 
-                          child: CircularProgressIndicator(
-                            color: ColorValues.SpotifyMainColor,
-                            backgroundColor: ColorValues.SpotifyMainGray,
-                            strokeWidth: StyleValues.LoaderStrokeWidth,
-                            semanticsLabel: "Loading Infinitely",
+                          child: SizedBox.square(
+                            dimension: StyleValues.Size300,
+
+                            child: CircularProgressIndicator(
+                              color: ColorValues.SpotifyMainColor,
+                              backgroundColor: ColorValues.SpotifyMainGray,
+                              strokeWidth: StyleValues.LoaderStrokeWidth,
+                              semanticsLabel: "Loading Infinitely",
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
 
-                  if (_isAdditionalActionsOverlayVisible)
-                    MContextActionButtonList(
-                      onPressed: _handleAdditionalOptionsOverlayPressed,
-                      actions: additionalActions,
-                      positionX: _additionalActionsPositionX,
-                      positionY: _additionalActionsPositionY + StyleValues.Space700,
+                  IgnorePointer(
+                    ignoring: !_isAdditionalActionsOverlayVisible,
+
+                    child: AnimatedOpacity(
+                      opacity: _isAdditionalActionsOverlayVisible ? 1 : 0,
+                      duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+
+                      child: MContextActionButtonList(
+                        onPressed: _handleAdditionalOptionsOverlayPressed,
+                        actions: additionalActions,
+                        positionX: _additionalActionsPositionX,
+                        positionY: _additionalActionsPositionY + StyleValues.Space700,
+                      ),
                     ),
+                  ),
                 ],
               );
             },
