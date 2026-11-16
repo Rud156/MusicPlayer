@@ -46,9 +46,15 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   bool _isAlbumContext = false;
   bool _isPlaying = false;
 
+  // Additional Actions Overlay
+  late final LayerLink _additionalActionsOverlayLayerLink;
+  OverlayEntry? _additionalActionsOverlayEntry;
+
   @override
   void initState() {
     super.initState();
+
+    _additionalActionsOverlayLayerLink = LayerLink();
 
     _albumController = AlbumController();
     _albumController.initialize();
@@ -119,6 +125,41 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   }
 
   void _handleAdditionalOptionsPressed() {}
+
+  OverlayEntry _createAdditionalOptionsOverlay() {
+    return OverlayEntry(
+      builder: (BuildContext context) {
+        return UnconstrainedBox(
+          child: CompositedTransformFollower(
+            link: _additionalActionsOverlayLayerLink,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.bottomCenter,
+            followerAnchor: Alignment.topCenter,
+
+            child: Material(
+              type: MaterialType.transparency,
+              child: ValueListenableBuilder<int>(
+                valueListenable: _playerController.playerStateModel.additionalArtistCount,
+                builder: (BuildContext context, int additionalArtistCount, Widget? child) {
+                  return additionalArtistCount > 1
+                      ? AUnderlineAnimatedText(
+                          text: "+${additionalArtistCount - 1}",
+                          style: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w400,
+                            fontSize: FontValues.TextSize_100,
+                            color: ColorValues.OffWhite,
+                          ),
+                          onPressed: () {},
+                        )
+                      : SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
