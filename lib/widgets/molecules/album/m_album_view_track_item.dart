@@ -173,7 +173,9 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     }
 
     bool showPlayIcon = true;
-    final bool isAlbumContext = widget.albumController.isNowPlayingContextCurrentAlbum();
+    final bool isAlbumContext = widget.albumController.isNowPlayingContextCurrentAlbum(
+      widget.albumController.albumDef.value!.uri,
+    );
     if (_isCurrentTrack && _isPlaying && isAlbumContext) {
       showPlayIcon = false;
     }
@@ -181,11 +183,13 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     return SizedBox(
       width: double.infinity,
       height: StyleValues.ListItemHeightSmall,
+
       child: GestureDetector(
         onDoubleTap: _handleDoubleTapped,
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,
+          onHover: _handleMouseEnter,
           onExit: _handleMouseExit,
           cursor: SystemMouseCursors.click,
 

@@ -60,6 +60,7 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: widget._onPressed,
+      behavior: HitTestBehavior.translucent,
 
       child: SizedBox.expand(
         child: Stack(

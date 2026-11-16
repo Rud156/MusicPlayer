@@ -69,7 +69,7 @@ class AlbumController {
       return;
     }
 
-    final bool isAlbumContext = isNowPlayingContextCurrentAlbum();
+    final bool isAlbumContext = isNowPlayingContextCurrentAlbum(albumDef.value!.uri);
     if (isAlbumContext) {
       _playerController.togglePlayback();
     } else {
@@ -95,7 +95,7 @@ class AlbumController {
   }
 
   void playAlbumFromTrack(String trackUri) {
-    final bool isAlbumContext = isNowPlayingContextCurrentAlbum();
+    final bool isAlbumContext = isNowPlayingContextCurrentAlbum(albumDef.value!.uri);
 
     if (isAlbumContext) {
       // This means this is the currently playing track...
@@ -110,7 +110,7 @@ class AlbumController {
     }
   }
 
-  bool isNowPlayingContextCurrentAlbum() {
+  bool isNowPlayingContextCurrentAlbum(String albumUri) {
     final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
     if (playerStateDef == null) {
       return false;
@@ -121,7 +121,6 @@ class AlbumController {
       return false;
     }
 
-    final String albumUri = albumDef.value!.uri;
     return contextDef.uri == albumUri;
   }
 
