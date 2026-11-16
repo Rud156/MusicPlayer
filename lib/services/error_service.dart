@@ -81,7 +81,7 @@ class ErrorService {
       case HttpStatus.unauthorized:
       case HttpStatus.forbidden:
         // Yeah we fucked up. We get out...
-        _tokenService.forceClearTokenData();
+        // _tokenService.forceClearTokenData();
         _toastService.queueToast(ToastData(type: ToastType.Error, title: "WE DONT HAVE PERMISSION... ABORTING..."));
         break;
 

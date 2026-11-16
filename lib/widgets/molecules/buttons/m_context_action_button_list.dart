@@ -50,6 +50,13 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
     });
   }
 
+  @override
+  void didUpdateWidget(covariant MContextActionButtonList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    _isHoveredList = List<bool>.filled(widget._actions.length, false);
+  }
+
   void _handleHovered(int index, bool hovered) {
     setState(() {
       _isHoveredList[index] = hovered;

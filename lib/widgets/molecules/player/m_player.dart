@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
@@ -44,6 +48,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   static const int _MaxAlbumNameLength = 20;
 
   // Controllers
+  late final ArtistController _artistController;
   late final PlayerController _playerController;
 
   // Anim Controllers
@@ -64,7 +69,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   late final LayerLink _additionalArtistCountLink;
   OverlayEntry? _additionalArtistCountOverlay;
   final GlobalKey _additionalArtistCountKey = GlobalKey();
-  bool _isAdditionalArtistOverlayVisible = false;
+  bool _additionalArtistOverlayVisible = false;
   double _additionalArtistCountPositionX = 0;
   double _additionalArtistCountPositionY = 0;
 
@@ -78,6 +83,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
     _playerService = PlayerService();
     _playerController = _playerService.playerController;
+
+    _artistController = ArtistController();
+    _artistController.initialize();
 
     _isPlayingAnimController = AnimationController(
       vsync: this,
@@ -97,6 +105,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _additionalArtistCountOverlay = _createAdditionalArtistOverlay();
       Overlay.of(context).insert(_additionalArtistCountOverlay!);
 
+      _artistController.additionalArtistsDef.addListener(_updateAdditionalArtistCountPosition);
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
       _playerController.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
@@ -105,7 +114,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _handleIsFavoriteUpdated();
       _handlePlayPauseUpdated();
       _handleAlbumArtUpdated();
-      _updateAdditionalArtistCountPosition();
+      _handleTrackUriUpdated();
     });
   }
 
@@ -113,7 +122,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   void dispose() {
     _isPlayingAnimController.dispose();
     _favoriteAnimController.dispose();
+    _artistController.deinitialize();
 
+    _artistController.additionalArtistsDef.removeListener(_updateAdditionalArtistCountPosition);
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     _playerController.playerStateModel.isFavorite.removeListener(_handleIsFavoriteUpdated);
     _playerController.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
@@ -147,6 +158,21 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleTrackUriUpdated() {
     _updateAdditionalArtistCountPosition();
+
+    if (_playerController.playerStateModel.playerStateDef != null) {
+      final List<ArtistLiteDef> artists = _playerController.playerStateModel.playerStateDef!.track!.artists;
+      _artistController.fetchArtistDetails(artists[0].id);
+
+      _artistController.additionalArtistsDef.value = [];
+      if (artists.length > 1) {
+        List<String> artistIds = [];
+        for (int i = 1; i < artists.length; i++) {
+          artistIds.add(artists[i].id);
+        }
+
+        _artistController.fetchMultipleArtists(artistIds);
+      }
+    }
   }
 
   void _handleFavoriteButtonPressed() {
@@ -277,16 +303,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerController.incrementRepeat();
   }
 
-  void _handleArtistNamePressed() {
-    if (_playerController.playerStateModel.playerStateDef == null) {
+  void _handleArtistNamePressed(ArtistDef? artist) {
+    if (artist == null) {
       return;
     }
 
-    context.goNamed(
-      AppRoutes.Artist,
-      pathParameters: {"id": _playerController.playerStateModel.playerStateDef!.track!.artists.first.id},
-      extra: _playerController.playerStateModel.playerStateDef!.track!.artists.first,
-    );
+    context.goNamed(AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
   }
 
   void _handleAlbumNamePressed() {
@@ -310,6 +332,24 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _albumPrimaryColor = albumColorScheme.primaryContainer;
       _albumContrastingColor = ColorUtils.getContrastingTextColor(_albumPrimaryColor);
     });
+  }
+
+  void _handleAdditionalArtistsPressed() {
+    setState(() {
+      _additionalArtistOverlayVisible = true;
+    });
+
+    _additionalArtistCountOverlay?.remove();
+    _additionalArtistCountOverlay?.dispose();
+  }
+
+  void _handleAdditionalArtistsOverlayPressed() {
+    setState(() {
+      _additionalArtistOverlayVisible = false;
+    });
+
+    _additionalArtistCountOverlay = _createAdditionalArtistOverlay();
+    Overlay.of(context).insert(_additionalArtistCountOverlay!);
   }
 
   OverlayEntry _createVolumeOverlay() {
@@ -396,7 +436,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                             fontSize: FontValues.TextSize_100,
                             color: ColorValues.OffWhite,
                           ),
-                          onPressed: () {},
+                          onPressed: _handleAdditionalArtistsPressed,
                         )
                       : SizedBox.shrink();
                 },
@@ -410,6 +450,25 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    List<ContextActionData> additionalArtistsContextActions = [];
+
+    for (final ArtistDef artist in _artistController.additionalArtistsDef.value) {
+      additionalArtistsContextActions.add(
+        ContextActionData(
+          actionText: artist.name,
+          onPressed: () => _handleArtistNamePressed(artist),
+          actionIcon: ClipRRect(
+            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+            child: ACachedCusImage(
+              imageUrl: artist.images.getBestImage().url,
+              imageWidth: StyleValues.GoogleFontIconSizeTiny,
+              imageHeight: StyleValues.GoogleFontIconSizeTiny,
+            ),
+          ),
+        ),
+      );
+    }
+
     return SizedBox.expand(
       child: Stack(
         children: [
@@ -486,7 +545,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                           valueListenable: _playerController.playerStateModel.artistName,
                           builder: (BuildContext context, String artistName, Widget? child) {
                             return AUnderlineAnimatedText(
-                              onPressed: _handleArtistNamePressed,
+                              onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
                               text: artistName.truncate(_MaxArtistNameLength),
                               style: GoogleFonts.nunito(
                                 fontWeight: FontWeight.w400,
@@ -729,27 +788,20 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       );
                     },
                   ),
-
-                  // Additional Artists
-                  IgnorePointer(
-                    ignoring: !_isAdditionalArtistOverlayVisible,
-
-                    child: AnimatedOpacity(
-                      opacity: _isAdditionalArtistOverlayVisible ? 1 : 0,
-                      duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-
-                      child: MContextActionButtonList(
-                        onPressed: _handleAdditionalOptionsOverlayPressed,
-                        actions: additionalActions,
-                        positionX: _additionalArtistCountPositionX,
-                        positionY: _additionalArtistCountPositionY + StyleValues.Space700,
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
           ),
+
+          // Additional Artists
+          if (_additionalArtistOverlayVisible)
+            MContextActionButtonList(
+              onPressed: _handleAdditionalArtistsOverlayPressed,
+
+              actions: additionalArtistsContextActions,
+              positionX: _additionalArtistCountPositionX - StyleValues.Space200,
+              positionY: _additionalArtistCountPositionY + StyleValues.Space500,
+            ),
         ],
       ),
     );

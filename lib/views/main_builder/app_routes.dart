@@ -1,5 +1,5 @@
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
-import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/playlist/playlist_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
@@ -147,14 +147,14 @@ sealed class AppRoutes {
                 name: Artist,
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
-                  ArtistLiteDef artistLiteDef;
+                  ArtistDef artistDef;
                   try {
-                    artistLiteDef = state.extra as ArtistLiteDef;
+                    artistDef = state.extra as ArtistDef;
                   } catch (e) {
-                    artistLiteDef = ArtistLiteDef.fromJson(state.extra as Map<String, dynamic>);
+                    artistDef = ArtistDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
-                  return ArtistView(artistId: id, artistLiteDef: artistLiteDef);
+                  return ArtistView(artistId: id, artistDef: artistDef);
                 },
               ),
 
