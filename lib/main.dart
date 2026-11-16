@@ -77,6 +77,9 @@ Future<void> main() async {
         customImageCacheService.deinitialize();
         await storageService.deinitialize();
         rpcService.deinitialize();
+
+        // Deinitialize the Change Notifiers...
+        tokenService.dispose();
       },
     ),
   );

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,6 +11,7 @@ import 'package:idk_some_flutter_app/data/album/album_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
@@ -72,6 +74,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 
+      _playerController.playerStateModel.spotifyContext.addListener(_handlePlayerTrackUriUpdated);
       _playerController.playerStateModel.trackUri.addListener(_handlePlayerTrackUriUpdated);
       _playerController.playerStateModel.isPlaying.addListener(_handlePlayerTrackUriUpdated);
 
@@ -95,6 +98,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
     _albumController.deinitialize();
 
+    _playerController.playerStateModel.spotifyContext.removeListener(_handlePlayerTrackUriUpdated);
     _playerController.playerStateModel.trackUri.removeListener(_handlePlayerTrackUriUpdated);
     _playerController.playerStateModel.isPlaying.removeListener(_handlePlayerTrackUriUpdated);
 
@@ -103,7 +107,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
   void _handlePlayerTrackUriUpdated() {
     setState(() {
-      _isAlbumContext = _albumController.isNowPlayingContextCurrentAlbum(widget.albumLiteDef.uri);
+      _isAlbumContext = _albumController.isNowPlayingContextCurrentAlbum();
 
       if (_isAlbumContext) {
         _isPlaying = _playerController.playerStateModel.isPlaying.value;
@@ -145,18 +149,62 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     });
   }
 
-  void _handleAddToQueuePressed() {}
+  void _handleAddToQueuePressed() {
+    _albumController.addAlbumToQueue();
+    _closeAdditionalActionsOverlay();
+  }
 
-  void _handleAddToPlaylistPressed() {}
+  void _handleAddToPlaylistPressed() {
+    _closeAdditionalActionsOverlay();
+  }
 
-  void _handleCopyAlbumLinkPressed() {}
+  void _handleCopyAlbumLinkPressed() {
+    if (_albumController.albumDef.value == null) {
+      return;
+    }
+
+    final String albumLink = _albumController.albumDef.value!.externalUrls[SpotifyItemTypesDef.Spotify]!;
+    Clipboard.setData(ClipboardData(text: albumLink));
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _closeAdditionalActionsOverlay() {
+    setState(() {
+      _isAdditionalActionsOverlayVisible = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final List<MapEntry<String, void Function()>> additionalActions = [
-      MapEntry("Add To Queue", _handleAddToQueuePressed),
-      MapEntry("Add To Playlist", _handleAddToPlaylistPressed),
-      MapEntry("Copy Album Link", _handleCopyAlbumLinkPressed),
+    final List<ContextActionData> additionalActions = [
+      // Add To Queue
+      ContextActionData(
+        actionText: "Add To Queue",
+        onPressed: _handleAddToQueuePressed,
+        actionIcon: const Icon(
+          Icons.format_list_bulleted_add,
+          size: StyleValues.GoogleFontIconSizeTiny,
+          color: ColorValues.OffWhite,
+        ),
+      ),
+
+      // Add To Playlist
+      ContextActionData(
+        actionText: "Add To Playlist",
+        onPressed: _handleAddToPlaylistPressed,
+        actionIcon: const Icon(
+          Icons.playlist_add,
+          size: StyleValues.GoogleFontIconSizeTiny,
+          color: ColorValues.OffWhite,
+        ),
+      ),
+
+      // Copy Album Link
+      ContextActionData(
+        actionText: "Copy Album Link",
+        onPressed: _handleCopyAlbumLinkPressed,
+        actionIcon: const Icon(Icons.link, size: StyleValues.GoogleFontIconSizeTiny, color: ColorValues.OffWhite),
+      ),
     ];
 
     return Scaffold(
@@ -486,7 +534,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                     MContextActionButtonList(
                       onPressed: _handleAdditionalOptionsOverlayPressed,
                       actions: additionalActions,
-                      positionX: _additionalActionsPositionX + StyleValues.Space300,
+                      positionX: _additionalActionsPositionX,
                       positionY: _additionalActionsPositionY + StyleValues.Space700,
                     ),
                 ],

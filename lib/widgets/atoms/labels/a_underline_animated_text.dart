@@ -4,9 +4,11 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 class AUnderlineAnimatedText extends StatefulWidget {
   final String text;
   final TextStyle style;
-  final Function()? onPressed;
 
-  const AUnderlineAnimatedText({super.key, required this.text, required this.style, this.onPressed});
+  final Function()? onPressed;
+  final bool? isHovered;
+
+  const AUnderlineAnimatedText({super.key, required this.text, required this.style, this.onPressed, this.isHovered});
 
   @override
   State<AUnderlineAnimatedText> createState() => _AUnderlineAnimatedTextState();
@@ -17,7 +19,7 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
   late final GlobalKey _textKey;
 
   // Controllers
-  late final AnimationController _controller;
+  late final AnimationController _animationController;
   late final Animation<double> _animation;
 
   // Data
@@ -29,18 +31,27 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
 
     _textKey = GlobalKey();
 
-    _controller = AnimationController(
+    _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
     );
-    _animation = CurvedAnimation(curve: Curves.easeInOut, parent: _controller);
+    _animation = CurvedAnimation(curve: Curves.easeInOut, parent: _animationController);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _animationController.dispose();
 
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant AUnderlineAnimatedText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.isHovered != null) {
+      _handleTextHovered(widget.isHovered!);
+    }
   }
 
   void _handleTextHovered(bool hovered) {
@@ -50,17 +61,25 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
         _textWidth = renderBox?.size.width ?? 0;
       });
 
-      _controller.forward();
+      _animationController.forward();
     } else {
-      _controller.reverse();
+      _animationController.reverse();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      onEnter: (_) => _handleTextHovered(true),
-      onExit: (_) => _handleTextHovered(false),
+      onEnter: (_) {
+        if (widget.isHovered == null) {
+          _handleTextHovered(true);
+        }
+      },
+      onExit: (_) {
+        if (widget.isHovered == null) {
+          _handleTextHovered(false);
+        }
+      },
       cursor: SystemMouseCursors.click,
 
       child: GestureDetector(
@@ -69,12 +88,14 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
         child: Stack(
           children: [
             Text(widget.text, style: widget.style, key: _textKey),
+
             Positioned(
               bottom: 0,
               left: 0,
+
               child: AnimatedBuilder(
                 animation: _animation,
-                builder: (context, child) {
+                builder: (BuildContext context, Widget? child) {
                   return Container(
                     height: StyleValues.StrokeWidth,
                     width: _animation.value * _textWidth,

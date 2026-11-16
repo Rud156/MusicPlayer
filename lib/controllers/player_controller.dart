@@ -279,6 +279,10 @@ class PlayerController {
     }
   }
 
+  void addItemToQueue({String? deviceId, required String trackUri}) {
+    _playerService.addToQueue(trackUri: trackUri, deviceId: deviceId);
+  }
+
   void _triggerForcePlaybackRefreshTimer() {
     _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
     _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {

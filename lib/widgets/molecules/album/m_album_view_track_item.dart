@@ -39,6 +39,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   bool _isHovered = false;
   bool _isFavorited = false;
   bool _isCurrentTrack = false;
+  bool _isPlaying = false;
 
   @override
   void initState() {
@@ -104,9 +105,9 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   void _handlePlaybackUpdated() {
     setState(() {
       _isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget.track.uri;
-      final bool isPlaying = _playerController.playerStateModel.isPlaying.value;
+      _isPlaying = _playerController.playerStateModel.isPlaying.value;
 
-      if (_isCurrentTrack && isPlaying) {
+      if (_isCurrentTrack && _isPlaying) {
         _playPauseAnimController.repeat();
       } else {
         _playPauseAnimController.stop();
@@ -157,6 +158,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
     if (widget.track.artists.length > _MaxAdditionalArtists) {
       final int additionalArtistsCount = widget.track.artists.length - _MaxAdditionalArtists;
+
       artistTexts.add(
         AUnderlineAnimatedText(
           text: "+$additionalArtistsCount more",
@@ -168,6 +170,12 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
           onPressed: _handleAdditionalArtistsPressed,
         ),
       );
+    }
+
+    bool showPlayIcon = true;
+    final bool isAlbumContext = widget.albumController.isNowPlayingContextCurrentAlbum();
+    if (_isCurrentTrack && _isPlaying && isAlbumContext) {
+      showPlayIcon = false;
     }
 
     return SizedBox(
@@ -228,7 +236,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                             ),
 
                           if (_isHovered)
-                            FaIcon(FontAwesomeIcons.play, color: ColorValues.OffWhite, size: StyleValues.IconSizeTiny),
+                            FaIcon(
+                              showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
+                              color: ColorValues.OffWhite,
+                              size: StyleValues.IconSizeTiny,
+                            ),
 
                           // Track Name, Artist Name
                           Column(

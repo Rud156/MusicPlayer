@@ -69,7 +69,7 @@ class AlbumController {
       return;
     }
 
-    final bool isAlbumContext = isNowPlayingContextCurrentAlbum(albumDef.value!.uri);
+    final bool isAlbumContext = isNowPlayingContextCurrentAlbum();
     if (isAlbumContext) {
       _playerController.togglePlayback();
     } else {
@@ -95,11 +95,22 @@ class AlbumController {
   }
 
   void playAlbumFromTrack(String trackUri) {
-    final String albumUri = albumDef.value!.uri;
-    _playerController.startAlbumPlayback(albumUri, trackUri);
+    final bool isAlbumContext = isNowPlayingContextCurrentAlbum();
+
+    if (isAlbumContext) {
+      // This means this is the currently playing track...
+      // So we only want to toggle playback in this case...
+      if (_playerController.playerStateModel.trackUri.value == trackUri) {
+        _playerController.togglePlayback();
+      } else {
+        _playerController.startAlbumPlayback(albumDef.value!.uri, trackUri);
+      }
+    } else {
+      _playerController.startAlbumPlayback(albumDef.value!.uri, trackUri);
+    }
   }
 
-  bool isNowPlayingContextCurrentAlbum(String albumUri) {
+  bool isNowPlayingContextCurrentAlbum() {
     final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
     if (playerStateDef == null) {
       return false;
@@ -110,7 +121,18 @@ class AlbumController {
       return false;
     }
 
+    final String albumUri = albumDef.value!.uri;
     return contextDef.uri == albumUri;
+  }
+
+  void addAlbumToQueue() {
+    if (albumDef.value == null) {
+      return;
+    }
+
+    for (final track in albumDef.value!.tracks.tracks) {
+      _playerController.addItemToQueue(trackUri: track.uri);
+    }
   }
 
   void _handleAlbumDetailsFetched(Response<dynamic>? response, SpotifyErrorDef? error) {

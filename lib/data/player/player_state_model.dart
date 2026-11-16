@@ -1,3 +1,4 @@
+import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
@@ -9,6 +10,7 @@ class PlayerStateModel {
 
   // Core Data
   ValueNotifier<String> trackUri = ValueNotifier("");
+  ValueNotifier<SpotifyContextDef?> spotifyContext = ValueNotifier(null);
 
   // Visual Display
   // Track Display Details
@@ -38,6 +40,7 @@ class PlayerStateModel {
 
   void dispose() {
     trackUri.dispose();
+    spotifyContext.dispose();
 
     albumArt.dispose();
     trackName.dispose();
@@ -62,6 +65,7 @@ class PlayerStateModel {
     this.playerStateDef = playerStateDef;
 
     trackUri.value = playerStateDef.track?.uri ?? "";
+    spotifyContext.value = playerStateDef.context;
 
     albumArt.value = playerStateDef.track?.album.images.getBestImage().url ?? "";
     trackName.value = playerStateDef.track?.name ?? "";
