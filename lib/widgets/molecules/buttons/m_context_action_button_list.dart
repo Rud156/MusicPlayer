@@ -60,71 +60,75 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: widget._onPressed,
-      behavior: HitTestBehavior.translucent,
 
-      child: SizedBox.expand(
-        child: Stack(
-          children: [
-            BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: _BackgroundBlur, sigmaY: _BackgroundBlur),
-              child: SizedBox.expand(
-                child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: _BackgroundBlurAlpha)),
+      child: AnimatedOpacity(
+        opacity: _isVisible ? 1 : 0,
+        duration: Duration(milliseconds: StyleValues.AnimDurationXShort),
+
+        child: SizedBox.expand(
+          child: Stack(
+            children: [
+              BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: _BackgroundBlur, sigmaY: _BackgroundBlur),
+                child: SizedBox.expand(
+                  child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: _BackgroundBlurAlpha)),
+                ),
               ),
-            ),
 
-            Positioned(
-              left: widget._positionX,
-              top: widget._positionY,
+              Positioned(
+                left: widget._positionX,
+                top: widget._positionY,
 
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                spacing: StyleValues.Space400,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: StyleValues.Space400,
 
-                children: widget._actions.indexed.map(((int, ContextActionData) entry) {
-                  final ContextActionData action = entry.$2;
-                  final int index = entry.$1;
+                  children: widget._actions.indexed.map(((int, ContextActionData) entry) {
+                    final ContextActionData action = entry.$2;
+                    final int index = entry.$1;
 
-                  return AnimatedOpacity(
-                    opacity: _isVisible ? 1 : 0,
-                    duration: Duration(milliseconds: StyleValues.AnimDurationXShort * (index + 1)),
-                    curve: Curves.easeInOut,
+                    return AnimatedOpacity(
+                      opacity: _isVisible ? 1 : 0,
+                      duration: Duration(milliseconds: StyleValues.AnimDurationXShort * (index + 1)),
+                      curve: Curves.easeInOut,
 
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      onEnter: (_) => _handleHovered(index, true),
-                      onExit: (_) => _handleHovered(index, false),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        onEnter: (_) => _handleHovered(index, true),
+                        onExit: (_) => _handleHovered(index, false),
 
-                      child: GestureDetector(
-                        onTap: action.onPressed,
+                        child: GestureDetector(
+                          onTap: action.onPressed,
 
-                        child: Row(
-                          spacing: StyleValues.Space200,
+                          child: Row(
+                            spacing: StyleValues.Space200,
 
-                          children: [
-                            action.actionIcon,
+                            children: [
+                              action.actionIcon,
 
-                            AUnderlineAnimatedText(
-                              text: action.actionText,
-                              isHovered: _isHoveredList[index],
-                              onPressed: action.onPressed,
+                              AUnderlineAnimatedText(
+                                text: action.actionText,
+                                isHovered: _isHoveredList[index],
+                                onPressed: action.onPressed,
 
-                              style: GoogleFonts.nunito(
-                                fontWeight: FontWeight.w400,
-                                fontSize: FontValues.TextSize25,
-                                color: ColorValues.OffWhite,
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: FontValues.TextSize25,
+                                  color: ColorValues.OffWhite,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
