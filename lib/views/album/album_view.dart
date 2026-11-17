@@ -543,21 +543,13 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                     ),
                   ),
 
-                  IgnorePointer(
-                    ignoring: !_isAdditionalActionsOverlayVisible,
-
-                    child: AnimatedOpacity(
-                      opacity: _isAdditionalActionsOverlayVisible ? 1 : 0,
-                      duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-
-                      child: MContextActionButtonList(
-                        onPressed: _handleAdditionalOptionsOverlayPressed,
-                        actions: additionalActions,
-                        positionX: _additionalActionsPositionX,
-                        positionY: _additionalActionsPositionY + StyleValues.Space700,
-                      ),
+                  if (_isAdditionalActionsOverlayVisible)
+                    MContextActionButtonList(
+                      onPressed: _handleAdditionalOptionsOverlayPressed,
+                      actions: additionalActions,
+                      positionX: _additionalActionsPositionX,
+                      positionY: _additionalActionsPositionY + StyleValues.Space700,
                     ),
-                  ),
                 ],
               );
             },
