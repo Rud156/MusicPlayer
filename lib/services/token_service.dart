@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -252,8 +252,6 @@ class TokenService with ChangeNotifier {
   }
 
   void _refreshStateData() {
-    final String now = DateTime.now().toIso8601String();
-    final Digest nowEncodedData = sha256.convert(utf8.encode(now));
-    _state = nowEncodedData.toString();
+    _state = CommonUtils.generate();
   }
 }
