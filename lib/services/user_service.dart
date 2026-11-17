@@ -22,7 +22,7 @@ class UserService {
   static const String _SpotifyUserUrl = "${SpotifyUrlService.ApiBase}/me";
   static const String _SpotifyLibraryUrl = "$_SpotifyUserUrl/library";
   static const String _SpotifyUsersUrl = "${SpotifyUrlService.ApiBase}/users";
-  static const String _SpotifyUserPlaylistsUrl = "${SpotifyUrlService.ApiBase}/playlists";
+  static const String _SpotifyUserPlaylistsUrl = "$_SpotifyUserUrl/playlists";
 
   // Services
   late final RpcService _rpcService;

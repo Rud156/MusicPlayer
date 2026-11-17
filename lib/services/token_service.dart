@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -56,7 +57,7 @@ class TokenService with ChangeNotifier {
   String? _accessToken;
   String? _refreshToken;
   DateTime? _expiresIn;
-  late String _state;
+  String _state = "";
 
   // Getters
   String? get accessToken => _accessToken;
@@ -144,7 +145,7 @@ class TokenService with ChangeNotifier {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void _handleAccessTokenResponse(Response<dynamic>? response, Object? error) {
+  void _handleAccessTokenResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
       _toastService.queueToast(
         ToastData(type: ToastType.Error, title: "Access Token fetch failed! You'll be logged out...")
@@ -157,8 +158,8 @@ class TokenService with ChangeNotifier {
       return;
     }
 
-    if (response!.statusCode == HttpStatus.ok) {
-      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
+    if (response?.statusCode == HttpStatus.ok) {
+      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response!.data);
 
       // According to Spotify documentation if a refresh token is not sent back keep using the existing one...
       if (tokenResponse.refreshToken.isEmpty) {

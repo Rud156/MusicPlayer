@@ -79,6 +79,10 @@ class RpcService {
   }
 
   void queue({required RpcData rpcData, bool fireImmediately = false}) {
+    // For Cancelling Requests:
+    // 1. Have a Key on RpcData for where the request came from so we can remove them when needed... This will be owned by the one making the request...
+    // 2. Keep a separate list of active requests so we can cancel them based on the previous call as well...
+
     // We don't accept new requests when paused...
     if (_isRequestsPaused) {
       return;
@@ -248,7 +252,7 @@ class RpcService {
       maxStale: duration,
       priority: CachePriority.normal,
       allowPostMethod: false,
-      hitCacheOnNetworkFailure: true,
+      hitCacheOnNetworkFailure: false,
     );
   }
 }
