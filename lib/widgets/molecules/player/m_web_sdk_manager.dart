@@ -1,4 +1,5 @@
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_player_sdk.dart';
@@ -16,14 +17,20 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
 
   // Services
   late final PlayerService _playerService;
+  late final TokenService _tokenService;
 
   @override
   void initState() {
     super.initState();
 
     _playerService = PlayerService();
-    _playerService.activatePlayerController();
     _playerController = _playerService.playerController;
+
+    _tokenService = TokenService();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tokenService.isInitialized.addListener(_handleTokenServiceInitialized);
+    });
   }
 
   @override
@@ -31,6 +38,11 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
     _playerService.deactivatePlayerController();
 
     super.dispose();
+  }
+
+  void _handleTokenServiceInitialized() {
+    _playerService.activatePlayerController();
+    _tokenService.isInitialized.removeListener(_handleTokenServiceInitialized);
   }
 
   @override

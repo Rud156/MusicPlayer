@@ -41,6 +41,9 @@ class TokenService with ChangeNotifier {
   final String _spotifyRedirectUri = dotenv.get(EnvDef.spotifyRedirectUri);
   final String _spotifyScope = dotenv.get(EnvDef.spotifyScope);
 
+  // Init State
+  ValueNotifier<bool> isInitialized = ValueNotifier(false);
+
   // Services
   late final RpcService _rpcService;
   late final StorageService _storageService;
@@ -71,9 +74,10 @@ class TokenService with ChangeNotifier {
   }
 
   void deinitialize() {
-    if (_refreshTokenTimer != null) {
-      _refreshTokenTimer!.cancel();
-    }
+    _refreshTokenTimer?.cancel();
+    _refreshTokenTimer = null;
+
+    isInitialized.dispose();
   }
 
   void forceClearTokenData() {
@@ -201,6 +205,12 @@ class TokenService with ChangeNotifier {
       _expiresIn = DateTime.fromMillisecondsSinceEpoch(tokenExpireEpochMilliseconds);
       _refreshToken = refreshToken;
 
+      // This means the access token is still valid...
+      // So we can say Token Service is ready to go...
+      if (_expiresIn!.isAfter(DateTime.now())) {
+        isInitialized.value = true;
+      }
+
       _startRefreshTokenTimer(_expiresIn!);
     }
   }
@@ -217,6 +227,8 @@ class TokenService with ChangeNotifier {
     _expiresIn = tokenExpireDateTime;
     _refreshToken = refreshToken;
 
+    // If we are trying to save a Token means we have a valid Token...
+    isInitialized.value = true;
     _startRefreshTokenTimer(tokenExpireDateTime);
     notifyListeners();
   }
