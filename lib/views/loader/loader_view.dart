@@ -42,17 +42,13 @@ class _LoaderViewState extends State<LoaderView> {
   void _handleInitialDataLoading() {
     final TokenService tokenService = TokenService();
     if (tokenService.accessToken == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.goNamed(AppRoutes.Login);
-      });
+      context.goNamed(AppRoutes.Login);
     }
   }
 
   void _handleInitialDataUpdated() {
     if (_playerController.initialDataLoaded.value) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.goNamed(AppRoutes.Home);
-      });
+      context.goNamed(AppRoutes.Home);
     }
   }
 
