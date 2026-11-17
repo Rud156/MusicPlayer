@@ -30,9 +30,14 @@ class AlbumService {
 
   void deinitialize() {}
 
-  void getAlbumDetails(String albumId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void getAlbumDetails(
+    String rpcKey,
+    String albumId,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final String albumDetailsUrl = "$_SpotifyAlbumUrl/$albumId";
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcType: RpcEnum.GET,
       url: albumDetailsUrl,
       finishedCallback: finishedCallback,
@@ -41,9 +46,14 @@ class AlbumService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void getAlbumTracks(String albumId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void getAlbumTracks(
+    String rpcKey,
+    String albumId,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final String albumTracksUrl = "$_SpotifyAlbumUrl/$albumId/tracks";
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcType: RpcEnum.GET,
       url: albumTracksUrl,
       finishedCallback: finishedCallback,
@@ -53,10 +63,12 @@ class AlbumService {
   }
 
   void getAlbumTracksFromUrl(
+    String rpcKey,
     String albumTracksUrl,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcType: RpcEnum.GET,
       url: albumTracksUrl,
       finishedCallback: finishedCallback,

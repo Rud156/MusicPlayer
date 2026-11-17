@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:http_cache_hive_store/http_cache_hive_store.dart';
+import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/error_service.dart';
@@ -40,7 +41,7 @@ class RpcService {
   // Data
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
-  late final List<RpcData> _activeRequests;
+  late final Map<String, RpcData> _activeRequests;
   bool _isRequestsPaused = false;
   ValueNotifier<int> rpcCounter = ValueNotifier(0);
 
@@ -54,7 +55,7 @@ class RpcService {
     );
 
     _rpcQueue = Queue<RpcData>();
-    _activeRequests = [];
+    _activeRequests = <String, RpcData>{};
 
     _requestTimer = Timer.periodic(const Duration(milliseconds: ClockUtils.MillisecondsInSecond), (_) {
       _fireRequests();
@@ -64,6 +65,7 @@ class RpcService {
   void deinitialize() {
     _dio.close(force: true);
     _rpcQueue.clear();
+    _activeRequests.clear();
 
     _requestTimer?.cancel();
     _requestTimer = null;
@@ -101,6 +103,19 @@ class RpcService {
     }
   }
 
+  void cancelRequests(String rpcKey) {
+    // Remove existing requests for the key...
+    _rpcQueue.removeWhere((RpcData data) => data.rpcKey == rpcKey);
+
+    // Cancel in-flight requests with the given rpcKey...
+    for (final RpcData data in _activeRequests.values) {
+      if (data.rpcKey == rpcKey) {
+        data.cancelToken.cancel();
+      }
+    }
+    _activeRequests.removeWhere((key, data) => data.rpcKey == rpcKey);
+  }
+
   void _fireRequests() {
     if (_rpcQueue.isEmpty || _isRequestsPaused) {
       return;
@@ -131,19 +146,6 @@ class RpcService {
     }
   }
 
-  void removeRequests(String rpcKey) {
-    // Remove existing requests for the key...
-    _rpcQueue.removeWhere((RpcData data) => data.rpcKey == rpcKey);
-
-    // Cancel in-flight requests with the given rpcKey...
-    for (final RpcData data in _activeRequests) {
-      if (data.rpcKey == rpcKey) {
-        data.cancelToken.cancel();
-      }
-    }
-    _activeRequests.removeWhere((RpcData data) => data.rpcKey == rpcKey);
-  }
-
   void _fireGetRequest(RpcData rpcData) async {
     try {
       final CacheOptions cacheOptions = _getDefaultCacheOptions(rpcData.cacheDuration);
@@ -151,10 +153,16 @@ class RpcService {
         ..contentType = rpcData.contentType
         ..headers = rpcData.headers ?? defaultHeaders;
 
-      final Response response = await _dio.get(rpcData.url, options: options);
+      _activeRequests[rpcData.rpcId] = rpcData;
+      final Response response = await _dio.get(rpcData.url, options: options, cancelToken: rpcData.cancelToken);
+
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.cancel) {
+        return;
+      }
+
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
         _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse..rpcData = rpcData);
@@ -167,6 +175,8 @@ class RpcService {
       );
       rpcData.finishedCallback?.call(null, errorResponse);
       _errorService.handleError(errorResponse);
+    } finally {
+      _activeRequests.remove(rpcData.rpcId);
     }
   }
 
@@ -177,14 +187,21 @@ class RpcService {
         ..contentType = rpcData.contentType
         ..headers = rpcData.headers ?? defaultHeaders;
 
+      _activeRequests[rpcData.rpcId] = rpcData;
       final Response response = await _dio.post(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: options,
+        cancelToken: rpcData.cancelToken,
       );
+
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.cancel) {
+        return;
+      }
+
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
         _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse..rpcData = rpcData);
@@ -197,6 +214,8 @@ class RpcService {
       );
       rpcData.finishedCallback?.call(null, errorResponse);
       _errorService.handleError(errorResponse);
+    } finally {
+      _activeRequests.remove(rpcData.rpcId);
     }
   }
 
@@ -207,14 +226,21 @@ class RpcService {
         ..contentType = rpcData.contentType
         ..headers = rpcData.headers ?? defaultHeaders;
 
+      _activeRequests[rpcData.rpcId] = rpcData;
       final Response response = await _dio.put(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: options,
+        cancelToken: rpcData.cancelToken,
       );
+
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.cancel) {
+        return;
+      }
+
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
         _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse..rpcData = rpcData);
@@ -227,6 +253,8 @@ class RpcService {
       );
       rpcData.finishedCallback?.call(null, errorResponse);
       _errorService.handleError(errorResponse);
+    } finally {
+      _activeRequests.remove(rpcData.rpcId);
     }
   }
 
@@ -237,14 +265,21 @@ class RpcService {
         ..contentType = rpcData.contentType
         ..headers = rpcData.headers ?? defaultHeaders;
 
+      _activeRequests[rpcData.rpcId] = rpcData;
       final Response response = await _dio.delete(
         rpcData.url,
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: options,
+        cancelToken: rpcData.cancelToken,
       );
+
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.cancel) {
+        return;
+      }
+
       final SpotifyErrorDef errorResponse = SpotifyErrorDef.fromJson(e.response!.data);
       if (errorResponse.error.status >= HttpStatus.badRequest) {
         _errorService.rpcTokenErrorThresholdUpdate(success: false, error: errorResponse..rpcData = rpcData);
@@ -257,6 +292,8 @@ class RpcService {
       );
       rpcData.finishedCallback?.call(null, errorResponse);
       _errorService.handleError(errorResponse);
+    } finally {
+      _activeRequests.remove(rpcData.rpcId);
     }
   }
 
@@ -273,6 +310,8 @@ class RpcService {
 }
 
 class RpcData {
+  final String rpcId;
+
   final String rpcKey;
   final CancelToken cancelToken;
 
@@ -307,7 +346,8 @@ class RpcData {
     this.data,
 
     this.finishedCallback,
-  }) : cancelToken = CancelToken();
+  }) : cancelToken = CancelToken(),
+       rpcId = CommonUtils.generate();
 }
 
 enum RpcEnum { GET, POST, PUT, DELETE }
