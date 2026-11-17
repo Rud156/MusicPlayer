@@ -30,6 +30,7 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _tokenService.isInitialized.addListener(_handleTokenServiceInitialized);
+      _handleTokenServiceInitialized();
     });
   }
 
@@ -41,6 +42,10 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
   }
 
   void _handleTokenServiceInitialized() {
+    if (!_tokenService.isInitialized.value) {
+      return;
+    }
+
     _playerService.activatePlayerController();
     _tokenService.isInitialized.removeListener(_handleTokenServiceInitialized);
   }
