@@ -135,16 +135,4 @@ class PlaylistService {
     );
     _rpcService.queue(rpcData: rpcData);
   }
-
-  // NOTE: This is deprecated but still works for now...
-  void getFeaturedPlaylists(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final String featuredPlaylistsUrl = "${SpotifyUrlService.ApiBase}/browse/featured-playlists";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: featuredPlaylistsUrl,
-
-      finishedCallback: finishedCallback,
-    );
-    _rpcService.queue(rpcData: rpcData);
-  }
 }

@@ -19,7 +19,6 @@ class AlbumService {
 
   // Constants
   static const String _SpotifyAlbumUrl = "${SpotifyUrlService.ApiBase}/albums";
-  static const String _SpotifyNewReleasesUrl = "${SpotifyUrlService.ApiBase}/browse/new-releases";
   static const Duration _DefaultAlbumCacheDuration = Duration(minutes: ClockUtils.MinutesInHour);
 
   // Services
@@ -73,16 +72,6 @@ class AlbumService {
       url: albumTracksUrl,
       finishedCallback: finishedCallback,
       cacheDuration: _DefaultAlbumCacheDuration,
-    );
-    _rpcService.queue(rpcData: rpcData);
-  }
-
-  // NOTE: This is deprecated but still works for now...
-  void getNewReleases(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: _SpotifyNewReleasesUrl,
-      finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
   }
