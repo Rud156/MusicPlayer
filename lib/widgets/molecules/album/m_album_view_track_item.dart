@@ -47,6 +47,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
     _playerController = PlayerService().playerController;
 
+    // TODO: Check multi-disc albums...
+    // This is broken for favorites...
     _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber);
     _favoriteAnimController = AnimationController(
       vsync: this,

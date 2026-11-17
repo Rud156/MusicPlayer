@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -41,6 +42,9 @@ class TokenService with ChangeNotifier {
   final String _spotifyRedirectUri = dotenv.get(EnvDef.spotifyRedirectUri);
   final String _spotifyScope = dotenv.get(EnvDef.spotifyScope);
 
+  // Init State
+  ValueNotifier<bool> isInitialized = ValueNotifier(false);
+
   // Services
   late final RpcService _rpcService;
   late final StorageService _storageService;
@@ -53,7 +57,7 @@ class TokenService with ChangeNotifier {
   String? _accessToken;
   String? _refreshToken;
   DateTime? _expiresIn;
-  late String _state;
+  String _state = "";
 
   // Getters
   String? get accessToken => _accessToken;
@@ -71,9 +75,10 @@ class TokenService with ChangeNotifier {
   }
 
   void deinitialize() {
-    if (_refreshTokenTimer != null) {
-      _refreshTokenTimer!.cancel();
-    }
+    _refreshTokenTimer?.cancel();
+    _refreshTokenTimer = null;
+
+    isInitialized.dispose();
   }
 
   void forceClearTokenData() {
@@ -140,7 +145,7 @@ class TokenService with ChangeNotifier {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void _handleAccessTokenResponse(Response<dynamic>? response, Object? error) {
+  void _handleAccessTokenResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
       _toastService.queueToast(
         ToastData(type: ToastType.Error, title: "Access Token fetch failed! You'll be logged out...")
@@ -153,8 +158,8 @@ class TokenService with ChangeNotifier {
       return;
     }
 
-    if (response!.statusCode == HttpStatus.ok) {
-      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response.data);
+    if (response?.statusCode == HttpStatus.ok) {
+      final SpotifyAccessTokenResponse tokenResponse = SpotifyAccessTokenResponse.fromJson(response!.data);
 
       // According to Spotify documentation if a refresh token is not sent back keep using the existing one...
       if (tokenResponse.refreshToken.isEmpty) {
@@ -201,6 +206,12 @@ class TokenService with ChangeNotifier {
       _expiresIn = DateTime.fromMillisecondsSinceEpoch(tokenExpireEpochMilliseconds);
       _refreshToken = refreshToken;
 
+      // This means the access token is still valid...
+      // So we can say Token Service is ready to go...
+      if (_expiresIn!.isAfter(DateTime.now())) {
+        isInitialized.value = true;
+      }
+
       _startRefreshTokenTimer(_expiresIn!);
     }
   }
@@ -217,6 +228,8 @@ class TokenService with ChangeNotifier {
     _expiresIn = tokenExpireDateTime;
     _refreshToken = refreshToken;
 
+    // If we are trying to save a Token means we have a valid Token...
+    isInitialized.value = true;
     _startRefreshTokenTimer(tokenExpireDateTime);
     notifyListeners();
   }
@@ -239,8 +252,6 @@ class TokenService with ChangeNotifier {
   }
 
   void _refreshStateData() {
-    final String now = DateTime.now().toIso8601String();
-    final Digest nowEncodedData = sha256.convert(utf8.encode(now));
-    _state = nowEncodedData.toString();
+    _state = CommonUtils.generate();
   }
 }

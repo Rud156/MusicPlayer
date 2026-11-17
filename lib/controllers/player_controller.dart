@@ -53,11 +53,11 @@ class PlayerController {
   }
 
   void deinitialize() {
+    playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+
     playerStateModel.dispose();
     isPlayingLocally.dispose();
     initialDataLoaded.dispose();
-
-    playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
 
     _stopAllTimers();
   }

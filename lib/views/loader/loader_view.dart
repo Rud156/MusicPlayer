@@ -27,32 +27,27 @@ class _LoaderViewState extends State<LoaderView> {
     _playerController = PlayerService().playerController;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playerController.initialDataLoaded.addListener(_handleInitialDataUpdated);
+      _playerController.initialDataLoaded.addListener(_handleInitialDataLoaded);
 
-      _handleInitialDataLoading();
+      final TokenService tokenService = TokenService();
+      if (tokenService.accessToken == null) {
+        context.goNamed(AppRoutes.Login);
+        return;
+      }
+
+      _handleInitialDataLoaded();
     });
   }
 
   @override
   void dispose() {
-    _playerController.initialDataLoaded.removeListener(_handleInitialDataUpdated);
+    _playerController.initialDataLoaded.removeListener(_handleInitialDataLoaded);
     super.dispose();
   }
 
-  void _handleInitialDataLoading() {
-    final TokenService tokenService = TokenService();
-    if (tokenService.accessToken == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.goNamed(AppRoutes.Login);
-      });
-    }
-  }
-
-  void _handleInitialDataUpdated() {
+  void _handleInitialDataLoaded() {
     if (_playerController.initialDataLoaded.value) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.goNamed(AppRoutes.Home);
-      });
+      context.goNamed(AppRoutes.Home);
     }
   }
 

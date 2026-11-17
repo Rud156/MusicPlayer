@@ -41,17 +41,6 @@ class AlbumService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void getMultipleAlbums(List<String> albumIds, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final String multipleAlbumsUrl = "$_SpotifyAlbumUrl?ids=${albumIds.join(',')}";
-    final RpcData rpcData = RpcData(
-      rpcType: RpcEnum.GET,
-      url: multipleAlbumsUrl,
-      finishedCallback: finishedCallback,
-      cacheDuration: _DefaultAlbumCacheDuration,
-    );
-    _rpcService.queue(rpcData: rpcData);
-  }
-
   void getAlbumTracks(String albumId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String albumTracksUrl = "$_SpotifyAlbumUrl/$albumId/tracks";
     final RpcData rpcData = RpcData(
