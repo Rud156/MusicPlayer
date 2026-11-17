@@ -40,6 +40,7 @@ class RpcService {
   // Data
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
+  late final List<RpcData> _activeRequests;
   bool _isRequestsPaused = false;
   ValueNotifier<int> rpcCounter = ValueNotifier(0);
 
@@ -53,6 +54,7 @@ class RpcService {
     );
 
     _rpcQueue = Queue<RpcData>();
+    _activeRequests = [];
 
     _requestTimer = Timer.periodic(const Duration(milliseconds: ClockUtils.MillisecondsInSecond), (_) {
       _fireRequests();
@@ -127,6 +129,19 @@ class RpcService {
           break;
       }
     }
+  }
+
+  void removeRequests(String rpcKey) {
+    // Remove existing requests for the key...
+    _rpcQueue.removeWhere((RpcData data) => data.rpcKey == rpcKey);
+
+    // Cancel in-flight requests with the given rpcKey...
+    for (final RpcData data in _activeRequests) {
+      if (data.rpcKey == rpcKey) {
+        data.cancelToken.cancel();
+      }
+    }
+    _activeRequests.removeWhere((RpcData data) => data.rpcKey == rpcKey);
   }
 
   void _fireGetRequest(RpcData rpcData) async {
@@ -258,6 +273,9 @@ class RpcService {
 }
 
 class RpcData {
+  final String rpcKey;
+  final CancelToken cancelToken;
+
   final RpcFilterType rpcFilterType;
   final RpcEnum rpcType;
 
@@ -274,6 +292,7 @@ class RpcData {
   void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback;
 
   RpcData({
+    this.rpcKey = "",
     this.rpcFilterType = RpcFilterType.None,
     required this.rpcType,
 
@@ -288,7 +307,7 @@ class RpcData {
     this.data,
 
     this.finishedCallback,
-  });
+  }) : cancelToken = CancelToken();
 }
 
 enum RpcEnum { GET, POST, PUT, DELETE }

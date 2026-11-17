@@ -44,13 +44,23 @@ class PlayerService {
     _playerController = null;
   }
 
-  void getPlayerState(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: _SpotifyPlayerUrl, finishedCallback: finishedCallback);
+  void getPlayerState(String rpcKey, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+    final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
+      rpcType: RpcEnum.GET,
+      url: _SpotifyPlayerUrl,
+      finishedCallback: finishedCallback,
+    );
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void transferPlayback(String deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void transferPlayback(
+    String rpcKey,
+    String deviceId,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcType: RpcEnum.PUT,
       url: _SpotifyPlayerUrl,
       jsonData: {
@@ -61,19 +71,30 @@ class PlayerService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void getAvailableDevices(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void getAvailableDevices(String rpcKey, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String availableDevicesUrl = "$_SpotifyPlayerUrl/devices";
-    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: availableDevicesUrl, finishedCallback: finishedCallback);
+    final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
+      rpcType: RpcEnum.GET,
+      url: availableDevicesUrl,
+      finishedCallback: finishedCallback,
+    );
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void getCurrentlyPlaying(void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void getCurrentlyPlaying(String rpcKey, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final String currentlyPlayingUrl = "$_SpotifyPlayerUrl/currently-playing";
-    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: currentlyPlayingUrl, finishedCallback: finishedCallback);
+    final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
+      rpcType: RpcEnum.GET,
+      url: currentlyPlayingUrl,
+      finishedCallback: finishedCallback,
+    );
     _rpcService.queue(rpcData: rpcData);
   }
 
   void startResumePlayback({
+    required String rpcKey,
     String? deviceId,
     String? contextUri,
     int? offsetPosition,
@@ -84,6 +105,7 @@ class PlayerService {
     final String startPlaybackUrl = "$_SpotifyPlayerUrl/play";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcFilterType: RpcFilterType.PlayerPlayPause,
       rpcType: RpcEnum.PUT,
       url: startPlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
@@ -97,10 +119,15 @@ class PlayerService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void pausePlayback({String? deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
+  void pausePlayback({
+    required String rpcKey,
+    String? deviceId,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  }) {
     final String pausePlaybackUrl = "$_SpotifyPlayerUrl/pause";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcFilterType: RpcFilterType.PlayerPlayPause,
       rpcType: RpcEnum.PUT,
       url: pausePlaybackUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
@@ -109,10 +136,15 @@ class PlayerService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void skipToNext({String? deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
+  void skipToNext({
+    required String rpcKey,
+    String? deviceId,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  }) {
     final String skipToNextUrl = "$_SpotifyPlayerUrl/next";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcType: RpcEnum.POST,
       url: skipToNextUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
       finishedCallback: finishedCallback,
@@ -120,10 +152,15 @@ class PlayerService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void skipToPrevious({String? deviceId, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
+  void skipToPrevious({
+    required String rpcKey,
+    String? deviceId,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  }) {
     final String skipToPreviousUrl = "$_SpotifyPlayerUrl/previous";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcType: RpcEnum.POST,
       url: skipToPreviousUrl + (deviceId != null ? "?device_id=$deviceId" : ""),
 
@@ -133,6 +170,7 @@ class PlayerService {
   }
 
   void seekToPosition({
+    required String rpcKey,
     String? deviceId,
     required int positionMs,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
@@ -140,6 +178,7 @@ class PlayerService {
     final String seekToPositionUrl = "$_SpotifyPlayerUrl/seek";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcFilterType: RpcFilterType.PlayerSeekPosition,
       rpcType: RpcEnum.PUT,
       url:
@@ -152,6 +191,7 @@ class PlayerService {
   }
 
   void setRepeatMode({
+    required String rpcKey,
     String? deviceId,
     required RepeatState repeatState,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
@@ -159,6 +199,7 @@ class PlayerService {
     final String setRepeatModeUrl = "$_SpotifyPlayerUrl/repeat";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcType: RpcEnum.PUT,
       url:
           setRepeatModeUrl +
@@ -172,6 +213,7 @@ class PlayerService {
   }
 
   void setVolume({
+    required String rpcKey,
     String? deviceId,
     required int volumePercent,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
@@ -179,6 +221,7 @@ class PlayerService {
     final String setVolumeUrl = "$_SpotifyPlayerUrl/volume";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcFilterType: RpcFilterType.PlayerSetVolume,
       rpcType: RpcEnum.PUT,
       url:
@@ -191,6 +234,7 @@ class PlayerService {
   }
 
   void setShuffleState({
+    required String rpcKey,
     String? deviceId,
     required bool shuffleState,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
@@ -198,6 +242,7 @@ class PlayerService {
     final String toggleShuffleUrl = "$_SpotifyPlayerUrl/shuffle";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcFilterType: RpcFilterType.PlayerShuffleState,
       rpcType: RpcEnum.PUT,
       url: toggleShuffleUrl + (deviceId != null ? "?device_id=$deviceId&state=$shuffleState" : "?state=$shuffleState"),
@@ -207,21 +252,35 @@ class PlayerService {
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void getRecentlyPlayed({void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
+  void getRecentlyPlayed({
+    required String rpcKey,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  }) {
     final String recentlyPlayedUrl = "$_SpotifyPlayerUrl/recently-played";
 
-    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: recentlyPlayedUrl, finishedCallback: finishedCallback);
+    final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
+      rpcType: RpcEnum.GET,
+      url: recentlyPlayedUrl,
+      finishedCallback: finishedCallback,
+    );
     _rpcService.queue(rpcData: rpcData);
   }
 
-  void getQueue({void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
+  void getQueue({required String rpcKey, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback}) {
     final String queueUrl = "$_SpotifyPlayerUrl/queue";
 
-    final RpcData rpcData = RpcData(rpcType: RpcEnum.GET, url: queueUrl, finishedCallback: finishedCallback);
+    final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
+      rpcType: RpcEnum.GET,
+      url: queueUrl,
+      finishedCallback: finishedCallback,
+    );
     _rpcService.queue(rpcData: rpcData);
   }
 
   void addToQueue({
+    required String rpcKey,
     String? deviceId,
     required String trackUri,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
@@ -229,6 +288,7 @@ class PlayerService {
     final String addToQueueUrl = "$_SpotifyPlayerUrl/queue";
 
     final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
       rpcType: RpcEnum.POST,
       url: addToQueueUrl + (deviceId != null ? "?device_id=$deviceId&uri=$trackUri" : "?uri=$trackUri"),
 
