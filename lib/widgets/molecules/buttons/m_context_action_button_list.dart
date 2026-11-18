@@ -118,7 +118,6 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
                               AUnderlineAnimatedText(
                                 text: action.actionText,
                                 isHovered: _isHoveredList[index],
-                                onPressed: action.onPressed,
 
                                 style: GoogleFonts.nunito(
                                   fontWeight: FontWeight.w400,

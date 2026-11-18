@@ -298,6 +298,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   mainAxisSize: MainAxisSize.min,
                                   spacing: StyleValues.Space400,
+
                                   children: [
                                     // Album Art
                                     ClipRRect(

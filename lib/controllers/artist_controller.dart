@@ -4,6 +4,7 @@ import 'package:idk_some_flutter_app/data/artist/artist_album_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
+import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ class ArtistController {
 
   // Services
   late final ArtistService _artistService;
+  late final RpcService _rpcService;
   late final UserService _userService;
 
   // Main Data
@@ -27,6 +29,7 @@ class ArtistController {
 
   void initialize() {
     _artistService = ArtistService();
+    _rpcService = RpcService();
     _userService = UserService();
   }
 
@@ -36,6 +39,8 @@ class ArtistController {
     artistAlbumsCount.dispose();
 
     additionalArtistsCount.dispose();
+
+    _rpcService.cancelRequests(_ArtistControllerRpcKey);
   }
 
   void fetchArtistDetails(String artistId) {

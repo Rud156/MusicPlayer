@@ -74,6 +74,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   double _additionalArtistCountPositionY = 0;
 
   // Data
+  bool _isArtistHovered = false;
   Color _albumPrimaryColor = ColorValues.SpotifyMainGray;
   Color _albumContrastingColor = ColorValues.OffWhite;
 
@@ -288,6 +289,18 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _volumeDebounceState = VolumeDebounceState.Debouncing;
   }
 
+  void _handleArtistNameEntered() {
+    setState(() {
+      _isArtistHovered = true;
+    });
+  }
+
+  void _handleArtistNameExited() {
+    setState(() {
+      _isArtistHovered = false;
+    });
+  }
+
   void _handleShufflePressed() {
     _playerController.toggleShuffle();
   }
@@ -461,7 +474,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
           actionIcon: ClipRRect(
             borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
             child: ACachedCusImage(
-              imageUrl: artist.images.getBestImage().url,
+              imageUrl: artist.images.getSmallestImage().url,
               imageWidth: StyleValues.GoogleFontIconSizeTiny,
               imageHeight: StyleValues.GoogleFontIconSizeTiny,
             ),
@@ -539,22 +552,59 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     mainAxisSize: MainAxisSize.min,
                     spacing: StyleValues.Space400,
                     children: [
-                      // Artist Name
-                      CompositedTransformTarget(
-                        link: _additionalArtistCountLink,
-                        child: ValueListenableBuilder<String>(
-                          valueListenable: _playerController.playerStateModel.artistName,
-                          builder: (BuildContext context, String artistName, Widget? child) {
-                            return AUnderlineAnimatedText(
-                              onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
-                              text: artistName.truncate(_MaxArtistNameLength),
-                              style: GoogleFonts.nunito(
-                                fontWeight: FontWeight.w400,
-                                fontSize: FontValues.TextSize50,
-                                color: ColorValues.OffWhite,
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        onEnter: (_) => _handleArtistNameEntered(),
+                        onExit: (_) => _handleArtistNameExited(),
+
+                        child: GestureDetector(
+                          onTap: () => _handleArtistNamePressed(_artistController.artistDef.value),
+
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: StyleValues.Space200,
+
+                            children: [
+                              // Artist Image
+                              ValueListenableBuilder<ArtistDef?>(
+                                valueListenable: _artistController.artistDef,
+                                builder: (BuildContext context, ArtistDef? artist, Widget? child) {
+                                  return artist == null
+                                      ? SizedBox.shrink()
+                                      : ClipRRect(
+                                          borderRadius: BorderRadius.all(
+                                            Radius.circular(StyleValues.BorderRadiusDefault),
+                                          ),
+                                          child: ACachedCusImage(
+                                            imageUrl: artist.images.getSmallestImage().url,
+                                            imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                                            imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                                          ),
+                                        );
+                                },
                               ),
-                            );
-                          },
+
+                              // Artist Name
+                              CompositedTransformTarget(
+                                link: _additionalArtistCountLink,
+                                child: ValueListenableBuilder<String>(
+                                  valueListenable: _playerController.playerStateModel.artistName,
+                                  builder: (BuildContext context, String artistName, Widget? child) {
+                                    return AUnderlineAnimatedText(
+                                      isHovered: _isArtistHovered,
+                                      text: artistName.truncate(_MaxArtistNameLength),
+                                      style: GoogleFonts.nunito(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: FontValues.TextSize50,
+                                        color: ColorValues.OffWhite,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
 
