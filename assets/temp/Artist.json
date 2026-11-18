@@ -1,0 +1,27 @@
+{
+  "external_urls": {
+    "spotify": "https://open.spotify.com/artist/1KXJUpTiNeMv93LrJbbm7G"
+  },
+  "href": "https://api.spotify.com/v1/artists/1KXJUpTiNeMv93LrJbbm7G?locale=en-US%2Cen%3Bq%3D0.9",
+  "id": "1KXJUpTiNeMv93LrJbbm7G",
+  "images": [
+    {
+      "url": "https://i.scdn.co/image/ab6761610000e5eb8778606958ddf5176b81fd45",
+      "height": 640,
+      "width": 640
+    },
+    {
+      "url": "https://i.scdn.co/image/ab676161000051748778606958ddf5176b81fd45",
+      "height": 320,
+      "width": 320
+    },
+    {
+      "url": "https://i.scdn.co/image/ab6761610000f1788778606958ddf5176b81fd45",
+      "height": 160,
+      "width": 160
+    }
+  ],
+  "name": "美波",
+  "type": "artist",
+  "uri": "spotify:artist:1KXJUpTiNeMv93LrJbbm7G"
+}

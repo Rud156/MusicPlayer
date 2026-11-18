@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_album_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
@@ -74,7 +78,14 @@ class ArtistController {
     artistAlbumsCount.value = 0;
     artistAlbums.clear();
 
-    _recursivelyFetchAllArtistAlbums(_artistService.getSpotifyArtistAlbumsUrl(artistId));
+    for (int i = 0; i < AssetValues.TemporaryAssets.length; i++) {
+      final String jsonData = File(AssetValues.TemporaryAssets[i]).readAsStringSync();
+      final ArtistAlbumDef artistAlbumsData = ArtistAlbumDef.fromJson(jsonDecode(jsonData));
+      artistAlbums.addAll(artistAlbumsData.albums);
+      artistAlbumsCount.value += artistAlbumsData.albums.length;
+    }
+
+    // _recursivelyFetchAllArtistAlbums(_artistService.getSpotifyArtistAlbumsUrl(artistId));
   }
 
   void _recursivelyFetchAllArtistAlbums(String pageUrl) {
