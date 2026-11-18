@@ -593,6 +593,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                                   builder: (BuildContext context, String artistName, Widget? child) {
                                     return AUnderlineAnimatedText(
                                       isHovered: _isArtistHovered,
+                                      onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
                                       text: artistName.truncate(_MaxArtistNameLength),
                                       style: GoogleFonts.nunito(
                                         fontWeight: FontWeight.w400,

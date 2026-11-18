@@ -91,6 +91,7 @@ class ErrorService {
       case HttpStatus.tooManyRequests:
         _isRateLimited = true;
         _rpcService.setRequestsPaused(true);
+        _toastService.queueToast(ToastData(type: ToastType.Error, title: "We are being rate limited..."));
         break;
 
       case HttpStatus.internalServerError:
