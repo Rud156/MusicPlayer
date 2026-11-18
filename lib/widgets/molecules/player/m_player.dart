@@ -142,6 +142,11 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       final Offset position = renderBox.localToGlobal(Offset.zero);
 
       setState(() {
+        final int additionalArtistsCount = _artistController.additionalArtistsCount.value;
+        if (additionalArtistsCount <= 0) {
+          _additionalArtistOverlayVisible = false;
+        }
+
         _additionalArtistCountPositionX = position.dx;
         _additionalArtistCountPositionY = position.dy;
       });
@@ -149,13 +154,13 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleTrackUriUpdated() {
-    _updateAdditionalArtistCountPosition();
-
     if (_playerController.playerStateModel.playerStateDef != null) {
       final List<ArtistLiteDef> artists = _playerController.playerStateModel.playerStateDef!.track!.artists;
       _artistController.fetchArtistDetails(artists[0].id);
 
       _artistController.additionalArtists = [];
+      _artistController.additionalArtistsCount.value = 0;
+
       if (artists.length > 1) {
         List<String> artistIds = [];
         for (int i = 1; i < artists.length; i++) {
@@ -165,6 +170,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
         _artistController.fetchMultipleArtists(artistIds);
       }
     }
+
+    _updateAdditionalArtistCountPosition();
   }
 
   void _handleFavoriteButtonPressed() {
