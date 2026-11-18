@@ -659,6 +659,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             ),
           ),
 
+          // Additional Artist Count Overlay
           CompositedTransformFollower(
             link: _additionalArtistCountLink,
             showWhenUnlinked: false,
@@ -763,19 +764,19 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
           ),
 
           // Volume Slider
-          IgnorePointer(
-            ignoring: !_volumeOverlayVisible,
+          CompositedTransformFollower(
+            link: _volumeOverlayLink,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.centerRight,
+            followerAnchor: Alignment.centerLeft,
+            offset: const Offset(-StyleValues.Space300, 0),
 
-            child: AnimatedOpacity(
-              opacity: _volumeOverlayVisible ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+            child: IgnorePointer(
+              ignoring: !_volumeOverlayVisible,
 
-              child: CompositedTransformFollower(
-                link: _volumeOverlayLink,
-                showWhenUnlinked: false,
-                targetAnchor: Alignment.centerRight,
-                followerAnchor: Alignment.centerLeft,
-                offset: const Offset(-StyleValues.Space300, 0),
+              child: AnimatedOpacity(
+                opacity: _volumeOverlayVisible ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
 
                 child: Listener(
                   onPointerSignal: (PointerSignalEvent event) {
@@ -786,6 +787,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   child: MouseRegion(
                     onEnter: _handleVolumeIconEntered,
                     onExit: _handleVolumeIconExited,
+                    cursor: SystemMouseCursors.click,
+
                     child: SizedBox(
                       width: StyleValues.Size600,
                       height: StyleValues.IconSizeTiny,
