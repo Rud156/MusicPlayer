@@ -122,9 +122,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   void dispose() {
     _isPlayingAnimController.dispose();
     _favoriteAnimController.dispose();
-    _artistController.deinitialize();
 
     _artistController.additionalArtistsDef.removeListener(_updateAdditionalArtistCountPosition);
+    _artistController.deinitialize();
+
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     _playerController.playerStateModel.isFavorite.removeListener(_handleIsFavoriteUpdated);
     _playerController.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
