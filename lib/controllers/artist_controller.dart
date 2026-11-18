@@ -10,11 +10,13 @@ import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ArtistController {
   // Constants
   static const String _ArtistControllerRpcKey = "ArtistControllerRpc";
+  static const Duration LatestAlbumThreshold = Duration(days: ClockUtils.DaysInMonth * 2);
 
   // Services
   late final ArtistService _artistService;

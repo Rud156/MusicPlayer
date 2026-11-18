@@ -4,6 +4,7 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
+import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
@@ -72,6 +73,21 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
           List<MapEntry<ArtistViewSection, dynamic>> artistViewSections = [];
           artistViewSections.add(MapEntry(ArtistViewSection.Header, null));
+
+          // Check for Latest Album
+          if (_artistController.artistAlbums.isNotEmpty) {
+            final AlbumLiteDef latestAlbum = _artistController.artistAlbums.first;
+            final DateTime now = DateTime.now();
+
+            if (now.difference(latestAlbum.releaseDate) <= ArtistController.LatestAlbumThreshold) {
+              artistViewSections.add(MapEntry(ArtistViewSection.LatestAlbum, latestAlbum));
+            }
+          }
+
+          // Add Filters
+          artistViewSections.add(MapEntry(ArtistViewSection.Filters, null));
+
+          // Based on the Filters will the rest of the content change...
 
           return Stack(
             children: [
@@ -192,7 +208,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
                                             // Additional Options
                                             AIconOnlyButton(
-                                              icon: FaIcon(FontAwesomeIcons.share, color: ColorValues.OffWhite),
+                                              icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
                                               onPressed: () {},
                                             ),
                                           ],
@@ -203,6 +219,16 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                 ),
                               );
                             }
+
+                          case ArtistViewSection.LatestAlbum:
+                            return Container(child: Text("Latest Album Section"));
+
+                          case ArtistViewSection.Filters:
+                            return Container(child: Text("Filters Section"));
+
+                          case ArtistViewSection.CategoryHeader:
+                            return Container(child: Text("Category Header Section"));
+
                           case ArtistViewSection.Albums:
                             return Container(child: Text("Albums Section"));
                         }
@@ -219,4 +245,4 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
   }
 }
 
-enum ArtistViewSection { Header, Albums }
+enum ArtistViewSection { Header, LatestAlbum, Filters, CategoryHeader, Albums }
