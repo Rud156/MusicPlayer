@@ -18,9 +18,10 @@ import 'package:material_ui/material_ui.dart';
 
 class MAlbumViewTrackItem extends StatefulWidget {
   final TrackLiteDef track;
+  final int trackIndex;
   final AlbumController albumController;
 
-  const MAlbumViewTrackItem({super.key, required this.track, required this.albumController});
+  const MAlbumViewTrackItem({super.key, required this.track, required this.trackIndex, required this.albumController});
 
   @override
   State<MAlbumViewTrackItem> createState() => _MAlbumViewTrackItemState();
@@ -47,9 +48,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
     _playerController = PlayerService().playerController;
 
-    // TODO: Check multi-disc albums...
-    // This is broken for favorites...
-    _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber);
+    // Since the Album is at 0 Index...
+    _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex + 1);
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _isFavorited ? 0 : 1,
@@ -82,16 +82,16 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   }
 
   void _handleFavoritePressed() {
-    widget.albumController.toggleTrackFavorite(widget.track.trackNumber);
+    widget.albumController.toggleTrackFavorite(widget.trackIndex + 1);
   }
 
   void _handleAlbumFavoritesUpdated() {
-    if (_isFavorited == widget.albumController.isTrackFavorited(widget.track.trackNumber)) {
+    if (_isFavorited == widget.albumController.isTrackFavorited(widget.trackIndex + 1)) {
       return;
     }
 
     setState(() {
-      _isFavorited = widget.albumController.isTrackFavorited(widget.track.trackNumber);
+      _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex + 1);
       if (_isFavorited) {
         // This means we are going to favorite the track
         _favoriteAnimController.value = 1;

@@ -231,9 +231,22 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                 albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
 
                 int totalDuration = 0;
-                for (var track in albumDef.tracks.tracks) {
-                  albumViewSections.add(MapEntry(AlbumViewSection.Track, track));
 
+                // Add the initial Disc
+                int currentDiscNumber = 1;
+                albumViewSections.add(MapEntry(AlbumViewSection.Disc, currentDiscNumber));
+                albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+
+                for (int i = 0; i < albumDef.tracks.tracks.length; i++) {
+                  final TrackLiteDef track = albumDef.tracks.tracks[i];
+
+                  if (track.discNumber != currentDiscNumber) {
+                    currentDiscNumber = track.discNumber;
+                    albumViewSections.add(MapEntry(AlbumViewSection.Disc, currentDiscNumber));
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                  }
+
+                  albumViewSections.add(MapEntry(AlbumViewSection.Track, MapEntry(i, track)));
                   totalDuration += track.durationMs;
                 }
                 totalAlbumLength = "Length: ${Duration(milliseconds: totalDuration).toTimeString()}";
@@ -485,10 +498,55 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                   );
                                 }
 
+                              case AlbumViewSection.Disc:
+                                {
+                                  final int discNumber = albumViewSections[index].value as int;
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      color: ColorValues.SpotifyMainGray.withValues(alpha: 0.25),
+                                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                    ),
+
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(StyleValues.Space200),
+
+                                      child: Row(
+                                        spacing: StyleValues.Space200,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        mainAxisSize: MainAxisSize.max,
+
+                                        children: [
+                                          FaIcon(
+                                            FontAwesomeIcons.compactDisc,
+                                            color: ColorValues.OffWhite,
+                                            size: StyleValues.IconSizeTiny,
+                                          ),
+
+                                          Text(
+                                            "Disc $discNumber",
+                                            style: GoogleFonts.nunito(
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: FontValues.TextSize_25,
+                                              color: ColorValues.OffWhite,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }
+
                               case AlbumViewSection.Track:
                                 {
-                                  final TrackLiteDef track = albumViewSections[index].value as TrackLiteDef;
-                                  return MAlbumViewTrackItem(track: track, albumController: _albumController);
+                                  final MapEntry<int, TrackLiteDef> trackData =
+                                      albumViewSections[index].value as MapEntry<int, TrackLiteDef>;
+
+                                  return MAlbumViewTrackItem(
+                                    track: trackData.value,
+                                    trackIndex: trackData.key,
+                                    albumController: _albumController,
+                                  );
                                 }
 
                               case AlbumViewSection.Footer:
@@ -560,4 +618,4 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   }
 }
 
-enum AlbumViewSection { Header, ArtistNameNControls, Track, Footer, Spacer }
+enum AlbumViewSection { Header, ArtistNameNControls, Disc, Track, Footer, Spacer }
