@@ -1,3 +1,4 @@
+import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
@@ -14,9 +15,7 @@ class PlayerStateModel {
 
   // Visual Display
   // Track Display Details
-  ValueNotifier<String> albumArt = ValueNotifier(
-    "https://fastly.picsum.photos/id/942/640/640.jpg?hmac=h4bZGULWMrf77cVZOT1f37JvbUbDEZKqkjeFCqN-vyU",
-  );
+  ValueNotifier<String> albumArt = ValueNotifier(AssetValues.DefaultUnknownNetworkImage640);
   ValueNotifier<String> trackName = ValueNotifier("Unknown Song");
   ValueNotifier<String> artistName = ValueNotifier("Unknown Artist");
   ValueNotifier<String> albumName = ValueNotifier("Unknown Album");

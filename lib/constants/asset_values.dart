@@ -13,4 +13,9 @@ sealed class AssetValues {
   static const String ToastSuccessImage = "assets/images/toast_images/Success.png";
   static const String ToastErrorImage = "assets/images/toast_images/Error.png";
   static const String ToastWarningImage = "assets/images/toast_images/Warning.png";
+
+  static const String DefaultUnknownNetworkImage640 =
+      "https://fastly.picsum.photos/id/942/640/640.jpg?hmac=h4bZGULWMrf77cVZOT1f37JvbUbDEZKqkjeFCqN-vyU";
+  static const String DefaultUnknownNetworkImage64 =
+      "https://fastly.picsum.photos/id/46/64/64.jpg?hmac=hJQYIJigNhjmIArq7DocgdJlrmInYdbkN8RFFT5jl-0";
 }

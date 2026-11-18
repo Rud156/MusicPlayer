@@ -63,11 +63,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   VolumeDebounceState _volumeDebounceState = VolumeDebounceState.Debouncing;
   Timer? _volumeOverlayHideTimer;
   late final LayerLink _volumeOverlayLink;
-  OverlayEntry? _volumeOverlay;
+  bool _volumeOverlayVisible = false;
 
   // Additional Artists Data
   late final LayerLink _additionalArtistCountLink;
-  OverlayEntry? _additionalArtistCountOverlay;
   final GlobalKey _additionalArtistCountKey = GlobalKey();
   bool _additionalArtistOverlayVisible = false;
   double _additionalArtistCountPositionX = 0;
@@ -103,9 +102,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _additionalArtistCountLink = LayerLink();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _additionalArtistCountOverlay = _createAdditionalArtistOverlay();
-      Overlay.of(context).insert(_additionalArtistCountOverlay!);
-
       _artistController.additionalArtistsCount.addListener(_updateAdditionalArtistCountPosition);
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
@@ -136,12 +132,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _volumeDebounceTimer = null;
     _volumeOverlayHideTimer?.cancel();
     _volumeOverlayHideTimer = null;
-    _toggleVolumeOverlay(true);
-
-    _volumeOverlay?.remove();
-    _volumeOverlay?.dispose();
-    _additionalArtistCountOverlay?.remove();
-    _additionalArtistCountOverlay?.dispose();
 
     super.dispose();
   }
@@ -219,8 +209,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     // When the user leaves the icon we start the Timer to hide the overlay
     // If the user hovers over the Overlay kill the Timer
     // Start it again if the user leaves the Overlay or the Volume Icon
-    if (_volumeOverlay == null) {
-      _toggleVolumeOverlay(false);
+    if (!_volumeOverlayVisible) {
+      _toggleVolumeOverlay(true);
     } else if (_volumeOverlayHideTimer != null) {
       _volumeOverlayHideTimer!.cancel();
       _volumeOverlayHideTimer = null;
@@ -229,26 +219,28 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleVolumeIconExited(PointerExitEvent event) {
     _volumeOverlayHideTimer = Timer(const Duration(milliseconds: _VolumeOverlayHideDelay), () {
-      _toggleVolumeOverlay(true);
+      _toggleVolumeOverlay(false);
     });
   }
 
-  void _toggleVolumeOverlay(bool destroy) {
-    if (destroy) {
-      _volumeOverlay?.remove();
-      _volumeOverlay?.dispose();
-      _volumeDebounceTimer?.cancel();
-      _volumeOverlay = null;
-      _volumeDebounceTimer = null;
-    } else {
-      _volumeOverlay = _createVolumeOverlay();
-      Overlay.of(context).insert(_volumeOverlay!);
+  void _toggleVolumeOverlay(bool show) {
+    if (show) {
+      setState(() {
+        _volumeOverlayVisible = true;
+      });
 
       _volumeDebounceState = VolumeDebounceState.RequestSent;
       _volumeDebounceTimer = Timer.periodic(
         const Duration(milliseconds: StyleValues.AnimDurationLong),
         _handleVolumeDebounce,
       );
+    } else {
+      setState(() {
+        _volumeOverlayVisible = false;
+      });
+
+      _volumeDebounceTimer?.cancel();
+      _volumeDebounceTimer = null;
     }
   }
 
@@ -352,114 +344,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     setState(() {
       _additionalArtistOverlayVisible = true;
     });
-
-    _additionalArtistCountOverlay?.remove();
-    _additionalArtistCountOverlay?.dispose();
   }
 
   void _handleAdditionalArtistsOverlayPressed() {
     setState(() {
       _additionalArtistOverlayVisible = false;
     });
-
-    _additionalArtistCountOverlay = _createAdditionalArtistOverlay();
-    Overlay.of(context).insert(_additionalArtistCountOverlay!);
-  }
-
-  OverlayEntry _createVolumeOverlay() {
-    return OverlayEntry(
-      builder: (BuildContext context) {
-        return UnconstrainedBox(
-          child: CompositedTransformFollower(
-            link: _volumeOverlayLink,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.centerRight,
-            followerAnchor: Alignment.centerLeft,
-            offset: const Offset(-StyleValues.Space300, 0),
-
-            child: Material(
-              type: MaterialType.transparency,
-              child: Listener(
-                onPointerSignal: (PointerSignalEvent event) {
-                  if (event is PointerScrollEvent) {
-                    _handleVolumeScrolledEvent(event);
-                  }
-                },
-                child: MouseRegion(
-                  onEnter: _handleVolumeIconEntered,
-                  onExit: _handleVolumeIconExited,
-                  child: SizedBox(
-                    width: StyleValues.Size600,
-                    height: StyleValues.IconSizeTiny,
-                    child: SliderTheme(
-                      data: SliderThemeData(
-                        // Colors
-                        thumbColor: ColorValues.SpotifyMainColor,
-                        activeTrackColor: ColorValues.SpotifyMainColor,
-                        inactiveTrackColor: ColorValues.SpotifyMainGray,
-
-                        // Size
-                        thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
-                      ),
-                      child: ValueListenableBuilder<int>(
-                        valueListenable: _playerController.playerStateModel.volumePercent,
-                        builder: (BuildContext context, int volumePercent, Widget? child) {
-                          return Slider(
-                            value: volumePercent.toDouble(),
-                            min: DeviceDef.MinVolume.toDouble(),
-                            max: DeviceDef.MaxVolume.toDouble(),
-                            onChanged: _handleVolumeChange,
-                            onChangeEnd: _handleVolumeChangeEnd,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  OverlayEntry _createAdditionalArtistOverlay() {
-    return OverlayEntry(
-      builder: (BuildContext context) {
-        return UnconstrainedBox(
-          child: CompositedTransformFollower(
-            link: _additionalArtistCountLink,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.topRight,
-            followerAnchor: Alignment.bottomLeft,
-            offset: const Offset(0, StyleValues.Space200),
-
-            child: Material(
-              type: MaterialType.transparency,
-              child: ValueListenableBuilder<int>(
-                valueListenable: _playerController.playerStateModel.additionalArtistCount,
-                builder: (BuildContext context, int additionalArtistCount, Widget? child) {
-                  return additionalArtistCount > 1
-                      ? AUnderlineAnimatedText(
-                          key: _additionalArtistCountKey,
-
-                          text: "+${additionalArtistCount - 1}",
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w400,
-                            fontSize: FontValues.TextSize_100,
-                            color: ColorValues.OffWhite,
-                          ),
-                          onPressed: _handleAdditionalArtistsPressed,
-                        )
-                      : SizedBox.shrink();
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
   }
 
   @override
@@ -769,6 +659,33 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             ),
           ),
 
+          CompositedTransformFollower(
+            link: _additionalArtistCountLink,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.topRight,
+            followerAnchor: Alignment.bottomLeft,
+            offset: const Offset(0, StyleValues.Space200),
+
+            child: ValueListenableBuilder<int>(
+              valueListenable: _playerController.playerStateModel.additionalArtistCount,
+              builder: (BuildContext context, int additionalArtistCount, Widget? child) {
+                return additionalArtistCount > 1
+                    ? AUnderlineAnimatedText(
+                        key: _additionalArtistCountKey,
+
+                        text: "+${additionalArtistCount - 1}",
+                        style: GoogleFonts.nunito(
+                          fontWeight: FontWeight.w400,
+                          fontSize: FontValues.TextSize_100,
+                          color: ColorValues.OffWhite,
+                        ),
+                        onPressed: _handleAdditionalArtistsPressed,
+                      )
+                    : SizedBox.shrink();
+              },
+            ),
+          ),
+
           // Volume Button
           Align(
             alignment: Alignment.bottomLeft,
@@ -841,6 +758,63 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     },
                   ),
                 ],
+              ),
+            ),
+          ),
+
+          // Volume Slider
+          IgnorePointer(
+            ignoring: !_volumeOverlayVisible,
+
+            child: AnimatedOpacity(
+              opacity: _volumeOverlayVisible ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+
+              child: CompositedTransformFollower(
+                link: _volumeOverlayLink,
+                showWhenUnlinked: false,
+                targetAnchor: Alignment.centerRight,
+                followerAnchor: Alignment.centerLeft,
+                offset: const Offset(-StyleValues.Space300, 0),
+
+                child: Listener(
+                  onPointerSignal: (PointerSignalEvent event) {
+                    if (event is PointerScrollEvent) {
+                      _handleVolumeScrolledEvent(event);
+                    }
+                  },
+                  child: MouseRegion(
+                    onEnter: _handleVolumeIconEntered,
+                    onExit: _handleVolumeIconExited,
+                    child: SizedBox(
+                      width: StyleValues.Size600,
+                      height: StyleValues.IconSizeTiny,
+                      child: SliderTheme(
+                        data: SliderThemeData(
+                          // Colors
+                          thumbColor: ColorValues.SpotifyMainColor,
+                          activeTrackColor: ColorValues.SpotifyMainColor,
+                          inactiveTrackColor: ColorValues.SpotifyMainGray,
+
+                          // Size
+                          thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
+                        ),
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _playerController.playerStateModel.volumePercent,
+                          builder: (BuildContext context, int volumePercent, Widget? child) {
+                            return Slider(
+                              value: volumePercent.toDouble(),
+                              min: DeviceDef.MinVolume.toDouble(),
+                              max: DeviceDef.MaxVolume.toDouble(),
+                              onChanged: _handleVolumeChange,
+                              onChangeEnd: _handleVolumeChangeEnd,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
