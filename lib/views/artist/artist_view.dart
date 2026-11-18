@@ -1,5 +1,7 @@
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
+import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ArtistView extends StatefulWidget {
@@ -33,6 +35,43 @@ class _ArtistViewState extends State<ArtistView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: Center(child: Text('Artist View: ${widget.artistId}')));
+    return Scaffold(
+      body: ValueListenableBuilder<ArtistDef?>(
+        valueListenable: _artistController.artistDef,
+        builder: (BuildContext context, ArtistDef? artistDef, Widget? child) {
+          return Stack(
+            children: [
+              SizedBox.expand(
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    left: StyleValues.Space200 + StyleValues.Space800,
+                    right: StyleValues.Space200 + StyleValues.Space800,
+                    top: StyleValues.Space200,
+                    bottom: StyleValues.Space200,
+                  ),
+
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
+
+                    child: ListView.builder(
+                      scrollDirection: Axis.vertical,
+                      shrinkWrap: true,
+
+                      itemBuilder: (BuildContext context, int index) {
+                        final String artistImage = widget.artistDef.images.getBestImage().url;
+                        final String artistName = widget.artistDef.name;
+
+                        return Container();
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 }

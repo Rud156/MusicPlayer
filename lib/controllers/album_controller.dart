@@ -151,7 +151,7 @@ class AlbumController {
     albumDef.value = album;
     albumTrackFavorites = [];
 
-    _recursivelyFetchAllAlbumFavorites();
+    // _recursivelyFetchAllAlbumFavorites();
     _recursivelyFetchAllAlbumTracks();
   }
 
