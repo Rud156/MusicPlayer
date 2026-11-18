@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_album_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
@@ -17,10 +18,12 @@ class ArtistController {
   // Main Data
   ValueNotifier<ArtistDef?> artistDef = ValueNotifier<ArtistDef?>(null);
   ValueNotifier<bool> isFollowingArtist = ValueNotifier<bool>(false);
-  ValueNotifier<List<ArtistAlbumDef>> artistAlbums = ValueNotifier<List<ArtistAlbumDef>>([]);
+  ValueNotifier<int> artistAlbumsCount = ValueNotifier<int>(0);
+  List<AlbumLiteDef> artistAlbums = [];
 
   // Additional Data
-  ValueNotifier<List<ArtistDef>> additionalArtistsDef = ValueNotifier<List<ArtistDef>>([]);
+  ValueNotifier<int> additionalArtistsCount = ValueNotifier<int>(0);
+  List<ArtistDef> additionalArtists = [];
 
   void initialize() {
     _artistService = ArtistService();
@@ -29,7 +32,10 @@ class ArtistController {
 
   void deinitialize() {
     artistDef.dispose();
-    additionalArtistsDef.dispose();
+    isFollowingArtist.dispose();
+    artistAlbumsCount.dispose();
+
+    additionalArtistsCount.dispose();
   }
 
   void fetchArtistDetails(String artistId) {
@@ -37,6 +43,9 @@ class ArtistController {
   }
 
   void fetchMultipleArtists(List<String> artistIds) {
+    additionalArtists.clear();
+    additionalArtistsCount.value = 0;
+
     for (final artistId in artistIds) {
       _artistService.getArtistDetails(_ArtistControllerRpcKey, artistId, _handleMultipleArtistsFetched);
     }
@@ -56,8 +65,19 @@ class ArtistController {
     }
   }
 
-  void recursivelyFetchAllArtistAlbums(String artistId) {
-    _artistService.getArtistAlbums(_ArtistControllerRpcKey, artistId, _handleArtistAlbumsFetched);
+  void fetchArtistAlbums(String artistId) {
+    artistAlbumsCount.value = 0;
+    artistAlbums.clear();
+
+    _recursivelyFetchAllArtistAlbums(_artistService.getSpotifyArtistAlbumsUrl(artistId));
+  }
+
+  void _recursivelyFetchAllArtistAlbums(String pageUrl) {
+    if (pageUrl.isEmpty) {
+      return;
+    }
+
+    _artistService.getArtistAlbumsFromUrl(_ArtistControllerRpcKey, pageUrl, _handleArtistAlbumsFetched);
   }
 
   void _handleArtistDetailsFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -77,7 +97,8 @@ class ArtistController {
     }
 
     final ArtistDef artist = ArtistDef.fromJson(response!.data);
-    additionalArtistsDef.value = [...additionalArtistsDef.value, artist];
+    additionalArtists.add(artist);
+    additionalArtistsCount.value = additionalArtists.length;
   }
 
   void _handleArtistFavoriteFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -94,7 +115,10 @@ class ArtistController {
       return;
     }
 
-    final ArtistAlbumDef artistAlbums = ArtistAlbumDef.fromJson(response!.data);
+    final ArtistAlbumDef artistAlbumsData = ArtistAlbumDef.fromJson(response!.data);
+    artistAlbums.addAll(artistAlbumsData.albums);
+    artistAlbumsCount.value += artistAlbumsData.albums.length;
 
+    _recursivelyFetchAllArtistAlbums(artistAlbumsData.nextPageAdditionalAlbumDetailsUrl);
   }
 }

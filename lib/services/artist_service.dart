@@ -22,6 +22,10 @@ class ArtistService {
   // Services
   late final RpcService _rpcService;
 
+  String getSpotifyArtistAlbumsUrl(String artistId) {
+    return "$_SpotifyArtistUrl/$artistId/albums";
+  }
+
   void initialize({required RpcService rpcService}) {
     _rpcService = rpcService;
   }
@@ -49,6 +53,20 @@ class ArtistService {
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
     final String artistAlbumsUrl = "$_SpotifyArtistUrl/$artistId/albums";
+    final RpcData rpcData = RpcData(
+      rpcKey: rpcKey,
+      rpcType: RpcEnum.GET,
+      url: artistAlbumsUrl,
+      finishedCallback: finishedCallback,
+    );
+    _rpcService.queue(rpcData: rpcData);
+  }
+
+  void getArtistAlbumsFromUrl(
+    String rpcKey,
+    String artistAlbumsUrl,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final RpcData rpcData = RpcData(
       rpcKey: rpcKey,
       rpcType: RpcEnum.GET,

@@ -45,7 +45,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   late final PlayerController _playerController;
 
   // Data
-  bool _isSavedToLibrary = false;
   bool _isAlbumContext = false;
   bool _isPlaying = false;
 
@@ -72,14 +71,11 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
-
       _playerController.playerStateModel.spotifyContext.addListener(_handlePlayerTrackUriUpdated);
       _playerController.playerStateModel.trackUri.addListener(_handlePlayerTrackUriUpdated);
       _playerController.playerStateModel.isPlaying.addListener(_handlePlayerTrackUriUpdated);
 
       _handlePlayerTrackUriUpdated();
-      _handleAlbumFavoritesUpdated();
 
       final RenderBox renderBox = _additionalActionsOverlayKey.currentContext?.findRenderObject() as RenderBox;
       final Offset offset = renderBox.localToGlobal(Offset.zero);
@@ -95,7 +91,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   void dispose() {
     _isPlayingAnimController.dispose();
 
-    _albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
     _albumController.deinitialize();
 
     _playerController.playerStateModel.spotifyContext.removeListener(_handlePlayerTrackUriUpdated);
@@ -120,12 +115,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
       } else {
         _isPlayingAnimController.reverse();
       }
-    });
-  }
-
-  void _handleAlbumFavoritesUpdated() {
-    setState(() {
-      _isSavedToLibrary = _albumController.isTrackFavorited(0);
     });
   }
 
@@ -208,9 +197,13 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     ];
 
     return Scaffold(
-      body: ValueListenableBuilder<AlbumDef?>(
-        valueListenable: _albumController.albumDef,
-        builder: (BuildContext context, AlbumDef? albumDef, Widget? child) {
+      body: ListenableBuilder(
+        listenable: Listenable.merge([
+          _albumController.albumDef,
+          _albumController.isAlbumFavorite,
+          _albumController.albumTracksCount,
+        ]),
+        builder: (BuildContext context, Widget? child) {
           // Initially populate with AlbumLiteDef data...
           String albumArt = widget.albumLiteDef.images.getBestImage().url;
           String albumName = widget.albumLiteDef.name;
@@ -225,6 +218,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
           albumViewSections.add(MapEntry(AlbumViewSection.ArtistNameNControls, null));
 
           // Update with actual data when we have it...
+          final AlbumDef? albumDef = _albumController.albumDef.value;
           if (albumDef != null) {
             albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
 
@@ -441,8 +435,10 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                               child: AIconOnlyButton(
                                                 iconSize: StyleValues.GoogleFontIconSizeTiny,
                                                 icon: Icon(
-                                                  _isSavedToLibrary ? Icons.check_circle : Icons.add_circle,
-                                                  color: _isSavedToLibrary
+                                                  _albumController.isAlbumFavorite.value
+                                                      ? Icons.check_circle
+                                                      : Icons.add_circle,
+                                                  color: _albumController.isAlbumFavorite.value
                                                       ? ColorValues.SpotifyMainColor
                                                       : ColorValues.OffWhite,
                                                 ),

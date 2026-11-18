@@ -48,8 +48,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
     _playerController = PlayerService().playerController;
 
-    // Since the Album is at 0 Index...
-    _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex + 1);
+    _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex);
+
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _isFavorited ? 0 : 1,
@@ -82,16 +82,17 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   }
 
   void _handleFavoritePressed() {
-    widget.albumController.toggleTrackFavorite(widget.trackIndex + 1);
+    widget.albumController.toggleTrackFavorite(widget.trackIndex);
   }
 
   void _handleAlbumFavoritesUpdated() {
-    if (_isFavorited == widget.albumController.isTrackFavorited(widget.trackIndex + 1)) {
+    if (_isFavorited == widget.albumController.isTrackFavorited(widget.trackIndex)) {
       return;
     }
 
     setState(() {
-      _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex + 1);
+      _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex);
+
       if (_isFavorited) {
         // This means we are going to favorite the track
         _favoriteAnimController.value = 1;

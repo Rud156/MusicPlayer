@@ -105,7 +105,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _additionalArtistCountOverlay = _createAdditionalArtistOverlay();
       Overlay.of(context).insert(_additionalArtistCountOverlay!);
 
-      _artistController.additionalArtistsDef.addListener(_updateAdditionalArtistCountPosition);
+      _artistController.additionalArtistsCount.addListener(_updateAdditionalArtistCountPosition);
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
       _playerController.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
@@ -123,7 +123,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _isPlayingAnimController.dispose();
     _favoriteAnimController.dispose();
 
-    _artistController.additionalArtistsDef.removeListener(_updateAdditionalArtistCountPosition);
+    _artistController.additionalArtistsCount.removeListener(_updateAdditionalArtistCountPosition);
     _artistController.deinitialize();
 
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
@@ -164,7 +164,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       final List<ArtistLiteDef> artists = _playerController.playerStateModel.playerStateDef!.track!.artists;
       _artistController.fetchArtistDetails(artists[0].id);
 
-      _artistController.additionalArtistsDef.value = [];
+      _artistController.additionalArtists = [];
       if (artists.length > 1) {
         List<String> artistIds = [];
         for (int i = 1; i < artists.length; i++) {
@@ -453,7 +453,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     List<ContextActionData> additionalArtistsContextActions = [];
 
-    for (final ArtistDef artist in _artistController.additionalArtistsDef.value) {
+    for (final ArtistDef artist in _artistController.additionalArtists) {
       additionalArtistsContextActions.add(
         ContextActionData(
           actionText: artist.name,

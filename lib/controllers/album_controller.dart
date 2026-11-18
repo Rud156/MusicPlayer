@@ -25,7 +25,9 @@ class AlbumController {
 
   // Data
   ValueNotifier<AlbumDef?> albumDef = ValueNotifier<AlbumDef?>(null);
-  AlbumFavoritesUpdated albumFavoritesUpdated = AlbumFavoritesUpdated();
+  ValueNotifier<bool> isAlbumFavorite = ValueNotifier<bool>(false);
+  ValueNotifier<int> albumTracksCount = ValueNotifier<int>(0);
+  ValueNotifier<bool> albumFavoritesUpdated = ValueNotifier<bool>(false);
   List<bool> albumTrackFavorites = [];
 
   void initialize() {
@@ -37,8 +39,10 @@ class AlbumController {
   }
 
   void deinitialize() {
-    albumFavoritesUpdated.dispose();
     albumDef.dispose();
+    isAlbumFavorite.dispose();
+    albumFavoritesUpdated.dispose();
+    albumTracksCount.dispose();
 
     _rpcService.cancelRequests(_AlbumControllerRpcKey);
   }
@@ -60,10 +64,9 @@ class AlbumController {
       return;
     }
 
-    // Since in albumFavorites we are storing the album URI at index 0...
-    final String trackUri = albumDef.value!.tracks.tracks[trackIndex - 1].uri;
+    final String trackUri = albumDef.value!.tracks.tracks[trackIndex].uri;
     albumTrackFavorites[trackIndex] = !albumTrackFavorites[trackIndex];
-    albumFavoritesUpdated.notify();
+    albumFavoritesUpdated.value = !albumFavoritesUpdated.value;
 
     if (albumTrackFavorites[trackIndex]) {
       _userService.saveItemsToLibrary(_AlbumControllerRpcKey, [trackUri], null);
@@ -92,10 +95,9 @@ class AlbumController {
       return;
     }
 
-    albumTrackFavorites[0] = !albumTrackFavorites[0];
-    albumFavoritesUpdated.notify();
+    isAlbumFavorite.value = !isAlbumFavorite.value;
 
-    if (albumTrackFavorites[0]) {
+    if (isAlbumFavorite.value) {
       _userService.saveItemsToLibrary(_AlbumControllerRpcKey, [albumDef.value!.uri], null);
     } else {
       _userService.removeItemsFromLibrary(_AlbumControllerRpcKey, [albumDef.value!.uri], null);
@@ -150,9 +152,23 @@ class AlbumController {
     final AlbumDef album = AlbumDef.fromJson(response!.data);
     albumDef.value = album;
     albumTrackFavorites = [];
+    albumFavoritesUpdated.value = !albumFavoritesUpdated.value;
 
-    // _recursivelyFetchAllAlbumFavorites();
+    _userService.checkItemsInLibrary(_AlbumControllerRpcKey, [albumDef.value!.uri], _handleIsAlbumInLibrary);
+
+    _recursivelyFetchAllAlbumFavorites();
     _recursivelyFetchAllAlbumTracks();
+  }
+
+  void _handleIsAlbumInLibrary(Response<dynamic>? response, SpotifyErrorDef? error) {
+    if (error != null) {
+      return;
+    }
+
+    final List<dynamic> isFavorite = response!.data;
+    if (isFavorite.isNotEmpty) {
+      isAlbumFavorite.value = isFavorite[0] as bool;
+    }
   }
 
   void _recursivelyFetchAllAlbumFavorites() {
@@ -163,7 +179,6 @@ class AlbumController {
     // This means we are doing this for the first time
     // So we need to add the Album URI in it too
     if (albumTrackFavorites.isEmpty) {
-      uris.add(album.uri);
       startIndex = 0;
     } else {
       startIndex = albumTrackFavorites.length - 1;
@@ -195,7 +210,7 @@ class AlbumController {
     for (var item in isFavorite) {
       albumTrackFavorites.add(item as bool);
     }
-    albumFavoritesUpdated.notify();
+    albumFavoritesUpdated.value = !albumFavoritesUpdated.value;
 
     _recursivelyFetchAllAlbumFavorites();
   }

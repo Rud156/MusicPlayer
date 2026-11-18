@@ -36,9 +36,14 @@ class _ArtistViewState extends State<ArtistView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ValueListenableBuilder<ArtistDef?>(
-        valueListenable: _artistController.artistDef,
-        builder: (BuildContext context, ArtistDef? artistDef, Widget? child) {
+      body: ListenableBuilder(
+        listenable: Listenable.merge([
+          _artistController.artistDef,
+          _artistController.artistAlbumsCount,
+          _artistController.isFollowingArtist,
+        ]),
+
+        builder: (BuildContext context, Widget? child) {
           return Stack(
             children: [
               SizedBox.expand(
