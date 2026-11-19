@@ -552,7 +552,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
                                       child: Switch(
                                         value: _isDisplayingCategories,
-                                        activeThumbColor: _artistPrimaryColor,
+                                        activeThumbColor: ColorUtils.getComplementaryColor(_artistPrimaryColor),
+                                        inactiveThumbColor: _artistPrimaryColor,
                                         onChanged: _handleArtistAlbumFilterChanged,
                                       ),
                                     ),

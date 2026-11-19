@@ -10,4 +10,10 @@ sealed class ColorUtils {
     final double luminance = backgroundColor.computeLuminance();
     return luminance > 0.5 ? Colors.black : Colors.white;
   }
+
+  static Color getComplementaryColor(Color color) {
+    final HSLColor hslColor = HSLColor.fromColor(color);
+    final double complementaryHue = (hslColor.hue + 180.0) % 360.0;
+    return hslColor.withHue(complementaryHue).toColor();
+  }
 }
