@@ -38,6 +38,7 @@ class AlbumView extends StatefulWidget {
 class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMixin {
   // Constants
   static const double _BackgroundBlurAmount = 14;
+  static const int _MaxArtistDetails = 2;
 
   // Controllers
   late final AnimationController _isPlayingAnimController;
@@ -210,7 +211,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
           String releaseDate = widget.albumLiteDef.releaseDate.toDateString();
           String trackCount =
               "${widget.albumLiteDef.trackCount.toString()} Track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
-          List<ArtistLiteDef> artistDetails = widget.albumLiteDef.artists;
+          List<dynamic> artistDetails = [];
+          for (int i = 0; i < widget.albumLiteDef.artists.length && i < _MaxArtistDetails; i++) {
+            artistDetails.add(widget.albumLiteDef.artists[i]);
+          }
+          if (widget.albumLiteDef.artists.length > _MaxArtistDetails) {
+            artistDetails.add("+ ${widget.albumLiteDef.artists.length - _MaxArtistDetails} more");
+          }
+
           String totalAlbumLength = "";
 
           List<MapEntry<AlbumViewSection, dynamic>> albumViewSections = [];
@@ -466,22 +474,37 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                           mainAxisSize: MainAxisSize.min,
                                           spacing: StyleValues.Space200,
 
-                                          children: artistDetails.map((artistDetail) {
-                                            return AUnderlineAnimatedText(
-                                              text: artistDetail.name,
-                                              style: GoogleFonts.nunito(
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: FontValues.TextSize25,
-                                                color: ColorValues.OffWhite,
-                                              ),
-                                              onPressed: () {
-                                                context.goNamed(
-                                                  AppRoutes.Artist,
-                                                  pathParameters: {"id": artistDetail.id},
-                                                  extra: artistDetail,
-                                                );
-                                              },
-                                            );
+                                          children: artistDetails.map((dynamic data) {
+                                            if (data is ArtistLiteDef) {
+                                              final ArtistLiteDef artist = data;
+                                              return AUnderlineAnimatedText(
+                                                text: artist.name,
+                                                style: GoogleFonts.nunito(
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: FontValues.TextSize25,
+                                                  color: ColorValues.OffWhite,
+                                                ),
+                                                onPressed: () {
+                                                  context.goNamed(
+                                                    AppRoutes.Artist,
+                                                    pathParameters: {"id": artist.id},
+                                                    extra: artist,
+                                                  );
+                                                },
+                                              );
+                                            } else {
+                                              final String text = data as String;
+                                              return AUnderlineAnimatedText(
+                                                text: text,
+
+                                                style: GoogleFonts.nunito(
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: FontValues.TextSize_100,
+                                                  color: ColorValues.Grey,
+                                                ),
+                                                onPressed: () {},
+                                              );
+                                            }
                                           }).toList(),
                                         ),
                                       ),
