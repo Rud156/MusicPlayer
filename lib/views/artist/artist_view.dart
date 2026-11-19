@@ -165,16 +165,19 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
             if (singleAlbums.isNotEmpty) {
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryHeader, "Singles and EPs"));
+              artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space100));
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryAlbums, singleAlbums));
               artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
             }
             if (albumAlbums.isNotEmpty) {
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryHeader, "Albums"));
+              artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space100));
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryAlbums, albumAlbums));
               artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
             }
             if (compilationAlbums.isNotEmpty) {
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryHeader, "Compilations"));
+              artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space100));
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryAlbums, compilationAlbums));
               artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
             }
@@ -197,6 +200,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
               final List<AlbumLiteDef> albums = entry.value;
 
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryHeader, year.toString()));
+              artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space100));
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryAlbums, albums));
               artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
             }
@@ -511,7 +515,19 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                           case ArtistViewSection.CategoryAlbums:
                             {
                               final List<AlbumLiteDef> albums = item.value as List<AlbumLiteDef>;
-                              return SizedBox.shrink();
+                              return GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  childAspectRatio: 0.85,
+                                ),
+                                itemCount: albums.length,
+
+                                itemBuilder: (context, index) {
+                                  return MArtistAlbumItem(album: albums[index]);
+                                },
+                              );
                             }
 
                           case ArtistViewSection.Spacer:

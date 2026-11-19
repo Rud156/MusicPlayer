@@ -1,5 +1,13 @@
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:idk_some_flutter_app/data/album/album_type.dart';
+import 'package:idk_some_flutter_app/utils/list_utils.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MArtistAlbumItem extends StatefulWidget {
@@ -12,20 +20,120 @@ class MArtistAlbumItem extends StatefulWidget {
 }
 
 class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
+  // Constants
+  static const double _AlbumTypeBadgeAlpha = 0.75;
+
+  // Data
+  bool _isHovering = false;
+
+  void _handleMouseEntered() {
+    setState(() {
+      _isHovering = true;
+    });
+  }
+
+  void _handleMouseExited() {
+    setState(() {
+      _isHovering = false;
+    });
+  }
+
+  void _handleAlbumPressed() {
+    context.goNamed(AppRoutes.Album, pathParameters: {"id": widget._album.id}, extra: widget._album);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(StyleValues.Space200),
+    return GestureDetector(
+      onTap: _handleAlbumPressed,
 
-      child: Column(
-        children: [
-          // Add album artwork here
-          Container(width: 100, height: 100, color: Colors.grey),
+      child: MouseRegion(
+        onEnter: (_) => _handleMouseEntered(),
+        onExit: (_) => _handleMouseExited(),
+        cursor: SystemMouseCursors.click,
 
-          const SizedBox(height: 8.0),
-          // Add album title here
-          const Text('Album Title', style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
-        ],
+        child: Container(
+          padding: const EdgeInsets.all(StyleValues.Space200),
+          decoration: _isHovering
+              ? BoxDecoration(
+                  color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
+                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                )
+              : null,
+
+          child: Stack(
+            alignment: Alignment.topCenter,
+
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: StyleValues.Space200,
+
+                children: [
+                  // Add album artwork here
+                  ClipRRect(
+                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                    child: ACachedCusImage(
+                      imageWidth: StyleValues.Size400,
+                      imageHeight: StyleValues.Size400,
+                      imageUrl: widget._album.images.getBestImage().url,
+                    ),
+                  ),
+
+                  // Add album title here
+                  SizedBox(
+                    width: StyleValues.Size400,
+
+                    child: Text(
+                      widget._album.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+
+                      style: GoogleFonts.nunito(
+                        fontWeight: FontWeight.w400,
+                        fontSize: FontValues.TextSize_25,
+                        color: ColorValues.OffWhite,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              Align(
+                alignment: Alignment.topRight,
+
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    right: StyleValues.Space400 - StyleValues.Space50,
+                    top: StyleValues.Space100,
+                  ),
+
+                  child: SizedBox.square(
+                    dimension: StyleValues.Size50,
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: ColorValues.SpotifyMainGray.withValues(alpha: _AlbumTypeBadgeAlpha),
+                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                      ),
+
+                      child: Text(
+                        widget._album.albumType.simpleName,
+                        style: GoogleFonts.nunito(
+                          fontWeight: FontWeight.w400,
+                          fontSize: FontValues.TextSize_50,
+                          color: ColorValues.OffWhite,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
