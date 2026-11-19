@@ -17,7 +17,7 @@ class ArtistController {
   // Constants
   static const Duration LatestAlbumThreshold = Duration(days: ClockUtils.DaysInMonth * 6);
   static const String _ArtistControllerRpcKey = "ArtistControllerRpc";
-  static const int _ArtistAlbumRedirectFollowMultiplier = 4;
+  static const int _ArtistAlbumRedirectFollowCount = 4;
 
   // Services
   late final ArtistService _artistService;
@@ -137,9 +137,8 @@ class ArtistController {
   }
 
   void _recursivelyFetchAllArtistAlbums() {
-    if (artistAlbumNextPageUrl.isEmpty ||
-        (_artistAlbumsRedirectFollowCount != 0 &&
-            _artistAlbumsRedirectFollowCount % _ArtistAlbumRedirectFollowMultiplier == 0)) {
+    if (artistAlbumNextPageUrl.isEmpty || _artistAlbumsRedirectFollowCount == _ArtistAlbumRedirectFollowCount) {
+      _artistAlbumsRedirectFollowCount = 0;
       return;
     }
 
