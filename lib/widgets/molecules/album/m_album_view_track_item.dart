@@ -36,6 +36,9 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   late final AnimationController _favoriteAnimController;
   late final AnimationController _playPauseAnimController;
 
+  // Play Button
+  late final LayerLink _playButtonLayerLink;
+
   // Data
   bool _isHovered = false;
   bool _isFavorited = false;
@@ -46,6 +49,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   void initState() {
     super.initState();
 
+    _playButtonLayerLink = LayerLink();
     _playerController = PlayerService().playerController;
 
     _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex);
@@ -197,11 +201,19 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
           child: Stack(
             children: [
-              if (_isHovered)
-                ClipRRect(
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                opacity: _isHovered ? 1.0 : 0.0,
+
+                child: ClipRRect(
                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                  child: SizedBox.expand(child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha))),
+                  child: SizedBox.expand(
+                    child: ColoredBox(
+                      color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
+                    ),
+                  ),
                 ),
+              ),
 
               Padding(
                 padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
@@ -217,36 +229,27 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
                         children: [
                           // Number
-                          if (!_isCurrentTrack && !_isHovered)
-                            Text(
-                              widget.track.trackNumber.toString(),
-                              style: GoogleFonts.nunito(
-                                fontWeight: FontWeight.w400,
-                                fontSize: FontValues.TextSize50,
-                                color: ColorValues.OffWhite,
-                              ),
-                            ),
+                          CompositedTransformTarget(
+                            link: _playButtonLayerLink,
 
-                          if (_isCurrentTrack && !_isHovered)
-                            RotationTransition(
-                              turns: _playPauseAnimController,
-                              alignment: Alignment.center,
-                              child: const SizedBox.square(
-                                dimension: StyleValues.IconSizeTiny,
-                                child: FaIcon(
-                                  FontAwesomeIcons.compactDisc,
-                                  color: ColorValues.SpotifyMainColor,
-                                  size: StyleValues.IconSizeTiny,
+                            child: SizedBox(
+                              width: StyleValues.GoogleFontIconSizeTiny,
+
+                              child: AnimatedOpacity(
+                                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                                opacity: !_isCurrentTrack && !_isHovered ? 1.0 : 0.0,
+
+                                child: Text(
+                                  widget.track.trackNumber.toString(),
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize_25,
+                                    color: ColorValues.OffWhite,
+                                  ),
                                 ),
                               ),
                             ),
-
-                          if (_isHovered)
-                            FaIcon(
-                              showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
-                              color: ColorValues.OffWhite,
-                              size: StyleValues.IconSizeTiny,
-                            ),
+                          ),
 
                           // Track Name, Artist Name
                           Column(
@@ -319,6 +322,47 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                             iconSize: StyleValues.IconSizeXXSTiny,
                           ),
                         ],
+                      ),
+                    ),
+
+                    CompositedTransformFollower(
+                      link: _playButtonLayerLink,
+                      followerAnchor: Alignment.center,
+                      targetAnchor: Alignment.center,
+
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                        opacity: _isCurrentTrack && !_isHovered ? 1.0 : 0.0,
+
+                        child: RotationTransition(
+                          turns: _playPauseAnimController,
+                          alignment: Alignment.center,
+                          child: const SizedBox.square(
+                            dimension: StyleValues.IconSizeTiny,
+                            child: FaIcon(
+                              FontAwesomeIcons.compactDisc,
+                              color: ColorValues.SpotifyMainColor,
+                              size: StyleValues.IconSizeTiny,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    CompositedTransformFollower(
+                      link: _playButtonLayerLink,
+                      targetAnchor: Alignment.center,
+                      followerAnchor: Alignment.center,
+
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                        opacity: _isHovered ? 1.0 : 0.0,
+
+                        child: FaIcon(
+                          showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
+                          color: ColorValues.OffWhite,
+                          size: StyleValues.IconSizeTiny,
+                        ),
                       ),
                     ),
                   ],

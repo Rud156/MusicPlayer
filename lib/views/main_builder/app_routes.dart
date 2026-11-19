@@ -1,5 +1,6 @@
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/playlist/playlist_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
@@ -103,7 +104,7 @@ sealed class AppRoutes {
                   TrackDef trackDef;
                   try {
                     trackDef = state.extra as TrackDef;
-                  } catch (e) {
+                  } catch (_) {
                     trackDef = TrackDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
@@ -119,7 +120,7 @@ sealed class AppRoutes {
                   AlbumLiteDef albumLiteDef;
                   try {
                     albumLiteDef = state.extra as AlbumLiteDef;
-                  } catch (e) {
+                  } catch (_) {
                     albumLiteDef = AlbumLiteDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
@@ -134,7 +135,7 @@ sealed class AppRoutes {
                   PlaylistDef playlistDef;
                   try {
                     playlistDef = state.extra as PlaylistDef;
-                  } catch (e) {
+                  } catch (_) {
                     playlistDef = PlaylistDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
@@ -147,14 +148,19 @@ sealed class AppRoutes {
                 name: Artist,
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
-                  ArtistDef artistDef;
+                  ArtistDef? artistDef;
+                  ArtistLiteDef? artistLiteDef;
                   try {
                     artistDef = state.extra as ArtistDef;
-                  } catch (e) {
-                    artistDef = ArtistDef.fromJson(state.extra as Map<String, dynamic>);
+                  } catch (_) {
+                    try {
+                      artistLiteDef = state.extra as ArtistLiteDef;
+                    } catch (_) {
+                      artistDef = ArtistDef.fromJson(state.extra as Map<String, dynamic>);
+                    }
                   }
 
-                  return ArtistView(artistId: id, artistDef: artistDef);
+                  return ArtistView(artistId: id, artistDef: artistDef, artistLiteDef: artistLiteDef);
                 },
               ),
 

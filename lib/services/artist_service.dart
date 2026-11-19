@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 
 class ArtistService {
@@ -18,6 +19,7 @@ class ArtistService {
 
   // Constants
   static const String _SpotifyArtistUrl = "${SpotifyUrlService.ApiBase}/artists";
+  static const Duration _DefaultArtistCacheDuration = Duration(minutes: ClockUtils.MinutesInHour);
 
   // Services
   late final RpcService _rpcService;
@@ -43,6 +45,7 @@ class ArtistService {
       rpcType: RpcEnum.GET,
       url: artistDetailsUrl,
       finishedCallback: finishedCallback,
+      cacheDuration: _DefaultArtistCacheDuration,
     );
     _rpcService.queue(rpcData: rpcData);
   }
@@ -58,6 +61,7 @@ class ArtistService {
       rpcType: RpcEnum.GET,
       url: artistAlbumsUrl,
       finishedCallback: finishedCallback,
+      cacheDuration: _DefaultArtistCacheDuration,
     );
     _rpcService.queue(rpcData: rpcData);
   }
@@ -72,6 +76,7 @@ class ArtistService {
       rpcType: RpcEnum.GET,
       url: artistAlbumsUrl,
       finishedCallback: finishedCallback,
+      cacheDuration: _DefaultArtistCacheDuration,
     );
     _rpcService.queue(rpcData: rpcData);
   }

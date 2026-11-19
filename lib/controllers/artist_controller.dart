@@ -1,13 +1,13 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:dio/dio.dart';
-import 'package:idk_some_flutter_app/constants/asset_values.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_album_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
@@ -24,13 +24,16 @@ class ArtistController {
   late final RpcService _rpcService;
   late final UserService _userService;
 
+  // Controllers
+  late final PlayerController _playerController;
+
   // Main Data
   ValueNotifier<ArtistDef?> artistDef = ValueNotifier<ArtistDef?>(null);
   ValueNotifier<bool> isFollowingArtist = ValueNotifier<bool>(false);
   ValueNotifier<int> artistAlbumsCount = ValueNotifier<int>(0);
   List<AlbumLiteDef> artistAlbums = [];
+  String artistAlbumNextPageUrl = "";
   int _artistAlbumsRedirectFollowCount = 0;
-  String _artistAlbumNextPageUrl = "";
 
   // Additional Data
   ValueNotifier<int> additionalArtistsCount = ValueNotifier<int>(0);
@@ -40,6 +43,8 @@ class ArtistController {
     _artistService = ArtistService();
     _rpcService = RpcService();
     _userService = UserService();
+
+    _playerController = PlayerService().playerController;
   }
 
   void deinitialize() {
@@ -82,16 +87,15 @@ class ArtistController {
   void fetchArtistAlbums(String artistId) {
     artistAlbumsCount.value = 0;
     artistAlbums.clear();
+
     _artistAlbumsRedirectFollowCount = 0;
+    artistAlbumNextPageUrl = _artistService.getSpotifyArtistAlbumsUrl(artistId);
 
-    for (int i = 0; i < AssetValues.TemporaryAssets.length; i++) {
-      final String jsonData = File(AssetValues.TemporaryAssets[i]).readAsStringSync();
-      final ArtistAlbumDef artistAlbumsData = ArtistAlbumDef.fromJson(jsonDecode(jsonData));
-      artistAlbums.addAll(artistAlbumsData.albums);
-      artistAlbumsCount.value += artistAlbumsData.albums.length;
-    }
+    _recursivelyFetchAllArtistAlbums();
+  }
 
-    // _recursivelyFetchAllArtistAlbums(_artistService.getSpotifyArtistAlbumsUrl(artistId));
+  void resumeFetchingArtistAlbums() {
+    _recursivelyFetchAllArtistAlbums();
   }
 
   void toggleFollowArtist() {
@@ -106,13 +110,29 @@ class ArtistController {
 
   void togglePlayPauseArtist() {}
 
-  void _recursivelyFetchAllArtistAlbums(String pageUrl) {
-    if (pageUrl.isEmpty) {
+  bool isNowPlayingCurrentArtist(String artistUri) {
+    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
+    if (playerStateDef == null) {
+      return false;
+    }
+
+    final SpotifyContextDef? contextDef = playerStateDef.context;
+    if (contextDef == null) {
+      return false;
+    }
+
+    return contextDef.uri == artistUri;
+  }
+
+  void _recursivelyFetchAllArtistAlbums() {
+    if (artistAlbumNextPageUrl.isEmpty ||
+        (_artistAlbumsRedirectFollowCount != 0 &&
+            _artistAlbumsRedirectFollowCount % _ArtistAlbumRedirectFollowMultiplier == 0)) {
       return;
     }
 
     _artistAlbumsRedirectFollowCount += 1;
-    _artistService.getArtistAlbumsFromUrl(_ArtistControllerRpcKey, pageUrl, _handleArtistAlbumsFetched);
+    _artistService.getArtistAlbumsFromUrl(_ArtistControllerRpcKey, artistAlbumNextPageUrl, _handleArtistAlbumsFetched);
   }
 
   void _handleArtistDetailsFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -154,6 +174,7 @@ class ArtistController {
     artistAlbums.addAll(artistAlbumsData.albums);
     artistAlbumsCount.value += artistAlbumsData.albums.length;
 
-    _recursivelyFetchAllArtistAlbums(artistAlbumsData.nextPageAdditionalAlbumDetailsUrl);
+    artistAlbumNextPageUrl = artistAlbumsData.nextPageAdditionalAlbumDetailsUrl;
+    _recursivelyFetchAllArtistAlbums();
   }
 }

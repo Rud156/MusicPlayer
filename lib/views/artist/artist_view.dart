@@ -2,15 +2,18 @@ import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hive_ce/hive_ce.dart';
+import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_type.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/color_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
@@ -24,9 +27,10 @@ import 'package:material_ui/material_ui.dart';
 
 class ArtistView extends StatefulWidget {
   final String artistId;
-  final ArtistDef artistDef;
+  final ArtistDef? artistDef;
+  final ArtistLiteDef? artistLiteDef;
 
-  const ArtistView({super.key, required this.artistId, required this.artistDef});
+  const ArtistView({super.key, required this.artistId, this.artistDef, this.artistLiteDef});
 
   @override
   State<ArtistView> createState() => _ArtistViewState();
@@ -38,13 +42,18 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
   // Controllers
   late final ArtistController _artistController;
+  late final PlayerController _playerController;
   late final AnimationController _isPlayingAnimController;
 
   // Data
   Color _artistPrimaryColor = ColorValues.SpotifyMainGray;
-  Color _artistSecondaryColor = ColorValues.OffWhite;
   bool _isDisplayingCategories = false;
   bool _isLatestAlbumHovering = false;
+  bool _isLoadMoreHovering = false;
+
+  // Playing Data
+  bool _isArtistContext = false;
+  bool _isPlaying = false;
 
   @override
   void initState() {
@@ -53,6 +62,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
     _artistController = ArtistController();
     _artistController.initialize();
 
+    _playerController = PlayerService().playerController;
+
     _isPlayingAnimController = AnimationController(
       vsync: this,
       value: 1,
@@ -60,17 +71,29 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _artistController.artistDef.value = widget.artistDef;
-      _artistController.fetchArtistFavorite(widget.artistDef.uri);
+      _artistController.artistDef.addListener(_handleArtistDefUpdated);
+      _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+
+      if (widget.artistDef == null) {
+        _artistController.fetchArtistDetails(widget.artistId);
+      } else {
+        _artistController.artistDef.value = widget.artistDef;
+      }
+
+      _artistController.fetchArtistFavorite(widget.artistDef?.uri ?? widget.artistLiteDef?.uri ?? "");
       _artistController.fetchArtistAlbums(widget.artistId);
 
-      _setupArtistColors();
+      _handleArtistDefUpdated();
+      _handleTrackUriUpdated();
     });
   }
 
   @override
   void dispose() {
+    _artistController.artistDef.removeListener(_handleArtistDefUpdated);
     _artistController.deinitialize();
+
+    _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
 
     super.dispose();
   }
@@ -90,7 +113,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
   }
 
   void _handleCopyArtistLinkPressed() {
-    final String externalUrl = widget.artistDef.externalUrls[SpotifyItemTypesDef.Spotify]!;
+    final String externalUrl = _artistController.artistDef.value!.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: externalUrl));
   }
 
@@ -110,14 +133,57 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
     });
   }
 
+  void _handleLoadMorePressed() {
+    _artistController.resumeFetchingArtistAlbums();
+  }
+
+  void _handleLoadMoreMouseEntered() {
+    setState(() {
+      _isLoadMoreHovering = true;
+    });
+  }
+
+  void _handleLoadMoreMouseExited() {
+    setState(() {
+      _isLoadMoreHovering = false;
+    });
+  }
+
+  void _handleTrackUriUpdated() {
+    setState(() {
+      _isArtistContext = _artistController.isNowPlayingCurrentArtist(
+        widget.artistDef?.uri ?? widget.artistLiteDef?.uri ?? "",
+      );
+
+      if (_isArtistContext) {
+        _isPlaying = _playerController.playerStateModel.isPlaying.value;
+      } else {
+        _isPlaying = false;
+      }
+
+      if (_isPlaying) {
+        _isPlayingAnimController.forward();
+      } else {
+        _isPlayingAnimController.reverse();
+      }
+    });
+  }
+
+  void _handleArtistDefUpdated() {
+    _setupArtistColors();
+  }
+
   void _setupArtistColors() async {
+    if (_artistController.artistDef.value == null) {
+      return;
+    }
+
     final ColorScheme albumColorScheme = await ColorUtils.getColorSchemeFromImage(
       _artistController.artistDef.value!.images.getBestImage().url,
     );
 
     setState(() {
       _artistPrimaryColor = albumColorScheme.primaryContainer;
-      _artistSecondaryColor = ColorUtils.getContrastingTextColor(_artistPrimaryColor);
     });
   }
 
@@ -132,8 +198,12 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
         ]),
 
         builder: (BuildContext context, Widget? child) {
-          final String artistImage = widget.artistDef.images.getBestImage().url;
-          final String artistName = widget.artistDef.name;
+          String artistImage = AssetValues.DefaultUnknownNetworkImage64;
+          if (_artistController.artistDef.value != null) {
+            artistImage = _artistController.artistDef.value!.images.getBestImage().url;
+          }
+
+          final String artistName = widget.artistDef?.name ?? widget.artistLiteDef?.name ?? "";
 
           List<MapEntry<ArtistViewSection, dynamic>> artistViewSections = [];
           artistViewSections.add(MapEntry(ArtistViewSection.Header, null));
@@ -208,6 +278,11 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
               artistViewSections.add(MapEntry(ArtistViewSection.CategoryAlbums, albums));
               artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
             }
+          }
+
+          if (_artistController.artistAlbumNextPageUrl.isNotEmpty) {
+            artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
+            artistViewSections.add(MapEntry(ArtistViewSection.LoadMore, null));
           }
 
           return Stack(
@@ -302,14 +377,18 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                               height: StyleValues.Size100 + StyleValues.Space200,
                                               decoration: BoxDecoration(
                                                 border: Border.all(
-                                                  color: ColorValues.OffWhite,
+                                                  color: _isArtistContext
+                                                      ? ColorValues.SpotifyMainColor
+                                                      : ColorValues.OffWhite,
                                                   width: StyleValues.StrokeWidth,
                                                 ),
                                                 shape: BoxShape.circle,
                                               ),
                                               child: AIconOnlyButton(
                                                 onPressed: _handlePlayPausedButtonPressed,
-                                                iconColor: ColorValues.OffWhite,
+                                                iconColor: _isArtistContext
+                                                    ? ColorValues.SpotifyMainColor
+                                                    : ColorValues.OffWhite,
                                                 icon: AnimatedIcon(
                                                   icon: AnimatedIcons.play_pause,
                                                   progress: _isPlayingAnimController,
@@ -457,8 +536,18 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   mainAxisSize: MainAxisSize.min,
+                                  spacing: StyleValues.Space200,
 
                                   children: [
+                                    Text(
+                                      "Year",
+                                      style: GoogleFonts.nunito(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: FontValues.TextSize_25,
+                                        color: ColorValues.Grey,
+                                      ),
+                                    ),
+
                                     Transform.scale(
                                       scaleY: 0.75,
                                       scaleX: 0.75,
@@ -467,6 +556,15 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                         value: _isDisplayingCategories,
                                         activeThumbColor: _artistPrimaryColor,
                                         onChanged: _handleArtistAlbumFilterChanged,
+                                      ),
+                                    ),
+
+                                    Text(
+                                      "Type",
+                                      style: GoogleFonts.nunito(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: FontValues.TextSize_25,
+                                        color: ColorValues.Grey,
                                       ),
                                     ),
                                   ],
@@ -540,7 +638,42 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
                           case ArtistViewSection.LoadMore:
                             {
-                              // I want this to be a Outline
+                              return GestureDetector(
+                                onTap: _handleLoadMorePressed,
+
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  onEnter: (_) => _handleLoadMoreMouseEntered(),
+                                  onExit: (_) => _handleLoadMoreMouseExited(),
+
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                                    curve: Curves.easeInOut,
+                                    padding: const EdgeInsets.all(StyleValues.Space200),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: ColorValues.SpotifyMainGray.withValues(
+                                          alpha: _isLoadMoreHovering ? ColorValues.DefaultHoverAlpha : 0,
+                                        ),
+                                      ),
+                                      borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+                                    ),
+
+                                    child: Center(
+                                      child: AUnderlineAnimatedText(
+                                        text: "Load More",
+                                        isHovered: _isLoadMoreHovering,
+                                        onPressed: _handleLoadMorePressed,
+                                        style: GoogleFonts.nunito(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: FontValues.TextSize25,
+                                          color: ColorValues.Grey,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
                             }
                         }
                       },
