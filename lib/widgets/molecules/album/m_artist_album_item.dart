@@ -52,14 +52,14 @@ class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
         onExit: (_) => _handleMouseExited(),
         cursor: SystemMouseCursors.click,
 
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+          curve: Curves.easeInOut,
           padding: const EdgeInsets.all(StyleValues.Space200),
-          decoration: _isHovering
-              ? BoxDecoration(
-                  color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
-                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                )
-              : null,
+          decoration: BoxDecoration(
+            color: ColorValues.SpotifyMainGray.withValues(alpha: _isHovering ? ColorValues.DefaultHoverAlpha : 0),
+            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+          ),
 
           child: Stack(
             alignment: Alignment.topCenter,
@@ -101,30 +101,35 @@ class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
                 ],
               ),
 
-              Align(
-                alignment: Alignment.topRight,
+              AnimatedOpacity(
+                opacity: _isHovering ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
 
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    right: StyleValues.Space400 - StyleValues.Space50,
-                    top: StyleValues.Space100,
-                  ),
+                child: Align(
+                  alignment: Alignment.topRight,
 
-                  child: SizedBox.square(
-                    dimension: StyleValues.Size50,
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: ColorValues.SpotifyMainGray.withValues(alpha: _AlbumTypeBadgeAlpha),
-                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      right: StyleValues.Space400 - StyleValues.Space50,
+                      top: StyleValues.Space100,
+                    ),
 
-                      child: Text(
-                        widget._album.albumType.simpleName,
-                        style: GoogleFonts.nunito(
-                          fontWeight: FontWeight.w400,
-                          fontSize: FontValues.TextSize_50,
-                          color: ColorValues.OffWhite,
+                    child: SizedBox.square(
+                      dimension: StyleValues.Size50,
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: ColorValues.SpotifyMainGray.withValues(alpha: _AlbumTypeBadgeAlpha),
+                          borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                        ),
+
+                        child: Text(
+                          widget._album.albumType.simpleName,
+                          style: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w400,
+                            fontSize: FontValues.TextSize_50,
+                            color: ColorValues.OffWhite,
+                          ),
                         ),
                       ),
                     ),

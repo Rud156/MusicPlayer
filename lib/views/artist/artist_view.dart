@@ -81,6 +81,10 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
     });
   }
 
+  void _handlePlayPausedButtonPressed() {
+    _artistController.togglePlayPauseArtist();
+  }
+
   void _handleFollowArtistPressed() {
     _artistController.toggleFollowArtist();
   }
@@ -304,7 +308,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                 shape: BoxShape.circle,
                                               ),
                                               child: AIconOnlyButton(
-                                                onPressed: () {},
+                                                onPressed: _handlePlayPausedButtonPressed,
                                                 iconColor: ColorValues.OffWhite,
                                                 icon: AnimatedIcon(
                                                   icon: AnimatedIcons.play_pause,
@@ -318,6 +322,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                               padding: const EdgeInsets.only(left: StyleValues.Space200),
                                               child: AIconOnlyButton(
                                                 iconSize: StyleValues.GoogleFontIconSizeTiny,
+                                                onPressed: _handleFollowArtistPressed,
+
                                                 icon: ValueListenableBuilder<bool>(
                                                   valueListenable: _artistController.isFollowingArtist,
                                                   builder:
@@ -330,8 +336,6 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                         );
                                                       },
                                                 ),
-
-                                                onPressed: _handleFollowArtistPressed,
                                               ),
                                             ),
 
@@ -361,18 +365,16 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                   onExit: (_) => _handleLatestAlbumMouseExited(),
                                   cursor: SystemMouseCursors.click,
 
-                                  child: Container(
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                                    curve: Curves.easeInOut,
                                     padding: EdgeInsets.all(StyleValues.Space200),
-                                    decoration: _isLatestAlbumHovering
-                                        ? BoxDecoration(
-                                            color: ColorValues.SpotifyMainGray.withValues(
-                                              alpha: ColorValues.DefaultHoverAlpha,
-                                            ),
-                                            borderRadius: BorderRadius.all(
-                                              Radius.circular(StyleValues.BorderRadiusDefault),
-                                            ),
-                                          )
-                                        : null,
+                                    decoration: BoxDecoration(
+                                      color: ColorValues.SpotifyMainGray.withValues(
+                                        alpha: _isLatestAlbumHovering ? ColorValues.DefaultHoverAlpha : 0,
+                                      ),
+                                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                    ),
 
                                     child: Column(
                                       spacing: StyleValues.Space200,
@@ -535,6 +537,11 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                               final double spacerHeight = item.value as double;
                               return SizedBox(width: double.infinity, height: spacerHeight);
                             }
+
+                          case ArtistViewSection.LoadMore:
+                            {
+                              // I want this to be a Outline
+                            }
                         }
                       },
                     ),
@@ -549,4 +556,4 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
   }
 }
 
-enum ArtistViewSection { Header, LatestAlbum, Filters, CategoryHeader, CategoryAlbums, Spacer }
+enum ArtistViewSection { Header, LatestAlbum, Filters, CategoryHeader, CategoryAlbums, Spacer, LoadMore }

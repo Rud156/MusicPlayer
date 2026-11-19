@@ -15,8 +15,9 @@ import 'package:material_ui/material_ui.dart';
 
 class ArtistController {
   // Constants
-  static const String _ArtistControllerRpcKey = "ArtistControllerRpc";
   static const Duration LatestAlbumThreshold = Duration(days: ClockUtils.DaysInMonth * 2);
+  static const String _ArtistControllerRpcKey = "ArtistControllerRpc";
+  static const int _ArtistAlbumRedirectFollowMultiplier = 4;
 
   // Services
   late final ArtistService _artistService;
@@ -28,6 +29,8 @@ class ArtistController {
   ValueNotifier<bool> isFollowingArtist = ValueNotifier<bool>(false);
   ValueNotifier<int> artistAlbumsCount = ValueNotifier<int>(0);
   List<AlbumLiteDef> artistAlbums = [];
+  int _artistAlbumsRedirectFollowCount = 0;
+  String _artistAlbumNextPageUrl = "";
 
   // Additional Data
   ValueNotifier<int> additionalArtistsCount = ValueNotifier<int>(0);
@@ -79,6 +82,7 @@ class ArtistController {
   void fetchArtistAlbums(String artistId) {
     artistAlbumsCount.value = 0;
     artistAlbums.clear();
+    _artistAlbumsRedirectFollowCount = 0;
 
     for (int i = 0; i < AssetValues.TemporaryAssets.length; i++) {
       final String jsonData = File(AssetValues.TemporaryAssets[i]).readAsStringSync();
@@ -100,11 +104,14 @@ class ArtistController {
     }
   }
 
+  void togglePlayPauseArtist() {}
+
   void _recursivelyFetchAllArtistAlbums(String pageUrl) {
     if (pageUrl.isEmpty) {
       return;
     }
 
+    _artistAlbumsRedirectFollowCount += 1;
     _artistService.getArtistAlbumsFromUrl(_ArtistControllerRpcKey, pageUrl, _handleArtistAlbumsFetched);
   }
 
