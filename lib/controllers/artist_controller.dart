@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 class ArtistController {
   // Constants
-  static const Duration LatestAlbumThreshold = Duration(days: ClockUtils.DaysInMonth * 2);
+  static const Duration LatestAlbumThreshold = Duration(days: ClockUtils.DaysInMonth * 6);
   static const String _ArtistControllerRpcKey = "ArtistControllerRpc";
   static const int _ArtistAlbumRedirectFollowMultiplier = 4;
 
