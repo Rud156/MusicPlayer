@@ -200,7 +200,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
               if (_isHovered)
                 ClipRRect(
                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                  child: SizedBox.expand(child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: 0.25))),
+                  child: SizedBox.expand(child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha))),
                 ),
 
               Padding(

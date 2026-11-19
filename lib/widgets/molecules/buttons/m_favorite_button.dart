@@ -41,13 +41,13 @@ class MFavoriteButton extends StatelessWidget {
 
         // Forward is Favorite to Un-Favorite
         // Reverse is Un-Favorite to Favorite
-        if (progress > 0 && progress <= 0.25) {
-          shakeAngle = math.sin(progress.map(0, 0.25, -10, 10).toRadians());
+        if (progress > 0 && progress <= ColorValues.DefaultHoverAlpha) {
+          shakeAngle = math.sin(progress.map(0, ColorValues.DefaultHoverAlpha, -10, 10).toRadians());
           opacity = 1;
           scaleAmount = 1;
-        } else if (progress > 0.25 && progress <= 0.5) {
-          shakeAngle = math.sin(progress.map(0.25, 0.5, -10, 10).toRadians());
-          scaleAmount = progress.map(0.25, 0.5, 1, 1.2);
+        } else if (progress > ColorValues.DefaultHoverAlpha && progress <= 0.5) {
+          shakeAngle = math.sin(progress.map(ColorValues.DefaultHoverAlpha, 0.5, -10, 10).toRadians());
+          scaleAmount = progress.map(ColorValues.DefaultHoverAlpha, 0.5, 1, 1.2);
           opacity = 1;
         } else if (progress > 0.5 && progress < 1) {
           shakeAngle = 0;

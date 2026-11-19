@@ -31,7 +31,7 @@ class MContextActionButtonList extends StatefulWidget {
 class _MContextActionButtonListState extends State<MContextActionButtonList> {
   // Constants
   static const double _BackgroundBlur = 4;
-  static const double _BackgroundBlurAlpha = 0.35;
+  static const double _BackgroundBlurAlpha = ColorValues.DefaultHoverAlpha;
 
   // Data
   bool _isVisible = false;

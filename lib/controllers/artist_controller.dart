@@ -90,6 +90,16 @@ class ArtistController {
     // _recursivelyFetchAllArtistAlbums(_artistService.getSpotifyArtistAlbumsUrl(artistId));
   }
 
+  void toggleFollowArtist() {
+    isFollowingArtist.value = !isFollowingArtist.value;
+
+    if (isFollowingArtist.value) {
+      _userService.saveItemsToLibrary(_ArtistControllerRpcKey, [artistDef.value!.uri], null);
+    } else {
+      _userService.removeItemsFromLibrary(_ArtistControllerRpcKey, [artistDef.value!.uri], null);
+    }
+  }
+
   void _recursivelyFetchAllArtistAlbums(String pageUrl) {
     if (pageUrl.isEmpty) {
       return;

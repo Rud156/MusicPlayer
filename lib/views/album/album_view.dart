@@ -496,7 +496,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                               final int discNumber = albumViewSections[index].value as int;
                               return Container(
                                 decoration: BoxDecoration(
-                                  color: ColorValues.SpotifyMainGray.withValues(alpha: 0.25),
+                                  color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
                                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                                 ),
 

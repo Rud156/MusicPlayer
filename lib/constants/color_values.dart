@@ -17,4 +17,6 @@ sealed class ColorValues {
   static const Color OffWhite = Color(0xFFF9F6F2);
 
   static const Color FavoriteColor = Color(0xFFE0245E);
+
+  static const double DefaultHoverAlpha = 0.25;
 }

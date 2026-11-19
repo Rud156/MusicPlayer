@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -188,7 +189,11 @@ class TokenService with ChangeNotifier {
       _refreshTokenTimer = null;
     }
 
-    final Duration duration = tokenExpireDateTime.difference(DateTime.now());
+    final DateTime adjustedTokenExpiryTime = tokenExpireDateTime.subtract(
+      const Duration(seconds: ClockUtils.SecondsInMinute),
+    );
+
+    final Duration duration = adjustedTokenExpiryTime.difference(DateTime.now());
     _refreshTokenTimer = Timer(duration, () {
       executeSpotifyRefreshTokenRequest(refreshToken: _refreshToken!);
     });
