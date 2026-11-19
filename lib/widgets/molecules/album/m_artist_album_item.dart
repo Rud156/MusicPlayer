@@ -110,7 +110,7 @@ class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
 
                   child: Padding(
                     padding: const EdgeInsets.only(
-                      right: StyleValues.Space400 - StyleValues.Space50,
+                      right: StyleValues.Space400 - StyleValues.Space100 - StyleValues.Space50,
                       top: StyleValues.Space100,
                     ),
 

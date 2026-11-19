@@ -30,7 +30,7 @@ class ArtistController {
   // Main Data
   ValueNotifier<ArtistDef?> artistDef = ValueNotifier<ArtistDef?>(null);
   ValueNotifier<bool> isFollowingArtist = ValueNotifier<bool>(false);
-  ValueNotifier<int> artistAlbumsCount = ValueNotifier<int>(0);
+  ValueNotifier<bool> artistAlbumsUpdated = ValueNotifier<bool>(false);
   List<AlbumLiteDef> artistAlbums = [];
   String artistAlbumNextPageUrl = "";
   int _artistAlbumsRedirectFollowCount = 0;
@@ -50,7 +50,7 @@ class ArtistController {
   void deinitialize() {
     artistDef.dispose();
     isFollowingArtist.dispose();
-    artistAlbumsCount.dispose();
+    artistAlbumsUpdated.dispose();
 
     additionalArtistsCount.dispose();
 
@@ -85,11 +85,19 @@ class ArtistController {
   }
 
   void fetchArtistAlbums(String artistId) {
-    artistAlbumsCount.value = 0;
+    artistAlbumsUpdated.value = !artistAlbumsUpdated.value;
     artistAlbums.clear();
 
     _artistAlbumsRedirectFollowCount = 0;
     artistAlbumNextPageUrl = _artistService.getSpotifyArtistAlbumsUrl(artistId);
+
+    // for (int i = 0; i < AssetValues.TemporaryAssets.length; i++) {
+    //   final String jsonData = File(AssetValues.TemporaryAssets[i]).readAsStringSync();
+    //   final ArtistAlbumDef artistAlbumsData = ArtistAlbumDef.fromJson(jsonDecode(jsonData));
+    //   artistAlbums.addAll(artistAlbumsData.albums);
+    //   _sortArtistAlbums();
+    //   artistAlbumsUpdated.value = !artistAlbumsUpdated.value;
+    // }
 
     _recursivelyFetchAllArtistAlbums();
   }
@@ -122,6 +130,10 @@ class ArtistController {
     }
 
     return contextDef.uri == artistUri;
+  }
+
+  void _sortArtistAlbums() {
+    artistAlbums.sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
   }
 
   void _recursivelyFetchAllArtistAlbums() {
@@ -172,9 +184,12 @@ class ArtistController {
 
     final ArtistAlbumDef artistAlbumsData = ArtistAlbumDef.fromJson(response!.data);
     artistAlbums.addAll(artistAlbumsData.albums);
-    artistAlbumsCount.value += artistAlbumsData.albums.length;
 
+    _sortArtistAlbums();
+
+    artistAlbumsUpdated.value = !artistAlbumsUpdated.value;
     artistAlbumNextPageUrl = artistAlbumsData.nextPageAdditionalAlbumDetailsUrl;
+
     _recursivelyFetchAllArtistAlbums();
   }
 }

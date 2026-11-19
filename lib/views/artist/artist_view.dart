@@ -193,7 +193,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
       body: ListenableBuilder(
         listenable: Listenable.merge([
           _artistController.artistDef,
-          _artistController.artistAlbumsCount,
+          _artistController.artistAlbumsUpdated,
           _artistController.isFollowingArtist,
         ]),
 
@@ -484,7 +484,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                               child: ACachedCusImage(
                                                 imageWidth: StyleValues.Size350,
                                                 imageHeight: StyleValues.Size350,
-                                                imageUrl: artistImage,
+                                                imageUrl: latestAlbum.images.getBestImage().url,
                                               ),
                                             ),
 

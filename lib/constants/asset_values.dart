@@ -18,4 +18,14 @@ sealed class AssetValues {
       "https://fastly.picsum.photos/id/942/640/640.jpg?hmac=h4bZGULWMrf77cVZOT1f37JvbUbDEZKqkjeFCqN-vyU";
   static const String DefaultUnknownNetworkImage64 =
       "https://fastly.picsum.photos/id/46/64/64.jpg?hmac=hJQYIJigNhjmIArq7DocgdJlrmInYdbkN8RFFT5jl-0";
+
+  // Temporary Assets
+  static const List<String> TemporaryAssets = [
+    "assets/temp/Offset_0.json",
+    "assets/temp/Offset_5.json",
+    "assets/temp/Offset_10.json",
+    "assets/temp/Offset_15.json",
+    "assets/temp/Offset_20.json",
+    "assets/temp/Offset_25.json",
+  ];
 }
