@@ -217,8 +217,6 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
             if (now.difference(latestAlbum.releaseDate) <= ArtistController.LatestAlbumThreshold) {
               artistViewSections.add(MapEntry(ArtistViewSection.LatestAlbum, latestAlbum));
             }
-
-            artistViewSections.add(MapEntry(ArtistViewSection.LatestAlbum, latestAlbum));
           }
 
           // Add Filters
