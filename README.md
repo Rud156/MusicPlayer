@@ -13,9 +13,11 @@ TODOs:
   - Update the artist count to display 2 Artists and then additional +X
   - Move the loader into the ListView
   - For Load More Button display the loader when making an RPC call so the user cannot spam
+  - Make the disc on the Disc part spin if a track from the album is playing
 - ArtistView:
   - Add a loader for the view in the ListView
   - For Load More Button display the loader when making an RPC call so the user cannot spam
+  - Show a spinning Disc on the album image if the player is playing a track from that album
 - AUnderlineAnimatedText:
   - Update to use a ConstraintBox
   ```
