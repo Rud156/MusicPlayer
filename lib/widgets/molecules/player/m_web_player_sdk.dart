@@ -63,7 +63,7 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
       case SpotifyWebPlayerEventsDef.PlayerUnReady:
         _handlePlayerUnReady();
         break;
-      case SpotifyWebPlayerEventsDef.PlayerStateChange:
+      case SpotifyWebPlayerEventsDef.PlayerStateChanged:
         _handlePlayerStateChange(message);
         break;
       case SpotifyWebPlayerEventsDef.AutoPlayFailed:

@@ -4,6 +4,6 @@ sealed class SpotifyWebPlayerEventsDef {
   static const String PlayerReady = "Ready";
   static const String PlayerUnReady = "NotReady";
   static const String PlayerConnected = "PlayerConnected";
-  static const String PlayerStateChange = "PlayerStateChange";
+  static const String PlayerStateChanged = "PlayerStateChanged";
   static const String AutoPlayFailed = "AutoPlayFailed";
 }
