@@ -151,6 +151,7 @@ class AlbumController {
 
     final AlbumDef album = AlbumDef.fromJson(response!.data);
     albumDef.value = album;
+    albumTracksCount.value = 0;
     albumTrackFavorites = [];
     albumFavoritesUpdated.value = !albumFavoritesUpdated.value;
 
@@ -232,6 +233,7 @@ class AlbumController {
 
     final AlbumTracksDef albumTracks = AlbumTracksDef.fromJson(response!.data);
     albumDef.value!.tracks.tracks.addAll(albumTracks.tracks);
+    albumTracksCount.value = albumDef.value!.tracks.tracks.length;
 
     albumDef.value!.tracks.previousPageAdditionalTrackDetailsUrl = albumTracks.previousPageAdditionalTrackDetailsUrl;
     albumDef.value!.tracks.nextPageAdditionalTrackDetailsUrl = albumTracks.nextPageAdditionalTrackDetailsUrl;

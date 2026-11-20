@@ -17,11 +17,18 @@ import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button
 import 'package:material_ui/material_ui.dart';
 
 class MAlbumViewTrackItem extends StatefulWidget {
-  final TrackLiteDef track;
-  final int trackIndex;
-  final AlbumController albumController;
+  final TrackLiteDef _track;
+  final int _trackIndex;
+  final AlbumController _albumController;
+  final bool _isAlbumContext;
 
-  const MAlbumViewTrackItem({super.key, required this.track, required this.trackIndex, required this.albumController});
+  const MAlbumViewTrackItem({
+    super.key,
+    required this._track,
+    required this._trackIndex,
+    required this._albumController,
+    this._isAlbumContext = false,
+  });
 
   @override
   State<MAlbumViewTrackItem> createState() => _MAlbumViewTrackItemState();
@@ -52,7 +59,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     _playButtonLayerLink = LayerLink();
     _playerController = PlayerService().playerController;
 
-    _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex);
+    _isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
 
     _favoriteAnimController = AnimationController(
       vsync: this,
@@ -67,7 +74,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
       _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
-      widget.albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
+      widget._albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 
       _handlePlaybackUpdated();
     });
@@ -80,22 +87,22 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
     _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackUpdated);
     _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackUpdated);
-    widget.albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
+    widget._albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
 
     super.dispose();
   }
 
   void _handleFavoritePressed() {
-    widget.albumController.toggleTrackFavorite(widget.trackIndex);
+    widget._albumController.toggleTrackFavorite(widget._trackIndex);
   }
 
   void _handleAlbumFavoritesUpdated() {
-    if (_isFavorited == widget.albumController.isTrackFavorited(widget.trackIndex)) {
+    if (_isFavorited == widget._albumController.isTrackFavorited(widget._trackIndex)) {
       return;
     }
 
     setState(() {
-      _isFavorited = widget.albumController.isTrackFavorited(widget.trackIndex);
+      _isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
 
       if (_isFavorited) {
         // This means we are going to favorite the track
@@ -111,7 +118,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
   void _handlePlaybackUpdated() {
     setState(() {
-      _isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget.track.uri;
+      _isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
       _isPlaying = _playerController.playerStateModel.isPlaying.value;
 
       if (_isCurrentTrack && _isPlaying) {
@@ -138,15 +145,15 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   }
 
   void _handleDoubleTapped() {
-    widget.albumController.playAlbumFromTrack(widget.track.uri);
+    widget._albumController.playAlbumFromTrack(widget._track.uri);
   }
 
   @override
   Widget build(BuildContext context) {
     // We only need the first 2 artists...
     List<AUnderlineAnimatedText> artistTexts = [];
-    for (int i = 0; i < widget.track.artists.length && i < _MaxAdditionalArtists; i++) {
-      final ArtistLiteDef artistDetail = widget.track.artists[i];
+    for (int i = 0; i < widget._track.artists.length && i < _MaxAdditionalArtists; i++) {
+      final ArtistLiteDef artistDetail = widget._track.artists[i];
 
       artistTexts.add(
         AUnderlineAnimatedText(
@@ -163,8 +170,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
       );
     }
 
-    if (widget.track.artists.length > _MaxAdditionalArtists) {
-      final int additionalArtistsCount = widget.track.artists.length - _MaxAdditionalArtists;
+    if (widget._track.artists.length > _MaxAdditionalArtists) {
+      final int additionalArtistsCount = widget._track.artists.length - _MaxAdditionalArtists;
 
       artistTexts.add(
         AUnderlineAnimatedText(
@@ -180,8 +187,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     }
 
     bool showPlayIcon = true;
-    final bool isAlbumContext = widget.albumController.isNowPlayingContextCurrentAlbum(
-      widget.albumController.albumDef.value!.uri,
+    final bool isAlbumContext = widget._albumController.isNowPlayingContextCurrentAlbum(
+      widget._albumController.albumDef.value!.uri,
     );
     if (_isCurrentTrack && _isPlaying && isAlbumContext) {
       showPlayIcon = false;
@@ -240,7 +247,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                                 opacity: !_isCurrentTrack && !_isHovered ? 1.0 : 0.0,
 
                                 child: Text(
-                                  widget.track.trackNumber.toString(),
+                                  widget._track.trackNumber.toString(),
                                   style: GoogleFonts.nunito(
                                     fontWeight: FontWeight.w400,
                                     fontSize: FontValues.TextSize_25,
@@ -263,7 +270,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                                 width: StyleValues.Size700 - StyleValues.Space300,
                                 height: StyleValues.Size50,
                                 child: Text(
-                                  widget.track.name,
+                                  widget._track.name,
                                   overflow: TextOverflow.ellipsis,
                                   softWrap: false,
                                   style: GoogleFonts.nunito(
@@ -299,7 +306,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                         children: [
                           // Duration
                           Text(
-                            widget.track.durationMs.durationMillisToString(),
+                            widget._track.durationMs.durationMillisToString(),
                             style: GoogleFonts.nunito(
                               fontWeight: FontWeight.w400,
                               fontSize: FontValues.TextSize25,
@@ -337,11 +344,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                         child: RotationTransition(
                           turns: _playPauseAnimController,
                           alignment: Alignment.center,
-                          child: const SizedBox.square(
+                          child: SizedBox.square(
                             dimension: StyleValues.IconSizeTiny,
                             child: FaIcon(
                               FontAwesomeIcons.compactDisc,
-                              color: ColorValues.SpotifyMainColor,
+                              color: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                               size: StyleValues.IconSizeTiny,
                             ),
                           ),

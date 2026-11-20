@@ -559,6 +559,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                   albumViewSections[index].value as MapEntry<int, TrackLiteDef>;
 
                               return MAlbumViewTrackItem(
+                                key: ValueKey(trackData.value.id),
                                 track: trackData.value,
                                 trackIndex: trackData.key,
                                 albumController: _albumController,

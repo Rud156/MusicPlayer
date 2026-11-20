@@ -21,8 +21,8 @@ import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
-import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/album/m_artist_album_item.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_outline_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ArtistView extends StatefulWidget {
@@ -49,7 +49,6 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
   Color _artistPrimaryColor = ColorValues.SpotifyMainGray;
   bool _isDisplayingCategories = false;
   bool _isLatestAlbumHovering = false;
-  bool _isLoadMoreHovering = false;
 
   // Playing Data
   bool _isArtistContext = false;
@@ -135,18 +134,6 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
   void _handleLoadMorePressed() {
     _artistController.resumeFetchingArtistAlbums();
-  }
-
-  void _handleLoadMoreMouseEntered() {
-    setState(() {
-      _isLoadMoreHovering = true;
-    });
-  }
-
-  void _handleLoadMoreMouseExited() {
-    setState(() {
-      _isLoadMoreHovering = false;
-    });
   }
 
   void _handleTrackUriUpdated() {
@@ -624,7 +611,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                 itemCount: albums.length,
 
                                 itemBuilder: (context, index) {
-                                  return MArtistAlbumItem(album: albums[index]);
+                                  return MArtistAlbumItem(key: ValueKey(albums[index].id), album: albums[index]);
                                 },
                               );
                             }
@@ -637,41 +624,10 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
                           case ArtistViewSection.LoadMore:
                             {
-                              return GestureDetector(
-                                onTap: _handleLoadMorePressed,
-
-                                child: MouseRegion(
-                                  cursor: SystemMouseCursors.click,
-                                  onEnter: (_) => _handleLoadMoreMouseEntered(),
-                                  onExit: (_) => _handleLoadMoreMouseExited(),
-
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                                    curve: Curves.easeInOut,
-                                    padding: const EdgeInsets.all(StyleValues.Space200),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: ColorValues.SpotifyMainGray.withValues(
-                                          alpha: _isLoadMoreHovering ? ColorValues.DefaultHoverAlpha : 0,
-                                        ),
-                                      ),
-                                      borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
-                                    ),
-
-                                    child: Center(
-                                      child: AUnderlineAnimatedText(
-                                        text: "Load More",
-                                        isHovered: _isLoadMoreHovering,
-                                        onPressed: _handleLoadMorePressed,
-                                        style: GoogleFonts.nunito(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: FontValues.TextSize25,
-                                          color: ColorValues.Grey,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              return MOutlineButton(
+                                key: UniqueKey(),
+                                onPressed: _handleLoadMorePressed,
+                                text: "Load More",
                               );
                             }
                         }
