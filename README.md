@@ -11,6 +11,11 @@ TODOs:
 - AlbumView:
   - Add a rate limit for fetching tracks
   - Update the artist count to display 2 Artists and then additional +X
+  - Move the loader into the ListView
+  - For Load More Button display the loader when making an RPC call so the user cannot spam
+- ArtistView:
+  - Add a loader for the view in the ListView
+  - For Load More Button display the loader when making an RPC call so the user cannot spam
 - AUnderlineAnimatedText:
   - Update to use a ConstraintBox
   ```
