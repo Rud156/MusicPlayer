@@ -71,7 +71,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      
+
       _artistController.artistDef.addListener(_handleArtistDefUpdated);
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
 
