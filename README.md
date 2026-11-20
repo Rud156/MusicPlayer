@@ -18,6 +18,14 @@ TODOs:
   - Add a loader for the view in the ListView
   - For Load More Button display the loader when making an RPC call so the user cannot spam
   - Show a spinning Disc on the album image if the player is playing a track from that album
+- Global:
+  - Make a custom History Service
+    - All we need to store is the location and the data
+    - We can keep using `context.goNamed` since the render should be fast enough
+  - Add a Global Keyboard Handler
+    - https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
+  - Add a Global Mouse Handler
+    - https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
 - AUnderlineAnimatedText:
   - Update to use a ConstraintBox
   ```
