@@ -27,21 +27,24 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
     _webViewSession = await OffscreenWebViewSession.create();
     _webViewController = _webViewSession.controller;
 
-    await _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
-    await _webViewController.addJavaScriptChannel(
-      SpotifyWebPlayerEventsDef.JSChannel,
-      onMessageReceived: _handleMessageReceivedFromChannel,
-    );
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
 
+      await _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await _webViewController.addJavaScriptChannel(
+        SpotifyWebPlayerEventsDef.JSChannel,
+        onMessageReceived: _handleMessageReceivedFromChannel,
+      );
       await _webViewController.loadFlutterAsset(AssetValues.FakePlayer);
     });
   }
 
   @override
   void dispose() async {
+    await _webViewController.clearCache();
+    await _webViewController.clearLocalStorage();
+    await _webViewController.clearNavigationHistory();
+    await _webViewController.removeAllJavaScriptHandlers();
     await _webViewSession.close();
 
     super.dispose();

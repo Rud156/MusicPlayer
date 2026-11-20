@@ -1,19 +1,21 @@
-# idk_some_flutter_app
+# Music Player
 
-A new Flutter project.
+> Just wanted to make a music player while learning Flutter
 
-## Getting Started
+![Album View](./app_images/AlbumView.png)
+![Artist View](./app_images/ArtistView.png)
+![Player View](./app_images/PlayerView.png)
 
-This project is a starting point for a Flutter application.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
-![alt text](./repo_images/image.png)
+TODOs:
+- AlbumView:
+  - Add a rate limit for fetching tracks
+  - Update the artist count to display 2 Artists and then additional +X
+- AUnderlineAnimatedText:
+  - Update to use a ConstraintBox
+  ```
+  ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 200),
+    child: const Text('A long piece of text'),
+  )
+  ```

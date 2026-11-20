@@ -6,10 +6,10 @@ part 'image_def.g.dart';
 class ImageDef {
   @JsonKey(name: "url", required: true)
   final String url;
-  @JsonKey(name: "width", required: true)
-  final int width;
-  @JsonKey(name: "height", required: true)
-  final int height;
+  @JsonKey(name: "width")
+  int? width;
+  @JsonKey(name: "height")
+  int? height;
 
   ImageDef({required this.url, required this.width, required this.height});
 
