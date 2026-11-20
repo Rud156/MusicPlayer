@@ -95,6 +95,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
     _artistController.deinitialize();
 
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    _isPlayingAnimController.dispose();
 
     super.dispose();
   }
@@ -531,16 +532,14 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
                                       child: ChoiceChip(
                                         mouseCursor: SystemMouseCursors.click,
-                                        backgroundColor: Colors.transparent,
-                                        selectedColor: Colors.transparent,
                                         side: BorderSide(
                                           color: !_isDisplayingCategories
                                               ? ColorValues.SpotifyMainColor
                                               : _artistPrimaryColor,
+                                          width: StyleValues.StrokeWidth,
                                         ),
                                         selected: !_isDisplayingCategories,
                                         onSelected: (_) => _handleArtistAlbumFilterChanged(false),
-                                        showCheckmark: false,
 
                                         label: Text(
                                           "Year",
@@ -560,16 +559,14 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
                                       child: ChoiceChip(
                                         mouseCursor: SystemMouseCursors.click,
-                                        backgroundColor: Colors.transparent,
-                                        selectedColor: Colors.transparent,
                                         side: BorderSide(
                                           color: _isDisplayingCategories
                                               ? ColorValues.SpotifyMainColor
                                               : _artistPrimaryColor,
+                                          width: StyleValues.StrokeWidth,
                                         ),
                                         selected: _isDisplayingCategories,
                                         onSelected: (_) => _handleArtistAlbumFilterChanged(true),
-                                        showCheckmark: false,
 
                                         label: Text(
                                           "Category",

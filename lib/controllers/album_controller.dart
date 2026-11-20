@@ -240,10 +240,3 @@ class AlbumController {
     _recursivelyFetchAllAlbumTracks();
   }
 }
-
-class AlbumFavoritesUpdated extends ChangeNotifier {
-  void notify() {
-    // This is terribly wrong but it is fine in this case...
-    notifyListeners();
-  }
-}

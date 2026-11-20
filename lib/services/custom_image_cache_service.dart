@@ -30,7 +30,7 @@ class CustomImageCacheService extends CacheManager {
 
   void initialize() {}
 
-  void deinitialize() async {
+  Future<void> deinitialize() async {
     await _instance?.dispose();
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_web_player_events_def.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
@@ -13,24 +14,37 @@ class MWebPlayerSdk extends StatefulWidget {
 }
 
 class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
+  // WebView Session
+  late final OffscreenWebViewSession _webViewSession;
+
   // Controllers
   late final WebViewController _webViewController;
 
   @override
-  void initState() {
+  void initState() async {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    _webViewSession = await OffscreenWebViewSession.create();
+    _webViewController = _webViewSession.controller;
+
+    await _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+    await _webViewController.addJavaScriptChannel(
+      SpotifyWebPlayerEventsDef.JSChannel,
+      onMessageReceived: _handleMessageReceivedFromChannel,
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
 
-      _webViewController = WebViewController()
-        ..setJavaScriptMode(JavaScriptMode.unrestricted)
-        ..addJavaScriptChannel(
-          SpotifyWebPlayerEventsDef.JSChannel,
-          onMessageReceived: _handleMessageReceivedFromChannel,
-        )
-        ..loadFlutterAsset("assets/fake_player/index.html");
+      await _webViewController.loadFlutterAsset(AssetValues.FakePlayer);
     });
+  }
+
+  @override
+  void dispose() async {
+    await _webViewSession.close();
+
+    super.dispose();
   }
 
   void _handleMessageReceivedFromChannel(JavaScriptMessage jsMsg) {

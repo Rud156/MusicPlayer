@@ -48,6 +48,11 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
         theme: ThemeData(
           colorSchemeSeed: ColorValues.SpotifyMainGray,
           scaffoldBackgroundColor: ColorValues.SpotifyMainGray,
+          chipTheme: const ChipThemeData(
+            backgroundColor: Colors.transparent,
+            selectedColor: Colors.transparent,
+            showCheckmark: false,
+          ),
         ),
         routerConfig: _router,
       ),

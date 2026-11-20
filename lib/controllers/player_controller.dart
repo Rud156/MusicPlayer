@@ -7,6 +7,7 @@ import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
@@ -25,6 +26,7 @@ class PlayerController {
 
   // Services
   final PlayerService _playerService = PlayerService();
+  final RpcService _rpcService = RpcService();
   final ToastService _toastService = ToastService();
   final TokenService _tokenService = TokenService();
   final UserService _userService = UserService();
@@ -61,6 +63,7 @@ class PlayerController {
     initialDataLoaded.dispose();
 
     _stopAllTimers();
+    _rpcService.cancelRequests(_PlayerControllerRpcKey);
   }
 
   void _setupInitialSystems() {

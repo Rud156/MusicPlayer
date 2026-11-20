@@ -19,6 +19,8 @@ sealed class AssetValues {
   static const String DefaultUnknownNetworkImage64 =
       "https://fastly.picsum.photos/id/46/64/64.jpg?hmac=hJQYIJigNhjmIArq7DocgdJlrmInYdbkN8RFFT5jl-0";
 
+  static const String FakePlayer = "assets/fake_player/index.html";
+
   // Temporary Assets
   static const List<String> TemporaryAssets = [
     "assets/temp/Offset_0.json",
@@ -28,4 +30,5 @@ sealed class AssetValues {
     "assets/temp/Offset_20.json",
     "assets/temp/Offset_25.json",
   ];
+  static const String SearchAsset = "assets/temp/Search.json";
 }

@@ -74,7 +74,7 @@ Future<void> main() async {
         tokenService.deinitialize();
         errorService.deinitialize();
         toastService.deinitialize();
-        customImageCacheService.deinitialize();
+        await customImageCacheService.deinitialize();
         await storageService.deinitialize();
         rpcService.deinitialize();
 
