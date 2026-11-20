@@ -526,33 +526,61 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                   spacing: StyleValues.Space200,
 
                                   children: [
-                                    Text(
-                                      "Year",
-                                      style: GoogleFonts.nunito(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: FontValues.TextSize_25,
-                                        color: ColorValues.Grey,
+                                    Theme(
+                                      data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+
+                                      child: ChoiceChip(
+                                        mouseCursor: SystemMouseCursors.click,
+                                        backgroundColor: Colors.transparent,
+                                        selectedColor: Colors.transparent,
+                                        side: BorderSide(
+                                          color: !_isDisplayingCategories
+                                              ? ColorValues.SpotifyMainColor
+                                              : _artistPrimaryColor,
+                                        ),
+                                        selected: !_isDisplayingCategories,
+                                        onSelected: (_) => _handleArtistAlbumFilterChanged(false),
+                                        showCheckmark: false,
+
+                                        label: Text(
+                                          "Year",
+                                          style: GoogleFonts.nunito(
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: FontValues.TextSize_25,
+                                            color: !_isDisplayingCategories
+                                                ? ColorValues.SpotifyMainColor
+                                                : _artistPrimaryColor,
+                                          ),
+                                        ),
                                       ),
                                     ),
 
-                                    Transform.scale(
-                                      scaleY: 0.75,
-                                      scaleX: 0.75,
+                                    Theme(
+                                      data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
 
-                                      child: Switch(
-                                        value: _isDisplayingCategories,
-                                        activeThumbColor: ColorUtils.getComplementaryColor(_artistPrimaryColor),
-                                        inactiveThumbColor: _artistPrimaryColor,
-                                        onChanged: _handleArtistAlbumFilterChanged,
-                                      ),
-                                    ),
+                                      child: ChoiceChip(
+                                        mouseCursor: SystemMouseCursors.click,
+                                        backgroundColor: Colors.transparent,
+                                        selectedColor: Colors.transparent,
+                                        side: BorderSide(
+                                          color: _isDisplayingCategories
+                                              ? ColorValues.SpotifyMainColor
+                                              : _artistPrimaryColor,
+                                        ),
+                                        selected: _isDisplayingCategories,
+                                        onSelected: (_) => _handleArtistAlbumFilterChanged(true),
+                                        showCheckmark: false,
 
-                                    Text(
-                                      "Type",
-                                      style: GoogleFonts.nunito(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: FontValues.TextSize_25,
-                                        color: ColorValues.Grey,
+                                        label: Text(
+                                          "Category",
+                                          style: GoogleFonts.nunito(
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: FontValues.TextSize_25,
+                                            color: _isDisplayingCategories
+                                                ? ColorValues.SpotifyMainColor
+                                                : _artistPrimaryColor,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
