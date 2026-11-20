@@ -44,6 +44,8 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
     _isHoveredList = List<bool>.filled(widget._actions.length, false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       setState(() {
         _isVisible = true;
       });

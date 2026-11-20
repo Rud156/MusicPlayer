@@ -51,6 +51,8 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _tokenService.addListener(_handleLoginRedirect);
       if (_tokenService.accessToken != null) {
         _handleLoginRedirect();

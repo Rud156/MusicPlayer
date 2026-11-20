@@ -29,6 +29,8 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
     _tokenService = TokenService();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _tokenService.isInitialized.addListener(_handleTokenServiceInitialized);
       _handleTokenServiceInitialized();
     });

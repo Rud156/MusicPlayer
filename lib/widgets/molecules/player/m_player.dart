@@ -102,6 +102,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _additionalArtistCountLink = LayerLink();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _artistController.additionalArtistsCount.addListener(_updateAdditionalArtistCountPosition);
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);

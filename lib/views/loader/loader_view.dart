@@ -27,6 +27,8 @@ class _LoaderViewState extends State<LoaderView> {
     _playerController = PlayerService().playerController;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _playerController.initialDataLoaded.addListener(_handleInitialDataLoaded);
 
       final TokenService tokenService = TokenService();

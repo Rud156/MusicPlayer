@@ -72,6 +72,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _playerController.playerStateModel.spotifyContext.addListener(_handlePlayerTrackUriUpdated);
       _playerController.playerStateModel.trackUri.addListener(_handlePlayerTrackUriUpdated);
       _playerController.playerStateModel.isPlaying.addListener(_handlePlayerTrackUriUpdated);

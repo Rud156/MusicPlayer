@@ -72,6 +72,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
       _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
       widget._albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
