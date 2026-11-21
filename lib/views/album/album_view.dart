@@ -442,6 +442,9 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                                 icon: AnimatedIcon(
                                                   icon: AnimatedIcons.play_pause,
                                                   progress: _isPlayingAnimController,
+                                                  color: _isAlbumContext
+                                                      ? ColorValues.SpotifyMainColor
+                                                      : ColorValues.OffWhite,
                                                 ),
                                               ),
                                             ),
@@ -450,6 +453,9 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                             Padding(
                                               padding: const EdgeInsets.only(left: StyleValues.Space200),
                                               child: AIconOnlyButton(
+                                                iconColor: _isAlbumContext
+                                                    ? ColorValues.SpotifyMainColor
+                                                    : ColorValues.OffWhite,
                                                 iconSize: StyleValues.GoogleFontIconSizeTiny,
                                                 icon: Icon(
                                                   _albumController.isAlbumFavorite.value

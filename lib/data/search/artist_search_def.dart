@@ -12,7 +12,7 @@ class ArtistSearchDef {
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalArtistDetailsUrl = "";
   @JsonKey(name: "items", required: true)
-  final List<ArtistDef> artists;
+  final List<ArtistDef?> artists;
 
   ArtistSearchDef({required this.additionalArtistDetailsUrl, required this.artists});
 

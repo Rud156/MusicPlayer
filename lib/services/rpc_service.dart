@@ -300,7 +300,7 @@ class RpcService {
   CacheOptions _getDefaultCacheOptions(Duration duration) {
     return CacheOptions(
       store: HiveCacheStore(_RpcCacheKey),
-      policy: CachePolicy.forceCache,
+      policy: CachePolicy.request,
       maxStale: duration,
       priority: CachePriority.normal,
       allowPostMethod: false,

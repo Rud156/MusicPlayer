@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
@@ -5,6 +6,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,8 +24,13 @@ class _SearchViewState extends State<SearchView> {
   // Controllers
   late final PlayerController _playerController;
   late final SSearchController _searchController;
+  late final TextEditingController _searchControllerText;
 
-  // Data
+  // Search Focus Data
+  late final FocusNode _searchFocusNode;
+  bool _isSearchFocused = false;
+
+  // Search Data
   bool _isTracksSelected = true;
   bool _isAlbumsSelected = true;
   bool _isArtistsSelected = true;
@@ -36,17 +43,28 @@ class _SearchViewState extends State<SearchView> {
     _playerController = PlayerService().playerController;
     _searchController = SSearchController();
     _searchController.initialize();
+    _searchControllerText = TextEditingController();
+
+    _searchFocusNode = FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
+      _searchControllerText.addListener(_handleTextChanged);
       _searchController.search("Hello World");
+
+      _searchFocusNode.addListener(_handleSearchFocusChanged);
+      _searchFocusNode.requestFocus();
     });
   }
 
   @override
   void dispose() {
     _searchController.deinitialize();
+
+    _searchControllerText.dispose();
+    _searchFocusNode.removeListener(_handleSearchFocusChanged);
+    _searchFocusNode.dispose();
 
     super.dispose();
   }
@@ -75,6 +93,22 @@ class _SearchViewState extends State<SearchView> {
     });
   }
 
+  void _handleSearchCleared() {
+    _searchControllerText.clear();
+    _searchController.search("");
+  }
+
+  void _handleSearchFocusChanged() {
+    setState(() {
+      _isSearchFocused = _searchFocusNode.hasFocus;
+    });
+  }
+
+  void _handleTextChanged() {
+    // TODO: Debounce this...
+    // _searchController.search(_searchControllerText.text);
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<MapEntry<SearchViewSection, dynamic>> searchViewSections = [];
@@ -88,7 +122,7 @@ class _SearchViewState extends State<SearchView> {
               return ABlurImage(
                 backgroundBlurX: _BackgroundBlurAmount,
                 backgroundBlurY: _BackgroundBlurAmount,
-                backgroundOverlayColor: ColorValues.SpotifyGray_2.withValues(alpha: 0.3),
+                backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
                 imageUrl: albumArtUrl,
                 imageWidth: double.infinity,
                 imageHeight: double.infinity,
@@ -118,16 +152,57 @@ class _SearchViewState extends State<SearchView> {
                     builder: (BuildContext context, Color? albumColor, Widget? child) {
                       Color displayColor = albumColor ?? ColorValues.SpotifyMainColor;
 
-                      return TextField(
-                        decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.search),
-                          suffixIcon: Icon(Icons.clear),
-                          hintText: "Search something...",
-                          prefixIconColor: displayColor,
-                          suffixIconColor: displayColor,
+                      return SizedBox(
+                        width: double.infinity,
+                        height: StyleValues.ButtonHeightDefault,
 
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                        child: TextField(
+                          focusNode: _searchFocusNode,
+                          controller: _searchControllerText,
+                          cursorColor: displayColor,
+                          style: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w400,
+                            fontSize: FontValues.TextSize_25,
+                            color: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
+                          ),
+
+                          decoration: InputDecoration(
+                            suffixIcon: Padding(
+                              padding: const EdgeInsets.all(StyleValues.Space100),
+
+                              child: AIconOnlyButton(
+                                iconColor: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
+                                iconSize: StyleValues.IconSizeXXSTiny,
+                                icon: FaIcon(
+                                  FontAwesomeIcons.xmark,
+                                  color: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
+                                ),
+                                onPressed: _handleSearchCleared,
+                              ),
+                            ),
+                            suffixIconColor: displayColor,
+
+                            contentPadding: const EdgeInsets.all(StyleValues.Space200),
+                            supportingTextPadding: const EdgeInsets.all(StyleValues.Space200),
+
+                            hintText: "Search something...",
+                            hintStyle: GoogleFonts.nunito(
+                              fontWeight: FontWeight.w400,
+                              fontSize: FontValues.TextSize_25,
+                              color: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
+                            ),
+
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                              borderSide: BorderSide(color: displayColor, width: StyleValues.StrokeWidth),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                              borderSide: BorderSide(
+                                color: ColorValues.SpotifyMainGray,
+                                width: StyleValues.StrokeWidth,
+                              ),
+                            ),
                           ),
                         ),
                       );
@@ -154,7 +229,7 @@ class _SearchViewState extends State<SearchView> {
                             child: ChoiceChip(
                               mouseCursor: SystemMouseCursors.click,
                               side: BorderSide(
-                                color: _isTracksSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                color: _isTracksSelected ? displayColor : ColorValues.SpotifyMainGray,
                                 width: StyleValues.StrokeWidth,
                               ),
                               selected: _isTracksSelected,
@@ -165,7 +240,7 @@ class _SearchViewState extends State<SearchView> {
                                 style: GoogleFonts.nunito(
                                   fontWeight: FontWeight.w400,
                                   fontSize: FontValues.TextSize_25,
-                                  color: _isTracksSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                  color: _isTracksSelected ? displayColor : ColorValues.SpotifyMainGray,
                                 ),
                               ),
                             ),
@@ -178,7 +253,7 @@ class _SearchViewState extends State<SearchView> {
                             child: ChoiceChip(
                               mouseCursor: SystemMouseCursors.click,
                               side: BorderSide(
-                                color: _isArtistsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
                                 width: StyleValues.StrokeWidth,
                               ),
                               selected: _isArtistsSelected,
@@ -189,7 +264,7 @@ class _SearchViewState extends State<SearchView> {
                                 style: GoogleFonts.nunito(
                                   fontWeight: FontWeight.w400,
                                   fontSize: FontValues.TextSize_25,
-                                  color: _isArtistsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                  color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
                                 ),
                               ),
                             ),
@@ -202,7 +277,7 @@ class _SearchViewState extends State<SearchView> {
                             child: ChoiceChip(
                               mouseCursor: SystemMouseCursors.click,
                               side: BorderSide(
-                                color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyMainGray,
                                 width: StyleValues.StrokeWidth,
                               ),
                               selected: _isAlbumsSelected,
@@ -213,7 +288,7 @@ class _SearchViewState extends State<SearchView> {
                                 style: GoogleFonts.nunito(
                                   fontWeight: FontWeight.w400,
                                   fontSize: FontValues.TextSize_25,
-                                  color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                  color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyMainGray,
                                 ),
                               ),
                             ),
@@ -226,7 +301,7 @@ class _SearchViewState extends State<SearchView> {
                             child: ChoiceChip(
                               mouseCursor: SystemMouseCursors.click,
                               side: BorderSide(
-                                color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
                                 width: StyleValues.StrokeWidth,
                               ),
                               selected: _isPlaylistsSelected,
@@ -237,7 +312,7 @@ class _SearchViewState extends State<SearchView> {
                                 style: GoogleFonts.nunito(
                                   fontWeight: FontWeight.w400,
                                   fontSize: FontValues.TextSize_25,
-                                  color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                  color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
                                 ),
                               ),
                             ),
@@ -277,7 +352,7 @@ class _SearchViewState extends State<SearchView> {
 
                                   child: CircularProgressIndicator(
                                     color: ColorValues.SpotifyMainColor,
-                                    backgroundColor: ColorValues.SpotifyGray_2,
+                                    backgroundColor: ColorValues.SpotifyMainGray,
                                     strokeWidth: StyleValues.LoaderStrokeWidth,
                                     semanticsLabel: "Loading Infinitely",
                                   ),

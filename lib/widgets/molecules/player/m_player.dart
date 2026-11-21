@@ -755,6 +755,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                   // Playlist Button
                   AIconOnlyButton(
+                    iconColor: ColorValues.SpotifyMainColor,
                     icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
                     onPressed: () {},
                   ),

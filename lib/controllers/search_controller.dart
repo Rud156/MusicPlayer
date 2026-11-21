@@ -26,9 +26,9 @@ class SSearchController {
   }
 
   void search(String query) {
-    // final String jsonData = File(AssetValues.SearchAsset).readAsStringSync();
-    // final SearchDef searchData = SearchDef.fromJson(jsonDecode(jsonData));
-    // this.searchData.value = searchData;
+    final String jsonData = File(AssetValues.SearchAsset).readAsStringSync();
+    final SearchDef searchData = SearchDef.fromJson(jsonDecode(jsonData));
+    this.searchData.value = searchData;
   }
 
   void clearSearchData() {

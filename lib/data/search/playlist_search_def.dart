@@ -1,4 +1,4 @@
-import 'package:idk_some_flutter_app/data/playlist/playlist_def.dart';
+import 'package:idk_some_flutter_app/data/playlist/playlist_lite_def.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'playlist_search_def.g.dart';
@@ -12,7 +12,7 @@ class PlaylistSearchDef {
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalPlaylistDetailsUrl = "";
   @JsonKey(name: "items", required: true)
-  final List<PlaylistDef> playlist;
+  final List<PlaylistLiteDef?> playlist;
 
   PlaylistSearchDef({required this.additionalPlaylistDetailsUrl, required this.playlist});
 

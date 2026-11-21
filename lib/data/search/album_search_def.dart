@@ -12,7 +12,7 @@ class AlbumSearchDef {
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalAlbumDetailsUrl = "";
   @JsonKey(name: "items", required: true)
-  final List<AlbumLiteDef> albums;
+  final List<AlbumLiteDef?> albums;
 
   AlbumSearchDef({required this.additionalAlbumDetailsUrl, required this.albums});
 

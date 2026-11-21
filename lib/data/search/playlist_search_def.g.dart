@@ -10,7 +10,9 @@ PlaylistSearchDef _$PlaylistSearchDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return PlaylistSearchDef(
       additionalPlaylistDetailsUrl: json['href'] as String,
-      playlist: (json['items'] as List<dynamic>).map((e) => PlaylistDef.fromJson(e as Map<String, dynamic>)).toList(),
+      playlist: (json['items'] as List<dynamic>)
+          .map((e) => e == null ? null : PlaylistLiteDef.fromJson(e as Map<String, dynamic>))
+          .toList(),
     )
     ..nextPageAdditionalPlaylistDetailsUrl = json['next'] as String? ?? ''
     ..previousPageAdditionalPlaylistDetailsUrl = json['previous'] as String? ?? '';
@@ -32,7 +34,7 @@ const _$PlaylistSearchDefJsonSchema = {
     'previous': {'type': 'string', 'default': ''},
     'items': {
       'type': 'array',
-      'items': {r'$ref': r'#/$defs/PlaylistDef'},
+      'items': {r'$ref': r'#/$defs/PlaylistLiteDef'},
     },
   },
   'required': ['href', 'items'],
@@ -60,112 +62,15 @@ const _$PlaylistSearchDefJsonSchema = {
       },
       'required': ['id'],
     },
-    'ArtistLiteDef': {
-      'type': 'object',
-      'properties': {
-        'id': {'type': 'string'},
-        'name': {'type': 'string'},
-        'uri': {'type': 'string', 'default': ''},
-        'external_urls': {
-          'type': 'object',
-          'additionalProperties': {'type': 'string'},
-          'default': {},
-        },
-        'href': {'type': 'string', 'default': ''},
-      },
-      'required': ['id', 'name'],
-    },
-    'RestrictionsDef': {
-      'type': 'object',
-      'properties': {
-        'reason': {
-          'enum': ['none', 'market', 'product', 'explicit'],
-          'default': 'none',
-        },
-      },
-      'required': ['reason'],
-    },
-    'AlbumLiteDef': {
-      'type': 'object',
-      'properties': {
-        'id': {'type': 'string'},
-        'name': {'type': 'string'},
-        'album_type': {
-          'enum': ['album', 'single', 'compilation'],
-        },
-        'images': {
-          'type': 'array',
-          'items': {r'$ref': r'#/$defs/ImageDef'},
-        },
-        'total_tracks': {'type': 'integer'},
-        'release_date': {'type': 'string', 'format': 'date-time'},
-        'artists': {
-          'type': 'array',
-          'items': {r'$ref': r'#/$defs/ArtistLiteDef'},
-        },
-        'restrictions': {r'$ref': r'#/$defs/RestrictionsDef'},
-        'href': {'type': 'string', 'default': ''},
-        'external_urls': {
-          'type': 'object',
-          'additionalProperties': {'type': 'string'},
-          'default': {},
-        },
-        'uri': {'type': 'string', 'default': ''},
-      },
-      'required': ['id', 'name', 'album_type', 'images', 'total_tracks', 'release_date', 'artists'],
-    },
-    'TrackDef': {
-      'type': 'object',
-      'properties': {
-        'id': {'type': 'string'},
-        'name': {'type': 'string'},
-        'disc_number': {'type': 'integer', 'default': 0},
-        'track_number': {'type': 'integer'},
-        'artists': {
-          'type': 'array',
-          'items': {r'$ref': r'#/$defs/ArtistLiteDef'},
-        },
-        'album': {r'$ref': r'#/$defs/AlbumLiteDef'},
-        'duration_ms': {'type': 'integer'},
-        'explicit': {'type': 'boolean', 'default': false},
-        'is_playable': {'type': 'boolean', 'default': true},
-        'uri': {'type': 'string', 'default': ''},
-        'restrictions': {r'$ref': r'#/$defs/RestrictionsDef'},
-        'isrc': {'type': 'string', 'default': ''},
-        'ean': {'type': 'string', 'default': ''},
-        'upc': {'type': 'string', 'default': ''},
-        'external_urls': {
-          'type': 'object',
-          'additionalProperties': {'type': 'string'},
-          'default': {},
-        },
-      },
-      'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
-    },
-    'PlaylistTrackDef': {
-      'type': 'object',
-      'properties': {
-        'item': {r'$ref': r'#/$defs/TrackDef'},
-        'added_at': {'type': 'string', 'format': 'date-time'},
-        'added_by': {'type': 'string', 'default': ''},
-        'is_local': {'type': 'boolean', 'default': false},
-      },
-      'required': ['item'],
-    },
-    'PlaylistTracksDef': {
+    'PlaylistLiteTracksDef': {
       'type': 'object',
       'properties': {
         'href': {'type': 'string'},
-        'next': {'type': 'string', 'default': ''},
-        'previous': {'type': 'string', 'default': ''},
-        'items': {
-          'type': 'array',
-          'items': {r'$ref': r'#/$defs/PlaylistTrackDef'},
-        },
+        'total': {'type': 'integer', 'default': 0},
       },
-      'required': ['href', 'items'],
+      'required': ['href'],
     },
-    'PlaylistDef': {
+    'PlaylistLiteDef': {
       'type': 'object',
       'properties': {
         'id': {'type': 'string'},
@@ -178,7 +83,7 @@ const _$PlaylistSearchDefJsonSchema = {
         'collaborative': {'type': 'boolean', 'default': false},
         'public': {'type': 'boolean', 'default': false},
         'owner': {r'$ref': r'#/$defs/UserLiteDef'},
-        'items': {r'$ref': r'#/$defs/PlaylistTracksDef'},
+        'items': {r'$ref': r'#/$defs/PlaylistLiteTracksDef'},
         'snapshot_id': {'type': 'string', 'default': ''},
         'uri': {'type': 'string', 'default': ''},
         'href': {'type': 'string', 'default': ''},

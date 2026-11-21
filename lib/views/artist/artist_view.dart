@@ -386,6 +386,9 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                 icon: AnimatedIcon(
                                                   icon: AnimatedIcons.play_pause,
                                                   progress: _isPlayingAnimController,
+                                                  color: _isArtistContext
+                                                      ? ColorValues.SpotifyMainColor
+                                                      : ColorValues.OffWhite,
                                                 ),
                                               ),
                                             ),
@@ -396,6 +399,9 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                               child: AIconOnlyButton(
                                                 iconSize: StyleValues.GoogleFontIconSizeTiny,
                                                 onPressed: _handleFollowArtistPressed,
+                                                iconColor: _isArtistContext
+                                                    ? ColorValues.SpotifyMainColor
+                                                    : ColorValues.OffWhite,
 
                                                 icon: ValueListenableBuilder<bool>(
                                                   valueListenable: _artistController.isFollowingArtist,

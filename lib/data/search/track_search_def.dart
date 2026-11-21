@@ -12,7 +12,7 @@ class TrackSearchDef {
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalTrackDetailsUrl = "";
   @JsonKey(name: "items", required: true)
-  final List<TrackDef> tracks;
+  final List<TrackDef?> tracks;
 
   TrackSearchDef({required this.additionalTrackDetailsUrl, required this.tracks});
 

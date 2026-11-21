@@ -326,6 +326,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
                           // Additional Actions
                           AIconOnlyButton(
+                            iconColor: ColorValues.Grey,
                             icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
                             onPressed: () {},
                             iconSize: StyleValues.IconSizeXXSTiny,

@@ -10,7 +10,9 @@ TrackSearchDef _$TrackSearchDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return TrackSearchDef(
       additionalTrackDetailsUrl: json['href'] as String,
-      tracks: (json['items'] as List<dynamic>).map((e) => TrackDef.fromJson(e as Map<String, dynamic>)).toList(),
+      tracks: (json['items'] as List<dynamic>)
+          .map((e) => e == null ? null : TrackDef.fromJson(e as Map<String, dynamic>))
+          .toList(),
     )
     ..nextPageAdditionalTrackDetailsUrl = json['next'] as String? ?? ''
     ..previousPageAdditionalTrackDetailsUrl = json['previous'] as String? ?? '';

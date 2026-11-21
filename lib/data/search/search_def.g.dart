@@ -194,30 +194,15 @@ const _$SearchDefJsonSchema = {
       },
       'required': ['id'],
     },
-    'PlaylistTrackDef': {
-      'type': 'object',
-      'properties': {
-        'item': {r'$ref': r'#/$defs/TrackDef'},
-        'added_at': {'type': 'string', 'format': 'date-time'},
-        'added_by': {'type': 'string', 'default': ''},
-        'is_local': {'type': 'boolean', 'default': false},
-      },
-      'required': ['item'],
-    },
-    'PlaylistTracksDef': {
+    'PlaylistLiteTracksDef': {
       'type': 'object',
       'properties': {
         'href': {'type': 'string'},
-        'next': {'type': 'string', 'default': ''},
-        'previous': {'type': 'string', 'default': ''},
-        'items': {
-          'type': 'array',
-          'items': {r'$ref': r'#/$defs/PlaylistTrackDef'},
-        },
+        'total': {'type': 'integer', 'default': 0},
       },
-      'required': ['href', 'items'],
+      'required': ['href'],
     },
-    'PlaylistDef': {
+    'PlaylistLiteDef': {
       'type': 'object',
       'properties': {
         'id': {'type': 'string'},
@@ -230,7 +215,7 @@ const _$SearchDefJsonSchema = {
         'collaborative': {'type': 'boolean', 'default': false},
         'public': {'type': 'boolean', 'default': false},
         'owner': {r'$ref': r'#/$defs/UserLiteDef'},
-        'items': {r'$ref': r'#/$defs/PlaylistTracksDef'},
+        'items': {r'$ref': r'#/$defs/PlaylistLiteTracksDef'},
         'snapshot_id': {'type': 'string', 'default': ''},
         'uri': {'type': 'string', 'default': ''},
         'href': {'type': 'string', 'default': ''},
@@ -250,7 +235,7 @@ const _$SearchDefJsonSchema = {
         'previous': {'type': 'string', 'default': ''},
         'items': {
           'type': 'array',
-          'items': {r'$ref': r'#/$defs/PlaylistDef'},
+          'items': {r'$ref': r'#/$defs/PlaylistLiteDef'},
         },
       },
       'required': ['href', 'items'],
