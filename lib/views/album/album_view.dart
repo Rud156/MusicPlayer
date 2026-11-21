@@ -266,6 +266,12 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
             }
           }
 
+          if (_albumController.albumDef.value == null) {
+            albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+            albumViewSections.add(MapEntry(AlbumViewSection.Loader, null));
+            albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+          }
+
           return Stack(
             children: [
               // Background
@@ -586,35 +592,24 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                               final double spacerHeight = albumViewSections[index].value as double;
                               return SizedBox(width: double.infinity, height: spacerHeight);
                             }
+
+                          case AlbumViewSection.Loader:
+                            {
+                              return Center(
+                                child: SizedBox.square(
+                                  dimension: StyleValues.Size300,
+
+                                  child: CircularProgressIndicator(
+                                    color: ColorValues.SpotifyMainColor,
+                                    backgroundColor: ColorValues.SpotifyMainGray,
+                                    strokeWidth: StyleValues.LoaderStrokeWidth,
+                                    semanticsLabel: "Loading Infinitely",
+                                  ),
+                                ),
+                              );
+                            }
                         }
                       },
-                    ),
-                  ),
-                ),
-              ),
-
-              // Loader
-              IgnorePointer(
-                ignoring: true,
-
-                child: AnimatedOpacity(
-                  opacity: albumDef == null ? 1 : 0,
-                  duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: StyleValues.Space800),
-
-                      child: SizedBox.square(
-                        dimension: StyleValues.Size300,
-
-                        child: CircularProgressIndicator(
-                          color: ColorValues.SpotifyMainColor,
-                          backgroundColor: ColorValues.SpotifyMainGray,
-                          strokeWidth: StyleValues.LoaderStrokeWidth,
-                          semanticsLabel: "Loading Infinitely",
-                        ),
-                      ),
                     ),
                   ),
                 ),
@@ -635,4 +630,4 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   }
 }
 
-enum AlbumViewSection { Header, ArtistNameNControls, Disc, Track, Footer, Spacer }
+enum AlbumViewSection { Header, ArtistNameNControls, Disc, Track, Footer, Spacer, Loader }

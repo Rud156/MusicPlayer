@@ -268,9 +268,15 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
             }
           }
 
-          if (_artistController.artistAlbumNextPageUrl.isNotEmpty) {
+          if (_artistController.artistAlbumNextPageUrl.isNotEmpty && !_artistController.isFetchingArtistAlbums.value) {
             artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
             artistViewSections.add(MapEntry(ArtistViewSection.LoadMore, null));
+          }
+
+          if (_artistController.isFetchingArtistAlbums.value) {
+            artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
+            artistViewSections.add(MapEntry(ArtistViewSection.Loader, null));
+            artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
           }
 
           return Stack(
@@ -657,6 +663,22 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                 text: "Load More",
                               );
                             }
+
+                          case ArtistViewSection.Loader:
+                            {
+                              return Center(
+                                child: SizedBox.square(
+                                  dimension: StyleValues.Size300,
+
+                                  child: CircularProgressIndicator(
+                                    color: ColorValues.SpotifyMainColor,
+                                    backgroundColor: ColorValues.SpotifyMainGray,
+                                    strokeWidth: StyleValues.LoaderStrokeWidth,
+                                    semanticsLabel: "Loading Infinitely",
+                                  ),
+                                ),
+                              );
+                            }
                         }
                       },
                     ),
@@ -671,4 +693,4 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
   }
 }
 
-enum ArtistViewSection { Header, LatestAlbum, Filters, CategoryHeader, CategoryAlbums, Spacer, LoadMore }
+enum ArtistViewSection { Header, LatestAlbum, Filters, CategoryHeader, CategoryAlbums, Spacer, Loader, LoadMore }

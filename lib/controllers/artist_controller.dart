@@ -31,6 +31,7 @@ class ArtistController {
   ValueNotifier<ArtistDef?> artistDef = ValueNotifier<ArtistDef?>(null);
   ValueNotifier<bool> isFollowingArtist = ValueNotifier<bool>(false);
   ValueNotifier<bool> artistAlbumsUpdated = ValueNotifier<bool>(false);
+  ValueNotifier<bool> isFetchingArtistAlbums = ValueNotifier<bool>(false);
   List<AlbumLiteDef> artistAlbums = [];
   String artistAlbumNextPageUrl = "";
   int _artistAlbumsRedirectFollowCount = 0;
@@ -51,6 +52,7 @@ class ArtistController {
     artistDef.dispose();
     isFollowingArtist.dispose();
     artistAlbumsUpdated.dispose();
+    isFetchingArtistAlbums.dispose();
 
     additionalArtistsCount.dispose();
 
@@ -143,6 +145,7 @@ class ArtistController {
     }
 
     _artistAlbumsRedirectFollowCount += 1;
+    isFetchingArtistAlbums.value = true;
     _artistService.getArtistAlbumsFromUrl(_ArtistControllerRpcKey, artistAlbumNextPageUrl, _handleArtistAlbumsFetched);
   }
 
@@ -188,6 +191,7 @@ class ArtistController {
 
     artistAlbumsUpdated.value = !artistAlbumsUpdated.value;
     artistAlbumNextPageUrl = artistAlbumsData.nextPageAdditionalAlbumDetailsUrl;
+    isFetchingArtistAlbums.value = false;
 
     _recursivelyFetchAllArtistAlbums();
   }

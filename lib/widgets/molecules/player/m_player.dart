@@ -104,7 +104,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      _artistController.additionalArtistsCount.addListener(_updateAdditionalArtistCountPosition);
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
       _playerController.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
@@ -122,7 +121,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _isPlayingAnimController.dispose();
     _favoriteAnimController.dispose();
 
-    _artistController.additionalArtistsCount.removeListener(_updateAdditionalArtistCountPosition);
     _artistController.deinitialize();
 
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
@@ -172,8 +170,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
         _artistController.fetchMultipleArtists(artistIds);
       }
     }
-
-    _updateAdditionalArtistCountPosition();
   }
 
   void _handleFavoriteButtonPressed() {
@@ -350,6 +346,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleAdditionalArtistsPressed() {
+    _updateAdditionalArtistCountPosition();
+
     setState(() {
       _additionalArtistOverlayVisible = true;
     });
