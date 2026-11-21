@@ -540,8 +540,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                         mouseCursor: SystemMouseCursors.click,
                                         side: BorderSide(
                                           color: !_isDisplayingCategories
-                                              ? ColorValues.SpotifyMainColor
-                                              : _artistPrimaryColor,
+                                              ? _artistPrimaryColor
+                                              : ColorValues.SpotifyGray_2,
                                           width: StyleValues.StrokeWidth,
                                         ),
                                         selected: !_isDisplayingCategories,
@@ -553,8 +553,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                             fontWeight: FontWeight.w400,
                                             fontSize: FontValues.TextSize_25,
                                             color: !_isDisplayingCategories
-                                                ? ColorValues.SpotifyMainColor
-                                                : _artistPrimaryColor,
+                                                ? _artistPrimaryColor
+                                                : ColorValues.SpotifyGray_2,
                                           ),
                                         ),
                                       ),
@@ -567,8 +567,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                         mouseCursor: SystemMouseCursors.click,
                                         side: BorderSide(
                                           color: _isDisplayingCategories
-                                              ? ColorValues.SpotifyMainColor
-                                              : _artistPrimaryColor,
+                                              ? _artistPrimaryColor
+                                              : ColorValues.SpotifyGray_2,
                                           width: StyleValues.StrokeWidth,
                                         ),
                                         selected: _isDisplayingCategories,
@@ -580,8 +580,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                             fontWeight: FontWeight.w400,
                                             fontSize: FontValues.TextSize_25,
                                             color: _isDisplayingCategories
-                                                ? ColorValues.SpotifyMainColor
-                                                : _artistPrimaryColor,
+                                                ? _artistPrimaryColor
+                                                : ColorValues.SpotifyGray_2,
                                           ),
                                         ),
                                       ),

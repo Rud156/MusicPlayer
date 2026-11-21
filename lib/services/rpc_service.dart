@@ -171,8 +171,8 @@ class RpcService {
     } catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef(
         error: SpotifyErrorDetailsDef(status: -1, message: e.toString()),
-        rpcData: rpcData,
       );
+      errorResponse.rpcData = rpcData;
       rpcData.finishedCallback?.call(null, errorResponse);
       _errorService.handleError(errorResponse);
     } finally {
@@ -210,8 +210,8 @@ class RpcService {
     } catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef(
         error: SpotifyErrorDetailsDef(status: -1, message: e.toString()),
-        rpcData: rpcData,
       );
+      errorResponse.rpcData = rpcData;
       rpcData.finishedCallback?.call(null, errorResponse);
       _errorService.handleError(errorResponse);
     } finally {
@@ -249,8 +249,8 @@ class RpcService {
     } catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef(
         error: SpotifyErrorDetailsDef(status: -1, message: e.toString()),
-        rpcData: rpcData,
       );
+      errorResponse.rpcData = rpcData;
       rpcData.finishedCallback?.call(null, errorResponse);
       _errorService.handleError(errorResponse);
     } finally {
@@ -288,8 +288,8 @@ class RpcService {
     } catch (e) {
       final SpotifyErrorDef errorResponse = SpotifyErrorDef(
         error: SpotifyErrorDetailsDef(status: -1, message: e.toString()),
-        rpcData: rpcData,
       );
+      errorResponse.rpcData = rpcData;
       rpcData.finishedCallback?.call(null, errorResponse);
       _errorService.handleError(errorResponse);
     } finally {

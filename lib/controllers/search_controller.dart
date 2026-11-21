@@ -4,21 +4,31 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/search/search_def.dart';
+import 'package:idk_some_flutter_app/services/rpc_service.dart';
 
 class SSearchController {
+  // Constants
+  static const String _SearchControllerRpcKey = "SearchControllerRpc";
+
+  // Services
+  late final RpcService _rpcService;
+
   // Data
   ValueNotifier<SearchDef?> searchData = ValueNotifier<SearchDef?>(null);
 
-  void initialize() {}
+  void initialize() {
+    _rpcService = RpcService();
+  }
 
   void deinitialize() {
     searchData.dispose();
+    _rpcService.cancelRequests(_SearchControllerRpcKey);
   }
 
   void search(String query) {
-    final String jsonData = File(AssetValues.SearchAsset).readAsStringSync();
-    final SearchDef searchData = SearchDef.fromJson(jsonDecode(jsonData));
-    this.searchData.value = searchData;
+    // final String jsonData = File(AssetValues.SearchAsset).readAsStringSync();
+    // final SearchDef searchData = SearchDef.fromJson(jsonDecode(jsonData));
+    // this.searchData.value = searchData;
   }
 
   void clearSearchData() {

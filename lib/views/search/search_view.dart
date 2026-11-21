@@ -1,4 +1,6 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
@@ -20,6 +22,12 @@ class _SearchViewState extends State<SearchView> {
   // Controllers
   late final PlayerController _playerController;
   late final SSearchController _searchController;
+
+  // Data
+  bool _isTracksSelected = true;
+  bool _isAlbumsSelected = true;
+  bool _isArtistsSelected = true;
+  bool _isPlaylistsSelected = true;
 
   @override
   void initState() {
@@ -43,6 +51,30 @@ class _SearchViewState extends State<SearchView> {
     super.dispose();
   }
 
+  void _handleTracksPressed(bool value) {
+    setState(() {
+      _isTracksSelected = value;
+    });
+  }
+
+  void _handleAlbumsPressed(bool value) {
+    setState(() {
+      _isAlbumsSelected = value;
+    });
+  }
+
+  void _handleArtistsPressed(bool value) {
+    setState(() {
+      _isArtistsSelected = value;
+    });
+  }
+
+  void _handlePlaylistsPressed(bool value) {
+    setState(() {
+      _isPlaylistsSelected = value;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<MapEntry<SearchViewSection, dynamic>> searchViewSections = [];
@@ -56,7 +88,7 @@ class _SearchViewState extends State<SearchView> {
               return ABlurImage(
                 backgroundBlurX: _BackgroundBlurAmount,
                 backgroundBlurY: _BackgroundBlurAmount,
-                backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
+                backgroundOverlayColor: ColorValues.SpotifyGray_2.withValues(alpha: 0.3),
                 imageUrl: albumArtUrl,
                 imageWidth: double.infinity,
                 imageHeight: double.infinity,
@@ -73,30 +105,190 @@ class _SearchViewState extends State<SearchView> {
                 bottom: StyleValues.Space200,
               ),
 
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context)
-                    .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.max,
+                spacing: StyleValues.Space400,
 
-                child: ListView.builder(
-                  itemCount: searchViewSections.length,
-                  scrollDirection: Axis.vertical,
-                  shrinkWrap: true,
+                children: [
+                  ValueListenableBuilder<Color?>(
+                    valueListenable: _playerController.albumPrimaryColor,
 
-                  itemBuilder: (BuildContext context, int index) {
-                    final MapEntry<SearchViewSection, dynamic> item = searchViewSections[index];
+                    builder: (BuildContext context, Color? albumColor, Widget? child) {
+                      Color displayColor = albumColor ?? ColorValues.SpotifyMainColor;
 
-                    switch (item.key) {
-                      case SearchViewSection.Track:
-                        return Container(); // Replace with actual track widget
-                      case SearchViewSection.Album:
-                        return Container(); // Replace with actual album widget
-                      case SearchViewSection.Artist:
-                        return Container(); // Replace with actual artist widget
-                      case SearchViewSection.Playlist:
-                        return Container(); // Replace with actual playlist widget
-                    }
-                  },
-                ),
+                      return TextField(
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(Icons.search),
+                          suffixIcon: Icon(Icons.clear),
+                          hintText: "Search something...",
+                          prefixIconColor: displayColor,
+                          suffixIconColor: displayColor,
+
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+
+                  ValueListenableBuilder<Color?>(
+                    valueListenable: _playerController.albumPrimaryColor,
+
+                    builder: (BuildContext context, Color? albumColor, Widget? child) {
+                      Color displayColor = albumColor ?? ColorValues.SpotifyMainColor;
+
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        spacing: StyleValues.Space200,
+
+                        children: [
+                          // Tracks
+                          Theme(
+                            data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+
+                            child: ChoiceChip(
+                              mouseCursor: SystemMouseCursors.click,
+                              side: BorderSide(
+                                color: _isTracksSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                width: StyleValues.StrokeWidth,
+                              ),
+                              selected: _isTracksSelected,
+                              onSelected: _handleTracksPressed,
+
+                              label: Text(
+                                "Tracks",
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: FontValues.TextSize_25,
+                                  color: _isTracksSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Artists
+                          Theme(
+                            data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+
+                            child: ChoiceChip(
+                              mouseCursor: SystemMouseCursors.click,
+                              side: BorderSide(
+                                color: _isArtistsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                width: StyleValues.StrokeWidth,
+                              ),
+                              selected: _isArtistsSelected,
+                              onSelected: _handleArtistsPressed,
+
+                              label: Text(
+                                "Artists",
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: FontValues.TextSize_25,
+                                  color: _isArtistsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Albums
+                          Theme(
+                            data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+
+                            child: ChoiceChip(
+                              mouseCursor: SystemMouseCursors.click,
+                              side: BorderSide(
+                                color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                width: StyleValues.StrokeWidth,
+                              ),
+                              selected: _isAlbumsSelected,
+                              onSelected: _handleAlbumsPressed,
+
+                              label: Text(
+                                "Albums",
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: FontValues.TextSize_25,
+                                  color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Playlists
+                          Theme(
+                            data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+
+                            child: ChoiceChip(
+                              mouseCursor: SystemMouseCursors.click,
+                              side: BorderSide(
+                                color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                width: StyleValues.StrokeWidth,
+                              ),
+                              selected: _isPlaylistsSelected,
+                              onSelected: _handlePlaylistsPressed,
+
+                              label: Text(
+                                "Playlists",
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: FontValues.TextSize_25,
+                                  color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyGray_2,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+
+                  ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
+
+                    child: ListView.builder(
+                      itemCount: searchViewSections.length,
+                      scrollDirection: Axis.vertical,
+                      shrinkWrap: true,
+
+                      itemBuilder: (BuildContext context, int index) {
+                        final MapEntry<SearchViewSection, dynamic> item = searchViewSections[index];
+
+                        switch (item.key) {
+                          case SearchViewSection.Track:
+                            return Container(); // Replace with actual track widget
+                          case SearchViewSection.Album:
+                            return Container(); // Replace with actual album widget
+                          case SearchViewSection.Artist:
+                            return Container(); // Replace with actual artist widget
+                          case SearchViewSection.Playlist:
+                            return Container(); // Replace with actual playlist widget
+
+                          case SearchViewSection.Loader:
+                            {
+                              return Center(
+                                child: SizedBox.square(
+                                  dimension: StyleValues.Size300,
+
+                                  child: CircularProgressIndicator(
+                                    color: ColorValues.SpotifyMainColor,
+                                    backgroundColor: ColorValues.SpotifyGray_2,
+                                    strokeWidth: StyleValues.LoaderStrokeWidth,
+                                    semanticsLabel: "Loading Infinitely",
+                                  ),
+                                ),
+                              );
+                            }
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -106,4 +298,4 @@ class _SearchViewState extends State<SearchView> {
   }
 }
 
-enum SearchViewSection { Track, Album, Artist, Playlist }
+enum SearchViewSection { Track, Album, Artist, Playlist, Loader }

@@ -10,7 +10,7 @@ class SpotifyErrorDef {
 
   RpcData? rpcData;
 
-  SpotifyErrorDef({required this.error, this.rpcData});
+  SpotifyErrorDef({required this.error});
 
   factory SpotifyErrorDef.fromJson(Map<String, dynamic> json) => _$SpotifyErrorDefFromJson(json);
 

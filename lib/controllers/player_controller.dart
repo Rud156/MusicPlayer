@@ -41,6 +41,10 @@ class PlayerController {
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
   ValueNotifier<bool> initialDataLoaded = ValueNotifier(false);
 
+  // Colors
+  ValueNotifier<Color?> albumPrimaryColor = ValueNotifier(null);
+  ValueNotifier<Color?> albumContrastingColor = ValueNotifier(null);
+
   // Model
   late final PlayerStateModel playerStateModel;
 
@@ -59,8 +63,12 @@ class PlayerController {
     playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
 
     playerStateModel.dispose();
+
     isPlayingLocally.dispose();
     initialDataLoaded.dispose();
+
+    albumPrimaryColor.dispose();
+    albumContrastingColor.dispose();
 
     _stopAllTimers();
     _rpcService.cancelRequests(_PlayerControllerRpcKey);

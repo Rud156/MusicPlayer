@@ -7,11 +7,11 @@ part of 'image_def.dart';
 // **************************************************************************
 
 ImageDef _$ImageDefFromJson(Map<String, dynamic> json) {
-  $checkKeys(json, requiredKeys: const ['url', 'width', 'height']);
+  $checkKeys(json, requiredKeys: const ['url']);
   return ImageDef(
     url: json['url'] as String,
-    width: (json['width'] as num).toInt(),
-    height: (json['height'] as num).toInt(),
+    width: (json['width'] as num?)?.toInt(),
+    height: (json['height'] as num?)?.toInt(),
   );
 }
 
