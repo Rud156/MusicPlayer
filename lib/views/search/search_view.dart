@@ -26,6 +26,7 @@ class SearchView extends StatefulWidget {
 class _SearchViewState extends State<SearchView> {
   // Constants
   static const double _BackgroundBlurAmount = 14.0;
+  static const int _MaxItemsPerSection = 2;
 
   // Controllers
   late final PlayerController _playerController;
@@ -333,35 +334,67 @@ class _SearchViewState extends State<SearchView> {
                         final List<MapEntry<SearchViewSection, dynamic>> searchViewSections = [];
 
                         if (_searchController.searchData.value != null) {
+                          int mostSearchItems = 0;
+
                           // Add Tracks
                           if (_searchController.searchData.value!.tracks != null) {
-                            for (int i = 0; i < _searchController.searchData.value!.tracks!.tracks.length; i++) {
-                              final TrackDef? track = _searchController.searchData.value!.tracks!.tracks[i];
-
-                              if (track != null) {
-                                searchViewSections.add(MapEntry(SearchViewSection.Track, track));
-                              }
-                            }
+                            mostSearchItems = _searchController.searchData.value!.tracks!.tracks.length;
                           }
-
                           // Add Albums
                           if (_searchController.searchData.value!.albums != null) {
-                            for (int i = 0; i < _searchController.searchData.value!.albums!.albums.length; i++) {
-                              final AlbumLiteDef? album = _searchController.searchData.value!.albums!.albums[i];
-
-                              if (album != null) {
-                                searchViewSections.add(MapEntry(SearchViewSection.Album, album));
-                              }
+                            if (_searchController.searchData.value!.albums!.albums.isNotEmpty &&
+                                _searchController.searchData.value!.albums!.albums.length > mostSearchItems) {
+                              mostSearchItems = _searchController.searchData.value!.albums!.albums.length;
+                            }
+                          }
+                          // Add Artists
+                          if (_searchController.searchData.value!.artists != null) {
+                            if (_searchController.searchData.value!.artists!.artists.isNotEmpty &&
+                                _searchController.searchData.value!.artists!.artists.length > mostSearchItems) {
+                              mostSearchItems = _searchController.searchData.value!.artists!.artists.length;
                             }
                           }
 
-                          // Add Artists
-                          if (_searchController.searchData.value!.artists != null) {
-                            for (int i = 0; i < _searchController.searchData.value!.artists!.artists.length; i++) {
-                              final ArtistDef? artist = _searchController.searchData.value!.artists!.artists[i];
+                          for (int i = 0; i < mostSearchItems; i += _MaxItemsPerSection) {
+                            if (_searchController.searchData.value!.tracks != null &&
+                                i < _searchController.searchData.value!.tracks!.tracks.length) {
+                              final int tracksLength = _searchController.searchData.value!.tracks!.tracks.length;
 
-                              if (artist != null) {
-                                searchViewSections.add(MapEntry(SearchViewSection.Artist, artist));
+                              for (int j = i; j < i + _MaxItemsPerSection && j < tracksLength; j++) {
+                                searchViewSections.add(
+                                  MapEntry(
+                                    SearchViewSection.Track,
+                                    _searchController.searchData.value!.tracks!.tracks[j],
+                                  ),
+                                );
+                              }
+                            }
+
+                            if (_searchController.searchData.value!.albums != null &&
+                                i < _searchController.searchData.value!.albums!.albums.length) {
+                              final int albumsLength = _searchController.searchData.value!.albums!.albums.length;
+
+                              for (int j = i; j < i + _MaxItemsPerSection && j < albumsLength; j++) {
+                                searchViewSections.add(
+                                  MapEntry(
+                                    SearchViewSection.Album,
+                                    _searchController.searchData.value!.albums!.albums[j],
+                                  ),
+                                );
+                              }
+                            }
+
+                            if (_searchController.searchData.value!.artists != null &&
+                                i < _searchController.searchData.value!.artists!.artists.length) {
+                              final int artistsLength = _searchController.searchData.value!.artists!.artists.length;
+
+                              for (int j = i; j < i + _MaxItemsPerSection && j < artistsLength; j++) {
+                                searchViewSections.add(
+                                  MapEntry(
+                                    SearchViewSection.Artist,
+                                    _searchController.searchData.value!.artists!.artists[j],
+                                  ),
+                                );
                               }
                             }
                           }
