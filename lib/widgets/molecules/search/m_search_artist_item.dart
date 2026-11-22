@@ -50,7 +50,9 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
     super.dispose();
   }
 
-  void _handleDoubleTapped() {}
+  void _handleArtistDoublePressed() {}
+
+  void _handleArtistPressed() {}
 
   void _handleMouseEnter(_) {
     setState(() {
@@ -99,7 +101,8 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
       height: StyleValues.ListItemHeightSmall,
 
       child: GestureDetector(
-        onDoubleTap: _handleDoubleTapped,
+        onTap: _handleArtistPressed,
+        onDoubleTap: _handleArtistDoublePressed,
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,

@@ -80,7 +80,9 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
     super.dispose();
   }
 
-  void _handleDoubleTapped() {}
+  void _handleTrackDoublePressed() {}
+
+  void _handleTrackPressed() {}
 
   void _handleMouseEnter(_) {
     setState(() {
@@ -173,7 +175,8 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
       height: StyleValues.ListItemHeightSmall,
 
       child: GestureDetector(
-        onDoubleTap: _handleDoubleTapped,
+        onTap: _handleTrackPressed,
+        onDoubleTap: _handleTrackDoublePressed,
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,
