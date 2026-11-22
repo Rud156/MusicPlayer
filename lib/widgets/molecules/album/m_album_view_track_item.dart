@@ -37,7 +37,7 @@ class MAlbumViewTrackItem extends StatefulWidget {
 
 class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerProviderStateMixin {
   // Constants
-  static const int _MaxAdditionalArtists = 1;
+  static const int _MaxAdditionalArtists = 2;
 
   // Controllers
   late final PlayerController _playerController;
@@ -160,10 +160,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
       artistTexts.add(
         AUnderlineAnimatedText(
+          maxWidth: StyleValues.Size400,
           text: artistDetail.name,
           style: GoogleFonts.nunito(
             fontWeight: FontWeight.w400,
-            fontSize: FontValues.TextSize_25,
+            fontSize: FontValues.TextSize_50,
             color: ColorValues.Grey,
           ),
           onPressed: () {

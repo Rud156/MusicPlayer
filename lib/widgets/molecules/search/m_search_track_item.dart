@@ -155,10 +155,11 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
 
       artistTexts.add(
         AUnderlineAnimatedText(
+          maxWidth: StyleValues.Size400,
           text: artistDetail.name,
           style: GoogleFonts.nunito(
             fontWeight: FontWeight.w400,
-            fontSize: FontValues.TextSize_25,
+            fontSize: FontValues.TextSize_50,
             color: ColorValues.Grey,
           ),
           onPressed: () {

@@ -2,13 +2,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 
 class AUnderlineAnimatedText extends StatefulWidget {
-  final String text;
-  final TextStyle style;
+  final String _text;
+  final TextStyle _style;
 
-  final Function()? onPressed;
-  final bool? isHovered;
+  final Function()? _onPressed;
+  final bool? _isHovered;
 
-  const AUnderlineAnimatedText({super.key, required this.text, required this.style, this.onPressed, this.isHovered});
+  final double? _maxWidth;
+
+  const AUnderlineAnimatedText({
+    super.key,
+    required this._text,
+    required this._style,
+    this._onPressed,
+    this._isHovered,
+    this._maxWidth,
+  });
 
   @override
   State<AUnderlineAnimatedText> createState() => _AUnderlineAnimatedTextState();
@@ -49,8 +58,8 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
   void didUpdateWidget(covariant AUnderlineAnimatedText oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.isHovered != null) {
-      _handleTextHovered(widget.isHovered!);
+    if (widget._isHovered != null) {
+      _handleTextHovered(widget._isHovered!);
     }
   }
 
@@ -69,45 +78,49 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) {
-        if (widget.isHovered == null) {
-          _handleTextHovered(true);
-        }
-      },
-      onExit: (_) {
-        if (widget.isHovered == null) {
-          _handleTextHovered(false);
-        }
-      },
-      cursor: SystemMouseCursors.click,
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: widget._maxWidth ?? double.infinity),
 
-      child: GestureDetector(
-        onTap: () => widget.onPressed?.call(),
+      child: MouseRegion(
+        onEnter: (_) {
+          if (widget._isHovered == null) {
+            _handleTextHovered(true);
+          }
+        },
+        onExit: (_) {
+          if (widget._isHovered == null) {
+            _handleTextHovered(false);
+          }
+        },
+        cursor: SystemMouseCursors.click,
 
-        child: Stack(
-          children: [
-            Text(widget.text, style: widget.style, key: _textKey),
+        child: GestureDetector(
+          onTap: () => widget._onPressed?.call(),
 
-            Positioned(
-              bottom: 0,
-              left: 0,
+          child: Stack(
+            children: [
+              Text(widget._text, style: widget._style, key: _textKey, maxLines: 1, overflow: TextOverflow.ellipsis),
 
-              child: AnimatedBuilder(
-                animation: _animation,
-                builder: (BuildContext context, Widget? child) {
-                  return Container(
-                    height: StyleValues.StrokeWidth,
-                    width: _animation.value * _textWidth,
-                    decoration: BoxDecoration(
-                      color: widget.style.color,
-                      borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
-                    ),
-                  );
-                },
+              Positioned(
+                bottom: 0,
+                left: 0,
+
+                child: AnimatedBuilder(
+                  animation: _animation,
+                  builder: (BuildContext context, Widget? child) {
+                    return Container(
+                      height: StyleValues.StrokeWidth,
+                      width: _animation.value * _textWidth,
+                      decoration: BoxDecoration(
+                        color: widget._style.color,
+                        borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

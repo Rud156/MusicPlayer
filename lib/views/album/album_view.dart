@@ -492,6 +492,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                             if (data is ArtistLiteDef) {
                                               final ArtistLiteDef artist = data;
                                               return AUnderlineAnimatedText(
+                                                maxWidth: StyleValues.Size400,
                                                 text: artist.name,
                                                 style: GoogleFonts.nunito(
                                                   fontWeight: FontWeight.w400,

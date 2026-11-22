@@ -32,6 +32,7 @@ TODOs:
       - [ ] The disk will be spinning or not based on if the Player is paused or not
 
 - [ ] SearchView:
+  - [ ] Display list as 2 track, 2 albums, 2 artists and 2 playlists...
   - [ ] Tracks:
     - [ ] Context: Name and Disk will be Spotify Green
     - [ ] Is Playing Track: Disk spinning
@@ -59,9 +60,9 @@ TODOs:
     - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey- [ ]class.html
   - [ ] Add consistency between handling what it means for an item to be in Context, Playing and stuff
 
-- [ ] AUnderlineAnimatedText:
-  - [ ] Update to use a ConstraintBox
-  ```
+- [x] AUnderlineAnimatedText:
+  - [x] Update to use a ConstraintBox
+  ```dart
   ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 200),
     child: const Text('A long piece of text'),
