@@ -31,7 +31,10 @@ class PlayerService {
     _rpcService = rpcService;
   }
 
-  void deinitialize() {}
+  void deinitialize() {
+    _playerController?.deinitialize();
+    _playerController = null;
+  }
 
   void activatePlayerController() {
     _playerController!.initialize();

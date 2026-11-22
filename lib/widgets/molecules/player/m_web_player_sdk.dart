@@ -24,12 +24,11 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   void initState() async {
     super.initState();
 
-    _webViewSession = await OffscreenWebViewSession.create();
-    _webViewController = _webViewSession.controller;
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
 
+      _webViewSession = await OffscreenWebViewSession.create();
+      _webViewController = _webViewSession.controller;
       await _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
       await _webViewController.addJavaScriptChannel(
         SpotifyWebPlayerEventsDef.JSChannel,

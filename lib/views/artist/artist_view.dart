@@ -74,6 +74,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
       _artistController.artistDef.addListener(_handleArtistDefUpdated);
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+      _playerController.playerStateModel.isPlaying.addListener(_handleTrackUriUpdated);
 
       if (widget.artistDef == null) {
         _artistController.fetchArtistDetails(widget.artistId);
@@ -95,6 +96,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
     _artistController.deinitialize();
 
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    _playerController.playerStateModel.isPlaying.removeListener(_handleTrackUriUpdated);
     _isPlayingAnimController.dispose();
 
     super.dispose();

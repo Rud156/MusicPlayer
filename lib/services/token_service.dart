@@ -253,10 +253,12 @@ class TokenService with ChangeNotifier {
       _refreshTokenTimer = null;
     }
 
+    isInitialized.value = false;
+
     notifyListeners();
   }
 
   void _refreshStateData() {
-    _state = CommonUtils.generate();
+    _state = CommonUtils.generateUid();
   }
 }

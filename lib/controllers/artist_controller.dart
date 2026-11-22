@@ -11,6 +11,7 @@ import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
+import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ArtistController {
@@ -40,12 +41,19 @@ class ArtistController {
   ValueNotifier<int> additionalArtistsCount = ValueNotifier<int>(0);
   List<ArtistDef> additionalArtists = [];
 
+  // RPC Key UID
+  late final String _rpcKeyUid;
+
+  String get rpcKey => "$_ArtistControllerRpcKey-$_rpcKeyUid";
+
   void initialize() {
     _artistService = ArtistService();
     _rpcService = RpcService();
     _userService = UserService();
 
     _playerController = PlayerService().playerController;
+
+    _rpcKeyUid = CommonUtils.generateUid();
   }
 
   void deinitialize() {
@@ -56,11 +64,11 @@ class ArtistController {
 
     additionalArtistsCount.dispose();
 
-    _rpcService.cancelRequests(_ArtistControllerRpcKey);
+    _rpcService.cancelRequests(rpcKey);
   }
 
   void fetchArtistDetails(String artistId) {
-    _artistService.getArtistDetails(_ArtistControllerRpcKey, artistId, _handleArtistDetailsFetched);
+    _artistService.getArtistDetails(rpcKey, artistId, _handleArtistDetailsFetched);
   }
 
   void fetchMultipleArtists(List<String> artistIds) {
@@ -68,21 +76,21 @@ class ArtistController {
     additionalArtistsCount.value = 0;
 
     for (final artistId in artistIds) {
-      _artistService.getArtistDetails(_ArtistControllerRpcKey, artistId, _handleMultipleArtistsFetched);
+      _artistService.getArtistDetails(rpcKey, artistId, _handleMultipleArtistsFetched);
     }
   }
 
   void fetchArtistFavorite(String artistUri) {
-    _userService.checkItemsInLibrary(_ArtistControllerRpcKey, [artistUri], _handleArtistFavoriteFetched);
+    _userService.checkItemsInLibrary(rpcKey, [artistUri], _handleArtistFavoriteFetched);
   }
 
   void toggleArtistSaveToLibrary(String artistUri) {
     isFollowingArtist.value = !isFollowingArtist.value;
 
     if (isFollowingArtist.value) {
-      _userService.saveItemsToLibrary(_ArtistControllerRpcKey, [artistUri], null);
+      _userService.saveItemsToLibrary(rpcKey, [artistUri], null);
     } else {
-      _userService.removeItemsFromLibrary(_ArtistControllerRpcKey, [artistUri], null);
+      _userService.removeItemsFromLibrary(rpcKey, [artistUri], null);
     }
   }
 
@@ -112,9 +120,9 @@ class ArtistController {
     isFollowingArtist.value = !isFollowingArtist.value;
 
     if (isFollowingArtist.value) {
-      _userService.saveItemsToLibrary(_ArtistControllerRpcKey, [artistDef.value!.uri], null);
+      _userService.saveItemsToLibrary(rpcKey, [artistDef.value!.uri], null);
     } else {
-      _userService.removeItemsFromLibrary(_ArtistControllerRpcKey, [artistDef.value!.uri], null);
+      _userService.removeItemsFromLibrary(rpcKey, [artistDef.value!.uri], null);
     }
   }
 
@@ -146,7 +154,7 @@ class ArtistController {
 
     _artistAlbumsRedirectFollowCount += 1;
     isFetchingArtistAlbums.value = true;
-    _artistService.getArtistAlbumsFromUrl(_ArtistControllerRpcKey, artistAlbumNextPageUrl, _handleArtistAlbumsFetched);
+    _artistService.getArtistAlbumsFromUrl(rpcKey, artistAlbumNextPageUrl, _handleArtistAlbumsFetched);
   }
 
   void _handleArtistDetailsFetched(Response<dynamic>? response, SpotifyErrorDef? error) {

@@ -38,6 +38,8 @@ class _ARotatingIconState extends State<ARotatingIcon> with SingleTickerProvider
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       if (widget._isRotating) {
         _animController.repeat();
       }

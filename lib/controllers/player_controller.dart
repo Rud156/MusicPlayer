@@ -12,6 +12,7 @@ import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
+import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,12 +49,19 @@ class PlayerController {
   // Model
   late final PlayerStateModel playerStateModel;
 
+  // RPC Key UID
+  late final String _rpcKeyUid;
+
+  String get rpcKey => "$_PlayerControllerRpcKey-$_rpcKeyUid";
+
   void initialize() {
     playerStateModel = PlayerStateModel();
     isPlayingLocally.value = false;
     initialDataLoaded.value = false;
 
     playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+
+    _rpcKeyUid = CommonUtils.generateUid();
 
     _handleTrackUriUpdated();
     _setupInitialSystems();
@@ -71,20 +79,20 @@ class PlayerController {
     albumContrastingColor.dispose();
 
     _stopAllTimers();
-    _rpcService.cancelRequests(_PlayerControllerRpcKey);
+    _rpcService.cancelRequests(rpcKey);
   }
 
   void _setupInitialSystems() {
     _favoritesRefreshTimer = Timer.periodic(_FavoritesPollDuration, _handleFavoritesTimerUpdated);
 
-    _playerService.getPlayerState(_PlayerControllerRpcKey, _handlePlayerStateResponse);
+    _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
     _remotePlayerPollTimer = Timer.periodic(_RemotePlayerPollDuration, (_) {
       if (_tokenService.accessToken == null) {
         _stopAllTimers();
         return;
       }
 
-      _playerService.getPlayerState(_PlayerControllerRpcKey, _handlePlayerStateResponse);
+      _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
     });
   }
 
@@ -149,7 +157,7 @@ class PlayerController {
   void _handleTrackUriUpdated() {
     final String trackUri = playerStateModel.trackUri.value;
     if (!trackUri.isNullOrEmpty()) {
-      _userService.checkItemsInLibrary(_PlayerControllerRpcKey, [trackUri], _handleIsItemInLibraryFetched);
+      _userService.checkItemsInLibrary(rpcKey, [trackUri], _handleIsItemInLibraryFetched);
     }
   }
 
@@ -169,14 +177,14 @@ class PlayerController {
   void togglePlayback() {
     playerStateModel.isPlaying.value = !playerStateModel.isPlaying.value;
     if (playerStateModel.isPlaying.value) {
-      _playerService.startResumePlayback(rpcKey: _PlayerControllerRpcKey);
+      _playerService.startResumePlayback(rpcKey: rpcKey);
     } else {
-      _playerService.pausePlayback(rpcKey: _PlayerControllerRpcKey);
+      _playerService.pausePlayback(rpcKey: rpcKey);
     }
   }
 
   void startAlbumPlayback(String albumUri, String trackUri) {
-    _playerService.startResumePlayback(rpcKey: _PlayerControllerRpcKey, contextUri: albumUri, trackUri: trackUri);
+    _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: albumUri, trackUri: trackUri);
     _triggerForcePlaybackRefreshTimer();
   }
 
@@ -185,9 +193,9 @@ class PlayerController {
     playerStateModel.isFavorite.value = !playerStateModel.isFavorite.value;
 
     if (playerStateModel.isFavorite.value) {
-      _userService.saveItemsToLibrary(_PlayerControllerRpcKey, [trackUri], null);
+      _userService.saveItemsToLibrary(rpcKey, [trackUri], null);
     } else {
-      _userService.removeItemsFromLibrary(_PlayerControllerRpcKey, [trackUri], null);
+      _userService.removeItemsFromLibrary(rpcKey, [trackUri], null);
     }
   }
 
@@ -199,7 +207,7 @@ class PlayerController {
     final String deviceId = playerStateModel.playerStateDef!.device.id;
     final int maxPosition = playerStateModel.playerStateDef!.track!.durationMs;
     final int mappedPosition = positionMs.ceil().clamp(0, maxPosition);
-    _playerService.seekToPosition(rpcKey: _PlayerControllerRpcKey, positionMs: mappedPosition, deviceId: deviceId);
+    _playerService.seekToPosition(rpcKey: rpcKey, positionMs: mappedPosition, deviceId: deviceId);
   }
 
   void skipToNextTrack() {
@@ -208,7 +216,7 @@ class PlayerController {
     }
 
     final String deviceId = playerStateModel.playerStateDef!.device.id;
-    _playerService.skipToNext(rpcKey: _PlayerControllerRpcKey, deviceId: deviceId);
+    _playerService.skipToNext(rpcKey: rpcKey, deviceId: deviceId);
     _triggerForcePlaybackRefreshTimer();
   }
 
@@ -220,10 +228,10 @@ class PlayerController {
     final String deviceId = playerStateModel.playerStateDef!.device.id;
     final int trackProgress = playerStateModel.trackProgress.value;
     if (trackProgress < _PreviousTrackThresholdMs) {
-      _playerService.skipToPrevious(rpcKey: _PlayerControllerRpcKey, deviceId: deviceId);
+      _playerService.skipToPrevious(rpcKey: rpcKey, deviceId: deviceId);
       _triggerForcePlaybackRefreshTimer();
     } else {
-      _playerService.seekToPosition(rpcKey: _PlayerControllerRpcKey, deviceId: deviceId, positionMs: 0);
+      _playerService.seekToPosition(rpcKey: rpcKey, deviceId: deviceId, positionMs: 0);
       playerStateModel.trackProgress.value = 0;
     }
   }
@@ -235,7 +243,7 @@ class PlayerController {
 
     final String deviceId = playerStateModel.playerStateDef!.device.id;
     final bool isShuffleActive = !playerStateModel.isShuffleActive.value;
-    _playerService.setShuffleState(rpcKey: _PlayerControllerRpcKey, shuffleState: isShuffleActive, deviceId: deviceId);
+    _playerService.setShuffleState(rpcKey: rpcKey, shuffleState: isShuffleActive, deviceId: deviceId);
     playerStateModel.isShuffleActive.value = isShuffleActive;
   }
 
@@ -259,7 +267,7 @@ class PlayerController {
         newRepeatState = RepeatState.Off;
         break;
     }
-    _playerService.setRepeatMode(rpcKey: _PlayerControllerRpcKey, repeatState: newRepeatState, deviceId: deviceId);
+    _playerService.setRepeatMode(rpcKey: rpcKey, repeatState: newRepeatState, deviceId: deviceId);
     playerStateModel.repeatState.value = newRepeatState;
   }
 
@@ -270,7 +278,7 @@ class PlayerController {
 
     final String deviceId = playerStateModel.playerStateDef!.device.id;
     final int clampedVolume = volumePercent.ceil().clamp(DeviceDef.MinVolume, DeviceDef.MaxVolume);
-    _playerService.setVolume(rpcKey: _PlayerControllerRpcKey, volumePercent: clampedVolume, deviceId: deviceId);
+    _playerService.setVolume(rpcKey: rpcKey, volumePercent: clampedVolume, deviceId: deviceId);
     playerStateModel.volumePercent.value = clampedVolume;
   }
 
@@ -282,12 +290,12 @@ class PlayerController {
     final String deviceId = playerStateModel.playerStateDef!.device.id;
 
     if (playerStateModel.volumePercent.value > 0) {
-      _playerService.setVolume(rpcKey: _PlayerControllerRpcKey, volumePercent: 0, deviceId: deviceId);
+      _playerService.setVolume(rpcKey: rpcKey, volumePercent: 0, deviceId: deviceId);
       playerStateModel.previousVolumePercent = playerStateModel.volumePercent.value;
       playerStateModel.volumePercent.value = 0;
     } else {
       _playerService.setVolume(
-        rpcKey: _PlayerControllerRpcKey,
+        rpcKey: rpcKey,
         volumePercent: playerStateModel.previousVolumePercent,
         deviceId: deviceId,
       );
@@ -296,13 +304,13 @@ class PlayerController {
   }
 
   void addItemToQueue({String? deviceId, required String trackUri}) {
-    _playerService.addToQueue(rpcKey: _PlayerControllerRpcKey, trackUri: trackUri, deviceId: deviceId);
+    _playerService.addToQueue(rpcKey: rpcKey, trackUri: trackUri, deviceId: deviceId);
   }
 
   void _triggerForcePlaybackRefreshTimer() {
     _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
     _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {
-      _playerService.getPlayerState(_PlayerControllerRpcKey, _handlePlayerStateResponse);
+      _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
     });
   }
 }

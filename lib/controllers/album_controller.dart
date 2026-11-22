@@ -9,6 +9,7 @@ import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
+import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AlbumController {
@@ -30,12 +31,19 @@ class AlbumController {
   ValueNotifier<bool> albumFavoritesUpdated = ValueNotifier<bool>(false);
   List<bool> albumTrackFavorites = [];
 
+  // RPC Key UID
+  late final String _rpcKeyUid;
+
+  String get rpcKey => "$_AlbumControllerRpcKey-$_rpcKeyUid";
+
   void initialize() {
     _albumService = AlbumService();
     _rpcService = RpcService();
     _userService = UserService();
 
     _playerController = PlayerService().playerController;
+
+    _rpcKeyUid = CommonUtils.generateUid();
   }
 
   void deinitialize() {
@@ -44,7 +52,7 @@ class AlbumController {
     albumFavoritesUpdated.dispose();
     albumTracksCount.dispose();
 
-    _rpcService.cancelRequests(_AlbumControllerRpcKey);
+    _rpcService.cancelRequests(rpcKey);
   }
 
   bool isTrackFavorited(int trackIndex) {
@@ -56,7 +64,7 @@ class AlbumController {
   }
 
   void fetchAlbumDetails(String albumId) {
-    _albumService.getAlbumDetails(_AlbumControllerRpcKey, albumId, _handleAlbumDetailsFetched);
+    _albumService.getAlbumDetails(rpcKey, albumId, _handleAlbumDetailsFetched);
   }
 
   void toggleTrackFavorite(int trackIndex) {
@@ -69,9 +77,9 @@ class AlbumController {
     albumFavoritesUpdated.value = !albumFavoritesUpdated.value;
 
     if (albumTrackFavorites[trackIndex]) {
-      _userService.saveItemsToLibrary(_AlbumControllerRpcKey, [trackUri], null);
+      _userService.saveItemsToLibrary(rpcKey, [trackUri], null);
     } else {
-      _userService.removeItemsFromLibrary(_AlbumControllerRpcKey, [trackUri], null);
+      _userService.removeItemsFromLibrary(rpcKey, [trackUri], null);
     }
   }
 
@@ -98,9 +106,9 @@ class AlbumController {
     isAlbumFavorite.value = !isAlbumFavorite.value;
 
     if (isAlbumFavorite.value) {
-      _userService.saveItemsToLibrary(_AlbumControllerRpcKey, [albumDef.value!.uri], null);
+      _userService.saveItemsToLibrary(rpcKey, [albumDef.value!.uri], null);
     } else {
-      _userService.removeItemsFromLibrary(_AlbumControllerRpcKey, [albumDef.value!.uri], null);
+      _userService.removeItemsFromLibrary(rpcKey, [albumDef.value!.uri], null);
     }
   }
 
@@ -155,7 +163,7 @@ class AlbumController {
     albumTrackFavorites = [];
     albumFavoritesUpdated.value = !albumFavoritesUpdated.value;
 
-    _userService.checkItemsInLibrary(_AlbumControllerRpcKey, [albumDef.value!.uri], _handleIsAlbumInLibrary);
+    _userService.checkItemsInLibrary(rpcKey, [albumDef.value!.uri], _handleIsAlbumInLibrary);
 
     _recursivelyFetchAllAlbumFavorites();
     _recursivelyFetchAllAlbumTracks();
@@ -182,7 +190,7 @@ class AlbumController {
     if (albumTrackFavorites.isEmpty) {
       startIndex = 0;
     } else {
-      startIndex = albumTrackFavorites.length - 1;
+      startIndex = albumTrackFavorites.length;
     }
 
     for (int i = startIndex; i < album.tracks.tracks.length; i++) {
@@ -199,7 +207,7 @@ class AlbumController {
       return;
     }
 
-    _userService.checkItemsInLibrary(_AlbumControllerRpcKey, uris, _handleCheckItemsInLibrary);
+    _userService.checkItemsInLibrary(rpcKey, uris, _handleCheckItemsInLibrary);
   }
 
   void _handleCheckItemsInLibrary(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -223,7 +231,7 @@ class AlbumController {
       return;
     }
 
-    _albumService.getAlbumTracksFromUrl(_AlbumControllerRpcKey, nextPageUrl, _handleAlbumTracksFetched);
+    _albumService.getAlbumTracksFromUrl(rpcKey, nextPageUrl, _handleAlbumTracksFetched);
   }
 
   void _handleAlbumTracksFetched(Response<dynamic>? response, SpotifyErrorDef? error) {

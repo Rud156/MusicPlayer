@@ -37,6 +37,8 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
     _playerController = PlayerService().playerController;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
 
       _handleTrackUriUpdated();

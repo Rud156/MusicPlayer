@@ -347,7 +347,7 @@ class RpcData {
 
     this.finishedCallback,
   }) : cancelToken = CancelToken(),
-       rpcId = CommonUtils.generate();
+       rpcId = CommonUtils.generateUid();
 }
 
 enum RpcEnum { GET, POST, PUT, DELETE }

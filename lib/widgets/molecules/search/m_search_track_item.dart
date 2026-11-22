@@ -65,6 +65,8 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
     _trackNumberLayerLink = LayerLink();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
       _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
 
@@ -74,6 +76,9 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
 
   @override
   void dispose() {
+    _favoriteAnimController.dispose();
+    _discAnimController.dispose();
+
     _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackUpdated);
     _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackUpdated);
 

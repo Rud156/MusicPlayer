@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/search/search_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/utils/common_utils.dart';
 
 class SSearchController {
   // Constants
@@ -16,8 +17,15 @@ class SSearchController {
   // Data
   ValueNotifier<SearchDef?> searchData = ValueNotifier<SearchDef?>(null);
 
+  // RPC Key UID
+  late final String _rpcKeyUid;
+
+  String get rpcKey => "$_SearchControllerRpcKey-$_rpcKeyUid";
+
   void initialize() {
     _rpcService = RpcService();
+
+    _rpcKeyUid = CommonUtils.generateUid();
   }
 
   void deinitialize() {

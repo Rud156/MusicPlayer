@@ -17,6 +17,7 @@ TODOs:
   - [ ] For Load More Button display the loader when making an RPC call so the user cannot spam
   - [ ] Make the disc on the Disc part spin if a track from the album is playing
   - [ ] Find a better way to fetch favorites based on tracks
+    - [ ] Make sure the user can click Favorites and the app does not crash if the data has not loaded
   - [ ] Album View Track:
       - [ ] Context: Name and Disk will be Spotify Green
       - [ ] Is Playing Track: Disk spinning
@@ -30,6 +31,9 @@ TODOs:
     - [ ] Context: Name and Disk will be Spotify Green
     - [ ] If there is a track playing from that album it will have a disk on it
       - [ ] The disk will be spinning or not based on if the Player is paused or not
+
+- [ ] PlayerView:
+  - [ ] Add debounce to the slider for the track
 
 - [ ] SearchView:
   - [ ] Display list as 2 track, 2 albums, 2 artists and 2 playlists...

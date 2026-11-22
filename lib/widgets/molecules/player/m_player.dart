@@ -223,6 +223,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleVolumeIconExited(PointerExitEvent event) {
+    _volumeOverlayHideTimer?.cancel();
     _volumeOverlayHideTimer = Timer(const Duration(milliseconds: _VolumeOverlayHideDelay), () {
       _toggleVolumeOverlay(false);
     });
