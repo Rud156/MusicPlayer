@@ -41,10 +41,10 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   // Controllers
   late final PlayerController _playerController;
   late final AnimationController _favoriteAnimController;
-  late final AnimationController _playPauseAnimController;
+  late final AnimationController _discAnimController;
 
-  // Play Button
-  late final LayerLink _playButtonLayerLink;
+  // Track Number
+  late final LayerLink _trackNumberLayerLink;
 
   // Data
   bool _isHovered = false;
@@ -56,7 +56,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   void initState() {
     super.initState();
 
-    _playButtonLayerLink = LayerLink();
+    _trackNumberLayerLink = LayerLink();
     _playerController = PlayerService().playerController;
 
     _isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
@@ -66,7 +66,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
       value: _isFavorited ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
-    _playPauseAnimController = AnimationController(
+    _discAnimController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: StyleValues.AnimDurationXLong * 2),
     );
@@ -85,7 +85,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   @override
   void dispose() {
     _favoriteAnimController.dispose();
-    _playPauseAnimController.dispose();
+    _discAnimController.dispose();
 
     _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackUpdated);
     _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackUpdated);
@@ -124,10 +124,10 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
       _isPlaying = _playerController.playerStateModel.isPlaying.value;
 
       if (_isCurrentTrack && _isPlaying) {
-        _playPauseAnimController.repeat();
+        _discAnimController.repeat();
       } else {
-        _playPauseAnimController.stop();
-        _playPauseAnimController.value = 0;
+        _discAnimController.stop();
+        _discAnimController.value = 0;
       }
     });
   }
@@ -239,7 +239,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                         children: [
                           // Number
                           CompositedTransformTarget(
-                            link: _playButtonLayerLink,
+                            link: _trackNumberLayerLink,
 
                             child: SizedBox(
                               width: StyleValues.GoogleFontIconSizeTiny,
@@ -336,7 +336,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                     ),
 
                     CompositedTransformFollower(
-                      link: _playButtonLayerLink,
+                      link: _trackNumberLayerLink,
                       followerAnchor: Alignment.center,
                       targetAnchor: Alignment.center,
 
@@ -345,7 +345,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                         opacity: _isCurrentTrack && !_isHovered ? 1.0 : 0.0,
 
                         child: RotationTransition(
-                          turns: _playPauseAnimController,
+                          turns: _discAnimController,
                           alignment: Alignment.center,
                           child: SizedBox.square(
                             dimension: StyleValues.IconSizeTiny,
@@ -360,7 +360,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                     ),
 
                     CompositedTransformFollower(
-                      link: _playButtonLayerLink,
+                      link: _trackNumberLayerLink,
                       targetAnchor: Alignment.center,
                       followerAnchor: Alignment.center,
 

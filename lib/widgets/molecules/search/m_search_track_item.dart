@@ -1,0 +1,331 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:idk_some_flutter_app/constants/color_values.dart';
+import 'package:idk_some_flutter_app/constants/font_values.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/utils/math_utils.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MSearchTrackItem extends StatefulWidget {
+  final TrackDef _track;
+  const MSearchTrackItem({super.key, required this._track});
+
+  @override
+  State<MSearchTrackItem> createState() => _MSearchTrackItemState();
+}
+
+class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProviderStateMixin {
+  // Constants
+  static const int _MaxAdditionalArtists = 1;
+
+  // Controller
+  late final PlayerController _playerController;
+  late final AnimationController _favoriteAnimController;
+  late final AnimationController _discAnimController;
+
+  // Data
+  bool _isHovered = false;
+  bool _isFavorited = false;
+  bool _isCurrentTrack = false;
+  bool _isPlaying = false;
+  bool _isTrackContext = false;
+
+  // Track Number
+  late final LayerLink _trackNumberLayerLink;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _playerController = PlayerService().playerController;
+
+    _favoriteAnimController = AnimationController(
+      vsync: this,
+      value: _isFavorited ? 0 : 1,
+      duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
+    );
+    _discAnimController = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: StyleValues.AnimDurationXLong * 2),
+    );
+
+    _trackNumberLayerLink = LayerLink();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
+      _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
+
+      _handlePlaybackUpdated();
+    });
+  }
+
+  @override
+  void dispose() {
+    _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackUpdated);
+    _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackUpdated);
+
+    super.dispose();
+  }
+
+  void _handleDoubleTapped() {}
+
+  void _handleMouseEnter(_) {
+    setState(() {
+      _isHovered = true;
+    });
+  }
+
+  void _handleMouseExit(_) {
+    setState(() {
+      _isHovered = false;
+    });
+  }
+
+  void _handlePlaybackUpdated() {
+    setState(() {
+      _isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
+      _isPlaying = _playerController.playerStateModel.isPlaying.value;
+      _isTrackContext = _isNowPlayingContext();
+
+      if (_isCurrentTrack && _isPlaying) {
+        _discAnimController.repeat();
+      } else {
+        _discAnimController.stop();
+        _discAnimController.value = 0;
+      }
+    });
+  }
+
+  void _handleFavoritePressed() {
+    setState(() {
+      _isFavorited = !_isFavorited;
+
+      if (_isFavorited) {
+        // This means we are going to favorite the track
+        _favoriteAnimController.value = 1;
+        _favoriteAnimController.reverse();
+      } else {
+        // This means we are going to un-favorite the track
+        _favoriteAnimController.value = 0;
+        _favoriteAnimController.forward();
+      }
+    });
+  }
+
+  bool _isNowPlayingContext() {
+    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
+    if (playerStateDef == null) {
+      return false;
+    }
+
+    final SpotifyContextDef? contextDef = playerStateDef.context;
+    if (contextDef == null) {
+      return false;
+    }
+
+    return contextDef.uri == widget._track.uri;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    bool showPlayIcon = true;
+    if (_isTrackContext && _isPlaying) {
+      showPlayIcon = false;
+    }
+
+    // We only need the first 2 artists...
+    List<AUnderlineAnimatedText> artistTexts = [];
+    for (int i = 0; i < widget._track.artists.length && i < _MaxAdditionalArtists; i++) {
+      final ArtistLiteDef artistDetail = widget._track.artists[i];
+
+      artistTexts.add(
+        AUnderlineAnimatedText(
+          text: artistDetail.name,
+          style: GoogleFonts.nunito(
+            fontWeight: FontWeight.w400,
+            fontSize: FontValues.TextSize_25,
+            color: ColorValues.Grey,
+          ),
+          onPressed: () {
+            context.goNamed(AppRoutes.Artist, pathParameters: {"id": artistDetail.id}, extra: artistDetail);
+          },
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      height: StyleValues.ListItemHeightSmall,
+
+      child: GestureDetector(
+        onDoubleTap: _handleDoubleTapped,
+
+        child: MouseRegion(
+          onEnter: _handleMouseEnter,
+          onExit: _handleMouseExit,
+          cursor: SystemMouseCursors.click,
+
+          child: Stack(
+            children: [
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                opacity: _isHovered ? 1.0 : 0.0,
+
+                child: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                  child: SizedBox.expand(
+                    child: ColoredBox(
+                      color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
+                    ),
+                  ),
+                ),
+              ),
+
+              Padding(
+                padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
+                child: Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space300,
+
+                        children: [
+                          // Number
+                          CompositedTransformTarget(
+                            link: _trackNumberLayerLink,
+
+                            child: AnimatedOpacity(
+                              duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                              opacity: !_isHovered ? 1.0 : 0.0,
+
+                              child: RotationTransition(
+                                turns: _discAnimController,
+                                alignment: Alignment.center,
+                                child: SizedBox.square(
+                                  dimension: StyleValues.IconSizeTiny,
+                                  child: FaIcon(
+                                    FontAwesomeIcons.compactDisc,
+                                    color: _isTrackContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                    size: StyleValues.IconSizeTiny,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Track Name, Artist Name
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+
+                            children: [
+                              // Track Name
+                              SizedBox(
+                                width: StyleValues.Size700 - StyleValues.Space300,
+                                height: StyleValues.Size50,
+                                child: Text(
+                                  widget._track.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  softWrap: false,
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize25,
+                                    color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                  ),
+                                ),
+                              ),
+
+                              // Artist Name
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: StyleValues.Space200,
+                                children: artistTexts,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space200,
+
+                        children: [
+                          // Duration
+                          Text(
+                            widget._track.durationMs.durationMillisToString(),
+                            style: GoogleFonts.nunito(
+                              fontWeight: FontWeight.w400,
+                              fontSize: FontValues.TextSize25,
+                              color: ColorValues.Grey,
+                            ),
+                          ),
+
+                          // Favorites Button
+                          MFavoriteButton(
+                            favAnimController: _favoriteAnimController,
+                            isFavorite: _isFavorited,
+                            onPressed: _handleFavoritePressed,
+                            iconSize: StyleValues.IconSizeXXSTiny,
+                          ),
+
+                          // Additional Actions
+                          AIconOnlyButton(
+                            iconColor: ColorValues.Grey,
+                            icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                            onPressed: () {},
+                            iconSize: StyleValues.IconSizeXXSTiny,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    CompositedTransformFollower(
+                      link: _trackNumberLayerLink,
+                      targetAnchor: Alignment.center,
+                      followerAnchor: Alignment.center,
+
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                        opacity: _isHovered ? 1.0 : 0.0,
+
+                        child: FaIcon(
+                          showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
+                          color: ColorValues.OffWhite,
+                          size: StyleValues.IconSizeTiny,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

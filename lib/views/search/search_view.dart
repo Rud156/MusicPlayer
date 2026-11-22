@@ -5,9 +5,11 @@ import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_track_item.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchView extends StatefulWidget {
@@ -111,8 +113,6 @@ class _SearchViewState extends State<SearchView> {
 
   @override
   Widget build(BuildContext context) {
-    final List<MapEntry<SearchViewSection, dynamic>> searchViewSections = [];
-
     return Scaffold(
       body: Stack(
         children: [
@@ -322,44 +322,69 @@ class _SearchViewState extends State<SearchView> {
                     },
                   ),
 
-                  ScrollConfiguration(
-                    behavior: ScrollConfiguration.of(context)
-                        .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
+                  Expanded(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([_searchController.searchData]),
+                      builder: (BuildContext context, Widget? child) {
+                        final List<MapEntry<SearchViewSection, dynamic>> searchViewSections = [];
 
-                    child: ListView.builder(
-                      itemCount: searchViewSections.length,
-                      scrollDirection: Axis.vertical,
-                      shrinkWrap: true,
+                        if (_searchController.searchData.value != null) {
+                          // Add Tracks
+                          if (_searchController.searchData.value!.tracks != null) {
+                            for (int i = 0; i < _searchController.searchData.value!.tracks!.tracks.length; i++) {
+                              final TrackDef? track = _searchController.searchData.value!.tracks!.tracks[i];
 
-                      itemBuilder: (BuildContext context, int index) {
-                        final MapEntry<SearchViewSection, dynamic> item = searchViewSections[index];
-
-                        switch (item.key) {
-                          case SearchViewSection.Track:
-                            return Container(); // Replace with actual track widget
-                          case SearchViewSection.Album:
-                            return Container(); // Replace with actual album widget
-                          case SearchViewSection.Artist:
-                            return Container(); // Replace with actual artist widget
-                          case SearchViewSection.Playlist:
-                            return Container(); // Replace with actual playlist widget
-
-                          case SearchViewSection.Loader:
-                            {
-                              return Center(
-                                child: SizedBox.square(
-                                  dimension: StyleValues.Size300,
-
-                                  child: CircularProgressIndicator(
-                                    color: ColorValues.SpotifyMainColor,
-                                    backgroundColor: ColorValues.SpotifyMainGray,
-                                    strokeWidth: StyleValues.LoaderStrokeWidth,
-                                    semanticsLabel: "Loading Infinitely",
-                                  ),
-                                ),
-                              );
+                              if (track != null) {
+                                searchViewSections.add(MapEntry(SearchViewSection.Track, track));
+                              }
                             }
+                          }
                         }
+
+                        return ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context)
+                              .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
+
+                          child: ListView.builder(
+                            itemCount: searchViewSections.length,
+                            scrollDirection: Axis.vertical,
+                            shrinkWrap: false,
+
+                            itemBuilder: (BuildContext context, int index) {
+                              final MapEntry<SearchViewSection, dynamic> item = searchViewSections[index];
+
+                              switch (item.key) {
+                                case SearchViewSection.Track:
+                                  {
+                                    final TrackDef track = item.value;
+                                    return MSearchTrackItem(track: track);
+                                  }
+                                case SearchViewSection.Album:
+                                  return Container(); // Replace with actual album widget
+                                case SearchViewSection.Artist:
+                                  return Container(); // Replace with actual artist widget
+                                case SearchViewSection.Playlist:
+                                  return Container(); // Replace with actual playlist widget
+
+                                case SearchViewSection.Loader:
+                                  {
+                                    return Center(
+                                      child: SizedBox.square(
+                                        dimension: StyleValues.Size300,
+
+                                        child: CircularProgressIndicator(
+                                          color: ColorValues.SpotifyMainColor,
+                                          backgroundColor: ColorValues.SpotifyMainGray,
+                                          strokeWidth: StyleValues.LoaderStrokeWidth,
+                                          semanticsLabel: "Loading Infinitely",
+                                        ),
+                                      ),
+                                    );
+                                  }
+                              }
+                            },
+                          ),
+                        );
                       },
                     ),
                   ),
