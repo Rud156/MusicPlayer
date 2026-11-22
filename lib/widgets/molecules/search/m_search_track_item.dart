@@ -146,6 +146,8 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
     return contextDef.uri == widget._track.uri;
   }
 
+  void _handleAdditionalArtistsPressed() {}
+
   @override
   Widget build(BuildContext context) {
     bool showPlayIcon = true;
@@ -169,6 +171,21 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
           onPressed: () {
             context.goNamed(AppRoutes.Artist, pathParameters: {"id": artistDetail.id}, extra: artistDetail);
           },
+        ),
+      );
+    }
+    if (widget._track.artists.length > _MaxAdditionalArtists) {
+      final int additionalArtistsCount = widget._track.artists.length - _MaxAdditionalArtists;
+
+      artistTexts.add(
+        AUnderlineAnimatedText(
+          text: "+$additionalArtistsCount more",
+          style: GoogleFonts.nunito(
+            fontWeight: FontWeight.w400,
+            fontSize: FontValues.TextSize_100,
+            color: ColorValues.Grey,
+          ),
+          onPressed: _handleAdditionalArtistsPressed,
         ),
       );
     }

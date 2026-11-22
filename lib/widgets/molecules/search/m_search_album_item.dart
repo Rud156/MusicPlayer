@@ -48,6 +48,8 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
 
   void _handleAlbumPressed() {}
 
+  void _handleAdditionalArtistsPressed() {}
+
   @override
   Widget build(BuildContext context) {
     List<AUnderlineAnimatedText> artistTexts = [];
@@ -66,6 +68,21 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
           onPressed: () {
             context.goNamed(AppRoutes.Artist, pathParameters: {"id": artistDetail.id}, extra: artistDetail);
           },
+        ),
+      );
+    }
+    if (widget._albumLiteDef.artists.length > _MaxAdditionalArtists) {
+      final int additionalArtistsCount = widget._albumLiteDef.artists.length - _MaxAdditionalArtists;
+
+      artistTexts.add(
+        AUnderlineAnimatedText(
+          text: "+$additionalArtistsCount more",
+          style: GoogleFonts.nunito(
+            fontWeight: FontWeight.w400,
+            fontSize: FontValues.TextSize_100,
+            color: ColorValues.Grey,
+          ),
+          onPressed: _handleAdditionalArtistsPressed,
         ),
       );
     }
