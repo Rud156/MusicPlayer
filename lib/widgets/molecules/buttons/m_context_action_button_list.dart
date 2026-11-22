@@ -33,19 +33,26 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
   static const double _BackgroundBlur = 4;
   static const double _BackgroundBlurAlpha = ColorValues.DefaultHoverAlpha;
 
+  // Sizing Information
+  late final GlobalKey _columnSizeKey;
+
   // Data
   bool _isVisible = false;
   List<bool> _isHoveredList = [];
+  double _adjustedX = 0;
+  double _adjustedY = 0;
 
   @override
   void initState() {
     super.initState();
 
+    _columnSizeKey = GlobalKey();
     _isHoveredList = List<bool>.filled(widget._actions.length, false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
+      _adjustToScreenBounds();
       setState(() {
         _isVisible = true;
       });
@@ -57,12 +64,45 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
     super.didUpdateWidget(oldWidget);
 
     _isHoveredList = List<bool>.filled(widget._actions.length, false);
+    _adjustToScreenBounds();
   }
 
   void _handleHovered(int index, bool hovered) {
     setState(() {
       _isHoveredList[index] = hovered;
     });
+  }
+
+  void _adjustToScreenBounds() {
+    final RenderBox? renderBox = _columnSizeKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null) {
+      return;
+    }
+
+    final Size columnSize = renderBox.size;
+    final Size screenSize = MediaQuery.sizeOf(context);
+
+    final Offset topLeft = Offset(StyleValues.Space400, StyleValues.Space400);
+    final Offset bottomRight = Offset(
+      screenSize.width - StyleValues.Space400,
+      screenSize.height - StyleValues.Space400,
+    );
+
+    if (widget._positionX < topLeft.dx) {
+      _adjustedX = topLeft.dx;
+    } else if (widget._positionX + columnSize.width > bottomRight.dx) {
+      _adjustedX = bottomRight.dx - columnSize.width;
+    } else {
+      _adjustedX = widget._positionX;
+    }
+
+    if (widget._positionY < topLeft.dy) {
+      _adjustedY = topLeft.dy;
+    } else if (widget._positionY + columnSize.height > bottomRight.dy) {
+      _adjustedY = bottomRight.dy - columnSize.height;
+    } else {
+      _adjustedY = widget._positionY;
+    }
   }
 
   @override
@@ -85,10 +125,11 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
               ),
 
               Positioned(
-                left: widget._positionX,
-                top: widget._positionY,
+                left: _adjustedX,
+                top: _adjustedY,
 
                 child: Column(
+                  key: _columnSizeKey,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,

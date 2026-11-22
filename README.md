@@ -32,6 +32,9 @@ TODOs:
     - [ ] If there is a track playing from that album it will have a disk on it
       - [ ] The disk will be spinning or not based on if the Player is paused or not
 
+- [x] MContextActionButtonList:
+  - [x] This should be able to automatically handle when the list items goes out of view and spawn it the other way
+
 - [x] PlayerView:
   - [x] Add debounce to the slider for the track
 

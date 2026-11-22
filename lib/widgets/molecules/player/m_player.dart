@@ -138,19 +138,21 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _updateAdditionalArtistCountPosition() {
     final RenderBox? renderBox = _additionalArtistCountKey.currentContext?.findRenderObject() as RenderBox?;
-    if (renderBox != null) {
-      final Offset position = renderBox.localToGlobal(Offset.zero);
-
-      setState(() {
-        final int additionalArtistsCount = _artistController.additionalArtistsCount.value;
-        if (additionalArtistsCount <= 0) {
-          _additionalArtistOverlayVisible = false;
-        }
-
-        _additionalArtistCountPositionX = position.dx;
-        _additionalArtistCountPositionY = position.dy;
-      });
+    if (renderBox == null) {
+      return;
     }
+
+    final Offset position = renderBox.localToGlobal(Offset.zero);
+
+    setState(() {
+      final int additionalArtistsCount = _artistController.additionalArtistsCount.value;
+      if (additionalArtistsCount <= 0) {
+        _additionalArtistOverlayVisible = false;
+      }
+
+      _additionalArtistCountPositionX = position.dx;
+      _additionalArtistCountPositionY = position.dy;
+    });
   }
 
   void _handleTrackUriUpdated() {
