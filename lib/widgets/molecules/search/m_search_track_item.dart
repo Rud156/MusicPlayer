@@ -10,9 +10,11 @@ import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -144,7 +146,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
       showPlayIcon = false;
     }
 
-    // We only need the first 2 artists...
+    // We only need the first _MaxAdditionalArtists artists...
     List<AUnderlineAnimatedText> artistTexts = [];
     for (int i = 0; i < widget._track.artists.length && i < _MaxAdditionalArtists; i++) {
       final ArtistLiteDef artistDetail = widget._track.artists[i];
@@ -163,6 +165,8 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
         ),
       );
     }
+
+    final String albumImage = widget._track.album.images.getSmallestImage().url;
 
     return SizedBox(
       width: double.infinity,
@@ -213,16 +217,12 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
                               duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
                               opacity: !_isHovered ? 1.0 : 0.0,
 
-                              child: RotationTransition(
-                                turns: _discAnimController,
-                                alignment: Alignment.center,
-                                child: SizedBox.square(
-                                  dimension: StyleValues.IconSizeTiny,
-                                  child: FaIcon(
-                                    FontAwesomeIcons.compactDisc,
-                                    color: _isTrackContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                                    size: StyleValues.IconSizeTiny,
-                                  ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                child: ACachedCusImage(
+                                  imageWidth: StyleValues.IconSizeDefault,
+                                  imageHeight: StyleValues.IconSizeDefault,
+                                  imageUrl: albumImage,
                                 ),
                               ),
                             ),
@@ -246,7 +246,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
                                   style: GoogleFonts.nunito(
                                     fontWeight: FontWeight.w400,
                                     fontSize: FontValues.TextSize25,
-                                    color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                    color: _isTrackContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                                   ),
                                 ),
                               ),

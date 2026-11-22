@@ -5,10 +5,13 @@ import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
+import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_artist_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_track_item.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -339,6 +342,28 @@ class _SearchViewState extends State<SearchView> {
                               }
                             }
                           }
+
+                          // Add Albums
+                          if (_searchController.searchData.value!.albums != null) {
+                            for (int i = 0; i < _searchController.searchData.value!.albums!.albums.length; i++) {
+                              final AlbumLiteDef? album = _searchController.searchData.value!.albums!.albums[i];
+
+                              if (album != null) {
+                                searchViewSections.add(MapEntry(SearchViewSection.Album, album));
+                              }
+                            }
+                          }
+
+                          // Add Artists
+                          if (_searchController.searchData.value!.artists != null) {
+                            for (int i = 0; i < _searchController.searchData.value!.artists!.artists.length; i++) {
+                              final ArtistDef? artist = _searchController.searchData.value!.artists!.artists[i];
+
+                              if (artist != null) {
+                                searchViewSections.add(MapEntry(SearchViewSection.Artist, artist));
+                              }
+                            }
+                          }
                         }
 
                         return ScrollConfiguration(
@@ -362,7 +387,10 @@ class _SearchViewState extends State<SearchView> {
                                 case SearchViewSection.Album:
                                   return Container(); // Replace with actual album widget
                                 case SearchViewSection.Artist:
-                                  return Container(); // Replace with actual artist widget
+                                  {
+                                    final ArtistDef artist = item.value;
+                                    return MSearchArtistItem(artist: artist);
+                                  }
                                 case SearchViewSection.Playlist:
                                   return Container(); // Replace with actual playlist widget
 

@@ -343,7 +343,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                       spacing: StyleValues.Space200,
 
                                       children: [
-                                        // Album Name
+                                        // Artist Name
                                         SizedBox(
                                           width: StyleValues.Size800,
                                           child: Text(
