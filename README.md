@@ -69,5 +69,5 @@ TODOs:
   )
   ```
 
-- [ ] ARotatingIcon:
-  - [ ] Move the controller inside this class
+- [x] ARotatingIcon:
+  - [x] Move the controller inside this class

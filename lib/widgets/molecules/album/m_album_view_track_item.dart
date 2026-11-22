@@ -42,7 +42,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   // Controllers
   late final PlayerController _playerController;
   late final AnimationController _favoriteAnimController;
-  late final AnimationController _discAnimController;
 
   // Track Number
   late final LayerLink _trackNumberLayerLink;
@@ -67,10 +66,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
       value: _isFavorited ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
-    _discAnimController = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: StyleValues.AnimDurationXLong * 2),
-    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -86,7 +81,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   @override
   void dispose() {
     _favoriteAnimController.dispose();
-    _discAnimController.dispose();
 
     _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackUpdated);
     _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackUpdated);
@@ -123,13 +117,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     setState(() {
       _isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
       _isPlaying = _playerController.playerStateModel.isPlaying.value;
-
-      if (_isCurrentTrack && _isPlaying) {
-        _discAnimController.repeat();
-      } else {
-        _discAnimController.stop();
-        _discAnimController.value = 0;
-      }
     });
   }
 
@@ -347,12 +334,8 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                         opacity: _isCurrentTrack && !_isHovered ? 1.0 : 0.0,
 
                         child: ARotatingIcon(
-                          controller: _discAnimController,
-                          icon: FaIcon(
-                            FontAwesomeIcons.compactDisc,
-                            color: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                            size: StyleValues.IconSizeTiny,
-                          ),
+                          isRotating: _isCurrentTrack && _isPlaying,
+                          iconColor: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                         ),
                       ),
                     ),
