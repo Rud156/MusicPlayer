@@ -140,7 +140,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
   @override
   Widget build(BuildContext context) {
-    // We only need the first 2 artists...
     List<AUnderlineAnimatedText> artistTexts = [];
     for (int i = 0; i < widget._track.artists.length && i < _MaxAdditionalArtists; i++) {
       final ArtistLiteDef artistDetail = widget._track.artists[i];

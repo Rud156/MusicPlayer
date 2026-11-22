@@ -29,7 +29,7 @@ class MSearchTrackItem extends StatefulWidget {
 
 class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProviderStateMixin {
   // Constants
-  static const int _MaxAdditionalArtists = 1;
+  static const int _MaxAdditionalArtists = 2;
 
   // Controller
   late final PlayerController _playerController;
@@ -153,7 +153,6 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
       showPlayIcon = false;
     }
 
-    // We only need the first _MaxAdditionalArtists artists...
     List<AUnderlineAnimatedText> artistTexts = [];
     for (int i = 0; i < widget._track.artists.length && i < _MaxAdditionalArtists; i++) {
       final ArtistLiteDef artistDetail = widget._track.artists[i];
