@@ -32,8 +32,8 @@ TODOs:
     - [ ] If there is a track playing from that album it will have a disk on it
       - [ ] The disk will be spinning or not based on if the Player is paused or not
 
-- [ ] PlayerView:
-  - [ ] Add debounce to the slider for the track
+- [x] PlayerView:
+  - [x] Add debounce to the slider for the track
 
 - [ ] SearchView:
   - [ ] Display list as 2 track, 2 albums, 2 artists and 2 playlists...
