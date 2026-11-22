@@ -327,7 +327,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                   children: [
                                     // Artist Art
                                     ClipRRect(
-                                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
                                       child: ACachedCusImage(
                                         imageWidth: StyleValues.Size500,
                                         imageHeight: StyleValues.Size500,

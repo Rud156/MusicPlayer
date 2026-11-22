@@ -350,6 +350,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                           icon: FaIcon(
                             FontAwesomeIcons.compactDisc,
                             color: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                            size: StyleValues.IconSizeTiny,
                           ),
                         ),
                       ),

@@ -374,7 +374,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
           actionText: artist.name,
           onPressed: () => _handleArtistNamePressed(artist),
           actionIcon: ClipRRect(
-            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
             child: ACachedCusImage(
               imageUrl: artist.images.getSmallestImage().url,
               imageWidth: StyleValues.GoogleFontIconSizeTiny,
@@ -476,7 +476,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                                       ? SizedBox.shrink()
                                       : ClipRRect(
                                           borderRadius: BorderRadius.all(
-                                            Radius.circular(StyleValues.BorderRadiusDefault),
+                                            Radius.circular(StyleValues.BorderRadiusCircle),
                                           ),
                                           child: ACachedCusImage(
                                             imageUrl: artist.images.getSmallestImage().url,
