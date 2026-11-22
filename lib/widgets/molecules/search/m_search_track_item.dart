@@ -213,17 +213,12 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
                           CompositedTransformTarget(
                             link: _trackNumberLayerLink,
 
-                            child: AnimatedOpacity(
-                              duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                              opacity: !_isHovered ? 1.0 : 0.0,
-
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                                child: ACachedCusImage(
-                                  imageWidth: StyleValues.IconSizeDefault,
-                                  imageHeight: StyleValues.IconSizeDefault,
-                                  imageUrl: albumImage,
-                                ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                              child: ACachedCusImage(
+                                imageWidth: StyleValues.IconSizeDefault,
+                                imageHeight: StyleValues.IconSizeDefault,
+                                imageUrl: albumImage,
                               ),
                             ),
                           ),

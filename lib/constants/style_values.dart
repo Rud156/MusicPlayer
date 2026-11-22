@@ -65,6 +65,7 @@ sealed class StyleValues {
   static const double StrokeWidth = 2;
   static const double LoaderStrokeWidth = 4;
   static const double BorderRadiusDefault = 4;
+  static const double BorderRadiusCircle = 64;
 
   // Blur
   static const double BlurAmountDefault = 5;

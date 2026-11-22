@@ -138,7 +138,7 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
                         children: [
                           // Artist Image
                           ClipRRect(
-                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
                             child: ACachedCusImage(
                               imageWidth: StyleValues.IconSizeLarge,
                               imageHeight: StyleValues.IconSizeLarge,
