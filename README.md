@@ -10,30 +10,63 @@
 
 
 TODOs:
-- AlbumView:
-  - Add a rate limit for fetching tracks
-  - Update the artist count to display 2 Artists and then additional +X
-  - Move the loader into the ListView
-  - For Load More Button display the loader when making an RPC call so the user cannot spam
-  - Make the disc on the Disc part spin if a track from the album is playing
-  - Find a better way to fetch favorites based on tracks
-- ArtistView:
-  - Add a loader for the view in the ListView
-  - For Load More Button display the loader when making an RPC call so the user cannot spam
-  - Show a spinning Disc on the album image if the player is playing a track from that album
-- Global:
-  - Make a custom History Service
-    - All we need to store is the location and the data
-    - We can keep using `context.goNamed` since the render should be fast enough
-  - Add a Global Keyboard Handler
-    - https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
-  - Add a Global Mouse Handler
-    - https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
-- AUnderlineAnimatedText:
-  - Update to use a ConstraintBox
+- [ ] AlbumView:
+  - [ ] Add a rate limit for fetching tracks
+  - [ ] Update the artist count to display 2 Artists and then additional +X
+  - [ ] Move the loader into the ListView
+  - [ ] For Load More Button display the loader when making an RPC call so the user cannot spam
+  - [ ] Make the disc on the Disc part spin if a track from the album is playing
+  - [ ] Find a better way to fetch favorites based on tracks
+  - [ ] Album View Track:
+      - [ ] Context: Name and Disk will be Spotify Green
+      - [ ] Is Playing Track: Disk spinning
+      - [ ] Is not Playing Track: Disk not spinning
+
+- [ ] ArtistView:
+  - [ ] Add a loader for the view in the ListView
+  - [ ] For Load More Button display the loader when making an RPC call so the user cannot spam
+  - [ ] Show a spinning Disc on the album image if the player is playing a track from that album
+  - [ ] Artist View Album:
+    - [ ] Context: Name and Disk will be Spotify Green
+    - [ ] If there is a track playing from that album it will have a disk on it
+      - [ ] The disk will be spinning or not based on if the Player is paused or not
+
+- [ ] SearchView:
+  - [ ] Tracks:
+    - [ ] Context: Name and Disk will be Spotify Green
+    - [ ] Is Playing Track: Disk spinning
+    - [ ] Is Paused Track: Disk not spinning
+    - [ ] In both cases the Disk is on top of the Album Art
+  - [ ] Albums:
+    - [ ] Context: Name and Disk will be Spotify Green
+    - [ ] Make the Album Art big
+    - [ ] Disk in one corner of the Album Art
+    - [ ] Is playing track from album - Disk spinning
+    - [ ] Is paused on track from album - Disk not spinning
+  - [ ] Artists:
+    - [ ] Context: Name and Disk will be Spotify Green
+    - [ ] Is Playing Track: Disk spinning
+    - [ ] Is Paused Track: Disk not spinning
+    - [ ] In both cases the Disk is after the name of the artist
+
+- [ ] Global:
+  - [ ] Make a custom History Service
+    - [ ] All we need to store is the location and the data
+    - [ ] We can keep using `context.goNamed` since the render should be fast enough
+  - [ ] Add a Global Keyboard Handler
+    - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey- [ ]class.html
+  - [ ] Add a Global Mouse Handler
+    - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey- [ ]class.html
+  - [ ] Add consistency between handling what it means for an item to be in Context, Playing and stuff
+
+- [ ] AUnderlineAnimatedText:
+  - [ ] Update to use a ConstraintBox
   ```
   ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 200),
     child: const Text('A long piece of text'),
   )
   ```
+
+- [ ] ARotatingIcon:
+  - [ ] Move the controller inside this class
