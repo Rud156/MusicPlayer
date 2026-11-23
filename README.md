@@ -66,6 +66,8 @@ TODOs:
   - [ ] Add a Global Mouse Handler
     - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
   - [ ] Add consistency between handling what it means for an item to be in Context, Playing and stuff
+  - [ ] Maybe switch to  Authorization Code with PKCE and no secret
+  - [ ] Update to better handle query parameters. Use Dio's Query Parameters data
 
 - [x] AUnderlineAnimatedText:
   - [x] Update to use a ConstraintBox

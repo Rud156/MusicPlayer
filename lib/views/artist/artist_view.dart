@@ -309,7 +309,6 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                     child: ListView.builder(
                       itemCount: artistViewSections.length,
                       scrollDirection: Axis.vertical,
-                      shrinkWrap: true,
 
                       itemBuilder: (BuildContext context, int index) {
                         final MapEntry<ArtistViewSection, dynamic> item = artistViewSections[index];
@@ -666,7 +665,6 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                           case ArtistViewSection.LoadMore:
                             {
                               return MOutlineButton(
-                                key: UniqueKey(),
                                 onPressed: _handleLoadMorePressed,
                                 text: "Load More",
                               );

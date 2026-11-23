@@ -52,6 +52,9 @@ class RpcService {
     _errorService = errorService;
     _tokenService = tokenService;
 
+    _hiveCacheStore = HiveCacheStore(_RpcCacheKey);
+    await _hiveCacheStore.openBox();
+
     _dio = Dio();
     _dio.interceptors.add(
       DioCacheInterceptor(options: _getDefaultCacheOptions(const Duration(seconds: ClockUtils.SecondsInMinute * 10))),
@@ -59,9 +62,6 @@ class RpcService {
 
     _rpcQueue = Queue<RpcData>();
     _activeRequests = <String, RpcData>{};
-
-    _hiveCacheStore = HiveCacheStore(_RpcCacheKey);
-    await _hiveCacheStore.openBox();
 
     _requestTimer = Timer.periodic(const Duration(milliseconds: ClockUtils.MillisecondsInSecond), (_) {
       _fireRequests();

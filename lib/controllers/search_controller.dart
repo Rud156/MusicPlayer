@@ -30,7 +30,7 @@ class SSearchController {
 
   void deinitialize() {
     searchData.dispose();
-    _rpcService.cancelRequests(_SearchControllerRpcKey);
+    _rpcService.cancelRequests(rpcKey);
   }
 
   void search(String query) {

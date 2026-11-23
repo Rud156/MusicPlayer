@@ -84,16 +84,6 @@ class ArtistController {
     _userService.checkItemsInLibrary(rpcKey, [artistUri], _handleArtistFavoriteFetched);
   }
 
-  void toggleArtistSaveToLibrary(String artistUri) {
-    isFollowingArtist.value = !isFollowingArtist.value;
-
-    if (isFollowingArtist.value) {
-      _userService.saveItemsToLibrary(rpcKey, [artistUri], null);
-    } else {
-      _userService.removeItemsFromLibrary(rpcKey, [artistUri], null);
-    }
-  }
-
   void fetchArtistAlbums(String artistId) {
     artistAlbumsUpdated.value = !artistAlbumsUpdated.value;
     artistAlbums.clear();

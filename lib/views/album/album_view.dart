@@ -299,7 +299,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                     child: ListView.builder(
                       itemCount: albumViewSections.length,
                       scrollDirection: Axis.vertical,
-                      shrinkWrap: true,
 
                       itemBuilder: (BuildContext context, int index) {
                         final MapEntry<AlbumViewSection, dynamic> item = albumViewSections[index];
