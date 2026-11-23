@@ -62,9 +62,9 @@ TODOs:
     - [ ] All we need to store is the location and the data
     - [ ] We can keep using `context.goNamed` since the render should be fast enough
   - [ ] Add a Global Keyboard Handler
-    - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey- [ ]class.html
+    - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
   - [ ] Add a Global Mouse Handler
-    - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey- [ ]class.html
+    - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
   - [ ] Add consistency between handling what it means for an item to be in Context, Playing and stuff
 
 - [x] AUnderlineAnimatedText:
