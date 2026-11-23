@@ -78,3 +78,7 @@ TODOs:
 
 - [x] ARotatingIcon:
   - [x] Move the controller inside this class
+
+
+https://pub.dev/packages/animations
+Maybe use later
