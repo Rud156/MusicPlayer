@@ -38,6 +38,9 @@ class RpcService {
   // Timers
   Timer? _requestTimer;
 
+  // Store
+  late final HiveCacheStore _hiveCacheStore;
+
   // Data
   late final Dio _dio;
   late final Queue<RpcData> _rpcQueue;
@@ -45,7 +48,7 @@ class RpcService {
   bool _isRequestsPaused = false;
   ValueNotifier<int> rpcCounter = ValueNotifier(0);
 
-  void initialize({required TokenService tokenService, required ErrorService errorService}) {
+  Future<void> initialize({required TokenService tokenService, required ErrorService errorService}) async {
     _errorService = errorService;
     _tokenService = tokenService;
 
@@ -56,6 +59,9 @@ class RpcService {
 
     _rpcQueue = Queue<RpcData>();
     _activeRequests = <String, RpcData>{};
+
+    _hiveCacheStore = HiveCacheStore(_RpcCacheKey);
+    await _hiveCacheStore.openBox();
 
     _requestTimer = Timer.periodic(const Duration(milliseconds: ClockUtils.MillisecondsInSecond), (_) {
       _fireRequests();
@@ -299,7 +305,7 @@ class RpcService {
 
   CacheOptions _getDefaultCacheOptions(Duration duration) {
     return CacheOptions(
-      store: HiveCacheStore(_RpcCacheKey),
+      store: _hiveCacheStore,
       policy: CachePolicy.request,
       maxStale: duration,
       priority: CachePriority.normal,

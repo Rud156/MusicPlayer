@@ -21,7 +21,7 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   late final WebViewController _webViewController;
 
   @override
-  void initState() async {
+  void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -39,14 +39,18 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   }
 
   @override
-  void dispose() async {
+  void dispose() {
+    _disposeWebViewController();
+
+    super.dispose();
+  }
+
+  void _disposeWebViewController() async {
     await _webViewController.clearCache();
     await _webViewController.clearLocalStorage();
     await _webViewController.clearNavigationHistory();
     await _webViewController.removeAllJavaScriptHandlers();
     await _webViewSession.close();
-
-    super.dispose();
   }
 
   void _handleMessageReceivedFromChannel(JavaScriptMessage jsMsg) {

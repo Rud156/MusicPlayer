@@ -35,7 +35,7 @@
 
             window.customSpotifyPlayer.addListener('autoplay_failed', () => {
                 // Not sure when this will happen. We will see...
-                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "AutoplayFailed" }));
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "AutoPlayFailed" }));
             });
         }
 

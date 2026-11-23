@@ -39,6 +39,7 @@ class _MWebSdkManagerState extends State<MWebSdkManager> {
   @override
   void dispose() {
     _playerService.deactivatePlayerController();
+    _tokenService.isInitialized.removeListener(_handleTokenServiceInitialized);
 
     super.dispose();
   }

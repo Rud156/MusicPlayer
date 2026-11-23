@@ -118,6 +118,7 @@ class ErrorService {
         _isRateLimited = false;
         _initialBackoffMultiplier += 1;
         _rpcService.setRequestsPaused(false);
+        _rateLimitTimer = null;
       });
     }
   }

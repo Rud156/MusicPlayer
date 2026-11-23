@@ -78,7 +78,7 @@ class LoginServerService {
   }
 
   Future<void> _shutdownServer() async {
-    await _server!.close(force: false);
+    await _server!.close(force: true);
     _server = null;
     log("Shutdown the Login Server");
   }

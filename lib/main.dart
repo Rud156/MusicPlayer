@@ -41,7 +41,7 @@ Future<void> main() async {
   final UserService userService = UserService();
 
   // Initialize All Services
-  rpcService.initialize(tokenService: tokenService, errorService: errorService);
+  await rpcService.initialize(tokenService: tokenService, errorService: errorService);
   await storageService.initialize();
   customImageCacheService.initialize();
   toastService.initialize();
