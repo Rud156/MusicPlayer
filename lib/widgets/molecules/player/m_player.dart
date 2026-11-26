@@ -396,20 +396,20 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     return SizedBox.expand(
       child: Stack(
         children: [
-          RepaintBoundary(
-            child: ValueListenableBuilder<String>(
-              valueListenable: _playerController.playerStateModel.albumArt,
-              builder: (_, String albumArtUrl, _) {
-                return ABlurImage(
+          ValueListenableBuilder<String>(
+            valueListenable: _playerController.playerStateModel.albumArt,
+            builder: (_, String albumArtUrl, _) {
+              return RepaintBoundary(
+                child: ABlurImage(
                   backgroundBlurX: _BackgroundBlurAmount,
                   backgroundBlurY: _BackgroundBlurAmount,
                   backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
                   imageUrl: albumArtUrl,
                   imageWidth: double.infinity,
                   imageHeight: double.infinity,
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
 
           Center(

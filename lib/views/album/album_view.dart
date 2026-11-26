@@ -44,7 +44,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   static const int _MaxArtistDetails = 2;
   static const String _DiskNumberKey = "DN";
   static const String _IsCurrentDiskContextKey = "CDCK";
-  static const String _IsTrackInCurrentDisk = "TICD";
+  static const String _IsDiskSpinning = "DS";
 
   // Controllers
   late final AnimationController _isPlayingAnimController;
@@ -275,14 +275,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                         currentDiscNumber = track.discNumber;
 
                         final bool isInAlbum = nowPlayingTrack.album.uri == albumDef.uri;
-                        final bool isTrackInCurrentDisk = nowPlayingTrack.discNumber == currentDiscNumber;
+                        final bool isTrackInCurrentDisk = isInAlbum && nowPlayingTrack.discNumber == currentDiscNumber;
                         final bool isCurrentDiskContext = isInAlbum && _isAlbumContext && isTrackInCurrentDisk;
 
                         albumViewSections.add(
                           MapEntry(AlbumViewSection.Disc, {
                             _DiskNumberKey: currentDiscNumber,
                             _IsCurrentDiskContextKey: isCurrentDiskContext,
-                            _IsTrackInCurrentDisk: isTrackInCurrentDisk,
+                            _IsDiskSpinning: isTrackInCurrentDisk,
                           }),
                         );
                         albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
@@ -569,7 +569,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                   albumViewSections[index].value as Map<String, dynamic>;
                               final int discNumber = discData[_DiskNumberKey];
                               final bool isCurrentDiskContext = discData[_IsCurrentDiskContextKey];
-                              final bool isCurrentDiskSpinning = discData[_IsTrackInCurrentDisk];
+                              final bool isCurrentDiskSpinning = discData[_IsDiskSpinning];
 
                               return Container(
                                 decoration: BoxDecoration(

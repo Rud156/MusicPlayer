@@ -23,14 +23,14 @@ TODOs:
       - [x] Is Playing Track: Disk spinning
       - [x] Is not Playing Track: Disk not spinning
 
-- [ ] ArtistView:
+- [x] ArtistView:
   - [x] Add a loader for the view in the ListView
   - [x] For Load More Button display the loader when making an RPC call so the user cannot spam
-  - [ ] Show a spinning Disc on the album image if the player is playing a track from that album
-  - [ ] Artist View Album:
-    - [ ] Context: Name and Disk will be Spotify Green
-    - [ ] If there is a track playing from that album it will have a disk on it
-      - [ ] The disk will be spinning or not based on if the Player is paused or not
+  - [x] Show a spinning Disc on the album image if the player is playing a track from that album
+  - [x] Artist View Album:
+    - [x] Context: Name and Disk will be Spotify Green
+    - [x] If there is a track playing from that album it will have a disk on it
+      - [x] The disk will be spinning or not based on if the Player is paused or not
 
 - [x] MContextActionButtonList:
   - [x] This should be able to automatically handle when the list items goes out of view and spawn it the other way
