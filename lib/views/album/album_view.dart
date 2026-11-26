@@ -23,6 +23,7 @@ import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/album/m_album_view_track_item.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_outline_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AlbumView extends StatefulWidget {
@@ -166,6 +167,10 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     });
   }
 
+  void _handleLoadMorePressed() {
+    _albumController.resumeFetchingAlbumTracks();
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<ContextActionData> additionalActions = [
@@ -226,6 +231,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                 listenable: Listenable.merge([
                   _albumController.albumDef,
                   _albumController.albumTracksCount, // This is actually used to update the track list...
+                  _albumController.isFetchingAlbumTracks
                 ]),
                 builder: (BuildContext context, Widget? child) {
                   // Initially populate with AlbumLiteDef data...
@@ -275,6 +281,22 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                     totalAlbumLength = "Length: ${Duration(milliseconds: totalDuration).toTimeString()}";
 
                     albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                  }
+
+                  if (_albumController.albumDef.value == null || _albumController.isFetchingAlbumTracks.value) {
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                    albumViewSections.add(MapEntry(AlbumViewSection.Loader, null));
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                  }
+
+                  if (_albumController.albumTrackNextPageUrl.isNotEmpty &&
+                      !_albumController.isFetchingAlbumTracks.value) {
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                    albumViewSections.add(MapEntry(AlbumViewSection.LoadMore, null));
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                  }
+
+                  if (albumDef != null) {
                     for (var copyRight in albumDef.copyrights) {
                       switch (copyRight.copyrightType) {
                         case CopyRightType.CopyRight:
@@ -285,12 +307,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                           break;
                       }
                     }
-                  }
-
-                  if (_albumController.albumDef.value == null) {
-                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
-                    albumViewSections.add(MapEntry(AlbumViewSection.Loader, null));
-                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
                   }
 
                   return ScrollConfiguration(
@@ -620,6 +636,11 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                 ),
                               );
                             }
+
+                          case AlbumViewSection.LoadMore:
+                            {
+                              return MOutlineButton(onPressed: _handleLoadMorePressed, text: "Load More");
+                            }
                         }
                       },
                     ),
@@ -642,4 +663,4 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   }
 }
 
-enum AlbumViewSection { Header, ArtistNameNControls, Disc, Track, Footer, Spacer, Loader }
+enum AlbumViewSection { Header, ArtistNameNControls, Disc, Track, Footer, Spacer, Loader, LoadMore }

@@ -13,11 +13,5 @@
 - **Seek slider can assert.** In `MPlayer`, the max is `trackLengthMs` read without listening, and it's 0 when there's no track. The progress timer and polling also overwrite the value while the user drags.
 - **Album and artist overlay positions go stale.** They're calculated once in a post-frame callback, so they're wrong after scrolling or resizing. AlbumView also casts `as RenderBox` on a value that can be null.
 
-## 2. Memory / Resource Leaks & Lifecycle Bugs
-### 🟡 Stale async responses mix into new state
-- `ArtistController.fetchMultipleArtists` (called on every track change from `MPlayer`) doesn't cancel or tag earlier requests. Late responses for the previous track's artists get appended to the new list.
-- The same pattern applies to album/artist paging if the fetch is started again while requests are in flight.
-- **Fix:** Use a request "generation" counter, or `cancelRequests(rpcKey)` before starting again.
-
 ## 4. Performance
 - 🟠 Full-screen `ImageFiltered` blur (`ABlurImage`, `AImageSwapper`, Search/Album backgrounds) is GPU-heavy and sits inside `ListenableBuilder`s that rebuild often. Decode the background tiny (e.g. 64px; it's blurred anyway), wrap it in a `RepaintBoundary`, and keep it outside rebuilding builders.

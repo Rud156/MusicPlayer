@@ -157,6 +157,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleTrackUriUpdated() {
     if (_playerController.playerStateModel.playerStateDef != null) {
+      // Reset the request queue...
+      _artistController.cancelRequests();
+
       final List<ArtistLiteDef> artists = _playerController.playerStateModel.playerStateDef!.track!.artists;
       _artistController.fetchArtistDetails(artists[0].id);
 

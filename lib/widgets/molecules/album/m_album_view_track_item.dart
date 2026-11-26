@@ -245,9 +245,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
                                 child: Text(
                                   widget._track.trackNumber.toString(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.nunito(
                                     fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize_25,
+                                    fontSize: FontValues.TextSize_50,
                                     color: ColorValues.OffWhite,
                                   ),
                                 ),

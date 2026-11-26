@@ -407,7 +407,6 @@ class _SearchViewState extends State<SearchView> {
                           child: ListView.builder(
                             itemCount: searchViewSections.length,
                             scrollDirection: Axis.vertical,
-                            shrinkWrap: false,
 
                             itemBuilder: (BuildContext context, int index) {
                               final MapEntry<SearchViewSection, dynamic> item = searchViewSections[index];

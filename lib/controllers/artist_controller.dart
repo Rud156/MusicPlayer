@@ -64,6 +64,10 @@ class ArtistController {
 
     additionalArtistsCount.dispose();
 
+    cancelRequests();
+  }
+
+  void cancelRequests() {
     _rpcService.cancelRequests(rpcKey);
   }
 

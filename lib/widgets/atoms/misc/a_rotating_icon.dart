@@ -74,7 +74,7 @@ class _ARotatingIconState extends State<ARotatingIcon> with SingleTickerProvider
         dimension: widget._iconSize,
         child:
             widget._customIcon ??
-            FaIcon(FontAwesomeIcons.compactDisc, size: StyleValues.IconSizeTiny, color: widget._iconColor),
+            FaIcon(FontAwesomeIcons.compactDisc, size: widget._iconSize, color: widget._iconColor),
       ),
     );
   }

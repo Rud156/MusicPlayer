@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 class AlbumController {
   // Constants
   static const String _AlbumControllerRpcKey = "AlbumControllerRpc";
+  static const int _MaxAlbumTrackRedirects = 4;
 
   // Controllers
   late final PlayerController _playerController;
@@ -27,9 +28,17 @@ class AlbumController {
   // Data
   ValueNotifier<AlbumDef?> albumDef = ValueNotifier<AlbumDef?>(null);
   ValueNotifier<bool> isAlbumFavorite = ValueNotifier<bool>(false);
+
+  // Album Tracks
   ValueNotifier<int> albumTracksCount = ValueNotifier<int>(0);
+  int _albumTrackRedirects = 0;
+  String albumTrackNextPageUrl = "";
+  ValueNotifier<bool> isFetchingAlbumTracks = ValueNotifier<bool>(false);
+
+  // Album Favorites
   ValueNotifier<bool> albumFavoritesUpdated = ValueNotifier<bool>(false);
   List<bool> albumTrackFavorites = [];
+  bool _isFetchingFavorites = false;
 
   // RPC Key UID
   late final String _rpcKeyUid;
@@ -49,8 +58,9 @@ class AlbumController {
   void deinitialize() {
     albumDef.dispose();
     isAlbumFavorite.dispose();
-    albumFavoritesUpdated.dispose();
     albumTracksCount.dispose();
+    isFetchingAlbumTracks.dispose();
+    albumFavoritesUpdated.dispose();
 
     _rpcService.cancelRequests(rpcKey);
   }
@@ -152,6 +162,10 @@ class AlbumController {
     }
   }
 
+  void resumeFetchingAlbumTracks() {
+    _recursivelyFetchAllAlbumTracks();
+  }
+
   void _handleAlbumDetailsFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
       return;
@@ -165,8 +179,10 @@ class AlbumController {
 
     _userService.checkItemsInLibrary(rpcKey, [albumDef.value!.uri], _handleIsAlbumInLibrary);
 
-    _recursivelyFetchAllAlbumFavorites();
+    albumTrackNextPageUrl = albumDef.value!.tracks.nextPageAdditionalTrackDetailsUrl;
     _recursivelyFetchAllAlbumTracks();
+
+    _recursivelyFetchAllAlbumFavorites();
   }
 
   void _handleIsAlbumInLibrary(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -181,12 +197,15 @@ class AlbumController {
   }
 
   void _recursivelyFetchAllAlbumFavorites() {
+    if (_isFetchingFavorites) {
+      return;
+    }
+
     final AlbumDef album = albumDef.value!;
     final List<String> uris = [];
     int startIndex = 0;
 
-    // This means we are doing this for the first time
-    // So we need to add the Album URI in it too
+    // This means we are doing this for the first time...
     if (albumTrackFavorites.isEmpty) {
       startIndex = 0;
     } else {
@@ -207,6 +226,7 @@ class AlbumController {
       return;
     }
 
+    _isFetchingFavorites = true;
     _userService.checkItemsInLibrary(rpcKey, uris, _handleCheckItemsInLibrary);
   }
 
@@ -221,17 +241,19 @@ class AlbumController {
     }
     albumFavoritesUpdated.value = !albumFavoritesUpdated.value;
 
+    _isFetchingFavorites = false;
     _recursivelyFetchAllAlbumFavorites();
   }
 
   void _recursivelyFetchAllAlbumTracks() {
-    final AlbumDef album = albumDef.value!;
-    final String nextPageUrl = album.tracks.nextPageAdditionalTrackDetailsUrl;
-    if (nextPageUrl.isEmpty) {
+    if (albumTrackNextPageUrl.isEmpty || _albumTrackRedirects == _MaxAlbumTrackRedirects) {
+      _albumTrackRedirects = 0;
       return;
     }
 
-    _albumService.getAlbumTracksFromUrl(rpcKey, nextPageUrl, _handleAlbumTracksFetched);
+    _albumTrackRedirects += 1;
+    isFetchingAlbumTracks.value = true;
+    _albumService.getAlbumTracksFromUrl(rpcKey, albumTrackNextPageUrl, _handleAlbumTracksFetched);
   }
 
   void _handleAlbumTracksFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
@@ -243,8 +265,10 @@ class AlbumController {
     albumDef.value!.tracks.tracks.addAll(albumTracks.tracks);
     albumTracksCount.value = albumDef.value!.tracks.tracks.length;
 
-    albumDef.value!.tracks.previousPageAdditionalTrackDetailsUrl = albumTracks.previousPageAdditionalTrackDetailsUrl;
-    albumDef.value!.tracks.nextPageAdditionalTrackDetailsUrl = albumTracks.nextPageAdditionalTrackDetailsUrl;
+    albumTrackNextPageUrl = albumTracks.nextPageAdditionalTrackDetailsUrl;
+    isFetchingAlbumTracks.value = false;
+
     _recursivelyFetchAllAlbumTracks();
+    _recursivelyFetchAllAlbumFavorites();
   }
 }
