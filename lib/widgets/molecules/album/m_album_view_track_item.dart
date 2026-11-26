@@ -24,7 +24,7 @@ class MAlbumViewTrackItem extends StatefulWidget {
   final bool _isAlbumContext;
 
   final void Function(TrackLiteDef, Offset) _handleAdditionalArtistsPressed;
-  final void Function(TrackLiteDef, Offset) _handleAdditionalActionsPressed;
+  final void Function(List<ArtistLiteDef>, Offset) _handleAdditionalActionsPressed;
 
   const MAlbumViewTrackItem({
     super.key,
@@ -172,8 +172,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
       );
     }
 
+    List<ArtistLiteDef> additionalArtists = [];
+
     if (widget._track.artists.length > _MaxAdditionalArtists) {
       final int additionalArtistsCount = widget._track.artists.length - _MaxAdditionalArtists;
+      additionalArtists = widget._track.artists.sublist(_MaxAdditionalArtists);
 
       artistTexts.add(
         AUnderlineAnimatedText(
@@ -337,7 +340,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                             onPressed: () {
                               final RenderBox renderBox = context.findRenderObject() as RenderBox;
                               final Offset offset = renderBox.localToGlobal(Offset.zero);
-                              widget._handleAdditionalActionsPressed(widget._track, offset);
+                              widget._handleAdditionalActionsPressed(additionalArtists, offset);
                             },
                             iconSize: StyleValues.IconSizeXXSTiny,
                           ),

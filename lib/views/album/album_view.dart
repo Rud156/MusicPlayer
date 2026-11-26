@@ -60,7 +60,10 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   bool _isAdditionalActionsOverlayVisible = false;
   double _additionalActionsPositionX = 0;
   double _additionalActionsPositionY = 0;
+  // Actions Data
   AdditionalActionsType _additionalActionsType = AdditionalActionsType.Album;
+  TrackLiteDef? _trackForAdditionalActions;
+  List<ArtistLiteDef> _additionalArtistsForActions = [];
 
   @override
   void initState() {
@@ -145,7 +148,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _closeAdditionalActionsOverlay();
   }
 
-  void _handleTrackAdditionalArtistsPressed(TrackLiteDef track, Offset offset) {
+  void _handleTrackAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, Offset offset) {
     setState(() {
       _additionalActionsPositionX = offset.dx;
       _additionalActionsPositionY = offset.dy;
@@ -233,13 +236,9 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
           ];
         }
       case AdditionalActionsType.Track:
-      {
-
-      }
+        {}
       case AdditionalActionsType.AdditionalArtists:
-      {
-        
-      }
+        {}
     }
 
     return Scaffold(
