@@ -1,6 +1,5 @@
 ## Performance
 
-1. **Full-screen blur redraws every second.** `ABlurImage` (an `ImageFiltered` blur of sigma 14 over a full-screen network image) shares a paint layer with the per-second progress `ValueListenableBuilder`s in `MPlayer`. Wrap the background in a `RepaintBoundary`, and decode the blurred image small (`memCacheWidth` around 64–128) since it's blurred anyway. The same applies to Album, Artist and Search views and to the `MContextActionButtonList` `BackdropFilter`.
 2. **`shrinkWrap: true` lists.**
    - The nested `GridView(shrinkWrap: true, NeverScrollable)` at `artist_view.dart` builds every album at once. Each loads a 640px image (`getBestImage`) shown at thumbnail size, which is a large memory spike for big discographies.
    - Use `CustomScrollView` + `SliverGrid`, `getSmallestImage` or `memCacheWidth`, and drop `shrinkWrap`.
@@ -9,7 +8,6 @@
    - AlbumView listens to three notifiers that all fire in the same `updatePlayerState`, so it does three `setState`s.
    - Compare old and new values before calling `setState`.
 4. **The whole screen rebuilds on hover.**
-   - `MPlayer` hover over the artist name calls `setState` on the whole player, including the blur.
    - `LoginView` calls `setState` on the whole screen on every mouse move, including the `AImageSwapper` blur. Use a `ValueNotifier` with an `AnimatedBuilder` around just the `Transform`.
 5. **Album and Artist views rebuild everything on each update.** Every page or favorites update recreates the section list, the blur background, and every `GoogleFonts.nunito(...)` `TextStyle`. Move the background out of the `ListenableBuilder` and make the TextStyles `static final`.
 6. **Album art is downloaded twice.** `ColorUtils` uses `NetworkImage`, which bypasses `CustomImageCacheService` and fills the global `ImageCache` with a second copy.

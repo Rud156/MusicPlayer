@@ -391,18 +391,20 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     return SizedBox.expand(
       child: Stack(
         children: [
-          ValueListenableBuilder<String>(
-            valueListenable: _playerController.playerStateModel.albumArt,
-            builder: (BuildContext context, String albumArtUrl, Widget? child) {
-              return ABlurImage(
-                backgroundBlurX: _BackgroundBlurAmount,
-                backgroundBlurY: _BackgroundBlurAmount,
-                backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
-                imageUrl: albumArtUrl,
-                imageWidth: double.infinity,
-                imageHeight: double.infinity,
-              );
-            },
+          RepaintBoundary(
+            child: ValueListenableBuilder<String>(
+              valueListenable: _playerController.playerStateModel.albumArt,
+              builder: (BuildContext context, String albumArtUrl, Widget? child) {
+                return ABlurImage(
+                  backgroundBlurX: _BackgroundBlurAmount,
+                  backgroundBlurY: _BackgroundBlurAmount,
+                  backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
+                  imageUrl: albumArtUrl,
+                  imageWidth: double.infinity,
+                  imageHeight: double.infinity,
+                );
+              },
+            ),
           ),
 
           Center(
@@ -414,6 +416,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   // Album Art
                   MouseRegion(
                     cursor: SystemMouseCursors.click,
+
                     child: GestureDetector(
                       onTap: _handleAlbumNamePressed,
                       child: SizedBox.square(
@@ -451,28 +454,28 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     },
                   ),
 
-                  // Artist Name, Album Name
+                  // Artist Image, Album Name
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     spacing: StyleValues.Space400,
                     children: [
-                      MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        onEnter: (_) => _handleArtistNameEntered(),
-                        onExit: (_) => _handleArtistNameExited(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space200,
 
-                        child: GestureDetector(
-                          onTap: () => _handleArtistNamePressed(_artistController.artistDef.value),
+                        children: [
+                          // Artist Image
+                          MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            onEnter: (_) => _handleArtistNameEntered(),
+                            onExit: (_) => _handleArtistNameExited(),
 
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: StyleValues.Space200,
+                            child: GestureDetector(
+                              onTap: () => _handleArtistNamePressed(_artistController.artistDef.value),
 
-                            children: [
-                              // Artist Image
-                              ValueListenableBuilder<ArtistDef?>(
+                              child: ValueListenableBuilder<ArtistDef?>(
                                 valueListenable: _artistController.artistDef,
                                 builder: (BuildContext context, ArtistDef? artist, Widget? child) {
                                   return artist == null
@@ -489,29 +492,30 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                                         );
                                 },
                               ),
-
-                              // Artist Name
-                              CompositedTransformTarget(
-                                link: _additionalArtistCountLink,
-                                child: ValueListenableBuilder<String>(
-                                  valueListenable: _playerController.playerStateModel.artistName,
-                                  builder: (BuildContext context, String artistName, Widget? child) {
-                                    return AUnderlineAnimatedText(
-                                      isHovered: _isArtistHovered,
-                                      onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
-                                      text: artistName.truncate(_MaxArtistNameLength),
-                                      style: GoogleFonts.nunito(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: FontValues.TextSize50,
-                                        color: ColorValues.OffWhite,
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
+
+                          // Artist Name
+                          CompositedTransformTarget(
+                            link: _additionalArtistCountLink,
+
+                            child: ValueListenableBuilder<String>(
+                              valueListenable: _playerController.playerStateModel.artistName,
+                              builder: (BuildContext context, String artistName, Widget? child) {
+                                return AUnderlineAnimatedText(
+                                  isHovered: _isArtistHovered,
+                                  onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
+                                  text: artistName.truncate(_MaxArtistNameLength),
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize50,
+                                    color: ColorValues.OffWhite,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
 
                       // Album Name
@@ -616,7 +620,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         valueListenable: _playerController.playerStateModel.isShuffleActive,
                         builder: (BuildContext context, bool isShuffleActive, Widget? child) {
                           return AIconOnlyButton(
-                            icon: FaIcon(FontAwesomeIcons.shuffle),
+                            icon: const FaIcon(FontAwesomeIcons.shuffle),
                             onPressed: _handleShufflePressed,
                             iconColor: isShuffleActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                           );

@@ -117,10 +117,12 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
         child: SizedBox.expand(
           child: Stack(
             children: [
-              BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: _BackgroundBlur, sigmaY: _BackgroundBlur),
-                child: SizedBox.expand(
-                  child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: _BackgroundBlurAlpha)),
+              RepaintBoundary(
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: _BackgroundBlur, sigmaY: _BackgroundBlur),
+                  child: SizedBox.expand(
+                    child: ColoredBox(color: ColorValues.SpotifyMainGray.withValues(alpha: _BackgroundBlurAlpha)),
+                  ),
                 ),
               ),
 

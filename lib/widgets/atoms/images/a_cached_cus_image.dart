@@ -12,6 +12,9 @@ class ACachedCusImage extends StatelessWidget {
   final double _imageHeight;
   final BoxFit _fit;
 
+  final double memCacheWidth;
+  final double memCacheHeight;
+
   const ACachedCusImage({
     super.key,
 
@@ -20,6 +23,9 @@ class ACachedCusImage extends StatelessWidget {
     required this._imageWidth,
     required this._imageHeight,
     this._fit = BoxFit.cover,
+
+    this.memCacheWidth = StyleValues.Size500,
+    this.memCacheHeight = StyleValues.Size500,
   });
 
   @override
@@ -27,6 +33,8 @@ class ACachedCusImage extends StatelessWidget {
     return CachedNetworkImage(
       width: _imageWidth,
       height: _imageHeight,
+      memCacheWidth: memCacheWidth.toInt(),
+      memCacheHeight: memCacheHeight.toInt(),
       imageUrl: _imageUrl,
       cacheManager: CustomImageCacheService(),
       fit: _fit,
