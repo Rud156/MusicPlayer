@@ -114,9 +114,16 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   }
 
   void _handlePlaybackUpdated() {
+    final bool isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
+    final bool isPlaying = _playerController.playerStateModel.isPlaying.value;
+
     setState(() {
-      _isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
-      _isPlaying = _playerController.playerStateModel.isPlaying.value;
+      if (_isCurrentTrack != isCurrentTrack) {
+        _isCurrentTrack = isCurrentTrack;
+      }
+      if (_isPlaying != isPlaying) {
+        _isPlaying = isPlaying;
+      }
     });
   }
 

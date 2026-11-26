@@ -200,99 +200,100 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     ];
 
     return Scaffold(
-      body: ListenableBuilder(
-        listenable: Listenable.merge([
-          _albumController.albumDef,
-          _albumController.isAlbumFavorite,
-          _albumController.albumTracksCount,
-        ]),
-        builder: (BuildContext context, Widget? child) {
-          // Initially populate with AlbumLiteDef data...
-          String albumArt = widget.albumLiteDef.images.getBestImage().url;
-          String albumName = widget.albumLiteDef.name;
-          String releaseDate = widget.albumLiteDef.releaseDate.toDateString();
-          String trackCount =
-              "${widget.albumLiteDef.trackCount.toString()} Track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
-          List<dynamic> artistDetails = [];
-          for (int i = 0; i < widget.albumLiteDef.artists.length && i < _MaxArtistDetails; i++) {
-            artistDetails.add(widget.albumLiteDef.artists[i]);
-          }
-          if (widget.albumLiteDef.artists.length > _MaxArtistDetails) {
-            artistDetails.add("+ ${widget.albumLiteDef.artists.length - _MaxArtistDetails} more");
-          }
+      body: Stack(
+        children: [
+          // Background
+          RepaintBoundary(
+            child: ABlurImage(
+              backgroundBlurX: _BackgroundBlurAmount,
+              backgroundBlurY: _BackgroundBlurAmount,
+              backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
+              imageUrl: widget.albumLiteDef.images.getBestImage().url,
+              imageWidth: double.infinity,
+              imageHeight: double.infinity,
+            ),
+          ),
 
-          String totalAlbumLength = "";
-
-          List<MapEntry<AlbumViewSection, dynamic>> albumViewSections = [];
-          albumViewSections.add(MapEntry(AlbumViewSection.Header, null));
-          albumViewSections.add(MapEntry(AlbumViewSection.ArtistNameNControls, null));
-
-          // Update with actual data when we have it...
-          final AlbumDef? albumDef = _albumController.albumDef.value;
-          if (albumDef != null) {
-            albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
-
-            int totalDuration = 0;
-
-            // Add the initial Disc
-            int currentDiscNumber = 1;
-            albumViewSections.add(MapEntry(AlbumViewSection.Disc, currentDiscNumber));
-            albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
-
-            for (int i = 0; i < albumDef.tracks.tracks.length; i++) {
-              final TrackLiteDef track = albumDef.tracks.tracks[i];
-
-              if (track.discNumber != currentDiscNumber) {
-                currentDiscNumber = track.discNumber;
-                albumViewSections.add(MapEntry(AlbumViewSection.Disc, currentDiscNumber));
-                albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
-              }
-
-              albumViewSections.add(MapEntry(AlbumViewSection.Track, MapEntry(i, track)));
-              totalDuration += track.durationMs;
-            }
-            totalAlbumLength = "Length: ${Duration(milliseconds: totalDuration).toTimeString()}";
-
-            albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
-            for (var copyRight in albumDef.copyrights) {
-              switch (copyRight.copyrightType) {
-                case CopyRightType.CopyRight:
-                  albumViewSections.add(MapEntry(AlbumViewSection.Footer, copyRight.copyrightDetails));
-                  break;
-                case CopyRightType.Performance:
-                  albumViewSections.add(MapEntry(AlbumViewSection.Footer, copyRight.copyrightDetails));
-                  break;
-              }
-            }
-          }
-
-          if (_albumController.albumDef.value == null) {
-            albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
-            albumViewSections.add(MapEntry(AlbumViewSection.Loader, null));
-            albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
-          }
-
-          return Stack(
-            children: [
-              // Background
-              ABlurImage(
-                backgroundBlurX: _BackgroundBlurAmount,
-                backgroundBlurY: _BackgroundBlurAmount,
-                backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
-                imageUrl: albumArt,
-                imageWidth: double.infinity,
-                imageHeight: double.infinity,
+          SizedBox.expand(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: StyleValues.Space200 + StyleValues.Space800,
+                right: StyleValues.Space200 + StyleValues.Space800,
+                top: StyleValues.Space200,
+                bottom: StyleValues.Space200,
               ),
+              child: ListenableBuilder(
+                listenable: Listenable.merge([
+                  _albumController.albumDef,
+                  _albumController.albumTracksCount, // This is actually used to update the track list...
+                ]),
+                builder: (BuildContext context, Widget? child) {
+                  // Initially populate with AlbumLiteDef data...
+                  String albumArt = widget.albumLiteDef.images.getBestImage().url;
+                  String albumName = widget.albumLiteDef.name;
+                  String releaseDate = widget.albumLiteDef.releaseDate.toDateString();
+                  String trackCount =
+                      "${widget.albumLiteDef.trackCount.toString()} Track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
+                  List<dynamic> artistDetails = [];
+                  for (int i = 0; i < widget.albumLiteDef.artists.length && i < _MaxArtistDetails; i++) {
+                    artistDetails.add(widget.albumLiteDef.artists[i]);
+                  }
+                  if (widget.albumLiteDef.artists.length > _MaxArtistDetails) {
+                    artistDetails.add("+ ${widget.albumLiteDef.artists.length - _MaxArtistDetails} more");
+                  }
 
-              SizedBox.expand(
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    left: StyleValues.Space200 + StyleValues.Space800,
-                    right: StyleValues.Space200 + StyleValues.Space800,
-                    top: StyleValues.Space200,
-                    bottom: StyleValues.Space200,
-                  ),
-                  child: ScrollConfiguration(
+                  String totalAlbumLength = "";
+
+                  List<MapEntry<AlbumViewSection, dynamic>> albumViewSections = [];
+                  albumViewSections.add(MapEntry(AlbumViewSection.Header, null));
+                  albumViewSections.add(MapEntry(AlbumViewSection.ArtistNameNControls, null));
+
+                  // Update with actual data when we have it...
+                  final AlbumDef? albumDef = _albumController.albumDef.value;
+                  if (albumDef != null) {
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+
+                    int totalDuration = 0;
+
+                    // Add the initial Disc
+                    int currentDiscNumber = 1;
+                    albumViewSections.add(MapEntry(AlbumViewSection.Disc, currentDiscNumber));
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+
+                    for (int i = 0; i < albumDef.tracks.tracks.length; i++) {
+                      final TrackLiteDef track = albumDef.tracks.tracks[i];
+
+                      if (track.discNumber != currentDiscNumber) {
+                        currentDiscNumber = track.discNumber;
+                        albumViewSections.add(MapEntry(AlbumViewSection.Disc, currentDiscNumber));
+                        albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                      }
+
+                      albumViewSections.add(MapEntry(AlbumViewSection.Track, MapEntry(i, track)));
+                      totalDuration += track.durationMs;
+                    }
+                    totalAlbumLength = "Length: ${Duration(milliseconds: totalDuration).toTimeString()}";
+
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                    for (var copyRight in albumDef.copyrights) {
+                      switch (copyRight.copyrightType) {
+                        case CopyRightType.CopyRight:
+                          albumViewSections.add(MapEntry(AlbumViewSection.Footer, copyRight.copyrightDetails));
+                          break;
+                        case CopyRightType.Performance:
+                          albumViewSections.add(MapEntry(AlbumViewSection.Footer, copyRight.copyrightDetails));
+                          break;
+                      }
+                    }
+                  }
+
+                  if (_albumController.albumDef.value == null) {
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                    albumViewSections.add(MapEntry(AlbumViewSection.Loader, null));
+                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                  }
+
+                  return ScrollConfiguration(
                     behavior: ScrollConfiguration.of(context)
                         .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
 
@@ -451,23 +452,26 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                             ),
 
                                             // Add To Library
-                                            Padding(
-                                              padding: const EdgeInsets.only(left: StyleValues.Space200),
-                                              child: AIconOnlyButton(
-                                                iconColor: _isAlbumContext
-                                                    ? ColorValues.SpotifyMainColor
-                                                    : ColorValues.OffWhite,
-                                                iconSize: StyleValues.GoogleFontIconSizeTiny,
-                                                icon: Icon(
-                                                  _albumController.isAlbumFavorite.value
-                                                      ? Icons.check_circle
-                                                      : Icons.add_circle,
-                                                  color: _albumController.isAlbumFavorite.value
-                                                      ? ColorValues.SpotifyMainColor
-                                                      : ColorValues.OffWhite,
-                                                ),
-                                                onPressed: _handleAddToLibraryPressed,
-                                              ),
+                                            ValueListenableBuilder<bool>(
+                                              valueListenable: _albumController.isAlbumFavorite,
+                                              builder: (BuildContext context, bool isFavorite, Widget? child) {
+                                                return Padding(
+                                                  padding: const EdgeInsets.only(left: StyleValues.Space200),
+                                                  child: AIconOnlyButton(
+                                                    iconColor: _isAlbumContext
+                                                        ? ColorValues.SpotifyMainColor
+                                                        : ColorValues.OffWhite,
+                                                    iconSize: StyleValues.GoogleFontIconSizeTiny,
+                                                    icon: Icon(
+                                                      isFavorite ? Icons.check_circle : Icons.add_circle,
+                                                      color: isFavorite
+                                                          ? ColorValues.SpotifyMainColor
+                                                          : ColorValues.OffWhite,
+                                                    ),
+                                                    onPressed: _handleAddToLibraryPressed,
+                                                  ),
+                                                );
+                                              },
                                             ),
 
                                             // Additional Options
@@ -619,20 +623,20 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                         }
                       },
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
+            ),
+          ),
 
-              if (_isAdditionalActionsOverlayVisible)
-                MContextActionButtonList(
-                  onPressed: _handleAdditionalOptionsOverlayPressed,
-                  actions: additionalActions,
-                  positionX: _additionalActionsPositionX,
-                  positionY: _additionalActionsPositionY + StyleValues.Space700,
-                ),
-            ],
-          );
-        },
+          if (_isAdditionalActionsOverlayVisible)
+            MContextActionButtonList(
+              onPressed: _handleAdditionalOptionsOverlayPressed,
+              actions: additionalActions,
+              positionX: _additionalActionsPositionX,
+              positionY: _additionalActionsPositionY + StyleValues.Space700,
+            ),
+        ],
       ),
     );
   }

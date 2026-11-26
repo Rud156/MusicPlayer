@@ -16,6 +16,8 @@ sealed class AssetValues {
 
   static const String DefaultUnknownNetworkImage640 =
       "https://fastly.picsum.photos/id/942/640/640.jpg?hmac=h4bZGULWMrf77cVZOT1f37JvbUbDEZKqkjeFCqN-vyU";
+  static const String DefaultUnknownNetworkImage300 =
+      "https://fastly.picsum.photos/id/80/300/300.jpg?hmac=FpkKCZYdHHC9TYA-nRhYoJhaxC7AbrGhoX8oU570cYI";
   static const String DefaultUnknownNetworkImage64 =
       "https://fastly.picsum.photos/id/46/64/64.jpg?hmac=hJQYIJigNhjmIArq7DocgdJlrmInYdbkN8RFFT5jl-0";
 

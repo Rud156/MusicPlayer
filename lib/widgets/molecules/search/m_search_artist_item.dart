@@ -69,8 +69,12 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
   }
 
   void _handleTrackUriUpdated() {
+    final bool isArtistContext = _isNowPlayingContext();
+
     setState(() {
-      _isArtistContext = _isNowPlayingContext();
+      if (_isArtistContext != isArtistContext) {
+        _isArtistContext = isArtistContext;
+      }
     });
   }
 

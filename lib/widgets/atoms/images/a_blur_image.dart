@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,8 +42,8 @@ class ABlurImage extends StatelessWidget {
                 imageUrl: _imageUrl,
                 imageWidth: _imageWidth,
                 imageHeight: _imageHeight,
-                memCacheWidth: _imageWidth,
-                memCacheHeight: _imageHeight,
+                memCacheWidth: StyleValues.SpotifyImageSizeDefault,
+                memCacheHeight: StyleValues.SpotifyImageSizeDefault,
               )
             : Image.asset(_imageUrl, width: _imageWidth, height: _imageHeight, fit: BoxFit.cover),
       ),

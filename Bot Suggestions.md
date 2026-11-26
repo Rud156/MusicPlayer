@@ -3,7 +3,6 @@
    - The nested `GridView(shrinkWrap: true, NeverScrollable)` at `artist_view.dart` builds every album at once. Each loads a 640px image (`getBestImage`) shown at thumbnail size, which is a large memory spike for big discographies.
    - Use `CustomScrollView` + `SliverGrid`, `getSmallestImage` or `memCacheWidth`, and drop `shrinkWrap`.
 2. **Too many rebuilds per poll.**
-   - Every `MAlbumViewTrackItem`, `MSearchTrackItem` and `MSearchArtistItem` listens to `isPlaying` and `trackUri` and calls `setState` even when nothing changed. That's N×2 rebuilds per update.
    - AlbumView listens to three notifiers that all fire in the same `updatePlayerState`, so it does three `setState`s.
    - Compare old and new values before calling `setState`
 3. **Album and Artist views rebuild everything on each update.** Every page or favorites update recreates the section list, the blur background, and every `GoogleFonts.nunito(...)` `TextStyle`. Move the background out of the `ListenableBuilder` and make the TextStyles `static final`.
@@ -19,10 +18,6 @@
 - `ArtistController.fetchMultipleArtists` (called on every track change from `MPlayer`) doesn't cancel or tag earlier requests. Late responses for the previous track's artists get appended to the new list.
 - The same pattern applies to album/artist paging if the fetch is started again while requests are in flight.
 - **Fix:** Use a request "generation" counter, or `cancelRequests(rpcKey)` before starting again.
-
-## 3. Correctness / Crash Risks
-### ⚪ Misc
-- `ArtistController`: if a page fails, `isFetchingArtistAlbums` stays `true` forever.
 
 ## 4. Performance
 - 🟠 Full-screen `ImageFiltered` blur (`ABlurImage`, `AImageSwapper`, Search/Album backgrounds) is GPU-heavy and sits inside `ListenableBuilder`s that rebuild often. Decode the background tiny (e.g. 64px; it's blurred anyway), wrap it in a `RepaintBoundary`, and keep it outside rebuilding builders.

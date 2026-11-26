@@ -102,10 +102,20 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
   }
 
   void _handlePlaybackUpdated() {
+    final bool isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
+    final bool isPlaying = _playerController.playerStateModel.isPlaying.value;
+    final bool isTrackContext = _isNowPlayingContext();
+
     setState(() {
-      _isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
-      _isPlaying = _playerController.playerStateModel.isPlaying.value;
-      _isTrackContext = _isNowPlayingContext();
+      if (_isCurrentTrack != isCurrentTrack) {
+        _isCurrentTrack = isCurrentTrack;
+      }
+      if (_isPlaying != isPlaying) {
+        _isPlaying = isPlaying;
+      }
+      if (_isTrackContext != isTrackContext) {
+        _isTrackContext = isTrackContext;
+      }
 
       if (_isCurrentTrack && _isPlaying) {
         _discAnimController.repeat();
