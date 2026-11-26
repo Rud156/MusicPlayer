@@ -6,12 +6,8 @@
 3. **Too many rebuilds per poll.**
    - Every `MAlbumViewTrackItem`, `MSearchTrackItem` and `MSearchArtistItem` listens to `isPlaying` and `trackUri` and calls `setState` even when nothing changed. That's N×2 rebuilds per update.
    - AlbumView listens to three notifiers that all fire in the same `updatePlayerState`, so it does three `setState`s.
-   - Compare old and new values before calling `setState`.
-4. **The whole screen rebuilds on hover.**
-   - `LoginView` calls `setState` on the whole screen on every mouse move, including the `AImageSwapper` blur. Use a `ValueNotifier` with an `AnimatedBuilder` around just the `Transform`.
-5. **Album and Artist views rebuild everything on each update.** Every page or favorites update recreates the section list, the blur background, and every `GoogleFonts.nunito(...)` `TextStyle`. Move the background out of the `ListenableBuilder` and make the TextStyles `static final`.
-6. **Album art is downloaded twice.** `ColorUtils` uses `NetworkImage`, which bypasses `CustomImageCacheService` and fills the global `ImageCache` with a second copy.
-9. **`AUnderlineAnimatedText` creates a `GlobalKey` per instance.** That's heavy in long lists. It also calls `setState` inside `didUpdateWidget`, which is redundant.
+   - Compare old and new values before calling `setState`
+3. **Album and Artist views rebuild everything on each update.** Every page or favorites update recreates the section list, the blur background, and every `GoogleFonts.nunito(...)` `TextStyle`. Move the background out of the `ListenableBuilder` and make the TextStyles `static final`.
 
 ## Correctness and logic
 

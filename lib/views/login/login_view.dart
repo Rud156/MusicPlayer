@@ -36,8 +36,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   late final AnimationController _loadingAnimController;
 
   // Mouse Hover Animation State
-  double _currentRotateX = 0;
-  double _currentRotateY = 0;
+  final ValueNotifier<Offset> _currentRotation = ValueNotifier<Offset>(Offset.zero);
 
   @override
   void initState() {
@@ -62,6 +61,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
+    _currentRotation.dispose();
     _tokenService.removeListener(_handleLoginRedirect);
     _loadingAnimController.dispose();
 
@@ -123,13 +123,10 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     final double targetX = relativeMouseY * _CardAngleMultiplier;
     final double targetY = -relativeMouseX * _CardAngleMultiplier;
 
-    final double mappedX = ui.lerpDouble(_currentRotateX, targetX, _CardLerpRate)!;
-    final double mappedY = ui.lerpDouble(_currentRotateY, targetY, _CardLerpRate)!;
+    final double mappedX = ui.lerpDouble(_currentRotation.value.dx, targetX, _CardLerpRate)!;
+    final double mappedY = ui.lerpDouble(_currentRotation.value.dy, targetY, _CardLerpRate)!;
 
-    setState(() {
-      _currentRotateX = mappedX;
-      _currentRotateY = mappedY;
-    });
+    _currentRotation.value = Offset(mappedX, mappedY);
   }
 
   @override
@@ -140,7 +137,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
         child: Stack(
           fit: StackFit.expand,
           children: [
-            AImageSwapper(),
+            RepaintBoundary(child: AImageSwapper()),
 
             Center(
               child: Column(
@@ -152,27 +149,33 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
                         onTap: _handleSpotifyLogin,
-                        child: Transform(
-                          transform: Matrix4.identity()
-                            ..setEntry(3, 2, 0.001)
-                            ..rotateX(_currentRotateX.toRadians())
-                            ..rotateY(_currentRotateY.toRadians()),
-                          alignment: FractionalOffset.center,
-                          child: Container(
-                            width: StyleValues.Size500,
-                            height: StyleValues.Size500,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                const BoxShadow(
-                                  color: ColorValues.SpotifyGray_1,
-                                  blurRadius: StyleValues.BlurAmountDefault,
-                                  spreadRadius: StyleValues.BlurAmountDefault,
+
+                        child: ValueListenableBuilder<Offset>(
+                          valueListenable: _currentRotation,
+                          builder: (BuildContext context, Offset rotation, Widget? child) {
+                            return Transform(
+                              transform: Matrix4.identity()
+                                ..setEntry(3, 2, 0.001)
+                                ..rotateX(rotation.dx.toRadians())
+                                ..rotateY(rotation.dy.toRadians()),
+                              alignment: FractionalOffset.center,
+                              child: Container(
+                                width: StyleValues.Size500,
+                                height: StyleValues.Size500,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    const BoxShadow(
+                                      color: ColorValues.SpotifyGray_1,
+                                      blurRadius: StyleValues.BlurAmountDefault,
+                                      spreadRadius: StyleValues.BlurAmountDefault,
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            child: const Image(image: AssetImage(AssetValues.SpotifyLogoPath)),
-                          ),
+                                child: const Image(image: AssetImage(AssetValues.SpotifyLogoPath)),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -18,6 +19,9 @@ import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/music_player_app.dart';
 
 Future<void> main() async {
+  // Debug Settings for Flutter Rendering...
+  debugRepaintRainbowEnabled = true;
+
   WidgetsFlutterBinding.ensureInitialized();
 
   // Load Environment File

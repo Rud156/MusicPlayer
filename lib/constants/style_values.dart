@@ -2,6 +2,11 @@ sealed class StyleValues {
   // Default Dimensions
   static const double ItemSize = 100;
 
+  // Spotify Image Dimensions
+  static const double SpotifyImageSizeSmall = 64;
+  static const double SpotifyImageSizeDefault = 300;
+  static const double SpotifyImageSizeLarge = 640;
+
   // Space
   static const double Space50 = 2;
   static const double Space100 = 4;

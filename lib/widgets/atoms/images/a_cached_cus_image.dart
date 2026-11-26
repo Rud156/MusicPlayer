@@ -24,8 +24,8 @@ class ACachedCusImage extends StatelessWidget {
     required this._imageHeight,
     this._fit = BoxFit.cover,
 
-    this.memCacheWidth = StyleValues.Size500,
-    this.memCacheHeight = StyleValues.Size500,
+    this.memCacheWidth = StyleValues.SpotifyImageSizeLarge,
+    this.memCacheHeight = StyleValues.SpotifyImageSizeLarge,
   });
 
   @override

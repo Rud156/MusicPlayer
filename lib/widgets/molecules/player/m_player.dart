@@ -502,14 +502,24 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                             child: ValueListenableBuilder<String>(
                               valueListenable: _playerController.playerStateModel.artistName,
                               builder: (BuildContext context, String artistName, Widget? child) {
-                                return AUnderlineAnimatedText(
-                                  isHovered: _isArtistHovered,
-                                  onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
-                                  text: artistName.truncate(_MaxArtistNameLength),
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize50,
-                                    color: ColorValues.OffWhite,
+                                return MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  onEnter: (_) => _handleArtistNameEntered(),
+                                  onExit: (_) => _handleArtistNameExited(),
+
+                                  child: GestureDetector(
+                                    onTap: () => _handleArtistNamePressed(_artistController.artistDef.value),
+
+                                    child: AUnderlineAnimatedText(
+                                      isHovered: _isArtistHovered,
+                                      onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
+                                      text: artistName.truncate(_MaxArtistNameLength),
+                                      style: GoogleFonts.nunito(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: FontValues.TextSize50,
+                                        color: ColorValues.OffWhite,
+                                      ),
+                                    ),
                                   ),
                                 );
                               },

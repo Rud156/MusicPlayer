@@ -24,21 +24,13 @@ class AUnderlineAnimatedText extends StatefulWidget {
 }
 
 class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with SingleTickerProviderStateMixin {
-  // Key
-  late final GlobalKey _textKey;
-
   // Controllers
   late final AnimationController _animationController;
   late final Animation<double> _animation;
 
-  // Data
-  double _textWidth = 0;
-
   @override
   void initState() {
     super.initState();
-
-    _textKey = GlobalKey();
 
     _animationController = AnimationController(
       vsync: this,
@@ -65,11 +57,6 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
 
   void _handleTextHovered(bool hovered) {
     if (hovered) {
-      setState(() {
-        final RenderBox? renderBox = _textKey.currentContext?.findRenderObject() as RenderBox?;
-        _textWidth = renderBox?.size.width ?? 0;
-      });
-
       _animationController.forward();
     } else {
       _animationController.reverse();
@@ -99,22 +86,27 @@ class _AUnderlineAnimatedTextState extends State<AUnderlineAnimatedText> with Si
 
           child: Stack(
             children: [
-              Text(widget._text, style: widget._style, key: _textKey, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(widget._text, style: widget._style, maxLines: 1, overflow: TextOverflow.ellipsis),
 
               Positioned(
                 bottom: 0,
                 left: 0,
+                right: 0,
 
                 child: AnimatedBuilder(
                   animation: _animation,
+                  child: Container(
+                    height: StyleValues.StrokeWidth,
+                    decoration: BoxDecoration(
+                      color: widget._style.color,
+                      borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+                    ),
+                  ),
                   builder: (BuildContext context, Widget? child) {
-                    return Container(
-                      height: StyleValues.StrokeWidth,
-                      width: _animation.value * _textWidth,
-                      decoration: BoxDecoration(
-                        color: widget._style.color,
-                        borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
-                      ),
+                    return FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: _animation.value,
+                      child: child,
                     );
                   },
                 ),

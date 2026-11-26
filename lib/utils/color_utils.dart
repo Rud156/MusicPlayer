@@ -1,9 +1,16 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 sealed class ColorUtils {
   static Future<ColorScheme> getColorSchemeFromImage(String imageUrl) async {
-    final NetworkImage networkImage = NetworkImage(imageUrl);
-    return await ColorScheme.fromImageProvider(provider: networkImage);
+    final imageProvider = ResizeImage.resizeIfNeeded(
+      StyleValues.SpotifyImageSizeLarge.toInt(),
+      StyleValues.SpotifyImageSizeLarge.toInt(),
+      CachedNetworkImageProvider(imageUrl, cacheManager: CustomImageCacheService()),
+    );
+    return await ColorScheme.fromImageProvider(provider: imageProvider);
   }
 
   static Color getContrastingTextColor(Color backgroundColor) {
