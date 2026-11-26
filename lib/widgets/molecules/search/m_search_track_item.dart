@@ -244,6 +244,8 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
                                 imageWidth: StyleValues.IconSizeDefault,
                                 imageHeight: StyleValues.IconSizeDefault,
                                 imageUrl: albumImage,
+                                memCacheWidth: StyleValues.IconSizeDefault,
+                                memCacheHeight: StyleValues.IconSizeDefault,
                               ),
                             ),
                           ),

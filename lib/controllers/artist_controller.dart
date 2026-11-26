@@ -91,14 +91,6 @@ class ArtistController {
     _artistAlbumsRedirectFollowCount = 0;
     artistAlbumNextPageUrl = _artistService.getSpotifyArtistAlbumsUrl(artistId);
 
-    // for (int i = 0; i < AssetValues.TemporaryAssets.length; i++) {
-    //   final String jsonData = File(AssetValues.TemporaryAssets[i]).readAsStringSync();
-    //   final ArtistAlbumDef artistAlbumsData = ArtistAlbumDef.fromJson(jsonDecode(jsonData));
-    //   artistAlbums.addAll(artistAlbumsData.albums);
-    //   _sortArtistAlbums();
-    //   artistAlbumsUpdated.value = !artistAlbumsUpdated.value;
-    // }
-
     _recursivelyFetchAllArtistAlbums();
   }
 

@@ -68,7 +68,7 @@ class RpcService {
     });
   }
 
-  void deinitialize() {
+  Future<void> deinitialize() async {
     _dio.close(force: true);
     _rpcQueue.clear();
     _activeRequests.clear();
@@ -77,6 +77,9 @@ class RpcService {
     _requestTimer = null;
 
     rpcCounter.dispose();
+
+    await _hiveCacheStore.clean();
+    await _hiveCacheStore.close();
   }
 
   void setRequestsPaused(bool isPaused) {
@@ -353,7 +356,7 @@ class RpcData {
 
     this.finishedCallback,
   }) : cancelToken = CancelToken(),
-       rpcId = CommonUtils.generateUid();
+       rpcId = CommonUtils.generateQuickId();
 }
 
 enum RpcEnum { GET, POST, PUT, DELETE }

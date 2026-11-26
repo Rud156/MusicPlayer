@@ -148,6 +148,8 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
                               imageWidth: StyleValues.IconSizeLarge,
                               imageHeight: StyleValues.IconSizeLarge,
                               imageUrl: widget._artist.images.getSmallestImage().url,
+                              memCacheWidth: StyleValues.IconSizeLarge,
+                              memCacheHeight: StyleValues.IconSizeLarge,
                             ),
                           ),
 

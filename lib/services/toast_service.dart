@@ -60,7 +60,10 @@ class ToastService {
       autoCloseDuration: Duration(milliseconds: toastDuration),
       alignment: Alignment.bottomCenter,
 
-      callbacks: ToastificationCallbacks(onAutoCompleteCompleted: (value) => _onToastDismissed(closeCallback)),
+      callbacks: ToastificationCallbacks(
+        onAutoCompleteCompleted: (value) => _onToastDismissed(closeCallback),
+        onDismissed: (value) => _onToastDismissed(closeCallback),
+      ),
 
       builder: (context, holder) => MDefaultToast.build(
         context,

@@ -382,6 +382,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
               imageUrl: artist.images.getSmallestImage().url,
               imageWidth: StyleValues.GoogleFontIconSizeTiny,
               imageHeight: StyleValues.GoogleFontIconSizeTiny,
+              memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+              memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
             ),
           ),
         ),
@@ -488,6 +490,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                                             imageUrl: artist.images.getSmallestImage().url,
                                             imageWidth: StyleValues.GoogleFontIconSizeTiny,
                                             imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                                            memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                                            memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
                                           ),
                                         );
                                 },
