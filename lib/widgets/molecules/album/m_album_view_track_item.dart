@@ -23,8 +23,8 @@ class MAlbumViewTrackItem extends StatefulWidget {
   final AlbumController _albumController;
   final bool _isAlbumContext;
 
-  final void Function(TrackLiteDef, Offset) _handleAdditionalArtistsPressed;
-  final void Function(List<ArtistLiteDef>, Offset) _handleAdditionalActionsPressed;
+  final void Function(List<ArtistLiteDef>, Offset) _handleAdditionalArtistsPressed;
+  final void Function(TrackLiteDef, Offset) _handleAdditionalActionsPressed;
 
   const MAlbumViewTrackItem({
     super.key,
@@ -152,7 +152,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
   @override
   Widget build(BuildContext context) {
-    List<AUnderlineAnimatedText> artistTexts = [];
+    List<Widget> artistTexts = [];
     for (int i = 0; i < widget._track.artists.length && i < _MaxAdditionalArtists; i++) {
       final ArtistLiteDef artistDetail = widget._track.artists[i];
 
@@ -179,17 +179,21 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
       additionalArtists = widget._track.artists.sublist(_MaxAdditionalArtists);
 
       artistTexts.add(
-        AUnderlineAnimatedText(
-          text: "+$additionalArtistsCount more",
-          style: GoogleFonts.nunito(
-            fontWeight: FontWeight.w400,
-            fontSize: FontValues.TextSize_100,
-            color: ColorValues.Grey,
-          ),
-          onPressed: () {
-            final RenderBox renderBox = context.findRenderObject() as RenderBox;
-            final Offset offset = renderBox.localToGlobal(Offset.zero);
-            widget._handleAdditionalArtistsPressed(widget._track, offset);
+        Builder(
+          builder: (additionalArtistsContext) {
+            return AUnderlineAnimatedText(
+              text: "+$additionalArtistsCount more",
+              style: GoogleFonts.nunito(
+                fontWeight: FontWeight.w400,
+                fontSize: FontValues.TextSize_100,
+                color: ColorValues.Grey,
+              ),
+              onPressed: () {
+                final RenderBox renderBox = additionalArtistsContext.findRenderObject() as RenderBox;
+                final Offset offset = renderBox.localToGlobal(Offset.zero);
+                widget._handleAdditionalArtistsPressed(additionalArtists, offset);
+              },
+            );
           },
         ),
       );
@@ -334,15 +338,19 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                           ),
 
                           // Additional Actions
-                          AIconOnlyButton(
-                            iconColor: ColorValues.Grey,
-                            icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                            onPressed: () {
-                              final RenderBox renderBox = context.findRenderObject() as RenderBox;
-                              final Offset offset = renderBox.localToGlobal(Offset.zero);
-                              widget._handleAdditionalActionsPressed(additionalArtists, offset);
+                          Builder(
+                            builder: (additionActionsContext) {
+                              return AIconOnlyButton(
+                                iconColor: ColorValues.Grey,
+                                icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                                onPressed: () {
+                                  final RenderBox renderBox = additionActionsContext.findRenderObject() as RenderBox;
+                                  final Offset offset = renderBox.localToGlobal(Offset.zero);
+                                  widget._handleAdditionalActionsPressed(widget._track, offset);
+                                },
+                                iconSize: StyleValues.IconSizeXXSTiny,
+                              );
                             },
-                            iconSize: StyleValues.IconSizeXXSTiny,
                           ),
                         ],
                       ),

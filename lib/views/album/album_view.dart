@@ -155,6 +155,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
       _isAdditionalActionsOverlayVisible = true;
       _additionalActionsType = AdditionalActionsType.AdditionalArtists;
+      _additionalArtistsForActions = additionalArtists;
     });
   }
 
@@ -165,15 +166,31 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
       _isAdditionalActionsOverlayVisible = true;
       _additionalActionsType = AdditionalActionsType.Track;
+      _trackForAdditionalActions = track;
     });
   }
 
-  void _handleAddToQueuePressed() {
+  void _handleAddAlbumToQueuePressed() {
     _albumController.addAlbumToQueue();
     _closeAdditionalActionsOverlay();
   }
 
-  void _handleAddToPlaylistPressed() {
+  void _handleAddTrackToQueuePressed() {
+    if (_trackForAdditionalActions == null) {
+      return;
+    }
+
+    _albumController.addTrackToQueue(_trackForAdditionalActions!.uri);
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleAddAlbumToPlaylistPressed() {
+    // TODO: Implement this...
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleAddTrackToPlaylistPressed() {
+    // TODO: Implement this...
     _closeAdditionalActionsOverlay();
   }
 
@@ -187,6 +204,16 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _closeAdditionalActionsOverlay();
   }
 
+  void _handleCopyTrackLinkPressed() {
+    if (_trackForAdditionalActions == null) {
+      return;
+    }
+
+    final String trackLink = _trackForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
+    Clipboard.setData(ClipboardData(text: trackLink));
+    _closeAdditionalActionsOverlay();
+  }
+
   void _closeAdditionalActionsOverlay() {
     setState(() {
       _isAdditionalActionsOverlayVisible = false;
@@ -195,6 +222,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
   void _handleLoadMorePressed() {
     _albumController.resumeFetchingAlbumTracks();
+  }
+
+  void _handleArtistNamePressed(ArtistLiteDef? artist) {
+    if (artist == null) {
+      return;
+    }
+
+    context.goNamed(AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
   }
 
   @override
@@ -208,7 +243,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
             // Add To Queue
             ContextActionData(
               actionText: "Add To Queue",
-              onPressed: _handleAddToQueuePressed,
+              onPressed: _handleAddAlbumToQueuePressed,
               actionIcon: const Icon(
                 Icons.format_list_bulleted_add,
                 size: StyleValues.GoogleFontIconSizeTiny,
@@ -219,7 +254,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
             // Add To Playlist
             ContextActionData(
               actionText: "Add To Playlist",
-              onPressed: _handleAddToPlaylistPressed,
+              onPressed: _handleAddTrackToPlaylistPressed,
               actionIcon: const Icon(
                 Icons.playlist_add,
                 size: StyleValues.GoogleFontIconSizeTiny,
@@ -236,9 +271,55 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
           ];
         }
       case AdditionalActionsType.Track:
-        {}
+        {
+          if (_trackForAdditionalActions != null) {
+            additionalActions = [
+              ContextActionData(
+                actionText: "Add To Queue",
+                onPressed: _handleAddTrackToQueuePressed,
+                actionIcon: const Icon(
+                  Icons.format_list_bulleted_add,
+                  size: StyleValues.GoogleFontIconSizeTiny,
+                  color: ColorValues.OffWhite,
+                ),
+              ),
+
+              ContextActionData(
+                actionText: "Add To Playlist",
+                onPressed: _handleAddAlbumToPlaylistPressed,
+                actionIcon: const Icon(
+                  Icons.playlist_add,
+                  size: StyleValues.GoogleFontIconSizeTiny,
+                  color: ColorValues.OffWhite,
+                ),
+              ),
+
+              ContextActionData(
+                actionText: "Copy Track Link",
+                onPressed: _handleCopyTrackLinkPressed,
+                actionIcon: const Icon(
+                  Icons.link,
+                  size: StyleValues.GoogleFontIconSizeTiny,
+                  color: ColorValues.OffWhite,
+                ),
+              ),
+            ];
+          }
+        }
       case AdditionalActionsType.AdditionalArtists:
-        {}
+        {
+          additionalActions = [];
+
+          for (final ArtistLiteDef artist in _additionalArtistsForActions) {
+            additionalActions.add(
+              ContextActionData(
+                actionText: artist.name,
+                onPressed: () => _handleArtistNamePressed(artist),
+                actionIcon: FaIcon(FontAwesomeIcons.music, size: StyleValues.IconSizeTiny, color: ColorValues.OffWhite),
+              ),
+            );
+          }
+        }
     }
 
     return Scaffold(

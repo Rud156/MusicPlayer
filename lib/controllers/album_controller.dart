@@ -162,6 +162,10 @@ class AlbumController {
     }
   }
 
+  void addTrackToQueue(String trackUri) {
+    _playerController.addItemToQueue(trackUri: trackUri);
+  }
+
   void resumeFetchingAlbumTracks() {
     _recursivelyFetchAllAlbumTracks();
   }
