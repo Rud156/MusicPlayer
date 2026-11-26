@@ -2,10 +2,6 @@
 1. **`shrinkWrap: true` lists.**
    - The nested `GridView(shrinkWrap: true, NeverScrollable)` at `artist_view.dart` builds every album at once. Each loads a 640px image (`getBestImage`) shown at thumbnail size, which is a large memory spike for big discographies.
    - Use `CustomScrollView` + `SliverGrid`, `getSmallestImage` or `memCacheWidth`, and drop `shrinkWrap`.
-2. **Too many rebuilds per poll.**
-   - AlbumView listens to three notifiers that all fire in the same `updatePlayerState`, so it does three `setState`s.
-   - Compare old and new values before calling `setState`
-3. **Album and Artist views rebuild everything on each update.** Every page or favorites update recreates the section list, the blur background, and every `GoogleFonts.nunito(...)` `TextStyle`. Move the background out of the `ListenableBuilder` and make the TextStyles `static final`.
 
 ## Correctness and logic
 - **Pausing doesn't stop the progress timer.** `togglePlayback` doesn't stop or start `_trackProgressTimer`, so progress keeps counting for up to 2 minutes after a pause and doesn't move after resume.

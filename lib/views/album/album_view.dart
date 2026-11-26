@@ -12,11 +12,13 @@ import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
@@ -40,6 +42,9 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   // Constants
   static const double _BackgroundBlurAmount = 14;
   static const int _MaxArtistDetails = 2;
+  static const String _DiskNumberKey = "DN";
+  static const String _IsCurrentDiskContextKey = "CDCK";
+  static const String _IsInAlbum = "IA";
 
   // Controllers
   late final AnimationController _isPlayingAnimController;
@@ -231,7 +236,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                 listenable: Listenable.merge([
                   _albumController.albumDef,
                   _albumController.albumTracksCount, // This is actually used to update the track list...
-                  _albumController.isFetchingAlbumTracks
+                  _albumController.isFetchingAlbumTracks,
                 ]),
                 builder: (BuildContext context, Widget? child) {
                   // Initially populate with AlbumLiteDef data...
@@ -261,17 +266,30 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
                     int totalDuration = 0;
 
-                    // Add the initial Disc
-                    int currentDiscNumber = 1;
-                    albumViewSections.add(MapEntry(AlbumViewSection.Disc, currentDiscNumber));
-                    albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
+                    // Disk Handling
+                    // When is it in Context? -> Album is in Context, Track Playing is the same Disk Number and in the Album
+                    // When is it Spinning? -> Track is Playing...
+
+                    int currentDiscNumber = -1;
+                    final TrackDef nowPlayingTrack = _playerController.playerStateModel.playerStateDef!.track!;
 
                     for (int i = 0; i < albumDef.tracks.tracks.length; i++) {
                       final TrackLiteDef track = albumDef.tracks.tracks[i];
 
                       if (track.discNumber != currentDiscNumber) {
                         currentDiscNumber = track.discNumber;
-                        albumViewSections.add(MapEntry(AlbumViewSection.Disc, currentDiscNumber));
+
+                        final bool isInAlbum = nowPlayingTrack.album.uri == albumDef.uri;
+                        final bool isCurrentDiskContext =
+                            isInAlbum && nowPlayingTrack.discNumber == currentDiscNumber && _isAlbumContext;
+
+                        albumViewSections.add(
+                          MapEntry(AlbumViewSection.Disc, {
+                            _DiskNumberKey: currentDiscNumber,
+                            _IsCurrentDiskContextKey: isCurrentDiskContext,
+                            _IsInAlbum: isInAlbum,
+                          }),
+                        );
                         albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
                       }
 
@@ -552,7 +570,12 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
                           case AlbumViewSection.Disc:
                             {
-                              final int discNumber = albumViewSections[index].value as int;
+                              final Map<String, dynamic> discData =
+                                  albumViewSections[index].value as Map<String, dynamic>;
+                              final int discNumber = discData[_DiskNumberKey];
+                              final bool isCurrentDiskContext = discData[_IsCurrentDiskContextKey];
+                              final bool isInAlbum = discData[_IsInAlbum];
+
                               return Container(
                                 decoration: BoxDecoration(
                                   color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
@@ -569,10 +592,16 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                     mainAxisSize: MainAxisSize.max,
 
                                     children: [
-                                      FaIcon(
-                                        FontAwesomeIcons.compactDisc,
-                                        color: ColorValues.OffWhite,
-                                        size: StyleValues.IconSizeTiny,
+                                      ValueListenableBuilder<bool>(
+                                        valueListenable: _playerController.playerStateModel.isPlaying,
+                                        builder: (BuildContext context, bool isPlaying, Widget? child) {
+                                          return ARotatingIcon(
+                                            isRotating: isInAlbum && isPlaying,
+                                            iconColor: isCurrentDiskContext
+                                                ? ColorValues.SpotifyMainColor
+                                                : ColorValues.OffWhite,
+                                          );
+                                        },
                                       ),
 
                                       Text(
@@ -580,7 +609,9 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                         style: GoogleFonts.nunito(
                                           fontWeight: FontWeight.w400,
                                           fontSize: FontValues.TextSize_25,
-                                          color: ColorValues.OffWhite,
+                                          color: isCurrentDiskContext
+                                              ? ColorValues.SpotifyMainColor
+                                              : ColorValues.OffWhite,
                                         ),
                                       ),
                                     ],
@@ -599,6 +630,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                 track: trackData.value,
                                 trackIndex: trackData.key,
                                 albumController: _albumController,
+                                isAlbumContext: _isAlbumContext,
                               );
                             }
 
