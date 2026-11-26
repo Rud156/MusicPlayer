@@ -432,6 +432,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                                 imageUrl: albumArtUrl,
                                 imageWidth: StyleValues.Size700,
                                 imageHeight: StyleValues.Size700,
+                                memCacheWidth: StyleValues.Size700,
+                                memCacheHeight: StyleValues.Size700,
                               );
                             },
                           ),

@@ -136,6 +136,8 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                           imageWidth: StyleValues.Size250,
                           imageHeight: StyleValues.Size250,
                           imageUrl: widget._albumLiteDef.images.getBestImage().url,
+                          memCacheWidth: StyleValues.Size250,
+                          memCacheHeight: StyleValues.Size250,
                         ),
                       ),
 

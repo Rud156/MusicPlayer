@@ -79,6 +79,8 @@ class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
                       imageWidth: StyleValues.Size400,
                       imageHeight: StyleValues.Size400,
                       imageUrl: widget._album.images.getBestImage().url,
+                      memCacheWidth: StyleValues.Size400,
+                      memCacheHeight: StyleValues.Size400,
                     ),
                   ),
 

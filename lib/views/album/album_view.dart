@@ -322,6 +322,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                         imageWidth: StyleValues.Size500,
                                         imageHeight: StyleValues.Size500,
                                         imageUrl: albumArt,
+                                        memCacheWidth: StyleValues.Size500,
+                                        memCacheHeight: StyleValues.Size500,
                                       ),
                                     ),
 

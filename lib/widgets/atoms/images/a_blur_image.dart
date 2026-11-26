@@ -37,7 +37,13 @@ class ABlurImage extends StatelessWidget {
       child: ColorFiltered(
         colorFilter: ColorFilter.mode(_backgroundOverlayColor, ui.BlendMode.multiply),
         child: _isNetworkImage
-            ? ACachedCusImage(imageUrl: _imageUrl, imageWidth: _imageWidth, imageHeight: _imageHeight)
+            ? ACachedCusImage(
+                imageUrl: _imageUrl,
+                imageWidth: _imageWidth,
+                imageHeight: _imageHeight,
+                memCacheWidth: _imageWidth,
+                memCacheHeight: _imageHeight,
+              )
             : Image.asset(_imageUrl, width: _imageWidth, height: _imageHeight, fit: BoxFit.cover),
       ),
     );

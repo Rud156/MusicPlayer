@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 sealed class ColorUtils {
   static Future<ColorScheme> getColorSchemeFromImage(String imageUrl) async {
     final imageProvider = ResizeImage.resizeIfNeeded(
-      StyleValues.SpotifyImageSizeLarge.toInt(),
-      StyleValues.SpotifyImageSizeLarge.toInt(),
+      StyleValues.SpotifyImageSizeDefault.toInt(),
+      StyleValues.SpotifyImageSizeDefault.toInt(),
       CachedNetworkImageProvider(imageUrl, cacheManager: CustomImageCacheService()),
     );
     return await ColorScheme.fromImageProvider(provider: imageProvider);

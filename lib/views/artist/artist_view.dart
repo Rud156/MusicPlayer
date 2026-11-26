@@ -333,6 +333,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                         imageWidth: StyleValues.Size500,
                                         imageHeight: StyleValues.Size500,
                                         imageUrl: artistImage,
+                                        memCacheWidth: StyleValues.Size500,
+                                        memCacheHeight: StyleValues.Size500,
                                       ),
                                     ),
 
@@ -486,6 +488,8 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                 imageWidth: StyleValues.Size350,
                                                 imageHeight: StyleValues.Size350,
                                                 imageUrl: latestAlbum.images.getBestImage().url,
+                                                memCacheWidth: StyleValues.Size350,
+                                                memCacheHeight: StyleValues.Size350,
                                               ),
                                             ),
 
@@ -664,10 +668,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
                           case ArtistViewSection.LoadMore:
                             {
-                              return MOutlineButton(
-                                onPressed: _handleLoadMorePressed,
-                                text: "Load More",
-                              );
+                              return MOutlineButton(onPressed: _handleLoadMorePressed, text: "Load More");
                             }
 
                           case ArtistViewSection.Loader:
