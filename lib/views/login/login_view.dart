@@ -52,7 +52,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      _tokenService.addListener(_handleLoginRedirect);
+      _tokenService.isInitialized.addListener(_handleLoginRedirect);
       if (_tokenService.accessToken != null) {
         _handleLoginRedirect();
       }
@@ -62,7 +62,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   @override
   void dispose() {
     _currentRotation.dispose();
-    _tokenService.removeListener(_handleLoginRedirect);
+    _tokenService.isInitialized.removeListener(_handleLoginRedirect);
     _loadingAnimController.dispose();
 
     super.dispose();

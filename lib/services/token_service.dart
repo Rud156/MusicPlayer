@@ -17,7 +17,7 @@ import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class TokenService with ChangeNotifier {
+class TokenService {
   // Singleton
   static TokenService? _instance;
 
@@ -236,7 +236,6 @@ class TokenService with ChangeNotifier {
     // If we are trying to save a Token means we have a valid Token...
     isInitialized.value = true;
     _startRefreshTokenTimer(tokenExpireDateTime);
-    notifyListeners();
   }
 
   void _clearTokenData() {
@@ -254,8 +253,6 @@ class TokenService with ChangeNotifier {
     }
 
     isInitialized.value = false;
-
-    notifyListeners();
   }
 
   void _refreshStateData() {

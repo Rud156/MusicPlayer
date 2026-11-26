@@ -33,7 +33,7 @@ sealed class AppRoutes {
 
   static GoRouter getRoutesData() => GoRouter(
     initialLocation: "/$Loader",
-    refreshListenable: TokenService(),
+    refreshListenable: TokenService().isInitialized,
     redirect: (BuildContext context, GoRouterState state) {
       TokenService tokenService = TokenService();
       if (tokenService.accessToken == null) {
