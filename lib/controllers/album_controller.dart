@@ -78,7 +78,7 @@ class AlbumController {
   }
 
   void toggleTrackFavorite(int trackIndex) {
-    if (albumDef.value == null) {
+    if (albumDef.value == null || trackIndex < 0 || trackIndex >= albumDef.value!.tracks.tracks.length) {
       return;
     }
 

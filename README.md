@@ -10,18 +10,18 @@
 
 
 TODOs:
-- [ ] AlbumView:
-  - [ ] Add a rate limit for fetching tracks
-  - [ ] Update the artist count to display 2 Artists and then additional +X
-  - [ ] Move the loader into the ListView
-  - [ ] For Load More Button display the loader when making an RPC call so the user cannot spam
-  - [ ] Make the disc on the Disc part spin if a track from the album is playing
-  - [ ] Find a better way to fetch favorites based on tracks
-    - [ ] Make sure the user can click Favorites and the app does not crash if the data has not loaded
-  - [ ] Album View Track:
-      - [ ] Context: Name and Disk will be Spotify Green
-      - [ ] Is Playing Track: Disk spinning
-      - [ ] Is not Playing Track: Disk not spinning
+- [x] AlbumView:
+  - [x] Add a rate limit for fetching tracks
+  - [x] Update the artist count to display 2 Artists and then additional +X
+  - [x] Move the loader into the ListView
+  - [x] For Load More Button display the loader when making an RPC call so the user cannot spam
+  - [x] Make the disc on the Disc part spin if a track from the album is playing
+  - [x] Find a better way to fetch favorites based on tracks
+    - [x] Make sure the user can click Favorites and the app does not crash if the data has not loaded
+  - [x] Album View Track:
+      - [x] Context: Name and Disk will be Spotify Green
+      - [x] Is Playing Track: Disk spinning
+      - [x] Is not Playing Track: Disk not spinning
 
 - [ ] ArtistView:
   - [ ] Add a loader for the view in the ListView

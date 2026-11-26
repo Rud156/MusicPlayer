@@ -17,7 +17,7 @@ AlbumDef _$AlbumDefFromJson(Map<String, dynamic> json) {
       name: json['name'] as String,
       images: (json['images'] as List<dynamic>).map((e) => ImageDef.fromJson(e as Map<String, dynamic>)).toList(),
       trackCount: (json['total_tracks'] as num).toInt(),
-      releaseDate: DateTime.parse(json['release_date'] as String),
+      releaseDate: AlbumDef._releaseDateStringToDateTime(json['release_date'] as String),
       artists: (json['artists'] as List<dynamic>)
           .map((e) => ArtistLiteDef.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -43,7 +43,7 @@ Map<String, dynamic> _$AlbumDefToJson(AlbumDef instance) => <String, dynamic>{
   'album_type': _$AlbumTypeEnumMap[instance.albumType]!,
   'images': instance.images,
   'total_tracks': instance.trackCount,
-  'release_date': instance.releaseDate.toIso8601String(),
+  'release_date': AlbumDef._releaseDateDateTimeToString(instance.releaseDate),
   'artists': instance.artists,
   'restrictions': instance.restrictions,
   'uri': instance.uri,

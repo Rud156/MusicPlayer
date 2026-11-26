@@ -44,7 +44,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   static const int _MaxArtistDetails = 2;
   static const String _DiskNumberKey = "DN";
   static const String _IsCurrentDiskContextKey = "CDCK";
-  static const String _IsInAlbum = "IA";
+  static const String _IsTrackInCurrentDisk = "TICD";
 
   // Controllers
   late final AnimationController _isPlayingAnimController;
@@ -265,11 +265,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                     albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
 
                     int totalDuration = 0;
-
-                    // Disk Handling
-                    // When is it in Context? -> Album is in Context, Track Playing is the same Disk Number and in the Album
-                    // When is it Spinning? -> Track is Playing...
-
                     int currentDiscNumber = -1;
                     final TrackDef nowPlayingTrack = _playerController.playerStateModel.playerStateDef!.track!;
 
@@ -280,14 +275,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                         currentDiscNumber = track.discNumber;
 
                         final bool isInAlbum = nowPlayingTrack.album.uri == albumDef.uri;
-                        final bool isCurrentDiskContext =
-                            isInAlbum && nowPlayingTrack.discNumber == currentDiscNumber && _isAlbumContext;
+                        final bool isTrackInCurrentDisk = nowPlayingTrack.discNumber == currentDiscNumber;
+                        final bool isCurrentDiskContext = isInAlbum && _isAlbumContext && isTrackInCurrentDisk;
 
                         albumViewSections.add(
                           MapEntry(AlbumViewSection.Disc, {
                             _DiskNumberKey: currentDiscNumber,
                             _IsCurrentDiskContextKey: isCurrentDiskContext,
-                            _IsInAlbum: isInAlbum,
+                            _IsTrackInCurrentDisk: isTrackInCurrentDisk,
                           }),
                         );
                         albumViewSections.add(MapEntry(AlbumViewSection.Spacer, StyleValues.Space200));
@@ -574,7 +569,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                   albumViewSections[index].value as Map<String, dynamic>;
                               final int discNumber = discData[_DiskNumberKey];
                               final bool isCurrentDiskContext = discData[_IsCurrentDiskContextKey];
-                              final bool isInAlbum = discData[_IsInAlbum];
+                              final bool isCurrentDiskSpinning = discData[_IsTrackInCurrentDisk];
 
                               return Container(
                                 decoration: BoxDecoration(
@@ -596,7 +591,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                         valueListenable: _playerController.playerStateModel.isPlaying,
                                         builder: (BuildContext context, bool isPlaying, Widget? child) {
                                           return ARotatingIcon(
-                                            isRotating: isInAlbum && isPlaying,
+                                            isRotating: isCurrentDiskSpinning && isPlaying,
                                             iconColor: isCurrentDiskContext
                                                 ? ColorValues.SpotifyMainColor
                                                 : ColorValues.OffWhite,

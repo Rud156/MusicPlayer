@@ -1,3 +1,4 @@
+import 'package:any_date/any_date.dart';
 import 'package:idk_some_flutter_app/data/album/album_tracks_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_type.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
@@ -22,7 +23,12 @@ class AlbumDef {
   final List<ImageDef> images;
   @JsonKey(name: "total_tracks", required: true)
   final int trackCount;
-  @JsonKey(name: "release_date", required: true)
+  @JsonKey(
+    name: "release_date",
+    required: true,
+    fromJson: _releaseDateStringToDateTime,
+    toJson: _releaseDateDateTimeToString,
+  )
   final DateTime releaseDate;
   @JsonKey(name: "artists", required: true)
   final List<ArtistLiteDef> artists;
@@ -75,5 +81,15 @@ class AlbumDef {
     final externalIds = json['external_ids'];
 
     return externalIds is Map ? externalIds[key] : null;
+  }
+
+  // Custom Json Parsers
+  static DateTime _releaseDateStringToDateTime(String releaseDateString) {
+    final AnyDate parser = AnyDate();
+    return parser.parse(releaseDateString);
+  }
+
+  static String _releaseDateDateTimeToString(DateTime dateTime) {
+    return dateTime.toIso8601String();
   }
 }
