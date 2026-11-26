@@ -617,6 +617,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                 )
                               else if (item.key == ArtistViewSection.CategoryHeader)
                                 SliverToBoxAdapter(
+                                  key: ValueKey(item.value as String),
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: ColorValues.SpotifyMainGray.withValues(

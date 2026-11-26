@@ -60,6 +60,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   bool _isAdditionalActionsOverlayVisible = false;
   double _additionalActionsPositionX = 0;
   double _additionalActionsPositionY = 0;
+  AdditionalActionsType _additionalActionsType = AdditionalActionsType.Album;
 
   @override
   void initState() {
@@ -80,19 +81,11 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      _playerController.playerStateModel.spotifyContext.addListener(_handlePlayerTrackUriUpdated);
-      _playerController.playerStateModel.trackUri.addListener(_handlePlayerTrackUriUpdated);
-      _playerController.playerStateModel.isPlaying.addListener(_handlePlayerTrackUriUpdated);
+      _playerController.playerStateModel.spotifyContext.addListener(_updateAlbumState);
+      _playerController.playerStateModel.trackUri.addListener(_updateAlbumState);
+      _playerController.playerStateModel.isPlaying.addListener(_updateAlbumState);
 
-      _handlePlayerTrackUriUpdated();
-
-      final RenderBox renderBox = _additionalActionsOverlayKey.currentContext?.findRenderObject() as RenderBox;
-      final Offset offset = renderBox.localToGlobal(Offset.zero);
-
-      setState(() {
-        _additionalActionsPositionX = offset.dx;
-        _additionalActionsPositionY = offset.dy;
-      });
+      _updateAlbumState();
     });
   }
 
@@ -102,14 +95,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
     _albumController.deinitialize();
 
-    _playerController.playerStateModel.spotifyContext.removeListener(_handlePlayerTrackUriUpdated);
-    _playerController.playerStateModel.trackUri.removeListener(_handlePlayerTrackUriUpdated);
-    _playerController.playerStateModel.isPlaying.removeListener(_handlePlayerTrackUriUpdated);
+    _playerController.playerStateModel.spotifyContext.removeListener(_updateAlbumState);
+    _playerController.playerStateModel.trackUri.removeListener(_updateAlbumState);
+    _playerController.playerStateModel.isPlaying.removeListener(_updateAlbumState);
 
     super.dispose();
   }
 
-  void _handlePlayerTrackUriUpdated() {
+  void _updateAlbumState() {
     setState(() {
       _isAlbumContext = _albumController.isNowPlayingContextCurrentAlbum(widget.albumLiteDef.uri);
 
@@ -135,15 +128,40 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _albumController.toggleAlbumSaveToLibrary();
   }
 
-  void _handleAdditionalOptionsPressed() {
+  void _handleArtistAdditionalOptionsPressed() {
+    final RenderBox renderBox = _additionalActionsOverlayKey.currentContext?.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+
     setState(() {
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
       _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = AdditionalActionsType.Album;
     });
   }
 
   void _handleAdditionalOptionsOverlayPressed() {
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleTrackAdditionalArtistsPressed(TrackLiteDef track, Offset offset) {
     setState(() {
-      _isAdditionalActionsOverlayVisible = false;
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
+      _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = AdditionalActionsType.AdditionalArtists;
+    });
+  }
+
+  void _handleTrackAdditionalActionsPressed(TrackLiteDef track, Offset offset) {
+    setState(() {
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
+      _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = AdditionalActionsType.Track;
     });
   }
 
@@ -178,36 +196,51 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final List<ContextActionData> additionalActions = [
-      // Add To Queue
-      ContextActionData(
-        actionText: "Add To Queue",
-        onPressed: _handleAddToQueuePressed,
-        actionIcon: const Icon(
-          Icons.format_list_bulleted_add,
-          size: StyleValues.GoogleFontIconSizeTiny,
-          color: ColorValues.OffWhite,
-        ),
-      ),
+    List<ContextActionData> additionalActions = [];
 
-      // Add To Playlist
-      ContextActionData(
-        actionText: "Add To Playlist",
-        onPressed: _handleAddToPlaylistPressed,
-        actionIcon: const Icon(
-          Icons.playlist_add,
-          size: StyleValues.GoogleFontIconSizeTiny,
-          color: ColorValues.OffWhite,
-        ),
-      ),
+    switch (_additionalActionsType) {
+      case AdditionalActionsType.Album:
+        {
+          additionalActions = [
+            // Add To Queue
+            ContextActionData(
+              actionText: "Add To Queue",
+              onPressed: _handleAddToQueuePressed,
+              actionIcon: const Icon(
+                Icons.format_list_bulleted_add,
+                size: StyleValues.GoogleFontIconSizeTiny,
+                color: ColorValues.OffWhite,
+              ),
+            ),
 
-      // Copy Album Link
-      ContextActionData(
-        actionText: "Copy Album Link",
-        onPressed: _handleCopyAlbumLinkPressed,
-        actionIcon: const Icon(Icons.link, size: StyleValues.GoogleFontIconSizeTiny, color: ColorValues.OffWhite),
-      ),
-    ];
+            // Add To Playlist
+            ContextActionData(
+              actionText: "Add To Playlist",
+              onPressed: _handleAddToPlaylistPressed,
+              actionIcon: const Icon(
+                Icons.playlist_add,
+                size: StyleValues.GoogleFontIconSizeTiny,
+                color: ColorValues.OffWhite,
+              ),
+            ),
+
+            // Copy Album Link
+            ContextActionData(
+              actionText: "Copy Album Link",
+              onPressed: _handleCopyAlbumLinkPressed,
+              actionIcon: const Icon(Icons.link, size: StyleValues.GoogleFontIconSizeTiny, color: ColorValues.OffWhite),
+            ),
+          ];
+        }
+      case AdditionalActionsType.Track:
+      {
+
+      }
+      case AdditionalActionsType.AdditionalArtists:
+      {
+        
+      }
+    }
 
     return Scaffold(
       body: Stack(
@@ -507,7 +540,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                             AIconOnlyButton(
                                               key: _additionalActionsOverlayKey,
                                               icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
-                                              onPressed: _handleAdditionalOptionsPressed,
+                                              onPressed: _handleArtistAdditionalOptionsPressed,
                                             ),
                                           ],
                                         ),
@@ -626,6 +659,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                 trackIndex: trackData.key,
                                 albumController: _albumController,
                                 isAlbumContext: _isAlbumContext,
+                                handleAdditionalActionsPressed: _handleTrackAdditionalActionsPressed,
+                                handleAdditionalArtistsPressed: _handleTrackAdditionalArtistsPressed,
                               );
                             }
 
@@ -691,3 +726,5 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 }
 
 enum AlbumViewSection { Header, ArtistNameNControls, Disc, Track, Footer, Spacer, Loader, LoadMore }
+
+enum AdditionalActionsType { Album, Track, AdditionalArtists }

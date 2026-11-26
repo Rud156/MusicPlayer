@@ -23,12 +23,19 @@ class MAlbumViewTrackItem extends StatefulWidget {
   final AlbumController _albumController;
   final bool _isAlbumContext;
 
+  final void Function(TrackLiteDef, Offset) _handleAdditionalArtistsPressed;
+  final void Function(TrackLiteDef, Offset) _handleAdditionalActionsPressed;
+
   const MAlbumViewTrackItem({
     super.key,
     required this._track,
     required this._trackIndex,
     required this._albumController,
+
     this._isAlbumContext = false,
+
+    required this._handleAdditionalArtistsPressed,
+    required this._handleAdditionalActionsPressed,
   });
 
   @override
@@ -127,8 +134,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     });
   }
 
-  void _handleAdditionalArtistsPressed() {}
-
   void _handleMouseEnter(_) {
     setState(() {
       _isHovered = true;
@@ -178,7 +183,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
             fontSize: FontValues.TextSize_100,
             color: ColorValues.Grey,
           ),
-          onPressed: _handleAdditionalArtistsPressed,
+          onPressed: () {
+            final RenderBox renderBox = context.findRenderObject() as RenderBox;
+            final Offset offset = renderBox.localToGlobal(Offset.zero);
+            widget._handleAdditionalArtistsPressed(widget._track, offset);
+          },
         ),
       );
     }
@@ -325,7 +334,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                           AIconOnlyButton(
                             iconColor: ColorValues.Grey,
                             icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                            onPressed: () {},
+                            onPressed: () {
+                              final RenderBox renderBox = context.findRenderObject() as RenderBox;
+                              final Offset offset = renderBox.localToGlobal(Offset.zero);
+                              widget._handleAdditionalActionsPressed(widget._track, offset);
+                            },
                             iconSize: StyleValues.IconSizeXXSTiny,
                           ),
                         ],
