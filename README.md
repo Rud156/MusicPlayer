@@ -24,8 +24,8 @@ TODOs:
       - [x] Is not Playing Track: Disk not spinning
 
 - [ ] ArtistView:
-  - [ ] Add a loader for the view in the ListView
-  - [ ] For Load More Button display the loader when making an RPC call so the user cannot spam
+  - [x] Add a loader for the view in the ListView
+  - [x] For Load More Button display the loader when making an RPC call so the user cannot spam
   - [ ] Show a spinning Disc on the album image if the player is playing a track from that album
   - [ ] Artist View Album:
     - [ ] Context: Name and Disk will be Spotify Green

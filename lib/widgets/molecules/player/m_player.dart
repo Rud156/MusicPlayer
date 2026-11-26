@@ -399,7 +399,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
           RepaintBoundary(
             child: ValueListenableBuilder<String>(
               valueListenable: _playerController.playerStateModel.albumArt,
-              builder: (BuildContext context, String albumArtUrl, Widget? child) {
+              builder: (_, String albumArtUrl, _) {
                 return ABlurImage(
                   backgroundBlurX: _BackgroundBlurAmount,
                   backgroundBlurY: _BackgroundBlurAmount,
@@ -430,7 +430,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                           borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                           child: ValueListenableBuilder<String>(
                             valueListenable: _playerController.playerStateModel.albumArt,
-                            builder: (BuildContext context, String albumArtUrl, Widget? child) {
+                            builder: (_, String albumArtUrl, _) {
                               return ACachedCusImage(
                                 imageUrl: albumArtUrl,
                                 imageWidth: StyleValues.Size700,
@@ -448,7 +448,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   // Track Name
                   ValueListenableBuilder<String>(
                     valueListenable: _playerController.playerStateModel.trackName,
-                    builder: (BuildContext context, String trackName, Widget? child) {
+                    builder: (_, String trackName, _) {
                       return AUnderlineAnimatedText(
                         onPressed: _handleAlbumNamePressed,
                         text: trackName.truncate(_MaxTrackNameLength),
@@ -484,7 +484,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                               child: ValueListenableBuilder<ArtistDef?>(
                                 valueListenable: _artistController.artistDef,
-                                builder: (BuildContext context, ArtistDef? artist, Widget? child) {
+                                builder: (_, ArtistDef? artist, _) {
                                   return artist == null
                                       ? SizedBox.shrink()
                                       : ClipRRect(
@@ -510,7 +510,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                             child: ValueListenableBuilder<String>(
                               valueListenable: _playerController.playerStateModel.artistName,
-                              builder: (BuildContext context, String artistName, Widget? child) {
+                              builder: (_, String artistName, _) {
                                 return MouseRegion(
                                   cursor: SystemMouseCursors.click,
                                   onEnter: (_) => _handleArtistNameEntered(),
@@ -546,7 +546,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         ),
                         child: ValueListenableBuilder<String>(
                           valueListenable: _playerController.playerStateModel.albumName,
-                          builder: (BuildContext context, String albumName, Widget? child) {
+                          builder: (_, String albumName, _) {
                             return AUnderlineAnimatedText(
                               onPressed: _handleAlbumNamePressed,
                               text: albumName.truncate(_MaxAlbumNameLength),
@@ -570,7 +570,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       // Current Time
                       ValueListenableBuilder<int>(
                         valueListenable: _playerController.playerStateModel.trackProgress,
-                        builder: (BuildContext context, int trackProgress, Widget? child) {
+                        builder: (_, int trackProgress, _) {
                           return Text(
                             trackProgress.durationMillisToString(),
                             style: GoogleFonts.nunito(
@@ -598,7 +598,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                           ),
                           child: ValueListenableBuilder<int>(
                             valueListenable: _playerController.playerStateModel.trackProgress,
-                            builder: (BuildContext context, int value, Widget? child) {
+                            builder: (_, int value, _) {
                               return Slider(
                                 value: value.toDouble(),
                                 min: 0,
@@ -614,7 +614,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       // Total Time
                       ValueListenableBuilder<int>(
                         valueListenable: _playerController.playerStateModel.trackLengthMs,
-                        builder: (BuildContext context, int trackLengthMs, Widget? child) {
+                        builder: (_, int trackLengthMs, _) {
                           return Text(
                             trackLengthMs.durationMillisToString(),
                             style: GoogleFonts.nunito(
@@ -637,7 +637,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       // Shuffle Button
                       ValueListenableBuilder<bool>(
                         valueListenable: _playerController.playerStateModel.isShuffleActive,
-                        builder: (BuildContext context, bool isShuffleActive, Widget? child) {
+                        builder: (_, bool isShuffleActive, _) {
                           return AIconOnlyButton(
                             icon: const FaIcon(FontAwesomeIcons.shuffle),
                             onPressed: _handleShufflePressed,
@@ -680,7 +680,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         iconSize: StyleValues.GoogleFontIconSizeTiny,
                         icon: ValueListenableBuilder<RepeatState>(
                           valueListenable: _playerController.playerStateModel.repeatState,
-                          builder: (BuildContext context, RepeatState repeatState, Widget? child) {
+                          builder: (_, RepeatState repeatState, _) {
                             return Icon(
                               PlayerUtils.resolveRepeatIcon(repeatState),
                               color: PlayerUtils.resolveRepeatColor(repeatState),
@@ -707,7 +707,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
             child: ValueListenableBuilder<int>(
               valueListenable: _playerController.playerStateModel.additionalArtistCount,
-              builder: (BuildContext context, int additionalArtistCount, Widget? child) {
+              builder: (_, int additionalArtistCount, _) {
                 return additionalArtistCount > 1
                     ? AUnderlineAnimatedText(
                         key: _additionalArtistCountKey,
@@ -741,7 +741,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   child: AIconOnlyButton(
                     icon: ValueListenableBuilder<int>(
                       valueListenable: _playerController.playerStateModel.volumePercent,
-                      builder: (BuildContext context, int volumePercent, Widget? child) {
+                      builder: (_, int volumePercent, _) {
                         return FaIcon(PlayerUtils.resolveVolumeIcon(volumePercent));
                       },
                     ),
@@ -769,7 +769,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
                     icon: ValueListenableBuilder<DeviceType>(
                       valueListenable: _playerController.playerStateModel.deviceType,
-                      builder: (BuildContext context, DeviceType deviceType, Widget? child) {
+                      builder: (_, DeviceType deviceType, _) {
                         return Icon(
                           PlayerUtils.resolveDeviceIcon(_playerController.playerStateModel.deviceType.value),
                           color: ColorValues.OffWhite,
@@ -789,7 +789,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   // Favorite Button
                   ValueListenableBuilder<bool>(
                     valueListenable: _playerController.playerStateModel.isFavorite,
-                    builder: (BuildContext context, bool isFavorite, Widget? child) {
+                    builder: (_, bool isFavorite, _) {
                       return MFavoriteButton(
                         isFavorite: _playerController.playerStateModel.isFavorite.value,
                         favAnimController: _favoriteAnimController,
@@ -843,7 +843,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         ),
                         child: ValueListenableBuilder<int>(
                           valueListenable: _playerController.playerStateModel.volumePercent,
-                          builder: (BuildContext context, int volumePercent, Widget? child) {
+                          builder: (_, int volumePercent, _) {
                             return Slider(
                               value: volumePercent.toDouble(),
                               min: DeviceDef.MinVolume.toDouble(),

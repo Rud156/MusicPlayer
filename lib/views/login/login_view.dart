@@ -152,7 +152,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
 
                         child: ValueListenableBuilder<Offset>(
                           valueListenable: _currentRotation,
-                          builder: (BuildContext context, Offset rotation, Widget? child) {
+                          builder: (_, Offset rotation, _) {
                             return Transform(
                               transform: Matrix4.identity()
                                 ..setEntry(3, 2, 0.001)

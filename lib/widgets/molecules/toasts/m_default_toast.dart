@@ -79,7 +79,7 @@ sealed class MDefaultToast {
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(begin: ratio, end: 0),
                 duration: Duration(milliseconds: remainingMilliseconds),
-                builder: (BuildContext context, double progress, Widget? child) => LinearProgressIndicator(
+                builder: (_, double progress, _) => LinearProgressIndicator(
                   value: progress,
                   backgroundColor: ColorValues.SpotifyMainGray,
                   color: toastColor,

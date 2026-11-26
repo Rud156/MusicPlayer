@@ -330,7 +330,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                       itemCount: albumViewSections.length,
                       scrollDirection: Axis.vertical,
 
-                      itemBuilder: (BuildContext context, int index) {
+                      itemBuilder: (_, index) {
                         final MapEntry<AlbumViewSection, dynamic> item = albumViewSections[index];
                         switch (item.key) {
                           case AlbumViewSection.Header:
@@ -483,7 +483,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                             // Add To Library
                                             ValueListenableBuilder<bool>(
                                               valueListenable: _albumController.isAlbumFavorite,
-                                              builder: (BuildContext context, bool isFavorite, Widget? child) {
+                                              builder: (_, bool isFavorite, _) {
                                                 return Padding(
                                                   padding: const EdgeInsets.only(left: StyleValues.Space200),
                                                   child: AIconOnlyButton(
@@ -589,7 +589,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                     children: [
                                       ValueListenableBuilder<bool>(
                                         valueListenable: _playerController.playerStateModel.isPlaying,
-                                        builder: (BuildContext context, bool isPlaying, Widget? child) {
+                                        builder: (_, bool isPlaying, _) {
                                           return ARotatingIcon(
                                             isRotating: isCurrentDiskSpinning && isPlaying,
                                             iconColor: isCurrentDiskContext

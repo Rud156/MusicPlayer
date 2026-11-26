@@ -39,7 +39,7 @@ class _MLogoutButtonState extends State<MLogoutButton> {
 
         ValueListenableBuilder<int>(
           valueListenable: _rpcService.rpcCounter,
-          builder: (BuildContext context, int rpcCount, Widget? child) {
+          builder: (_, int rpcCount, _) {
             return Text(
               "$rpcCount",
               style: GoogleFonts.nunito(

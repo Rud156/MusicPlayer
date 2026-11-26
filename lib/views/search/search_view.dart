@@ -123,7 +123,7 @@ class _SearchViewState extends State<SearchView> {
         children: [
           ValueListenableBuilder<String>(
             valueListenable: _playerController.playerStateModel.albumArt,
-            builder: (BuildContext context, String albumArtUrl, Widget? child) {
+            builder: (_, String albumArtUrl, _) {
               return ABlurImage(
                 backgroundBlurX: _BackgroundBlurAmount,
                 backgroundBlurY: _BackgroundBlurAmount,
@@ -154,7 +154,7 @@ class _SearchViewState extends State<SearchView> {
                   ValueListenableBuilder<Color?>(
                     valueListenable: _playerController.albumPrimaryColor,
 
-                    builder: (BuildContext context, Color? albumColor, Widget? child) {
+                    builder: (_, Color? albumColor, _) {
                       Color displayColor = albumColor ?? ColorValues.SpotifyMainColor;
 
                       return SizedBox(
@@ -217,7 +217,7 @@ class _SearchViewState extends State<SearchView> {
                   ValueListenableBuilder<Color?>(
                     valueListenable: _playerController.albumPrimaryColor,
 
-                    builder: (BuildContext context, Color? albumColor, Widget? child) {
+                    builder: (_, Color? albumColor, _) {
                       Color displayColor = albumColor ?? ColorValues.SpotifyMainColor;
 
                       return Row(
@@ -408,7 +408,7 @@ class _SearchViewState extends State<SearchView> {
                             itemCount: searchViewSections.length,
                             scrollDirection: Axis.vertical,
 
-                            itemBuilder: (BuildContext context, int index) {
+                            itemBuilder: (_, index) {
                               final MapEntry<SearchViewSection, dynamic> item = searchViewSections[index];
 
                               switch (item.key) {
