@@ -175,7 +175,7 @@ const _$PlaylistDefJsonSchema = {
       'properties': {
         'item': {r'$ref': r'#/$defs/TrackDef'},
         'added_at': {'type': 'string', 'format': 'date-time'},
-        'added_by': {'type': 'string', 'default': ''},
+        'added_by': {r'$ref': r'#/$defs/UserLiteDef'},
         'is_local': {'type': 'boolean', 'default': false},
       },
       'required': ['item'],

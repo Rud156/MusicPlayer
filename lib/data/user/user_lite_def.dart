@@ -6,11 +6,10 @@ part 'user_lite_def.g.dart';
 class UserLiteDef {
   @JsonKey(name: "id", required: true)
   final String id;
-  @JsonKey(name: "display_name", defaultValue: "", required: false)
+  @JsonKey(name: "display_name", defaultValue: "")
   final String displayName;
 
   // Additional Details
-
   @JsonKey(name: "uri", defaultValue: "")
   String uri = "";
   @JsonKey(name: "external_urls", defaultValue: {})

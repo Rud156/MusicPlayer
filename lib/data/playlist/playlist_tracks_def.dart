@@ -1,5 +1,6 @@
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
+import 'package:idk_some_flutter_app/data/user/user_lite_def.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'playlist_tracks_def.g.dart';
@@ -30,10 +31,10 @@ class PlaylistTrackDef {
   TrackDef track;
 
   // Track Addition Details
-  @JsonKey(name: "added_at", defaultValue: null)
+  @JsonKey(name: "added_at")
   DateTime? addedAt;
-  @JsonKey(name: "added_by", defaultValue: "")
-  String addedById = "";
+  @JsonKey(name: "added_by")
+  UserLiteDef? addedBy;
   @JsonKey(name: "is_local", defaultValue: false)
   bool isLocal = false;
 

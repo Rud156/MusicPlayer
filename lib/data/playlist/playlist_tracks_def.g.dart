@@ -130,12 +130,26 @@ const _$PlaylistTracksDefJsonSchema = {
       },
       'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
     },
+    'UserLiteDef': {
+      'type': 'object',
+      'properties': {
+        'id': {'type': 'string'},
+        'display_name': {'type': 'string', 'default': ''},
+        'uri': {'type': 'string', 'default': ''},
+        'external_urls': {
+          'type': 'object',
+          'additionalProperties': {'type': 'string'},
+          'default': {},
+        },
+      },
+      'required': ['id'],
+    },
     'PlaylistTrackDef': {
       'type': 'object',
       'properties': {
         'item': {r'$ref': r'#/$defs/TrackDef'},
         'added_at': {'type': 'string', 'format': 'date-time'},
-        'added_by': {'type': 'string', 'default': ''},
+        'added_by': {r'$ref': r'#/$defs/UserLiteDef'},
         'is_local': {'type': 'boolean', 'default': false},
       },
       'required': ['item'],
@@ -146,13 +160,13 @@ const _$PlaylistTracksDefJsonSchema = {
 PlaylistTrackDef _$PlaylistTrackDefFromJson(Map<String, dynamic> json) =>
     PlaylistTrackDef(track: PlaylistTrackDef.playlistItemFromJson(json['item'] as Map<String, dynamic>))
       ..addedAt = json['added_at'] == null ? null : DateTime.parse(json['added_at'] as String)
-      ..addedById = json['added_by'] as String? ?? ''
+      ..addedBy = json['added_by'] == null ? null : UserLiteDef.fromJson(json['added_by'] as Map<String, dynamic>)
       ..isLocal = json['is_local'] as bool? ?? false;
 
 Map<String, dynamic> _$PlaylistTrackDefToJson(PlaylistTrackDef instance) => <String, dynamic>{
   'item': PlaylistTrackDef.playlistItemToJson(instance.track),
   'added_at': instance.addedAt?.toIso8601String(),
-  'added_by': instance.addedById,
+  'added_by': instance.addedBy,
   'is_local': instance.isLocal,
 };
 
@@ -162,7 +176,7 @@ const _$PlaylistTrackDefJsonSchema = {
   'properties': {
     'item': {r'$ref': r'#/$defs/TrackDef'},
     'added_at': {'type': 'string', 'format': 'date-time'},
-    'added_by': {'type': 'string', 'default': ''},
+    'added_by': {r'$ref': r'#/$defs/UserLiteDef'},
     'is_local': {'type': 'boolean', 'default': false},
   },
   'required': ['item'],
@@ -257,6 +271,20 @@ const _$PlaylistTrackDefJsonSchema = {
         },
       },
       'required': ['id', 'name', 'track_number', 'artists', 'album', 'duration_ms'],
+    },
+    'UserLiteDef': {
+      'type': 'object',
+      'properties': {
+        'id': {'type': 'string'},
+        'display_name': {'type': 'string', 'default': ''},
+        'uri': {'type': 'string', 'default': ''},
+        'external_urls': {
+          'type': 'object',
+          'additionalProperties': {'type': 'string'},
+          'default': {},
+        },
+      },
+      'required': ['id'],
     },
   },
 };
