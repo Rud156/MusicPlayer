@@ -120,13 +120,15 @@ class _SearchViewState extends State<SearchView> {
           ValueListenableBuilder<String>(
             valueListenable: _playerController.playerStateModel.albumArt,
             builder: (_, String albumArtUrl, _) {
-              return ABlurImage(
-                backgroundBlurX: _BackgroundBlurAmount,
-                backgroundBlurY: _BackgroundBlurAmount,
-                backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
-                imageUrl: albumArtUrl,
-                imageWidth: double.infinity,
-                imageHeight: double.infinity,
+              return RepaintBoundary(
+                child: ABlurImage(
+                  backgroundBlurX: _BackgroundBlurAmount,
+                  backgroundBlurY: _BackgroundBlurAmount,
+                  backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
+                  imageUrl: albumArtUrl,
+                  imageWidth: double.infinity,
+                  imageHeight: double.infinity,
+                ),
               );
             },
           ),
@@ -327,7 +329,7 @@ class _SearchViewState extends State<SearchView> {
 
                   Expanded(
                     child: ListenableBuilder(
-                      listenable: Listenable.merge([_searchController.searchData]),
+                      listenable: Listenable.merge([_searchController.searchData, _searchController.isSearching]),
                       builder: (BuildContext context, Widget? child) {
                         final List<MapEntry<SearchViewSection, dynamic>> searchViewSections = [];
 
@@ -398,6 +400,12 @@ class _SearchViewState extends State<SearchView> {
                           }
                         }
 
+                        if (_searchController.isSearching.value) {
+                          searchViewSections.add(MapEntry(SearchViewSection.Spacer, StyleValues.Space200));
+                          searchViewSections.add(MapEntry(SearchViewSection.Loader, null));
+                          searchViewSections.add(MapEntry(SearchViewSection.Spacer, StyleValues.Space200));
+                        }
+
                         return ScrollConfiguration(
                           behavior: ScrollConfiguration.of(context)
                               .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
@@ -413,18 +421,30 @@ class _SearchViewState extends State<SearchView> {
                                 case SearchViewSection.Track:
                                   {
                                     final TrackDef track = item.value;
-                                    return MSearchTrackItem(track: track);
+                                    return MSearchTrackItem(
+                                      key: ValueKey(track.id),
+                                      track: track,
+                                      searchController: _searchController,
+                                    );
                                   }
                                 case SearchViewSection.Album:
                                   {
                                     final AlbumLiteDef album = item.value;
-                                    return MSearchAlbumItem(albumLiteDef: album);
+                                    return MSearchAlbumItem(
+                                      key: ValueKey(album.id),
+                                      albumLiteDef: album,
+                                      searchController: _searchController,
+                                    );
                                   }
 
                                 case SearchViewSection.Artist:
                                   {
                                     final ArtistDef artist = item.value;
-                                    return MSearchArtistItem(artist: artist);
+                                    return MSearchArtistItem(
+                                      key: ValueKey(artist.id),
+                                      artist: artist,
+                                      searchController: _searchController,
+                                    );
                                   }
                                 case SearchViewSection.Playlist:
                                   return Container(); // Replace with actual playlist widget
@@ -444,6 +464,12 @@ class _SearchViewState extends State<SearchView> {
                                       ),
                                     );
                                   }
+
+                                case SearchViewSection.Spacer:
+                                  {
+                                    final double spacerHeight = item.value as double;
+                                    return SizedBox(width: double.infinity, height: spacerHeight);
+                                  }
                               }
                             },
                           ),
@@ -461,4 +487,4 @@ class _SearchViewState extends State<SearchView> {
   }
 }
 
-enum SearchViewSection { Track, Album, Artist, Playlist, Loader }
+enum SearchViewSection { Track, Album, Artist, Playlist, Loader, Spacer }

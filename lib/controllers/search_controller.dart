@@ -16,6 +16,7 @@ class SSearchController {
 
   // Data
   ValueNotifier<SearchDef?> searchData = ValueNotifier<SearchDef?>(null);
+  ValueNotifier<bool> isSearching = ValueNotifier<bool>(false);
 
   // RPC Key UID
   late final String _rpcKeyUid;
@@ -31,10 +32,15 @@ class SSearchController {
 
   void deinitialize() {
     searchData.dispose();
+    isSearching.dispose();
+
     _rpcService.cancelRequests(rpcKey);
   }
 
   void search(String query) {
+    searchData.value = null;
+    isSearching.value = true;
+
     _searchService.search(rpcKey, query, _handleSearchResponse);
   }
 
@@ -49,5 +55,6 @@ class SSearchController {
 
     final SearchDef searchResult = SearchDef.fromJson(response!.data);
     searchData.value = searchResult;
+    isSearching.value = false;
   }
 }

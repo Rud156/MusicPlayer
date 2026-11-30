@@ -4,6 +4,7 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
+import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
@@ -16,7 +17,9 @@ import 'package:material_ui/material_ui.dart';
 
 class MSearchArtistItem extends StatefulWidget {
   final ArtistDef _artist;
-  const MSearchArtistItem({super.key, required this._artist});
+  final SSearchController _searchController;
+
+  const MSearchArtistItem({super.key, required this._artist, required this._searchController});
 
   @override
   State<MSearchArtistItem> createState() => _MSearchArtistItemState();
@@ -42,6 +45,7 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
       if (!mounted) return;
 
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+      widget._searchController.searchData.addListener(_handleTrackUriUpdated);
 
       _handleTrackUriUpdated();
     });
@@ -50,6 +54,7 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
   @override
   void dispose() {
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    widget._searchController.searchData.removeListener(_handleTrackUriUpdated);
 
     super.dispose();
   }
@@ -156,29 +161,34 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
                           // Artist Image
                           Stack(
                             children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
-                                child: ACachedCusImage(
-                                  imageWidth: StyleValues.IconSizeLarge,
-                                  imageHeight: StyleValues.IconSizeLarge,
-                                  imageUrl: widget._artist.images.getSmallestImage().url,
-                                  memCacheWidth: StyleValues.IconSizeLarge,
-                                  memCacheHeight: StyleValues.IconSizeLarge,
+                              Center(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
+                                  child: ACachedCusImage(
+                                    imageWidth: StyleValues.IconSizeLarge,
+                                    imageHeight: StyleValues.IconSizeLarge,
+                                    imageUrl: widget._artist.images.getSmallestImage().url,
+                                    memCacheWidth: StyleValues.IconSizeLarge,
+                                    memCacheHeight: StyleValues.IconSizeLarge,
+                                  ),
                                 ),
                               ),
 
                               if (_isNowPlayingByArtist)
-                                Center(
-                                  child: ValueListenableBuilder<bool>(
-                                    valueListenable: _playerController.playerStateModel.isPlaying,
-                                    builder: (_, bool isPlaying, _) {
-                                      return ARotatingIcon(
-                                        isRotating: isPlaying,
-                                        iconColor: _isArtistContext
-                                            ? ColorValues.SpotifyMainColor
-                                            : ColorValues.OffWhite,
-                                      );
-                                    },
+                                SizedBox(
+                                  width: StyleValues.IconSizeLarge,
+                                  child: Center(
+                                    child: ValueListenableBuilder<bool>(
+                                      valueListenable: _playerController.playerStateModel.isPlaying,
+                                      builder: (_, bool isPlaying, _) {
+                                        return ARotatingIcon(
+                                          isRotating: isPlaying,
+                                          iconColor: _isArtistContext
+                                              ? ColorValues.SpotifyMainColor
+                                              : ColorValues.OffWhite,
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ),
                             ],

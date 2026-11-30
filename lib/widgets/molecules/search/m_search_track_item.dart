@@ -5,6 +5,7 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
+import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
@@ -22,7 +23,9 @@ import 'package:material_ui/material_ui.dart';
 
 class MSearchTrackItem extends StatefulWidget {
   final TrackDef _track;
-  const MSearchTrackItem({super.key, required this._track});
+  final SSearchController _searchController;
+
+  const MSearchTrackItem({super.key, required this._track, required this._searchController});
 
   @override
   State<MSearchTrackItem> createState() => _MSearchTrackItemState();
@@ -63,6 +66,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
       if (!mounted) return;
 
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+      widget._searchController.searchData.addListener(_handleTrackUriUpdated);
 
       _handleTrackUriUpdated();
     });
@@ -73,6 +77,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
     _favoriteAnimController.dispose();
 
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    widget._searchController.searchData.removeListener(_handleTrackUriUpdated);
 
     super.dispose();
   }

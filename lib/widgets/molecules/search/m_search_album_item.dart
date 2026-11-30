@@ -5,6 +5,7 @@ import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
+import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
@@ -21,8 +22,9 @@ import 'package:material_ui/material_ui.dart';
 
 class MSearchAlbumItem extends StatefulWidget {
   final AlbumLiteDef _albumLiteDef;
+  final SSearchController _searchController;
 
-  const MSearchAlbumItem({super.key, required this._albumLiteDef});
+  const MSearchAlbumItem({super.key, required this._albumLiteDef, required this._searchController});
 
   @override
   State<MSearchAlbumItem> createState() => _MSearchAlbumItemState();
@@ -36,7 +38,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
   late final PlayerController _playerController;
 
   // Data
-  bool _isHovered = false;
+  bool _isHovering = false;
   bool _isNowPlayingInAlbum = false;
   bool _isAlbumContext = false;
 
@@ -48,25 +50,29 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+      widget._searchController.searchData.addListener(_handleTrackUriUpdated);
+
+      _handleTrackUriUpdated();
     });
   }
 
   @override
   void dispose() {
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+    widget._searchController.searchData.removeListener(_handleTrackUriUpdated);
 
     super.dispose();
   }
 
   void _handleMouseEnter(_) {
     setState(() {
-      _isHovered = true;
+      _isHovering = true;
     });
   }
 
   void _handleMouseExit(_) {
     setState(() {
-      _isHovered = false;
+      _isHovering = false;
     });
   }
 
@@ -161,7 +167,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
             children: [
               AnimatedOpacity(
                 duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                opacity: _isHovered ? 1.0 : 0.0,
+                opacity: _isHovering ? 1.0 : 0.0,
 
                 child: ClipRRect(
                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
