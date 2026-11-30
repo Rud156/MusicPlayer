@@ -17,7 +17,9 @@ import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_track_ite
 import 'package:material_ui/material_ui.dart';
 
 class SearchView extends StatefulWidget {
-  const SearchView({super.key});
+  final String? searchQuery;
+
+  const SearchView({super.key, this.searchQuery});
 
   @override
   State<SearchView> createState() => _SearchViewState();
@@ -59,6 +61,11 @@ class _SearchViewState extends State<SearchView> {
 
       _searchFocusNode.addListener(_handleSearchFocusChanged);
       _searchFocusNode.requestFocus();
+
+      if (widget.searchQuery != null) {
+        _searchControllerText.text = widget.searchQuery!;
+        _searchController.search(widget.searchQuery!);
+      }
     });
   }
 

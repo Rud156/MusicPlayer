@@ -167,8 +167,9 @@ sealed class AppRoutes {
               GoRoute(
                 path: Search,
                 name: Search,
-                builder: (BuildContext _, GoRouterState _) {
-                  return const SearchView();
+                builder: (BuildContext _, GoRouterState state) {
+                  final String? query = state.extra as String?;
+                  return SearchView(searchQuery: query);
                 },
               ),
 
