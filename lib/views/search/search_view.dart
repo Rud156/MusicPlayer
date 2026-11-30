@@ -57,9 +57,6 @@ class _SearchViewState extends State<SearchView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      _searchControllerText.addListener(_handleTextChanged);
-      _searchController.search("Hello World");
-
       _searchFocusNode.addListener(_handleSearchFocusChanged);
       _searchFocusNode.requestFocus();
     });
@@ -111,9 +108,8 @@ class _SearchViewState extends State<SearchView> {
     });
   }
 
-  void _handleTextChanged() {
-    // TODO: Debounce this...
-    // _searchController.search(_searchControllerText.text);
+  void _handleSearchSubmitted(String value) {
+    _searchController.search(value);
   }
 
   @override
@@ -165,6 +161,8 @@ class _SearchViewState extends State<SearchView> {
                           focusNode: _searchFocusNode,
                           controller: _searchControllerText,
                           cursorColor: displayColor,
+                          textInputAction: TextInputAction.search,
+                          onSubmitted: _handleSearchSubmitted,
                           style: GoogleFonts.nunito(
                             fontWeight: FontWeight.w400,
                             fontSize: FontValues.TextSize_25,

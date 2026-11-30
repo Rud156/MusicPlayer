@@ -16,6 +16,7 @@ import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,21 +28,19 @@ class MSearchTrackItem extends StatefulWidget {
   State<MSearchTrackItem> createState() => _MSearchTrackItemState();
 }
 
-class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProviderStateMixin {
+class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerProviderStateMixin {
   // Constants
   static const int _MaxAdditionalArtists = 2;
 
   // Controller
   late final PlayerController _playerController;
   late final AnimationController _favoriteAnimController;
-  late final AnimationController _discAnimController;
 
   // Data
   bool _isHovered = false;
   bool _isFavorited = false;
   bool _isCurrentTrack = false;
-  bool _isPlaying = false;
-  bool _isTrackContext = false;
+  bool _isTrackAlbumContext = false;
 
   // Track Number
   late final LayerLink _trackNumberLayerLink;
@@ -57,30 +56,23 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
       value: _isFavorited ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
-    _discAnimController = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: StyleValues.AnimDurationXLong * 2),
-    );
 
     _trackNumberLayerLink = LayerLink();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
-      _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
+      _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
 
-      _handlePlaybackUpdated();
+      _handleTrackUriUpdated();
     });
   }
 
   @override
   void dispose() {
     _favoriteAnimController.dispose();
-    _discAnimController.dispose();
 
-    _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackUpdated);
-    _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackUpdated);
+    _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
 
     super.dispose();
   }
@@ -101,27 +93,16 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
     });
   }
 
-  void _handlePlaybackUpdated() {
+  void _handleTrackUriUpdated() {
     final bool isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
-    final bool isPlaying = _playerController.playerStateModel.isPlaying.value;
-    final bool isTrackContext = _isNowPlayingContext();
+    final bool isTrackAlbumContext = _isNowPlayingAlbumContext();
 
     setState(() {
       if (_isCurrentTrack != isCurrentTrack) {
         _isCurrentTrack = isCurrentTrack;
       }
-      if (_isPlaying != isPlaying) {
-        _isPlaying = isPlaying;
-      }
-      if (_isTrackContext != isTrackContext) {
-        _isTrackContext = isTrackContext;
-      }
-
-      if (_isCurrentTrack && _isPlaying) {
-        _discAnimController.repeat();
-      } else {
-        _discAnimController.stop();
-        _discAnimController.value = 0;
+      if (_isTrackAlbumContext != isTrackAlbumContext) {
+        _isTrackAlbumContext = isTrackAlbumContext;
       }
     });
   }
@@ -142,7 +123,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
     });
   }
 
-  bool _isNowPlayingContext() {
+  bool _isNowPlayingAlbumContext() {
     final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
     if (playerStateDef == null) {
       return false;
@@ -153,18 +134,13 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
       return false;
     }
 
-    return contextDef.uri == widget._track.uri;
+    return contextDef.uri == widget._track.album.uri;
   }
 
   void _handleAdditionalArtistsPressed() {}
 
   @override
   Widget build(BuildContext context) {
-    bool showPlayIcon = true;
-    if (_isTrackContext && _isPlaying) {
-      showPlayIcon = false;
-    }
-
     List<AUnderlineAnimatedText> artistTexts = [];
     for (int i = 0; i < widget._track.artists.length && i < _MaxAdditionalArtists; i++) {
       final ArtistLiteDef artistDetail = widget._track.artists[i];
@@ -244,18 +220,25 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
                         spacing: StyleValues.Space300,
 
                         children: [
-                          // Number
+                          // Album Image
                           CompositedTransformTarget(
                             link: _trackNumberLayerLink,
 
                             child: ClipRRect(
                               borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                              child: ACachedCusImage(
-                                imageWidth: StyleValues.IconSizeDefault,
-                                imageHeight: StyleValues.IconSizeDefault,
-                                imageUrl: albumImage,
-                                memCacheWidth: StyleValues.IconSizeDefault,
-                                memCacheHeight: StyleValues.IconSizeDefault,
+                              child: AnimatedOpacity(
+                                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                                opacity: !_isCurrentTrack && !_isHovered ? 1.0 : 0.0,
+
+                                child: RepaintBoundary(
+                                  child: ACachedCusImage(
+                                    imageWidth: StyleValues.IconSizeDefault,
+                                    imageHeight: StyleValues.IconSizeDefault,
+                                    imageUrl: albumImage,
+                                    memCacheWidth: StyleValues.IconSizeDefault,
+                                    memCacheHeight: StyleValues.IconSizeDefault,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -278,7 +261,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
                                   style: GoogleFonts.nunito(
                                     fontWeight: FontWeight.w400,
                                     fontSize: FontValues.TextSize25,
-                                    color: _isTrackContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                    color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                                   ),
                                 ),
                               ),
@@ -337,6 +320,27 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
 
                     CompositedTransformFollower(
                       link: _trackNumberLayerLink,
+                      followerAnchor: Alignment.center,
+                      targetAnchor: Alignment.center,
+
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                        opacity: _isCurrentTrack && !_isHovered ? 1.0 : 0.0,
+
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _playerController.playerStateModel.isPlaying,
+                          builder: (_, bool isPlaying, _) {
+                            return ARotatingIcon(
+                              isRotating: _isCurrentTrack && isPlaying,
+                              iconColor: _isTrackAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+
+                    CompositedTransformFollower(
+                      link: _trackNumberLayerLink,
                       targetAnchor: Alignment.center,
                       followerAnchor: Alignment.center,
 
@@ -344,10 +348,15 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with TickerProvider
                         duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
                         opacity: _isHovered ? 1.0 : 0.0,
 
-                        child: FaIcon(
-                          showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
-                          color: ColorValues.OffWhite,
-                          size: StyleValues.IconSizeTiny,
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _playerController.playerStateModel.isPlaying,
+                          builder: (_, bool isPlaying, _) {
+                            return FaIcon(
+                              _isCurrentTrack && isPlaying ? FontAwesomeIcons.pause : FontAwesomeIcons.play,
+                              color: ColorValues.OffWhite,
+                              size: StyleValues.IconSizeTiny,
+                            );
+                          },
                         ),
                       ),
                     ),

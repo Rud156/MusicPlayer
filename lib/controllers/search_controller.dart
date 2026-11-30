@@ -1,10 +1,9 @@
-import 'dart:convert';
-import 'dart:io';
-
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
-import 'package:idk_some_flutter_app/constants/asset_values.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/search/search_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/services/search_service.dart';
 import 'package:idk_some_flutter_app/utils/common_utils.dart';
 
 class SSearchController {
@@ -13,6 +12,7 @@ class SSearchController {
 
   // Services
   late final RpcService _rpcService;
+  late final SearchService _searchService;
 
   // Data
   ValueNotifier<SearchDef?> searchData = ValueNotifier<SearchDef?>(null);
@@ -24,6 +24,7 @@ class SSearchController {
 
   void initialize() {
     _rpcService = RpcService();
+    _searchService = SearchService();
 
     _rpcKeyUid = CommonUtils.generateUid();
   }
@@ -34,12 +35,19 @@ class SSearchController {
   }
 
   void search(String query) {
-    final String jsonData = File(AssetValues.SearchAsset).readAsStringSync();
-    final SearchDef searchData = SearchDef.fromJson(jsonDecode(jsonData));
-    this.searchData.value = searchData;
+    _searchService.search(rpcKey, query, _handleSearchResponse);
   }
 
   void clearSearchData() {
     searchData.value = null;
+  }
+
+  void _handleSearchResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
+    if (error != null) {
+      return;
+    }
+
+    final SearchDef searchResult = SearchDef.fromJson(response!.data);
+    searchData.value = searchResult;
   }
 }

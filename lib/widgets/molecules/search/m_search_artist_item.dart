@@ -11,6 +11,7 @@ import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MSearchArtistItem extends StatefulWidget {
@@ -28,6 +29,7 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
   // Data
   bool _isHovered = false;
   bool _isFollowing = false;
+  bool _isNowPlayingByArtist = false;
   bool _isArtistContext = false;
 
   @override
@@ -69,11 +71,17 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
   }
 
   void _handleTrackUriUpdated() {
+    final bool isNowPlayingByArtist = _playerController.playerStateModel.playerStateDef!.track!.artists.any(
+      (artist) => artist.uri == widget._artist.uri,
+    );
     final bool isArtistContext = _isNowPlayingContext();
 
     setState(() {
       if (_isArtistContext != isArtistContext) {
         _isArtistContext = isArtistContext;
+      }
+      if (_isNowPlayingByArtist != isNowPlayingByArtist) {
+        _isNowPlayingByArtist = isNowPlayingByArtist;
       }
     });
   }
@@ -146,15 +154,34 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
 
                         children: [
                           // Artist Image
-                          ClipRRect(
-                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
-                            child: ACachedCusImage(
-                              imageWidth: StyleValues.IconSizeLarge,
-                              imageHeight: StyleValues.IconSizeLarge,
-                              imageUrl: widget._artist.images.getSmallestImage().url,
-                              memCacheWidth: StyleValues.IconSizeLarge,
-                              memCacheHeight: StyleValues.IconSizeLarge,
-                            ),
+                          Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
+                                child: ACachedCusImage(
+                                  imageWidth: StyleValues.IconSizeLarge,
+                                  imageHeight: StyleValues.IconSizeLarge,
+                                  imageUrl: widget._artist.images.getSmallestImage().url,
+                                  memCacheWidth: StyleValues.IconSizeLarge,
+                                  memCacheHeight: StyleValues.IconSizeLarge,
+                                ),
+                              ),
+
+                              if (_isNowPlayingByArtist)
+                                Center(
+                                  child: ValueListenableBuilder<bool>(
+                                    valueListenable: _playerController.playerStateModel.isPlaying,
+                                    builder: (_, bool isPlaying, _) {
+                                      return ARotatingIcon(
+                                        isRotating: isPlaying,
+                                        iconColor: _isArtistContext
+                                            ? ColorValues.SpotifyMainColor
+                                            : ColorValues.OffWhite,
+                                      );
+                                    },
+                                  ),
+                                ),
+                            ],
                           ),
 
                           // Artist Name

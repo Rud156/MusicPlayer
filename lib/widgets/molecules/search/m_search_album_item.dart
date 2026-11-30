@@ -4,14 +4,19 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MSearchAlbumItem extends StatefulWidget {
@@ -27,8 +32,31 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
   // Constants
   static const int _MaxAdditionalArtists = 2;
 
+  // Controllers
+  late final PlayerController _playerController;
+
   // Data
   bool _isHovered = false;
+  bool _isNowPlayingInAlbum = false;
+  bool _isAlbumContext = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _playerController = PlayerService().playerController;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+    });
+  }
+
+  @override
+  void dispose() {
+    _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
+
+    super.dispose();
+  }
 
   void _handleMouseEnter(_) {
     setState(() {
@@ -42,6 +70,21 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     });
   }
 
+  void _handleTrackUriUpdated() {
+    final bool isNowPlayingInAlbum =
+        _playerController.playerStateModel.playerStateDef!.track!.album.uri == widget._albumLiteDef.uri;
+    final bool isAlbumContext = _isNowPlayingAlbumContext();
+
+    setState(() {
+      if (_isNowPlayingInAlbum != isNowPlayingInAlbum) {
+        _isNowPlayingInAlbum = isNowPlayingInAlbum;
+      }
+      if (_isAlbumContext != isAlbumContext) {
+        _isAlbumContext = isAlbumContext;
+      }
+    });
+  }
+
   void _handleAdditionalOptionsPressed() {}
 
   void _handleAlbumDoublePressed() {}
@@ -49,6 +92,20 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
   void _handleAlbumPressed() {}
 
   void _handleAdditionalArtistsPressed() {}
+
+  bool _isNowPlayingAlbumContext() {
+    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
+    if (playerStateDef == null) {
+      return false;
+    }
+
+    final SpotifyContextDef? contextDef = playerStateDef.context;
+    if (contextDef == null) {
+      return false;
+    }
+
+    return contextDef.uri == widget._albumLiteDef.uri;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -130,14 +187,34 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
 
                     children: [
                       // Album Art
-                      ClipRRect(
-                        borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                        child: ACachedCusImage(
-                          imageWidth: StyleValues.Size250,
-                          imageHeight: StyleValues.Size250,
-                          imageUrl: widget._albumLiteDef.images.getBestImage().url,
-                          memCacheWidth: StyleValues.Size250,
-                          memCacheHeight: StyleValues.Size250,
+                      SizedBox.square(
+                        dimension: StyleValues.Size250,
+                        child: Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                              child: ACachedCusImage(
+                                imageWidth: StyleValues.Size250,
+                                imageHeight: StyleValues.Size250,
+                                imageUrl: widget._albumLiteDef.images.getBestImage().url,
+                                memCacheWidth: StyleValues.Size250,
+                                memCacheHeight: StyleValues.Size250,
+                              ),
+                            ),
+
+                            if (_isNowPlayingInAlbum)
+                              Center(
+                                child: ValueListenableBuilder<bool>(
+                                  valueListenable: _playerController.playerStateModel.isPlaying,
+                                  builder: (_, bool isPlaying, _) {
+                                    return ARotatingIcon(
+                                      isRotating: isPlaying,
+                                      iconColor: _isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                    );
+                                  },
+                                ),
+                              ),
+                          ],
                         ),
                       ),
 
@@ -159,7 +236,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                               style: GoogleFonts.nunito(
                                 fontWeight: FontWeight.w400,
                                 fontSize: FontValues.TextSize25,
-                                color: ColorValues.OffWhite,
+                                color: _isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                               ),
                             ),
                           ),

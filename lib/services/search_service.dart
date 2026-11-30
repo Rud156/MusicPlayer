@@ -29,7 +29,7 @@ class SearchService {
 
   void deinitialize() {}
 
-  void search(String query, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
+  void search(String rpcKey, String query, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
     final StringBuffer queryParams = StringBuffer();
     queryParams.write("q=$query&");
     queryParams.write(
@@ -39,6 +39,7 @@ class SearchService {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: "$_SpotifySearchUrl?${queryParams.toString()}",
+      rpcKey: rpcKey,
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
