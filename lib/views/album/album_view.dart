@@ -107,7 +107,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
   void _updateAlbumState() {
     setState(() {
-      _isAlbumContext = _albumController.isNowPlayingContextCurrentAlbum(widget.albumLiteDef.uri);
+      _isAlbumContext = _playerController.isAlbumContext(widget.albumLiteDef.uri);
 
       if (_isAlbumContext) {
         _isPlaying = _playerController.playerStateModel.isPlaying.value;
@@ -379,7 +379,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
                     int totalDuration = 0;
                     int currentDiscNumber = -1;
-                    final TrackDef nowPlayingTrack = _playerController.playerStateModel.playerStateDef!.track!;
+                    int nowPlayingDiscNumber = -1;
+
+                    if (_playerController.playerStateModel.playerStateDef != null) {
+                      if (_playerController.playerStateModel.playerStateDef!.track != null) {
+                        final TrackDef nowPlayingTrack = _playerController.playerStateModel.playerStateDef!.track!;
+                        nowPlayingDiscNumber = nowPlayingTrack.discNumber;
+                      }
+                    }
 
                     for (int i = 0; i < albumDef.tracks.tracks.length; i++) {
                       final TrackLiteDef track = albumDef.tracks.tracks[i];
@@ -387,8 +394,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                       if (track.discNumber != currentDiscNumber) {
                         currentDiscNumber = track.discNumber;
 
-                        final bool isInAlbum = nowPlayingTrack.album.uri == albumDef.uri;
-                        final bool isTrackInCurrentDisk = isInAlbum && nowPlayingTrack.discNumber == currentDiscNumber;
+                        final bool isInAlbum = _playerController.isPlayingAlbum(albumDef.uri);
+                        final bool isTrackInCurrentDisk = isInAlbum && nowPlayingDiscNumber == currentDiscNumber;
                         final bool isCurrentDiskContext = isInAlbum && _isAlbumContext && isTrackInCurrentDisk;
 
                         albumViewSections.add(

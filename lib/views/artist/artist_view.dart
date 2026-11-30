@@ -143,9 +143,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
   void _handleTrackUriUpdated() {
     setState(() {
-      _isArtistContext = _artistController.isNowPlayingCurrentArtist(
-        widget.artistDef?.uri ?? widget.artistLiteDef?.uri ?? "",
-      );
+      _isArtistContext = _playerController.isArtistContext(widget.artistDef?.uri ?? widget.artistLiteDef?.uri ?? "");
 
       if (_isArtistContext) {
         _isPlaying = _playerController.playerStateModel.isPlaying.value;

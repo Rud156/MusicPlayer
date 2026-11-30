@@ -2,9 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_tracks_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
@@ -98,7 +96,7 @@ class AlbumController {
       return;
     }
 
-    final bool isAlbumContext = isNowPlayingContextCurrentAlbum(albumDef.value!.uri);
+    final bool isAlbumContext = _playerController.isAlbumContext(albumDef.value!.uri);
     if (isAlbumContext) {
       _playerController.togglePlayback();
     } else {
@@ -123,7 +121,7 @@ class AlbumController {
   }
 
   void playAlbumFromTrack(String trackUri) {
-    final bool isAlbumContext = isNowPlayingContextCurrentAlbum(albumDef.value!.uri);
+    final bool isAlbumContext = _playerController.isAlbumContext(albumDef.value!.uri);
 
     if (isAlbumContext) {
       // This means this is the currently playing track...
@@ -136,20 +134,6 @@ class AlbumController {
     } else {
       _playerController.startAlbumPlayback(albumDef.value!.uri, trackUri);
     }
-  }
-
-  bool isNowPlayingContextCurrentAlbum(String albumUri) {
-    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
-    if (playerStateDef == null) {
-      return false;
-    }
-
-    final SpotifyContextDef? contextDef = playerStateDef.context;
-    if (contextDef == null) {
-      return false;
-    }
-
-    return contextDef.uri == albumUri;
   }
 
   void addAlbumToQueue() {

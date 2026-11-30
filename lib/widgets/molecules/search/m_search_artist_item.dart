@@ -6,8 +6,6 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
@@ -76,15 +74,14 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
   }
 
   void _handleTrackUriUpdated() {
-    final bool isNowPlayingByArtist = _playerController.playerStateModel.playerStateDef!.track!.artists.any(
-      (artist) => artist.uri == widget._artist.uri,
-    );
-    final bool isArtistContext = _isNowPlayingContext();
+    final bool isNowPlayingByArtist = _playerController.isPlayingArtist(widget._artist.uri);
+    final bool isArtistContext = _playerController.isArtistContext(widget._artist.uri);
 
     setState(() {
       if (_isArtistContext != isArtistContext) {
         _isArtistContext = isArtistContext;
       }
+
       if (_isNowPlayingByArtist != isNowPlayingByArtist) {
         _isNowPlayingByArtist = isNowPlayingByArtist;
       }
@@ -95,20 +92,6 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
     setState(() {
       _isFollowing = !_isFollowing;
     });
-  }
-
-  bool _isNowPlayingContext() {
-    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
-    if (playerStateDef == null) {
-      return false;
-    }
-
-    final SpotifyContextDef? contextDef = playerStateDef.context;
-    if (contextDef == null) {
-      return false;
-    }
-
-    return contextDef.uri == widget._artist.uri;
   }
 
   void _handleArtistCopyLinkPressed() {}

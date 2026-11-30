@@ -22,7 +22,7 @@ TODOs:
   - [ ] Add consistency between handling what it means for an item to be in Context, Playing and stuff
   - [ ] Maybe switch to  Authorization Code with PKCE and no secret
   - [ ] Update to better handle query parameters. Use Dio's Query Parameters data
-  - [ ] Check for all cases of `playerStateDef!` since when going through Search it can be `null`
+  - [x] Check for all cases of `playerStateDef!` since when going through Search it can be `null`
 
 https://pub.dev/packages/animations
 Maybe use later

@@ -1,13 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_album_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
-import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
@@ -24,9 +20,6 @@ class ArtistController {
   late final ArtistService _artistService;
   late final RpcService _rpcService;
   late final UserService _userService;
-
-  // Controllers
-  late final PlayerController _playerController;
 
   // Main Data
   ValueNotifier<ArtistDef?> artistDef = ValueNotifier<ArtistDef?>(null);
@@ -50,8 +43,6 @@ class ArtistController {
     _artistService = ArtistService();
     _rpcService = RpcService();
     _userService = UserService();
-
-    _playerController = PlayerService().playerController;
 
     _rpcKeyUid = CommonUtils.generateUid();
   }
@@ -113,20 +104,6 @@ class ArtistController {
   }
 
   void togglePlayPauseArtist() {}
-
-  bool isNowPlayingCurrentArtist(String artistUri) {
-    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
-    if (playerStateDef == null) {
-      return false;
-    }
-
-    final SpotifyContextDef? contextDef = playerStateDef.context;
-    if (contextDef == null) {
-      return false;
-    }
-
-    return contextDef.uri == artistUri;
-  }
 
   void _sortArtistAlbums() {
     artistAlbums.sort((a, b) => b.releaseDate.compareTo(a.releaseDate));

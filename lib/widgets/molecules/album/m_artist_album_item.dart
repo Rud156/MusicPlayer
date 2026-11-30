@@ -6,7 +6,6 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_type.dart';
-import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
@@ -73,10 +72,9 @@ class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
   }
 
   void _handleTrackUriChanged() {
-    final TrackDef nowPlayingTrack = _playerController.playerStateModel.playerStateDef!.track!;
     setState(() {
-      _isAlbumContext = _playerController.playerStateModel.playerStateDef!.context?.uri == widget._album.uri;
-      _isPlayingTrackFromAlbum = nowPlayingTrack.album.id == widget._album.id;
+      _isAlbumContext = _playerController.isAlbumContext(widget._album.uri);
+      _isPlayingTrackFromAlbum = _playerController.isPlayingAlbum(widget._album.uri);
     });
   }
 

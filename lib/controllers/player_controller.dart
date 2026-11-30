@@ -307,6 +307,93 @@ class PlayerController {
     _playerService.addToQueue(rpcKey: rpcKey, trackUri: trackUri, deviceId: deviceId);
   }
 
+  bool _hasContext() {
+    if (playerStateModel.playerStateDef == null) {
+      return false;
+    }
+
+    if (playerStateModel.playerStateDef!.context == null) {
+      return false;
+    }
+
+    return true;
+  }
+
+  bool isTrackContext(String trackUri) {
+    final bool hasContext = _hasContext();
+    if (!hasContext) {
+      return false;
+    }
+
+    return playerStateModel.playerStateDef!.context!.uri == trackUri;
+  }
+
+  bool isAlbumContext(String albumUri) {
+    final bool hasContext = _hasContext();
+    if (!hasContext) {
+      return false;
+    }
+
+    return playerStateModel.playerStateDef!.context!.uri == albumUri;
+  }
+
+  bool isArtistContext(String artistUri) {
+    final bool hasContext = _hasContext();
+    if (!hasContext) {
+      return false;
+    }
+
+    return playerStateModel.playerStateDef!.context!.uri == artistUri;
+  }
+
+  bool isPlaylistContext(String playlistUri) {
+    final bool hasContext = _hasContext();
+    if (!hasContext) {
+      return false;
+    }
+
+    return playerStateModel.playerStateDef!.context!.uri == playlistUri;
+  }
+
+  bool _hasValidTrack() {
+    if (playerStateModel.playerStateDef == null) {
+      return false;
+    }
+
+    if (playerStateModel.playerStateDef!.track == null) {
+      return false;
+    }
+
+    return true;
+  }
+
+  bool isPlayingTrack(String trackUri) {
+    final bool hasValidTrack = _hasValidTrack();
+    if (!hasValidTrack) {
+      return false;
+    }
+
+    return playerStateModel.playerStateDef!.track!.uri == trackUri;
+  }
+
+  bool isPlayingAlbum(String albumUri) {
+    final bool hasValidTrack = _hasValidTrack();
+    if (!hasValidTrack) {
+      return false;
+    }
+
+    return playerStateModel.playerStateDef!.track!.album.uri == albumUri;
+  }
+
+  bool isPlayingArtist(String artistUri) {
+    final bool hasValidTrack = _hasValidTrack();
+    if (!hasValidTrack) {
+      return false;
+    }
+
+    return playerStateModel.playerStateDef!.track!.artists.any((artist) => artist.uri == artistUri);
+  }
+
   void _triggerForcePlaybackRefreshTimer() {
     _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
     _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {

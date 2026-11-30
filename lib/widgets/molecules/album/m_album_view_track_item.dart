@@ -57,7 +57,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   bool _isHovered = false;
   bool _isFavorited = false;
   bool _isCurrentTrack = false;
-  bool _isPlaying = false;
 
   @override
   void initState() {
@@ -77,11 +76,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackUpdated);
-      _playerController.playerStateModel.trackUri.addListener(_handlePlaybackUpdated);
+      _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       widget._albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
 
-      _handlePlaybackUpdated();
+      _handleTrackUriUpdated();
+      _handleAlbumFavoritesUpdated();
     });
   }
 
@@ -89,8 +88,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   void dispose() {
     _favoriteAnimController.dispose();
 
-    _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackUpdated);
-    _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackUpdated);
+    _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     widget._albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
 
     super.dispose();
@@ -120,16 +118,12 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     });
   }
 
-  void _handlePlaybackUpdated() {
-    final bool isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
-    final bool isPlaying = _playerController.playerStateModel.isPlaying.value;
+  void _handleTrackUriUpdated() {
+    final bool isCurrentTrack = _playerController.isPlayingTrack(widget._track.uri);
 
     setState(() {
       if (_isCurrentTrack != isCurrentTrack) {
         _isCurrentTrack = isCurrentTrack;
-      }
-      if (_isPlaying != isPlaying) {
-        _isPlaying = isPlaying;
       }
     });
   }
@@ -197,14 +191,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
           },
         ),
       );
-    }
-
-    bool showPlayIcon = true;
-    final bool isAlbumContext = widget._albumController.isNowPlayingContextCurrentAlbum(
-      widget._albumController.albumDef.value!.uri,
-    );
-    if (_isCurrentTrack && _isPlaying && isAlbumContext) {
-      showPlayIcon = false;
     }
 
     return SizedBox(
@@ -365,9 +351,14 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                         duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
                         opacity: _isCurrentTrack && !_isHovered ? 1.0 : 0.0,
 
-                        child: ARotatingIcon(
-                          isRotating: _isCurrentTrack && _isPlaying,
-                          iconColor: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _playerController.playerStateModel.isPlaying,
+                          builder: (_, bool isPlaying, _) {
+                            return ARotatingIcon(
+                              isRotating: _isCurrentTrack && isPlaying,
+                              iconColor: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -381,10 +372,24 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
                         duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
                         opacity: _isHovered ? 1.0 : 0.0,
 
-                        child: FaIcon(
-                          showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
-                          color: ColorValues.OffWhite,
-                          size: StyleValues.IconSizeTiny,
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _playerController.playerStateModel.isPlaying,
+                          builder: (_, bool isPlaying, _) {
+                            bool showPlayIcon = true;
+                            final bool isAlbumContext = _playerController.isAlbumContext(
+                              widget._albumController.albumDef.value!.uri,
+                            );
+
+                            if (_isCurrentTrack && isPlaying && isAlbumContext) {
+                              showPlayIcon = false;
+                            }
+
+                            return FaIcon(
+                              showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
+                              color: ColorValues.OffWhite,
+                              size: StyleValues.IconSizeTiny,
+                            );
+                          },
                         ),
                       ),
                     ),

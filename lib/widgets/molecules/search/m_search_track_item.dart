@@ -7,8 +7,6 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
@@ -99,13 +97,14 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   }
 
   void _handleTrackUriUpdated() {
-    final bool isCurrentTrack = _playerController.playerStateModel.trackUri.value == widget._track.uri;
-    final bool isTrackAlbumContext = _isNowPlayingAlbumContext();
+    final bool isCurrentTrack = _playerController.isPlayingTrack(widget._track.uri);
+    final bool isTrackAlbumContext = _playerController.isAlbumContext(widget._track.album.uri);
 
     setState(() {
       if (_isCurrentTrack != isCurrentTrack) {
         _isCurrentTrack = isCurrentTrack;
       }
+
       if (_isTrackAlbumContext != isTrackAlbumContext) {
         _isTrackAlbumContext = isTrackAlbumContext;
       }
@@ -126,20 +125,6 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
         _favoriteAnimController.forward();
       }
     });
-  }
-
-  bool _isNowPlayingAlbumContext() {
-    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
-    if (playerStateDef == null) {
-      return false;
-    }
-
-    final SpotifyContextDef? contextDef = playerStateDef.context;
-    if (contextDef == null) {
-      return false;
-    }
-
-    return contextDef.uri == widget._track.album.uri;
   }
 
   void _handleAdditionalArtistsPressed() {}

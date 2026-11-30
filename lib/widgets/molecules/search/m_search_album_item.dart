@@ -8,8 +8,6 @@ import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
@@ -77,14 +75,14 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
   }
 
   void _handleTrackUriUpdated() {
-    final bool isNowPlayingInAlbum =
-        _playerController.playerStateModel.playerStateDef!.track!.album.uri == widget._albumLiteDef.uri;
-    final bool isAlbumContext = _isNowPlayingAlbumContext();
+    final bool isNowPlayingInAlbum = _playerController.isPlayingAlbum(widget._albumLiteDef.uri);
+    final bool isAlbumContext = _playerController.isAlbumContext(widget._albumLiteDef.uri);
 
     setState(() {
       if (_isNowPlayingInAlbum != isNowPlayingInAlbum) {
         _isNowPlayingInAlbum = isNowPlayingInAlbum;
       }
+
       if (_isAlbumContext != isAlbumContext) {
         _isAlbumContext = isAlbumContext;
       }
@@ -98,20 +96,6 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
   void _handleAlbumPressed() {}
 
   void _handleAdditionalArtistsPressed() {}
-
-  bool _isNowPlayingAlbumContext() {
-    final PlayerStateDef? playerStateDef = _playerController.playerStateModel.playerStateDef;
-    if (playerStateDef == null) {
-      return false;
-    }
-
-    final SpotifyContextDef? contextDef = playerStateDef.context;
-    if (contextDef == null) {
-      return false;
-    }
-
-    return contextDef.uri == widget._albumLiteDef.uri;
-  }
 
   @override
   Widget build(BuildContext context) {
