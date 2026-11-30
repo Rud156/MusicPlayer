@@ -1,7 +1,7 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,21 +44,21 @@ class _MNavigatorBarState extends State<MNavigatorBar> {
               AIconOnlyButton(
                 icon: FaIcon(FontAwesomeIcons.solidHouse),
                 iconColor: _activeColor(_isActive(_HomeRoutes)),
-                onPressed: () => context.goNamed(AppRoutes.Home),
+                onPressed: () => HistoryService().pushNamed(context, AppRoutes.Home),
               ),
 
               // Search Button
               AIconOnlyButton(
                 icon: FaIcon(FontAwesomeIcons.magnifyingGlassChart),
                 iconColor: _activeColor(_isActive(_SearchRoutes)),
-                onPressed: () => context.goNamed(AppRoutes.Search),
+                onPressed: () => HistoryService().pushNamed(context, AppRoutes.Search),
               ),
 
               // Library Button
               AIconOnlyButton(
                 icon: FaIcon(FontAwesomeIcons.book),
                 iconColor: _activeColor(_isActive(_LibraryRoutes)),
-                onPressed: () => context.goNamed(AppRoutes.Library),
+                onPressed: () => HistoryService().pushNamed(context, AppRoutes.Library),
               ),
             ],
           );

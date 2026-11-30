@@ -1,5 +1,4 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
@@ -8,6 +7,7 @@ import 'package:idk_some_flutter_app/controllers/album_controller.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
@@ -160,7 +160,12 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
             color: ColorValues.Grey,
           ),
           onPressed: () {
-            context.goNamed(AppRoutes.Artist, pathParameters: {"id": artistDetail.id}, extra: artistDetail);
+            HistoryService().pushNamed(
+              context,
+              AppRoutes.Artist,
+              pathParameters: {"id": artistDetail.id},
+              extra: artistDetail,
+            );
           },
         ),
       );

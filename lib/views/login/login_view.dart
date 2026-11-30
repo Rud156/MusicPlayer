@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
@@ -101,7 +101,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
   }
 
   void _handleLoginRedirect() {
-    context.goNamed(AppRoutes.Loader);
+    HistoryService().goNamed(context, AppRoutes.Loader);
   }
 
   void _handleMouseHoverEffect(PointerHoverEvent event) {

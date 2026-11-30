@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
@@ -13,6 +12,7 @@ import 'package:idk_some_flutter_app/data/album/album_type.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/color_utils.dart';
@@ -122,7 +122,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
   }
 
   void _handleAlbumPressed(AlbumLiteDef album) {
-    context.goNamed(AppRoutes.Album, pathParameters: {"id": album.id}, extra: album);
+    HistoryService().pushNamed(context, AppRoutes.Album, pathParameters: {"id": album.id}, extra: album);
   }
 
   void _handleLatestAlbumMouseEntered() {

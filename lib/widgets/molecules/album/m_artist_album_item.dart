@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
@@ -6,6 +5,7 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_type.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
@@ -68,7 +68,12 @@ class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
   }
 
   void _handleAlbumPressed() {
-    context.goNamed(AppRoutes.Album, pathParameters: {"id": widget._album.id}, extra: widget._album);
+    HistoryService().pushNamed(
+      context,
+      AppRoutes.Album,
+      pathParameters: {"id": widget._album.id},
+      extra: widget._album,
+    );
   }
 
   void _handleTrackUriChanged() {

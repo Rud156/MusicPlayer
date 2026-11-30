@@ -12,9 +12,9 @@
 TODOs:
 
 - [ ] Global:
-  - [ ] Make a custom History Service
-    - [ ] All we need to store is the location and the data
-    - [ ] We can keep using `context.goNamed` since the render should be fast enough
+  - [x] Make a custom History Service
+    - [x] All we need to store is the location and the data
+    - [x] We can keep using `context.goNamed` since the render should be fast enough
   - [ ] Add a Global Keyboard Handler
     - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
   - [ ] Add a Global Mouse Handler

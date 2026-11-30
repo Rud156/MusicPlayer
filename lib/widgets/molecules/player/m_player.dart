@@ -4,13 +4,13 @@ import 'package:flutter/gestures.dart';
 import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
@@ -325,7 +325,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       return;
     }
 
-    context.goNamed(AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
+    HistoryService().pushNamed(context, AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
   }
 
   void _handleAlbumNamePressed() {
@@ -333,7 +333,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       return;
     }
 
-    context.goNamed(
+    HistoryService().pushNamed(
+      context,
       AppRoutes.Album,
       pathParameters: {"id": _playerController.playerStateModel.playerStateDef!.track!.album.id},
       extra: _playerController.playerStateModel.playerStateDef!.track!.album,

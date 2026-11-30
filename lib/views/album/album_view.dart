@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
@@ -14,6 +13,7 @@ import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
@@ -148,7 +148,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _closeAdditionalActionsOverlay();
   }
 
-  void _handleTrackAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, Offset offset) {
+  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, Offset offset) {
     setState(() {
       _additionalActionsPositionX = offset.dx;
       _additionalActionsPositionY = offset.dy;
@@ -229,7 +229,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
       return;
     }
 
-    context.goNamed(AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
+    HistoryService().pushNamed(context, AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
   }
 
   @override
@@ -359,11 +359,13 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                   String trackCount =
                       "${widget.albumLiteDef.trackCount.toString()} Track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
                   List<dynamic> artistDetails = [];
+                  List<ArtistLiteDef> additionalArtists = [];
                   for (int i = 0; i < widget.albumLiteDef.artists.length && i < _MaxArtistDetails; i++) {
                     artistDetails.add(widget.albumLiteDef.artists[i]);
                   }
                   if (widget.albumLiteDef.artists.length > _MaxArtistDetails) {
                     artistDetails.add("+ ${widget.albumLiteDef.artists.length - _MaxArtistDetails} more");
+                    additionalArtists = widget.albumLiteDef.artists.sublist(_MaxArtistDetails);
                   }
 
                   String totalAlbumLength = "";
@@ -653,25 +655,28 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                                   fontSize: FontValues.TextSize25,
                                                   color: ColorValues.OffWhite,
                                                 ),
-                                                onPressed: () {
-                                                  context.goNamed(
-                                                    AppRoutes.Artist,
-                                                    pathParameters: {"id": artist.id},
-                                                    extra: artist,
-                                                  );
-                                                },
+                                                onPressed: () => _handleArtistNamePressed(artist),
                                               );
                                             } else {
                                               final String text = data as String;
-                                              return AUnderlineAnimatedText(
-                                                text: text,
+                                              return Builder(
+                                                builder: (animatedLineContext) {
+                                                  return AUnderlineAnimatedText(
+                                                    text: text,
 
-                                                style: GoogleFonts.nunito(
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: FontValues.TextSize_100,
-                                                  color: ColorValues.Grey,
-                                                ),
-                                                onPressed: () {},
+                                                    style: GoogleFonts.nunito(
+                                                      fontWeight: FontWeight.w400,
+                                                      fontSize: FontValues.TextSize_100,
+                                                      color: ColorValues.Grey,
+                                                    ),
+                                                    onPressed: () {
+                                                      final RenderBox renderBox =
+                                                          animatedLineContext.findRenderObject() as RenderBox;
+                                                      final Offset offset = renderBox.localToGlobal(Offset.zero);
+                                                      _handleAdditionalArtistsPressed(additionalArtists, offset);
+                                                    },
+                                                  );
+                                                },
                                               );
                                             }
                                           }).toList(),
@@ -747,7 +752,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                 albumController: _albumController,
                                 isAlbumContext: _isAlbumContext,
                                 handleAdditionalActionsPressed: _handleTrackAdditionalActionsPressed,
-                                handleAdditionalArtistsPressed: _handleTrackAdditionalArtistsPressed,
+                                handleAdditionalArtistsPressed: _handleAdditionalArtistsPressed,
                               );
                             }
 

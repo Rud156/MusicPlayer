@@ -21,22 +21,22 @@ class HistoryService {
 
   void deinitialize() {}
 
-  void goNamed(BuildContext context, String appRoute, {String pathParameters = "", dynamic extra}) {
+  void goNamed(BuildContext context, String appRoute, {Map<String, String>? pathParameters, dynamic extra}) {
     history = [];
     history.add(HistoryData(appRoute: appRoute, pathParameters: pathParameters, extra: extra));
 
-    if (pathParameters.isNotEmpty) {
-      context.goNamed(appRoute, pathParameters: {"id": pathParameters}, extra: extra);
+    if (pathParameters != null) {
+      context.goNamed(appRoute, pathParameters: pathParameters, extra: extra);
     } else {
       context.goNamed(appRoute, extra: extra);
     }
   }
 
-  void pushNamed(BuildContext context, String appRoute, {String pathParameters = "", dynamic extra}) {
+  void pushNamed(BuildContext context, String appRoute, {Map<String, String>? pathParameters, dynamic extra}) {
     history.add(HistoryData(appRoute: appRoute, pathParameters: pathParameters, extra: extra));
 
-    if (pathParameters.isNotEmpty) {
-      context.goNamed(appRoute, pathParameters: {"id": pathParameters}, extra: extra);
+    if (pathParameters != null) {
+      context.goNamed(appRoute, pathParameters: pathParameters, extra: extra);
     } else {
       context.goNamed(appRoute, extra: extra);
     }
@@ -48,8 +48,8 @@ class HistoryService {
       return;
     }
 
-    if (last.pathParameters.isNotEmpty) {
-      context.goNamed(last.appRoute, pathParameters: {"id": last.pathParameters}, extra: last.extra);
+    if (last.pathParameters != null) {
+      context.goNamed(last.appRoute, pathParameters: last.pathParameters!, extra: last.extra);
     } else {
       context.goNamed(last.appRoute, extra: last.extra);
     }
@@ -58,8 +58,8 @@ class HistoryService {
 
 class HistoryData {
   final String appRoute;
-  final String pathParameters;
+  final Map<String, String>? pathParameters;
   final dynamic extra;
 
-  HistoryData({required this.appRoute, this.pathParameters = "", required this.extra});
+  HistoryData({required this.appRoute, this.pathParameters, this.extra});
 }

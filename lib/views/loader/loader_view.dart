@@ -1,6 +1,6 @@
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -33,7 +33,7 @@ class _LoaderViewState extends State<LoaderView> {
 
       final TokenService tokenService = TokenService();
       if (tokenService.accessToken == null) {
-        context.goNamed(AppRoutes.Login);
+        HistoryService().goNamed(context, AppRoutes.Login);
         return;
       }
 
@@ -49,7 +49,7 @@ class _LoaderViewState extends State<LoaderView> {
 
   void _handleInitialDataLoaded() {
     if (_playerController.initialDataLoaded.value) {
-      context.goNamed(AppRoutes.Home);
+      HistoryService().goNamed(context, AppRoutes.Home);
     }
   }
 
