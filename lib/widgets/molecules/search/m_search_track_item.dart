@@ -247,7 +247,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                             children: [
                               // Track Name
                               SizedBox(
-                                width: StyleValues.Size700 - StyleValues.Space300,
+                                width: StyleValues.Size700 - StyleValues.Space400,
                                 height: StyleValues.Size50,
                                 child: Text(
                                   widget._track.name,

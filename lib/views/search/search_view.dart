@@ -142,12 +142,7 @@ class _SearchViewState extends State<SearchView> {
 
           SizedBox.expand(
             child: Padding(
-              padding: const EdgeInsets.only(
-                left: StyleValues.Space200 + StyleValues.Space800,
-                right: StyleValues.Space200 + StyleValues.Space800,
-                top: StyleValues.Space200,
-                bottom: StyleValues.Space200,
-              ),
+              padding: const EdgeInsets.only(top: StyleValues.Space200, bottom: StyleValues.Space200),
 
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -418,6 +413,10 @@ class _SearchViewState extends State<SearchView> {
                               .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
 
                           child: ListView.builder(
+                            padding: const EdgeInsets.only(
+                              left: StyleValues.Space200 + StyleValues.Space800,
+                              right: StyleValues.Space200 + StyleValues.Space800,
+                            ),
                             itemCount: searchViewSections.length,
                             scrollDirection: Axis.vertical,
 

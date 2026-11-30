@@ -305,12 +305,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                 children: [
                   SizedBox.expand(
                     child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: StyleValues.Space200 + StyleValues.Space800,
-                        right: StyleValues.Space200 + StyleValues.Space800,
-                        top: StyleValues.Space200,
-                        bottom: StyleValues.Space200,
-                      ),
+                      padding: const EdgeInsets.only(top: StyleValues.Space200, bottom: StyleValues.Space200),
 
                       child: ScrollConfiguration(
                         behavior: ScrollConfiguration.of(context)
@@ -318,191 +313,44 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
                         child: CustomScrollView(
                           slivers: [
-                            for (final item in artistViewSections)
-                              if (item.key == ArtistViewSection.Header)
-                                SliverToBoxAdapter(
-                                  child: SizedBox(
-                                    width: double.infinity,
-                                    height: StyleValues.Size500 + StyleValues.Space300,
+                            SliverPadding(
+                              padding: const EdgeInsets.only(
+                                left: StyleValues.Space200 + StyleValues.Space800,
+                                right: StyleValues.Space200 + StyleValues.Space800,
+                              ),
+                              sliver: SliverList(
+                                delegate: SliverChildBuilderDelegate((context, index) {
+                                  final MapEntry<ArtistViewSection, dynamic> item = artistViewSections[index];
 
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      mainAxisSize: MainAxisSize.min,
-                                      spacing: StyleValues.Space400,
+                                  switch (item.key) {
+                                    case ArtistViewSection.Header:
+                                      {
+                                        return SliverToBoxAdapter(
+                                          child: SizedBox(
+                                            width: double.infinity,
+                                            height: StyleValues.Size500 + StyleValues.Space300,
 
-                                      children: [
-                                        // Artist Art
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.all(
-                                            Radius.circular(StyleValues.BorderRadiusCircle),
-                                          ),
-                                          child: ACachedCusImage(
-                                            imageWidth: StyleValues.Size500,
-                                            imageHeight: StyleValues.Size500,
-                                            imageUrl: artistImage,
-                                            memCacheWidth: StyleValues.Size500,
-                                            memCacheHeight: StyleValues.Size500,
-                                          ),
-                                        ),
-
-                                        // Artist Name, Controls
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.end,
-                                          mainAxisSize: MainAxisSize.min,
-                                          spacing: StyleValues.Space200,
-
-                                          children: [
-                                            // Artist Name
-                                            SizedBox(
-                                              width: StyleValues.Size800,
-                                              child: Text(
-                                                artistName,
-                                                overflow: TextOverflow.ellipsis,
-                                                maxLines: 2,
-                                                style: GoogleFonts.nunito(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: FontValues.TextSize100,
-                                                  color: ColorValues.OffWhite,
-                                                ),
-                                              ),
-                                            ),
-
-                                            // Controls
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              mainAxisAlignment: MainAxisAlignment.start,
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.end,
                                               mainAxisSize: MainAxisSize.min,
-
-                                              children: [
-                                                // Play Button
-                                                Container(
-                                                  width: StyleValues.Size100 + StyleValues.Space200,
-                                                  height: StyleValues.Size100 + StyleValues.Space200,
-                                                  decoration: BoxDecoration(
-                                                    border: Border.all(
-                                                      color: _isArtistContext
-                                                          ? ColorValues.SpotifyMainColor
-                                                          : ColorValues.OffWhite,
-                                                      width: StyleValues.StrokeWidth,
-                                                    ),
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                  child: AIconOnlyButton(
-                                                    onPressed: _handlePlayPausedButtonPressed,
-                                                    iconColor: _isArtistContext
-                                                        ? ColorValues.SpotifyMainColor
-                                                        : ColorValues.OffWhite,
-                                                    icon: AnimatedIcon(
-                                                      icon: AnimatedIcons.play_pause,
-                                                      progress: _isPlayingAnimController,
-                                                      color: _isArtistContext
-                                                          ? ColorValues.SpotifyMainColor
-                                                          : ColorValues.OffWhite,
-                                                    ),
-                                                  ),
-                                                ),
-
-                                                // Add To Library
-                                                Padding(
-                                                  padding: const EdgeInsets.only(left: StyleValues.Space200),
-                                                  child: AIconOnlyButton(
-                                                    iconSize: StyleValues.GoogleFontIconSizeTiny,
-                                                    onPressed: _handleFollowArtistPressed,
-                                                    iconColor: _isArtistContext
-                                                        ? ColorValues.SpotifyMainColor
-                                                        : ColorValues.OffWhite,
-
-                                                    icon: ValueListenableBuilder<bool>(
-                                                      valueListenable: _artistController.isFollowingArtist,
-                                                      builder:
-                                                          (
-                                                            BuildContext context,
-                                                            bool isFollowingArtist,
-                                                            Widget? child,
-                                                          ) {
-                                                            return Icon(
-                                                              isFollowingArtist ? Icons.check_circle : Icons.add_circle,
-                                                              color: isFollowingArtist
-                                                                  ? ColorValues.SpotifyMainColor
-                                                                  : ColorValues.OffWhite,
-                                                            );
-                                                          },
-                                                    ),
-                                                  ),
-                                                ),
-
-                                                // Share
-                                                AIconOnlyButton(
-                                                  icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
-                                                  onPressed: _handleCopyArtistLinkPressed,
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              else if (item.key == ArtistViewSection.LatestAlbum)
-                                SliverToBoxAdapter(
-                                  child: GestureDetector(
-                                    onTap: () => _handleAlbumPressed(item.value as AlbumLiteDef),
-
-                                    child: MouseRegion(
-                                      onEnter: (_) => _handleLatestAlbumMouseEntered(),
-                                      onExit: (_) => _handleLatestAlbumMouseExited(),
-                                      cursor: SystemMouseCursors.click,
-
-                                      child: AnimatedContainer(
-                                        duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                                        curve: Curves.easeInOut,
-                                        padding: EdgeInsets.all(StyleValues.Space200),
-                                        decoration: BoxDecoration(
-                                          color: ColorValues.SpotifyMainGray.withValues(
-                                            alpha: _isLatestAlbumHovering ? ColorValues.DefaultHoverAlpha : 0,
-                                          ),
-                                          borderRadius: BorderRadius.all(
-                                            Radius.circular(StyleValues.BorderRadiusDefault),
-                                          ),
-                                        ),
-
-                                        child: Column(
-                                          spacing: StyleValues.Space200,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-
-                                          children: [
-                                            Text(
-                                              "Latest Release!",
-                                              style: GoogleFonts.nunito(
-                                                fontWeight: FontWeight.w300,
-                                                fontSize: FontValues.TextSize25,
-                                                color: ColorValues.OffWhite,
-                                              ),
-                                            ),
-
-                                            Row(
                                               spacing: StyleValues.Space400,
-                                              mainAxisAlignment: MainAxisAlignment.start,
-                                              mainAxisSize: MainAxisSize.min,
 
                                               children: [
+                                                // Artist Art
                                                 ClipRRect(
                                                   borderRadius: BorderRadius.all(
-                                                    Radius.circular(StyleValues.BorderRadiusDefault),
+                                                    Radius.circular(StyleValues.BorderRadiusCircle),
                                                   ),
                                                   child: ACachedCusImage(
-                                                    imageWidth: StyleValues.Size350,
-                                                    imageHeight: StyleValues.Size350,
-                                                    imageUrl: (item.value as AlbumLiteDef).images.getBestImage().url,
-                                                    memCacheWidth: StyleValues.Size350,
-                                                    memCacheHeight: StyleValues.Size350,
+                                                    imageWidth: StyleValues.Size500,
+                                                    imageHeight: StyleValues.Size500,
+                                                    imageUrl: artistImage,
+                                                    memCacheWidth: StyleValues.Size500,
+                                                    memCacheHeight: StyleValues.Size500,
                                                   ),
                                                 ),
 
+                                                // Artist Name, Controls
                                                 Column(
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   mainAxisAlignment: MainAxisAlignment.end,
@@ -510,181 +358,369 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                   spacing: StyleValues.Space200,
 
                                                   children: [
-                                                    // Album Name
+                                                    // Artist Name
                                                     SizedBox(
                                                       width: StyleValues.Size800,
                                                       child: Text(
-                                                        (item.value as AlbumLiteDef).name,
+                                                        artistName,
                                                         overflow: TextOverflow.ellipsis,
                                                         maxLines: 2,
                                                         style: GoogleFonts.nunito(
-                                                          fontWeight: FontWeight.w600,
-                                                          fontSize: FontValues.TextSize50,
+                                                          fontWeight: FontWeight.w700,
+                                                          fontSize: FontValues.TextSize100,
                                                           color: ColorValues.OffWhite,
                                                         ),
                                                       ),
                                                     ),
 
-                                                    Text(
-                                                      "Release Date: ${(item.value as AlbumLiteDef).releaseDate.toDateString()}",
-                                                      style: GoogleFonts.nunito(
-                                                        fontWeight: FontWeight.w400,
-                                                        fontSize: FontValues.TextSize_25,
-                                                        color: ColorValues.Grey,
-                                                      ),
+                                                    // Controls
+                                                    Row(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      mainAxisAlignment: MainAxisAlignment.start,
+                                                      mainAxisSize: MainAxisSize.min,
+
+                                                      children: [
+                                                        // Play Button
+                                                        Container(
+                                                          width: StyleValues.Size100 + StyleValues.Space200,
+                                                          height: StyleValues.Size100 + StyleValues.Space200,
+                                                          decoration: BoxDecoration(
+                                                            border: Border.all(
+                                                              color: _isArtistContext
+                                                                  ? ColorValues.SpotifyMainColor
+                                                                  : ColorValues.OffWhite,
+                                                              width: StyleValues.StrokeWidth,
+                                                            ),
+                                                            shape: BoxShape.circle,
+                                                          ),
+                                                          child: AIconOnlyButton(
+                                                            onPressed: _handlePlayPausedButtonPressed,
+                                                            iconColor: _isArtistContext
+                                                                ? ColorValues.SpotifyMainColor
+                                                                : ColorValues.OffWhite,
+                                                            icon: AnimatedIcon(
+                                                              icon: AnimatedIcons.play_pause,
+                                                              progress: _isPlayingAnimController,
+                                                              color: _isArtistContext
+                                                                  ? ColorValues.SpotifyMainColor
+                                                                  : ColorValues.OffWhite,
+                                                            ),
+                                                          ),
+                                                        ),
+
+                                                        // Add To Library
+                                                        Padding(
+                                                          padding: const EdgeInsets.only(left: StyleValues.Space200),
+                                                          child: AIconOnlyButton(
+                                                            iconSize: StyleValues.GoogleFontIconSizeTiny,
+                                                            onPressed: _handleFollowArtistPressed,
+                                                            iconColor: _isArtistContext
+                                                                ? ColorValues.SpotifyMainColor
+                                                                : ColorValues.OffWhite,
+
+                                                            icon: ValueListenableBuilder<bool>(
+                                                              valueListenable: _artistController.isFollowingArtist,
+                                                              builder:
+                                                                  (
+                                                                    BuildContext context,
+                                                                    bool isFollowingArtist,
+                                                                    Widget? child,
+                                                                  ) {
+                                                                    return Icon(
+                                                                      isFollowingArtist
+                                                                          ? Icons.check_circle
+                                                                          : Icons.add_circle,
+                                                                      color: isFollowingArtist
+                                                                          ? ColorValues.SpotifyMainColor
+                                                                          : ColorValues.OffWhite,
+                                                                    );
+                                                                  },
+                                                            ),
+                                                          ),
+                                                        ),
+
+                                                        // Share
+                                                        AIconOnlyButton(
+                                                          icon: FaIcon(
+                                                            FontAwesomeIcons.link,
+                                                            color: ColorValues.OffWhite,
+                                                          ),
+                                                          onPressed: _handleCopyArtistLinkPressed,
+                                                        ),
+                                                      ],
                                                     ),
                                                   ],
                                                 ),
                                               ],
                                             ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              else if (item.key == ArtistViewSection.Filters)
-                                SliverToBoxAdapter(
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(
-                                      top: StyleValues.Space200,
-                                      bottom: StyleValues.Space200,
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      mainAxisSize: MainAxisSize.min,
-                                      spacing: StyleValues.Space200,
+                                          ),
+                                        );
+                                      }
+                                    case ArtistViewSection.LatestAlbum:
+                                      {
+                                        return SliverToBoxAdapter(
+                                          child: GestureDetector(
+                                            onTap: () => _handleAlbumPressed(item.value as AlbumLiteDef),
 
-                                      children: [
-                                        Theme(
-                                          data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+                                            child: MouseRegion(
+                                              onEnter: (_) => _handleLatestAlbumMouseEntered(),
+                                              onExit: (_) => _handleLatestAlbumMouseExited(),
+                                              cursor: SystemMouseCursors.click,
 
-                                          child: ChoiceChip(
-                                            mouseCursor: SystemMouseCursors.click,
-                                            side: BorderSide(
-                                              color: !_isDisplayingCategories
-                                                  ? _artistPrimaryColor
-                                                  : ColorValues.SpotifyGray_2,
-                                              width: StyleValues.StrokeWidth,
-                                            ),
-                                            selected: !_isDisplayingCategories,
-                                            onSelected: (_) => _handleArtistAlbumFilterChanged(false),
+                                              child: AnimatedContainer(
+                                                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                                                curve: Curves.easeInOut,
+                                                padding: EdgeInsets.all(StyleValues.Space200),
+                                                decoration: BoxDecoration(
+                                                  color: ColorValues.SpotifyMainGray.withValues(
+                                                    alpha: _isLatestAlbumHovering ? ColorValues.DefaultHoverAlpha : 0,
+                                                  ),
+                                                  borderRadius: BorderRadius.all(
+                                                    Radius.circular(StyleValues.BorderRadiusDefault),
+                                                  ),
+                                                ),
 
-                                            label: Text(
-                                              "Year",
-                                              style: GoogleFonts.nunito(
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: FontValues.TextSize_25,
-                                                color: !_isDisplayingCategories
-                                                    ? _artistPrimaryColor
-                                                    : ColorValues.SpotifyGray_2,
+                                                child: Column(
+                                                  spacing: StyleValues.Space200,
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment: MainAxisAlignment.start,
+                                                  mainAxisSize: MainAxisSize.min,
+
+                                                  children: [
+                                                    Text(
+                                                      "Latest Release!",
+                                                      style: GoogleFonts.nunito(
+                                                        fontWeight: FontWeight.w300,
+                                                        fontSize: FontValues.TextSize25,
+                                                        color: ColorValues.OffWhite,
+                                                      ),
+                                                    ),
+
+                                                    Row(
+                                                      spacing: StyleValues.Space400,
+                                                      mainAxisAlignment: MainAxisAlignment.start,
+                                                      mainAxisSize: MainAxisSize.min,
+
+                                                      children: [
+                                                        ClipRRect(
+                                                          borderRadius: BorderRadius.all(
+                                                            Radius.circular(StyleValues.BorderRadiusDefault),
+                                                          ),
+                                                          child: ACachedCusImage(
+                                                            imageWidth: StyleValues.Size350,
+                                                            imageHeight: StyleValues.Size350,
+                                                            imageUrl: (item.value as AlbumLiteDef).images
+                                                                .getBestImage()
+                                                                .url,
+                                                            memCacheWidth: StyleValues.Size350,
+                                                            memCacheHeight: StyleValues.Size350,
+                                                          ),
+                                                        ),
+
+                                                        Column(
+                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                                          mainAxisAlignment: MainAxisAlignment.end,
+                                                          mainAxisSize: MainAxisSize.min,
+                                                          spacing: StyleValues.Space200,
+
+                                                          children: [
+                                                            // Album Name
+                                                            SizedBox(
+                                                              width: StyleValues.Size800,
+                                                              child: Text(
+                                                                (item.value as AlbumLiteDef).name,
+                                                                overflow: TextOverflow.ellipsis,
+                                                                maxLines: 2,
+                                                                style: GoogleFonts.nunito(
+                                                                  fontWeight: FontWeight.w600,
+                                                                  fontSize: FontValues.TextSize50,
+                                                                  color: ColorValues.OffWhite,
+                                                                ),
+                                                              ),
+                                                            ),
+
+                                                            Text(
+                                                              "Release Date: ${(item.value as AlbumLiteDef).releaseDate.toDateString()}",
+                                                              style: GoogleFonts.nunito(
+                                                                fontWeight: FontWeight.w400,
+                                                                fontSize: FontValues.TextSize_25,
+                                                                color: ColorValues.Grey,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
-
-                                        Theme(
-                                          data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
-
-                                          child: ChoiceChip(
-                                            mouseCursor: SystemMouseCursors.click,
-                                            side: BorderSide(
-                                              color: _isDisplayingCategories
-                                                  ? _artistPrimaryColor
-                                                  : ColorValues.SpotifyGray_2,
-                                              width: StyleValues.StrokeWidth,
+                                        );
+                                      }
+                                    case ArtistViewSection.Filters:
+                                      {
+                                        return SliverToBoxAdapter(
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: StyleValues.Space200,
+                                              bottom: StyleValues.Space200,
                                             ),
-                                            selected: _isDisplayingCategories,
-                                            onSelected: (_) => _handleArtistAlbumFilterChanged(true),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.end,
+                                              mainAxisSize: MainAxisSize.min,
+                                              spacing: StyleValues.Space200,
 
-                                            label: Text(
-                                              "Category",
-                                              style: GoogleFonts.nunito(
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: FontValues.TextSize_25,
-                                                color: _isDisplayingCategories
-                                                    ? _artistPrimaryColor
-                                                    : ColorValues.SpotifyGray_2,
+                                              children: [
+                                                Theme(
+                                                  data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+
+                                                  child: ChoiceChip(
+                                                    mouseCursor: SystemMouseCursors.click,
+                                                    side: BorderSide(
+                                                      color: !_isDisplayingCategories
+                                                          ? _artistPrimaryColor
+                                                          : ColorValues.SpotifyGray_2,
+                                                      width: StyleValues.StrokeWidth,
+                                                    ),
+                                                    selected: !_isDisplayingCategories,
+                                                    onSelected: (_) => _handleArtistAlbumFilterChanged(false),
+
+                                                    label: Text(
+                                                      "Year",
+                                                      style: GoogleFonts.nunito(
+                                                        fontWeight: FontWeight.w400,
+                                                        fontSize: FontValues.TextSize_25,
+                                                        color: !_isDisplayingCategories
+                                                            ? _artistPrimaryColor
+                                                            : ColorValues.SpotifyGray_2,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+
+                                                Theme(
+                                                  data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+
+                                                  child: ChoiceChip(
+                                                    mouseCursor: SystemMouseCursors.click,
+                                                    side: BorderSide(
+                                                      color: _isDisplayingCategories
+                                                          ? _artistPrimaryColor
+                                                          : ColorValues.SpotifyGray_2,
+                                                      width: StyleValues.StrokeWidth,
+                                                    ),
+                                                    selected: _isDisplayingCategories,
+                                                    onSelected: (_) => _handleArtistAlbumFilterChanged(true),
+
+                                                    label: Text(
+                                                      "Category",
+                                                      style: GoogleFonts.nunito(
+                                                        fontWeight: FontWeight.w400,
+                                                        fontSize: FontValues.TextSize_25,
+                                                        color: _isDisplayingCategories
+                                                            ? _artistPrimaryColor
+                                                            : ColorValues.SpotifyGray_2,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    case ArtistViewSection.CategoryHeader:
+                                      {
+                                        return SliverToBoxAdapter(
+                                          key: ValueKey(item.value as String),
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: ColorValues.SpotifyMainGray.withValues(
+                                                alpha: ColorValues.DefaultHoverAlpha,
+                                              ),
+                                              borderRadius: BorderRadius.all(
+                                                Radius.circular(StyleValues.BorderRadiusDefault),
+                                              ),
+                                            ),
+
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(StyleValues.Space200),
+
+                                              child: Row(
+                                                spacing: StyleValues.Space200,
+                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                mainAxisAlignment: MainAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.max,
+
+                                                children: [
+                                                  FaIcon(
+                                                    FontAwesomeIcons.compactDisc,
+                                                    color: ColorValues.OffWhite,
+                                                    size: StyleValues.IconSizeTiny,
+                                                  ),
+
+                                                  Text(
+                                                    item.value as String,
+                                                    style: GoogleFonts.nunito(
+                                                      fontWeight: FontWeight.w400,
+                                                      fontSize: FontValues.TextSize_25,
+                                                      color: ColorValues.OffWhite,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              else if (item.key == ArtistViewSection.CategoryHeader)
-                                SliverToBoxAdapter(
-                                  key: ValueKey(item.value as String),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: ColorValues.SpotifyMainGray.withValues(
-                                        alpha: ColorValues.DefaultHoverAlpha,
-                                      ),
-                                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                                    ),
-
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(StyleValues.Space200),
-
-                                      child: Row(
-                                        spacing: StyleValues.Space200,
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        mainAxisSize: MainAxisSize.max,
-
-                                        children: [
-                                          FaIcon(
-                                            FontAwesomeIcons.compactDisc,
-                                            color: ColorValues.OffWhite,
-                                            size: StyleValues.IconSizeTiny,
+                                        );
+                                      }
+                                    case ArtistViewSection.CategoryAlbums:
+                                      {
+                                        return SliverGrid(
+                                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: 3,
+                                            childAspectRatio: 0.85,
                                           ),
+                                          delegate: SliverChildBuilderDelegate((context, index) {
+                                            final albums = item.value as List<AlbumLiteDef>;
+                                            return MArtistAlbumItem(
+                                              key: ValueKey(albums[index].id),
+                                              album: albums[index],
+                                            );
+                                          }, childCount: (item.value as List<AlbumLiteDef>).length),
+                                        );
+                                      }
+                                    case ArtistViewSection.Spacer:
+                                      {
+                                        return SliverToBoxAdapter(child: SizedBox(height: item.value as double));
+                                      }
+                                    case ArtistViewSection.Loader:
+                                      {
+                                        return SliverToBoxAdapter(
+                                          child: Center(
+                                            child: SizedBox.square(
+                                              dimension: StyleValues.Size300,
 
-                                          Text(
-                                            item.value as String,
-                                            style: GoogleFonts.nunito(
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: FontValues.TextSize_25,
-                                              color: ColorValues.OffWhite,
+                                              child: CircularProgressIndicator(
+                                                color: ColorValues.SpotifyMainColor,
+                                                backgroundColor: ColorValues.SpotifyMainGray,
+                                                strokeWidth: StyleValues.LoaderStrokeWidth,
+                                                semanticsLabel: "Loading Infinitely",
+                                              ),
                                             ),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              else if (item.key == ArtistViewSection.CategoryAlbums)
-                                SliverGrid(
-                                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 3,
-                                    childAspectRatio: 0.85,
-                                  ),
-                                  delegate: SliverChildBuilderDelegate((context, index) {
-                                    final albums = item.value as List<AlbumLiteDef>;
-                                    return MArtistAlbumItem(key: ValueKey(albums[index].id), album: albums[index]);
-                                  }, childCount: (item.value as List<AlbumLiteDef>).length),
-                                )
-                              else if (item.key == ArtistViewSection.Spacer)
-                                SliverToBoxAdapter(child: SizedBox(height: item.value as double))
-                              else if (item.key == ArtistViewSection.Loader)
-                                SliverToBoxAdapter(
-                                  child: Center(
-                                    child: SizedBox.square(
-                                      dimension: StyleValues.Size300,
-
-                                      child: CircularProgressIndicator(
-                                        color: ColorValues.SpotifyMainColor,
-                                        backgroundColor: ColorValues.SpotifyMainGray,
-                                        strokeWidth: StyleValues.LoaderStrokeWidth,
-                                        semanticsLabel: "Loading Infinitely",
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              else if (item.key == ArtistViewSection.LoadMore)
-                                SliverToBoxAdapter(
-                                  child: MOutlineButton(onPressed: _handleLoadMorePressed, text: "Load More"),
-                                ),
+                                        );
+                                      }
+                                    case ArtistViewSection.LoadMore:
+                                      {
+                                        return SliverToBoxAdapter(
+                                          child: MOutlineButton(onPressed: _handleLoadMorePressed, text: "Load More"),
+                                        );
+                                      }
+                                  }
+                                }, childCount: artistViewSections.length),
+                              ),
+                            ),
                           ],
                         ),
                       ),

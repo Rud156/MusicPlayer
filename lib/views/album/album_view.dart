@@ -340,8 +340,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
           SizedBox.expand(
             child: Padding(
               padding: const EdgeInsets.only(
-                left: StyleValues.Space200 + StyleValues.Space800,
-                right: StyleValues.Space200 + StyleValues.Space800,
                 top: StyleValues.Space200,
                 bottom: StyleValues.Space200,
               ),
@@ -449,6 +447,10 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                         .copyWith(scrollbars: false, physics: const BouncingScrollPhysics()),
 
                     child: ListView.builder(
+                      padding: const EdgeInsets.only(
+                        left: StyleValues.Space200 + StyleValues.Space800,
+                        right: StyleValues.Space200 + StyleValues.Space800,
+                      ),
                       itemCount: albumViewSections.length,
                       scrollDirection: Axis.vertical,
 
