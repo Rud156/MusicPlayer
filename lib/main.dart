@@ -1,4 +1,5 @@
 import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
   final CustomImageCacheService customImageCacheService = CustomImageCacheService();
   final ToastService toastService = ToastService();
   final ErrorService errorService = ErrorService();
+  final HistoryService historyService = HistoryService();
   final TokenService tokenService = TokenService();
   final LoginServerService loginServerService = LoginServerService();
   final AlbumService albumService = AlbumService();
@@ -49,6 +51,7 @@ Future<void> main() async {
   customImageCacheService.initialize();
   toastService.initialize();
   errorService.initialize(toastService: toastService, tokenService: tokenService, rpcService: rpcService);
+  historyService.initialize();
   tokenService.initialize(storageService: storageService, rpcService: rpcService, toastService: toastService);
   // Now we can initialize all the other services
   loginServerService.initialize(tokenService: tokenService);
@@ -75,6 +78,7 @@ Future<void> main() async {
         albumService.deinitialize();
         loginServerService.deinitialize();
         tokenService.deinitialize();
+        historyService.deinitialize();
         errorService.deinitialize();
         toastService.deinitialize();
         await customImageCacheService.deinitialize();
