@@ -102,9 +102,10 @@ sealed class AppRoutes {
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
                   TrackDef trackDef;
-                  try {
+
+                  if (state.extra is TrackDef) {
                     trackDef = state.extra as TrackDef;
-                  } catch (_) {
+                  } else {
                     trackDef = TrackDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
@@ -118,9 +119,9 @@ sealed class AppRoutes {
                 builder: (BuildContext _, GoRouterState state) {
                   final String id = state.pathParameters["id"]!;
                   AlbumLiteDef albumLiteDef;
-                  try {
+                  if (state.extra is AlbumLiteDef) {
                     albumLiteDef = state.extra as AlbumLiteDef;
-                  } catch (_) {
+                  } else {
                     albumLiteDef = AlbumLiteDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
@@ -133,9 +134,10 @@ sealed class AppRoutes {
                 name: Playlist,
                 builder: (BuildContext _, GoRouterState state) {
                   PlaylistDef playlistDef;
-                  try {
+
+                  if (state.extra is PlaylistDef) {
                     playlistDef = state.extra as PlaylistDef;
-                  } catch (_) {
+                  } else {
                     playlistDef = PlaylistDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
@@ -150,14 +152,13 @@ sealed class AppRoutes {
                   final String id = state.pathParameters["id"]!;
                   ArtistDef? artistDef;
                   ArtistLiteDef? artistLiteDef;
-                  try {
+
+                  if (state.extra is ArtistDef) {
                     artistDef = state.extra as ArtistDef;
-                  } catch (_) {
-                    try {
-                      artistLiteDef = state.extra as ArtistLiteDef;
-                    } catch (_) {
-                      artistDef = ArtistDef.fromJson(state.extra as Map<String, dynamic>);
-                    }
+                  } else if (state.extra is ArtistLiteDef) {
+                    artistLiteDef = state.extra as ArtistLiteDef;
+                  } else {
+                    artistDef = ArtistDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
                   return ArtistView(artistId: id, artistDef: artistDef, artistLiteDef: artistLiteDef);
