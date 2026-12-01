@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
@@ -371,6 +372,18 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     });
   }
 
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent) {
+      if (event.logicalKey == LogicalKeyboardKey.space) {
+        _playerController.togglePlayback();
+
+        return KeyEventResult.handled;
+      }
+    }
+
+    return KeyEventResult.ignored;
+  }
+
   @override
   Widget build(BuildContext context) {
     List<ContextActionData> additionalArtistsContextActions = [];
@@ -394,484 +407,488 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       );
     }
 
-    return SizedBox.expand(
-      child: Stack(
-        children: [
-          ValueListenableBuilder<String>(
-            valueListenable: _playerController.playerStateModel.albumArt,
-            builder: (_, String albumArtUrl, _) {
-              return RepaintBoundary(
-                child: ABlurImage(
-                  backgroundBlurX: _BackgroundBlurAmount,
-                  backgroundBlurY: _BackgroundBlurAmount,
-                  backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
-                  imageUrl: albumArtUrl,
-                  imageWidth: double.infinity,
-                  imageHeight: double.infinity,
-                ),
-              );
-            },
-          ),
+    return Focus(
+      onKeyEvent: _handleKeyEvent,
 
-          Center(
-            child: Padding(
-              padding: EdgeInsets.all(StyleValues.Space400),
-              child: Column(
-                spacing: StyleValues.Space400,
-                children: [
-                  // Album Art
-                  MouseRegion(
-                    cursor: SystemMouseCursors.click,
-
-                    child: GestureDetector(
-                      onTap: _handleAlbumNamePressed,
-                      child: SizedBox.square(
-                        dimension: StyleValues.Size700,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                          child: ValueListenableBuilder<String>(
-                            valueListenable: _playerController.playerStateModel.albumArt,
-                            builder: (_, String albumArtUrl, _) {
-                              return ACachedCusImage(
-                                imageUrl: albumArtUrl,
-                                imageWidth: StyleValues.Size700,
-                                imageHeight: StyleValues.Size700,
-                                memCacheWidth: StyleValues.Size700,
-                                memCacheHeight: StyleValues.Size700,
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
+      child: SizedBox.expand(
+        child: Stack(
+          children: [
+            ValueListenableBuilder<String>(
+              valueListenable: _playerController.playerStateModel.albumArt,
+              builder: (_, String albumArtUrl, _) {
+                return RepaintBoundary(
+                  child: ABlurImage(
+                    backgroundBlurX: _BackgroundBlurAmount,
+                    backgroundBlurY: _BackgroundBlurAmount,
+                    backgroundOverlayColor: ColorValues.SpotifyMainGray.withValues(alpha: 0.3),
+                    imageUrl: albumArtUrl,
+                    imageWidth: double.infinity,
+                    imageHeight: double.infinity,
                   ),
+                );
+              },
+            ),
 
-                  // Track Name
-                  ValueListenableBuilder<String>(
-                    valueListenable: _playerController.playerStateModel.trackName,
-                    builder: (_, String trackName, _) {
-                      return AUnderlineAnimatedText(
-                        onPressed: _handleAlbumNamePressed,
-                        text: trackName.truncate(_MaxTrackNameLength),
-                        style: GoogleFonts.nunito(
-                          fontWeight: FontWeight.w700,
-                          fontSize: FontValues.TextSize100,
-                          color: ColorValues.OffWhite,
-                        ),
-                      );
-                    },
-                  ),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.all(StyleValues.Space400),
+                child: Column(
+                  spacing: StyleValues.Space400,
+                  children: [
+                    // Album Art
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
 
-                  // Artist Image, Album Name
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: StyleValues.Space400,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: StyleValues.Space200,
-
-                        children: [
-                          // Artist Image
-                          MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            onEnter: (_) => _handleArtistNameEntered(),
-                            onExit: (_) => _handleArtistNameExited(),
-
-                            child: GestureDetector(
-                              onTap: () => _handleArtistNamePressed(_artistController.artistDef.value),
-
-                              child: ValueListenableBuilder<ArtistDef?>(
-                                valueListenable: _artistController.artistDef,
-                                builder: (_, ArtistDef? artist, _) {
-                                  return artist == null
-                                      ? SizedBox.shrink()
-                                      : ClipRRect(
-                                          borderRadius: BorderRadius.all(
-                                            Radius.circular(StyleValues.BorderRadiusCircle),
-                                          ),
-                                          child: ACachedCusImage(
-                                            imageUrl: artist.images.getSmallestImage().url,
-                                            imageWidth: StyleValues.GoogleFontIconSizeTiny,
-                                            imageHeight: StyleValues.GoogleFontIconSizeTiny,
-                                            memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
-                                            memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
-                                          ),
-                                        );
-                                },
-                              ),
-                            ),
-                          ),
-
-                          // Artist Name
-                          CompositedTransformTarget(
-                            link: _additionalArtistCountLink,
-
+                      child: GestureDetector(
+                        onTap: _handleAlbumNamePressed,
+                        child: SizedBox.square(
+                          dimension: StyleValues.Size700,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                             child: ValueListenableBuilder<String>(
-                              valueListenable: _playerController.playerStateModel.artistName,
-                              builder: (_, String artistName, _) {
-                                return MouseRegion(
-                                  cursor: SystemMouseCursors.click,
-                                  onEnter: (_) => _handleArtistNameEntered(),
-                                  onExit: (_) => _handleArtistNameExited(),
-
-                                  child: GestureDetector(
-                                    onTap: () => _handleArtistNamePressed(_artistController.artistDef.value),
-
-                                    child: AUnderlineAnimatedText(
-                                      isHovered: _isArtistHovered,
-                                      onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
-                                      text: artistName.truncate(_MaxArtistNameLength),
-                                      style: GoogleFonts.nunito(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: FontValues.TextSize50,
-                                        color: ColorValues.OffWhite,
-                                      ),
-                                    ),
-                                  ),
+                              valueListenable: _playerController.playerStateModel.albumArt,
+                              builder: (_, String albumArtUrl, _) {
+                                return ACachedCusImage(
+                                  imageUrl: albumArtUrl,
+                                  imageWidth: StyleValues.Size700,
+                                  imageHeight: StyleValues.Size700,
+                                  memCacheWidth: StyleValues.Size700,
+                                  memCacheHeight: StyleValues.Size700,
                                 );
                               },
                             ),
                           ),
-                        ],
-                      ),
-
-                      // Album Name
-                      Container(
-                        padding: const EdgeInsets.all(StyleValues.Space100),
-                        decoration: BoxDecoration(
-                          color: _albumPrimaryColor,
-                          borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                         ),
-                        child: ValueListenableBuilder<String>(
-                          valueListenable: _playerController.playerStateModel.albumName,
-                          builder: (_, String albumName, _) {
-                            return AUnderlineAnimatedText(
-                              onPressed: _handleAlbumNamePressed,
-                              text: albumName.truncate(_MaxAlbumNameLength),
+                      ),
+                    ),
+
+                    // Track Name
+                    ValueListenableBuilder<String>(
+                      valueListenable: _playerController.playerStateModel.trackName,
+                      builder: (_, String trackName, _) {
+                        return AUnderlineAnimatedText(
+                          onPressed: _handleAlbumNamePressed,
+                          text: trackName.truncate(_MaxTrackNameLength),
+                          style: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w700,
+                            fontSize: FontValues.TextSize100,
+                            color: ColorValues.OffWhite,
+                          ),
+                        );
+                      },
+                    ),
+
+                    // Artist Image, Album Name
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: StyleValues.Space400,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: StyleValues.Space200,
+
+                          children: [
+                            // Artist Image
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              onEnter: (_) => _handleArtistNameEntered(),
+                              onExit: (_) => _handleArtistNameExited(),
+
+                              child: GestureDetector(
+                                onTap: () => _handleArtistNamePressed(_artistController.artistDef.value),
+
+                                child: ValueListenableBuilder<ArtistDef?>(
+                                  valueListenable: _artistController.artistDef,
+                                  builder: (_, ArtistDef? artist, _) {
+                                    return artist == null
+                                        ? SizedBox.shrink()
+                                        : ClipRRect(
+                                            borderRadius: BorderRadius.all(
+                                              Radius.circular(StyleValues.BorderRadiusCircle),
+                                            ),
+                                            child: ACachedCusImage(
+                                              imageUrl: artist.images.getSmallestImage().url,
+                                              imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                                              imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                                              memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                                              memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                                            ),
+                                          );
+                                  },
+                                ),
+                              ),
+                            ),
+
+                            // Artist Name
+                            CompositedTransformTarget(
+                              link: _additionalArtistCountLink,
+
+                              child: ValueListenableBuilder<String>(
+                                valueListenable: _playerController.playerStateModel.artistName,
+                                builder: (_, String artistName, _) {
+                                  return MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    onEnter: (_) => _handleArtistNameEntered(),
+                                    onExit: (_) => _handleArtistNameExited(),
+
+                                    child: GestureDetector(
+                                      onTap: () => _handleArtistNamePressed(_artistController.artistDef.value),
+
+                                      child: AUnderlineAnimatedText(
+                                        isHovered: _isArtistHovered,
+                                        onPressed: () => _handleArtistNamePressed(_artistController.artistDef.value),
+                                        text: artistName.truncate(_MaxArtistNameLength),
+                                        style: GoogleFonts.nunito(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: FontValues.TextSize50,
+                                          color: ColorValues.OffWhite,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // Album Name
+                        Container(
+                          padding: const EdgeInsets.all(StyleValues.Space100),
+                          decoration: BoxDecoration(
+                            color: _albumPrimaryColor,
+                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                          ),
+                          child: ValueListenableBuilder<String>(
+                            valueListenable: _playerController.playerStateModel.albumName,
+                            builder: (_, String albumName, _) {
+                              return AUnderlineAnimatedText(
+                                onPressed: _handleAlbumNamePressed,
+                                text: albumName.truncate(_MaxAlbumNameLength),
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: FontValues.TextSize25,
+                                  color: _albumContrastingColor,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    // Current Time, Seek Bar, Total Time
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Current Time
+                        ValueListenableBuilder<int>(
+                          valueListenable: _playerController.playerStateModel.trackProgress,
+                          builder: (_, int trackProgress, _) {
+                            return Text(
+                              trackProgress.durationMillisToString(),
                               style: GoogleFonts.nunito(
                                 fontWeight: FontWeight.w400,
                                 fontSize: FontValues.TextSize25,
-                                color: _albumContrastingColor,
+                                color: ColorValues.OffWhite,
                               ),
                             );
                           },
                         ),
-                      ),
-                    ],
-                  ),
 
-                  // Current Time, Seek Bar, Total Time
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Current Time
-                      ValueListenableBuilder<int>(
-                        valueListenable: _playerController.playerStateModel.trackProgress,
-                        builder: (_, int trackProgress, _) {
-                          return Text(
-                            trackProgress.durationMillisToString(),
-                            style: GoogleFonts.nunito(
-                              fontWeight: FontWeight.w400,
-                              fontSize: FontValues.TextSize25,
-                              color: ColorValues.OffWhite,
+                        // Seek Bar
+                        SizedBox(
+                          width: StyleValues.SizeColumn3,
+                          height: StyleValues.IconSizeTiny,
+                          child: SliderTheme(
+                            data: SliderThemeData(
+                              // Colors
+                              thumbColor: _albumPrimaryColor,
+                              activeTrackColor: _albumPrimaryColor,
+                              inactiveTrackColor: ColorValues.SpotifyMainGray,
+
+                              // Size
+                              thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
                             ),
+                            child: ValueListenableBuilder<int>(
+                              valueListenable: _playerController.playerStateModel.trackProgress,
+                              builder: (_, int value, _) {
+                                return Slider(
+                                  value: value.toDouble(),
+                                  min: 0,
+                                  max: _playerController.playerStateModel.trackLengthMs.value.toDouble(),
+                                  onChanged: _handleTrackPositionChanged,
+                                  onChangeEnd: _handleTrackPositionChangeEnd,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+
+                        // Total Time
+                        ValueListenableBuilder<int>(
+                          valueListenable: _playerController.playerStateModel.trackLengthMs,
+                          builder: (_, int trackLengthMs, _) {
+                            return Text(
+                              trackLengthMs.durationMillisToString(),
+                              style: GoogleFonts.nunito(
+                                fontWeight: FontWeight.w400,
+                                fontSize: FontValues.TextSize25,
+                                color: ColorValues.OffWhite,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+
+                    // Shuffle, Seek Left, Play/Pause, Seek Right, Repeat
+                    Row(
+                      spacing: StyleValues.Space200,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Shuffle Button
+                        ValueListenableBuilder<bool>(
+                          valueListenable: _playerController.playerStateModel.isShuffleActive,
+                          builder: (_, bool isShuffleActive, _) {
+                            return AIconOnlyButton(
+                              icon: const FaIcon(FontAwesomeIcons.shuffle),
+                              onPressed: _handleShufflePressed,
+                              iconColor: isShuffleActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                            );
+                          },
+                        ),
+
+                        // Seek Left Button
+                        AIconOnlyButton(
+                          icon: FaIcon(FontAwesomeIcons.caretLeft),
+                          iconSize: StyleValues.IconSizeSmall,
+                          onPressed: _handleSkipToPreviousPressed,
+                        ),
+
+                        // Play/Pause Button
+                        Container(
+                          width: StyleValues.Size250,
+                          height: StyleValues.Size250,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: ColorValues.OffWhite, width: StyleValues.StrokeWidth),
+                            shape: BoxShape.circle,
+                          ),
+                          child: AIconOnlyButton(
+                            onPressed: _handlePlayPauseButtonPressed,
+                            iconSize: StyleValues.IconSizeDefault,
+                            icon: AnimatedIcon(icon: AnimatedIcons.play_pause, progress: _isPlayingAnimController),
+                          ),
+                        ),
+
+                        // Seek Right Button
+                        AIconOnlyButton(
+                          icon: FaIcon(FontAwesomeIcons.caretRight),
+                          iconSize: StyleValues.IconSizeSmall,
+                          onPressed: _handleSkipToNextPressed,
+                        ),
+
+                        // Repeat Button
+                        AIconOnlyButton(
+                          iconSize: StyleValues.GoogleFontIconSizeTiny,
+                          icon: ValueListenableBuilder<RepeatState>(
+                            valueListenable: _playerController.playerStateModel.repeatState,
+                            builder: (_, RepeatState repeatState, _) {
+                              return Icon(
+                                PlayerUtils.resolveRepeatIcon(repeatState),
+                                color: PlayerUtils.resolveRepeatColor(repeatState),
+                                fontWeight: FontWeight.w900,
+                              );
+                            },
+                          ),
+                          onPressed: _handleRepeatPressed,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Additional Artist Count Overlay
+            CompositedTransformFollower(
+              link: _additionalArtistCountLink,
+              showWhenUnlinked: false,
+              targetAnchor: Alignment.topRight,
+              followerAnchor: Alignment.bottomLeft,
+              offset: const Offset(0, StyleValues.Space200),
+
+              child: ValueListenableBuilder<int>(
+                valueListenable: _playerController.playerStateModel.additionalArtistCount,
+                builder: (_, int additionalArtistCount, _) {
+                  return additionalArtistCount > 1
+                      ? AUnderlineAnimatedText(
+                          key: _additionalArtistCountKey,
+
+                          text: "+${additionalArtistCount - 1}",
+                          style: GoogleFonts.nunito(
+                            fontWeight: FontWeight.w400,
+                            fontSize: FontValues.TextSize_100,
+                            color: ColorValues.OffWhite,
+                          ),
+                          onPressed: _handleAdditionalArtistsPressed,
+                        )
+                      : SizedBox.shrink();
+                },
+              ),
+            ),
+
+            // Volume Button
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsetsGeometry.only(left: StyleValues.Space200, bottom: StyleValues.Space200),
+                child: CompositedTransformTarget(
+                  link: _volumeOverlayLink,
+                  child: Listener(
+                    onPointerSignal: (PointerSignalEvent event) {
+                      if (event is PointerScrollEvent) {
+                        _handleVolumeScrolledEvent(event);
+                      }
+                    },
+                    child: AIconOnlyButton(
+                      icon: ValueListenableBuilder<int>(
+                        valueListenable: _playerController.playerStateModel.volumePercent,
+                        builder: (_, int volumePercent, _) {
+                          return FaIcon(PlayerUtils.resolveVolumeIcon(volumePercent));
+                        },
+                      ),
+                      onEnter: _handleVolumeIconEntered,
+                      onExit: _handleVolumeIconExited,
+                      onPressed: _handleVolumePressed,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Device Button, Playlist Button, Favorite Button
+            Align(
+              alignment: Alignment.bottomRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: StyleValues.Space200, bottom: StyleValues.Space200),
+                child: Row(
+                  spacing: StyleValues.Space200,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Device Button
+                    AIconOnlyButton(
+                      iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
+                      icon: ValueListenableBuilder<DeviceType>(
+                        valueListenable: _playerController.playerStateModel.deviceType,
+                        builder: (_, DeviceType deviceType, _) {
+                          return Icon(
+                            PlayerUtils.resolveDeviceIcon(_playerController.playerStateModel.deviceType.value),
+                            color: ColorValues.OffWhite,
                           );
                         },
                       ),
+                      onPressed: () {},
+                    ),
 
-                      // Seek Bar
-                      SizedBox(
-                        width: StyleValues.SizeColumn3,
+                    // Playlist Button
+                    AIconOnlyButton(
+                      iconColor: ColorValues.SpotifyMainColor,
+                      icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
+                      onPressed: () {},
+                    ),
+
+                    // Favorite Button
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _playerController.playerStateModel.isFavorite,
+                      builder: (_, bool isFavorite, _) {
+                        return MFavoriteButton(
+                          isFavorite: _playerController.playerStateModel.isFavorite.value,
+                          favAnimController: _favoriteAnimController,
+                          onPressed: _handleFavoriteButtonPressed,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Volume Slider
+            CompositedTransformFollower(
+              link: _volumeOverlayLink,
+              showWhenUnlinked: false,
+              targetAnchor: Alignment.centerRight,
+              followerAnchor: Alignment.centerLeft,
+              offset: const Offset(-StyleValues.Space300, 0),
+
+              child: IgnorePointer(
+                ignoring: !_volumeOverlayVisible,
+
+                child: AnimatedOpacity(
+                  opacity: _volumeOverlayVisible ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+
+                  child: Listener(
+                    onPointerSignal: (PointerSignalEvent event) {
+                      if (event is PointerScrollEvent) {
+                        _handleVolumeScrolledEvent(event);
+                      }
+                    },
+                    child: MouseRegion(
+                      onEnter: _handleVolumeIconEntered,
+                      onExit: _handleVolumeIconExited,
+                      cursor: SystemMouseCursors.click,
+
+                      child: SizedBox(
+                        width: StyleValues.Size600,
                         height: StyleValues.IconSizeTiny,
                         child: SliderTheme(
                           data: SliderThemeData(
                             // Colors
-                            thumbColor: _albumPrimaryColor,
-                            activeTrackColor: _albumPrimaryColor,
+                            thumbColor: ColorValues.SpotifyMainColor,
+                            activeTrackColor: ColorValues.SpotifyMainColor,
                             inactiveTrackColor: ColorValues.SpotifyMainGray,
 
                             // Size
                             thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
                           ),
                           child: ValueListenableBuilder<int>(
-                            valueListenable: _playerController.playerStateModel.trackProgress,
-                            builder: (_, int value, _) {
+                            valueListenable: _playerController.playerStateModel.volumePercent,
+                            builder: (_, int volumePercent, _) {
                               return Slider(
-                                value: value.toDouble(),
-                                min: 0,
-                                max: _playerController.playerStateModel.trackLengthMs.value.toDouble(),
-                                onChanged: _handleTrackPositionChanged,
-                                onChangeEnd: _handleTrackPositionChangeEnd,
+                                value: volumePercent.toDouble(),
+                                min: DeviceDef.MinVolume.toDouble(),
+                                max: DeviceDef.MaxVolume.toDouble(),
+                                onChanged: _handleVolumeChange,
+                                onChangeEnd: _handleVolumeChangeEnd,
                               );
                             },
                           ),
                         ),
                       ),
-
-                      // Total Time
-                      ValueListenableBuilder<int>(
-                        valueListenable: _playerController.playerStateModel.trackLengthMs,
-                        builder: (_, int trackLengthMs, _) {
-                          return Text(
-                            trackLengthMs.durationMillisToString(),
-                            style: GoogleFonts.nunito(
-                              fontWeight: FontWeight.w400,
-                              fontSize: FontValues.TextSize25,
-                              color: ColorValues.OffWhite,
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-
-                  // Shuffle, Seek Left, Play/Pause, Seek Right, Repeat
-                  Row(
-                    spacing: StyleValues.Space200,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Shuffle Button
-                      ValueListenableBuilder<bool>(
-                        valueListenable: _playerController.playerStateModel.isShuffleActive,
-                        builder: (_, bool isShuffleActive, _) {
-                          return AIconOnlyButton(
-                            icon: const FaIcon(FontAwesomeIcons.shuffle),
-                            onPressed: _handleShufflePressed,
-                            iconColor: isShuffleActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                          );
-                        },
-                      ),
-
-                      // Seek Left Button
-                      AIconOnlyButton(
-                        icon: FaIcon(FontAwesomeIcons.caretLeft),
-                        iconSize: StyleValues.IconSizeSmall,
-                        onPressed: _handleSkipToPreviousPressed,
-                      ),
-
-                      // Play/Pause Button
-                      Container(
-                        width: StyleValues.Size250,
-                        height: StyleValues.Size250,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: ColorValues.OffWhite, width: StyleValues.StrokeWidth),
-                          shape: BoxShape.circle,
-                        ),
-                        child: AIconOnlyButton(
-                          onPressed: _handlePlayPauseButtonPressed,
-                          iconSize: StyleValues.IconSizeDefault,
-                          icon: AnimatedIcon(icon: AnimatedIcons.play_pause, progress: _isPlayingAnimController),
-                        ),
-                      ),
-
-                      // Seek Right Button
-                      AIconOnlyButton(
-                        icon: FaIcon(FontAwesomeIcons.caretRight),
-                        iconSize: StyleValues.IconSizeSmall,
-                        onPressed: _handleSkipToNextPressed,
-                      ),
-
-                      // Repeat Button
-                      AIconOnlyButton(
-                        iconSize: StyleValues.GoogleFontIconSizeTiny,
-                        icon: ValueListenableBuilder<RepeatState>(
-                          valueListenable: _playerController.playerStateModel.repeatState,
-                          builder: (_, RepeatState repeatState, _) {
-                            return Icon(
-                              PlayerUtils.resolveRepeatIcon(repeatState),
-                              color: PlayerUtils.resolveRepeatColor(repeatState),
-                              fontWeight: FontWeight.w900,
-                            );
-                          },
-                        ),
-                        onPressed: _handleRepeatPressed,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Additional Artist Count Overlay
-          CompositedTransformFollower(
-            link: _additionalArtistCountLink,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.topRight,
-            followerAnchor: Alignment.bottomLeft,
-            offset: const Offset(0, StyleValues.Space200),
-
-            child: ValueListenableBuilder<int>(
-              valueListenable: _playerController.playerStateModel.additionalArtistCount,
-              builder: (_, int additionalArtistCount, _) {
-                return additionalArtistCount > 1
-                    ? AUnderlineAnimatedText(
-                        key: _additionalArtistCountKey,
-
-                        text: "+${additionalArtistCount - 1}",
-                        style: GoogleFonts.nunito(
-                          fontWeight: FontWeight.w400,
-                          fontSize: FontValues.TextSize_100,
-                          color: ColorValues.OffWhite,
-                        ),
-                        onPressed: _handleAdditionalArtistsPressed,
-                      )
-                    : SizedBox.shrink();
-              },
-            ),
-          ),
-
-          // Volume Button
-          Align(
-            alignment: Alignment.bottomLeft,
-            child: Padding(
-              padding: const EdgeInsetsGeometry.only(left: StyleValues.Space200, bottom: StyleValues.Space200),
-              child: CompositedTransformTarget(
-                link: _volumeOverlayLink,
-                child: Listener(
-                  onPointerSignal: (PointerSignalEvent event) {
-                    if (event is PointerScrollEvent) {
-                      _handleVolumeScrolledEvent(event);
-                    }
-                  },
-                  child: AIconOnlyButton(
-                    icon: ValueListenableBuilder<int>(
-                      valueListenable: _playerController.playerStateModel.volumePercent,
-                      builder: (_, int volumePercent, _) {
-                        return FaIcon(PlayerUtils.resolveVolumeIcon(volumePercent));
-                      },
-                    ),
-                    onEnter: _handleVolumeIconEntered,
-                    onExit: _handleVolumeIconExited,
-                    onPressed: _handleVolumePressed,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // Device Button, Playlist Button, Favorite Button
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.only(right: StyleValues.Space200, bottom: StyleValues.Space200),
-              child: Row(
-                spacing: StyleValues.Space200,
-                mainAxisAlignment: MainAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Device Button
-                  AIconOnlyButton(
-                    iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
-                    icon: ValueListenableBuilder<DeviceType>(
-                      valueListenable: _playerController.playerStateModel.deviceType,
-                      builder: (_, DeviceType deviceType, _) {
-                        return Icon(
-                          PlayerUtils.resolveDeviceIcon(_playerController.playerStateModel.deviceType.value),
-                          color: ColorValues.OffWhite,
-                        );
-                      },
-                    ),
-                    onPressed: () {},
-                  ),
-
-                  // Playlist Button
-                  AIconOnlyButton(
-                    iconColor: ColorValues.SpotifyMainColor,
-                    icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
-                    onPressed: () {},
-                  ),
-
-                  // Favorite Button
-                  ValueListenableBuilder<bool>(
-                    valueListenable: _playerController.playerStateModel.isFavorite,
-                    builder: (_, bool isFavorite, _) {
-                      return MFavoriteButton(
-                        isFavorite: _playerController.playerStateModel.isFavorite.value,
-                        favAnimController: _favoriteAnimController,
-                        onPressed: _handleFavoriteButtonPressed,
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Volume Slider
-          CompositedTransformFollower(
-            link: _volumeOverlayLink,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.centerRight,
-            followerAnchor: Alignment.centerLeft,
-            offset: const Offset(-StyleValues.Space300, 0),
-
-            child: IgnorePointer(
-              ignoring: !_volumeOverlayVisible,
-
-              child: AnimatedOpacity(
-                opacity: _volumeOverlayVisible ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-
-                child: Listener(
-                  onPointerSignal: (PointerSignalEvent event) {
-                    if (event is PointerScrollEvent) {
-                      _handleVolumeScrolledEvent(event);
-                    }
-                  },
-                  child: MouseRegion(
-                    onEnter: _handleVolumeIconEntered,
-                    onExit: _handleVolumeIconExited,
-                    cursor: SystemMouseCursors.click,
-
-                    child: SizedBox(
-                      width: StyleValues.Size600,
-                      height: StyleValues.IconSizeTiny,
-                      child: SliderTheme(
-                        data: SliderThemeData(
-                          // Colors
-                          thumbColor: ColorValues.SpotifyMainColor,
-                          activeTrackColor: ColorValues.SpotifyMainColor,
-                          inactiveTrackColor: ColorValues.SpotifyMainGray,
-
-                          // Size
-                          thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
-                        ),
-                        child: ValueListenableBuilder<int>(
-                          valueListenable: _playerController.playerStateModel.volumePercent,
-                          builder: (_, int volumePercent, _) {
-                            return Slider(
-                              value: volumePercent.toDouble(),
-                              min: DeviceDef.MinVolume.toDouble(),
-                              max: DeviceDef.MaxVolume.toDouble(),
-                              onChanged: _handleVolumeChange,
-                              onChangeEnd: _handleVolumeChangeEnd,
-                            );
-                          },
-                        ),
-                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
 
-          // Additional Artists
-          if (_additionalArtistOverlayVisible)
-            MContextActionButtonList(
-              onPressed: _handleAdditionalArtistsOverlayPressed,
+            // Additional Artists
+            if (_additionalArtistOverlayVisible)
+              MContextActionButtonList(
+                onPressed: _handleAdditionalArtistsOverlayPressed,
 
-              actions: additionalArtistsContextActions,
-              positionX: _additionalArtistCountPositionX - StyleValues.Space200,
-              positionY: _additionalArtistCountPositionY + StyleValues.Space500,
-            ),
-        ],
+                actions: additionalArtistsContextActions,
+                positionX: _additionalArtistCountPositionX - StyleValues.Space200,
+                positionY: _additionalArtistCountPositionY + StyleValues.Space500,
+              ),
+          ],
+        ),
       ),
     );
   }
