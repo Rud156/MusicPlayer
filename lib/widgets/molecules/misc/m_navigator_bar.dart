@@ -25,7 +25,6 @@ class _MNavigatorBarState extends State<MNavigatorBar> {
     AppRoutes.Playlist,
   ];
   static const List<String> _SearchRoutes = [AppRoutes.Search];
-  static const List<String> _LibraryRoutes = [AppRoutes.Library];
 
   Color _activeColor(bool isActive) => isActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite;
 
@@ -52,13 +51,6 @@ class _MNavigatorBarState extends State<MNavigatorBar> {
                 icon: FaIcon(FontAwesomeIcons.magnifyingGlassChart),
                 iconColor: _activeColor(_isActive(_SearchRoutes)),
                 onPressed: () => HistoryService().pushNamed(context, AppRoutes.Search),
-              ),
-
-              // Library Button
-              AIconOnlyButton(
-                icon: FaIcon(FontAwesomeIcons.book),
-                iconColor: _activeColor(_isActive(_LibraryRoutes)),
-                onPressed: () => HistoryService().pushNamed(context, AppRoutes.Library),
               ),
             ],
           );
