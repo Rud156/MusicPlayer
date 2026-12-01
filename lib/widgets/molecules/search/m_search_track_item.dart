@@ -80,9 +80,19 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
     super.dispose();
   }
 
-  void _handleTrackDoublePressed() {}
+  void _handleTrackDoublePressed() {
+    final TrackDef track = widget._track;
+    if (_playerController.isTrackContext(track.uri)) {
+      _playerController.togglePlayback();
+    } else {
+      _playerController.startTrackPlayback(track.uri);
+    }
+  }
 
-  void _handleTrackPressed() {}
+  void _handleTrackPressed() {
+    final TrackDef track = widget._track;
+    HistoryService().pushNamed(context, AppRoutes.Album, pathParameters: {"id": track.album.id}, extra: track.album);
+  }
 
   void _handleMouseEnter(_) {
     setState(() {

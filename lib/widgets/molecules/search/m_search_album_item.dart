@@ -91,9 +91,23 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
 
   void _handleAdditionalOptionsPressed() {}
 
-  void _handleAlbumDoublePressed() {}
+  void _handleAlbumDoublePressed() {
+    final AlbumLiteDef album = widget._albumLiteDef;
+    if (_playerController.isAlbumContext(album.uri)) {
+      _playerController.togglePlayback();
+    } else {
+      _playerController.startAlbumPlaybackWithOffset(album.uri, 0);
+    }
+  }
 
-  void _handleAlbumPressed() {}
+  void _handleAlbumPressed() {
+    HistoryService().pushNamed(
+      context,
+      AppRoutes.Album,
+      pathParameters: {"id": widget._albumLiteDef.id},
+      extra: widget._albumLiteDef,
+    );
+  }
 
   void _handleAdditionalArtistsPressed() {}
 

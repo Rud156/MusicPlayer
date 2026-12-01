@@ -63,7 +63,11 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
 
   void _handleArtistDoublePressed() {
     final ArtistDef artist = widget._artist;
-    _playerController.startArtistPlayback(artist.uri);
+    if (_playerController.isArtistContext(artist.uri)) {
+      _playerController.togglePlayback();
+    } else {
+      _playerController.startArtistPlayback(artist.uri);
+    }
   }
 
   void _handleArtistPressed() {

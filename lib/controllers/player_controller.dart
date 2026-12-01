@@ -188,8 +188,18 @@ class PlayerController {
     _triggerForcePlaybackRefreshTimer();
   }
 
+  void startAlbumPlaybackWithOffset(String albumUri, int trackOffset) {
+    _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: albumUri, offsetPosition: trackOffset);
+    _triggerForcePlaybackRefreshTimer();
+  }
+
   void startArtistPlayback(String artistUri) {
     _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: artistUri);
+    _triggerForcePlaybackRefreshTimer();
+  }
+
+  void startTrackPlayback(String trackUri) {
+    _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: trackUri);
     _triggerForcePlaybackRefreshTimer();
   }
 
