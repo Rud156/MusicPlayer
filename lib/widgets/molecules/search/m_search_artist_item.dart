@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
@@ -6,8 +7,11 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
@@ -57,9 +61,15 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
     super.dispose();
   }
 
-  void _handleArtistDoublePressed() {}
+  void _handleArtistDoublePressed() {
+    final ArtistDef artist = widget._artist;
+    _playerController.startArtistPlayback(artist.uri);
+  }
 
-  void _handleArtistPressed() {}
+  void _handleArtistPressed() {
+    final ArtistDef artist = widget._artist;
+    HistoryService().pushNamed(context, AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
+  }
 
   void _handleMouseEnter(_) {
     setState(() {
@@ -89,12 +99,18 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
   }
 
   void _handleFollowPressed() {
+    final bool isFollowing = !_isFollowing;
+    widget._searchController.toggleArtistFollow(widget._artist.uri, isFollowing);
+
     setState(() {
-      _isFollowing = !_isFollowing;
+      _isFollowing = isFollowing;
     });
   }
 
-  void _handleArtistCopyLinkPressed() {}
+  void _handleArtistCopyLinkPressed() {
+    final String artistLink = widget._artist.externalUrls[SpotifyItemTypesDef.Spotify]!;
+    Clipboard.setData(ClipboardData(text: artistLink));
+  }
 
   @override
   Widget build(BuildContext context) {

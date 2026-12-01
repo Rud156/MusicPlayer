@@ -188,6 +188,11 @@ class PlayerController {
     _triggerForcePlaybackRefreshTimer();
   }
 
+  void startArtistPlayback(String artistUri) {
+    _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: artistUri);
+    _triggerForcePlaybackRefreshTimer();
+  }
+
   void toggleFavorite() {
     final String trackUri = playerStateModel.trackUri.value;
     playerStateModel.isFavorite.value = !playerStateModel.isFavorite.value;

@@ -4,6 +4,7 @@ import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/search/search_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/search_service.dart';
+import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/common_utils.dart';
 
 class SSearchController {
@@ -13,6 +14,7 @@ class SSearchController {
   // Services
   late final RpcService _rpcService;
   late final SearchService _searchService;
+  late final UserService _userService;
 
   // Data
   ValueNotifier<SearchDef?> searchData = ValueNotifier<SearchDef?>(null);
@@ -26,6 +28,7 @@ class SSearchController {
   void initialize() {
     _rpcService = RpcService();
     _searchService = SearchService();
+    _userService = UserService();
 
     _rpcKeyUid = CommonUtils.generateUid();
   }
@@ -56,5 +59,21 @@ class SSearchController {
     final SearchDef searchResult = SearchDef.fromJson(response!.data);
     searchData.value = searchResult;
     isSearching.value = false;
+  }
+
+  void toggleArtistFollow(String artistUri, bool isFollowing) {
+    if (isFollowing) {
+      _userService.saveItemsToLibrary(rpcKey, [artistUri], null);
+    } else {
+      _userService.removeItemsFromLibrary(rpcKey, [artistUri], null);
+    }
+  }
+
+  void toggleFavoriteTrack(String trackUri, bool isFavorite) {
+    if (isFavorite) {
+      _userService.saveItemsToLibrary(rpcKey, [trackUri], null);
+    } else {
+      _userService.removeItemsFromLibrary(rpcKey, [trackUri], null);
+    }
   }
 }

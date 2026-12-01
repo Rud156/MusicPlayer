@@ -112,8 +112,11 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   }
 
   void _handleFavoritePressed() {
+    final bool isFavorited = !_isFavorited;
+    widget._searchController.toggleFavoriteTrack(widget._track.uri, isFavorited);
+
     setState(() {
-      _isFavorited = !_isFavorited;
+      _isFavorited = isFavorited;
 
       if (_isFavorited) {
         // This means we are going to favorite the track
