@@ -56,8 +56,6 @@ class _AImageSwapperState extends State<AImageSwapper> {
           key: ValueKey(_crossFadeIndex),
           width: widget.imageWidth,
           height: widget.imageHeight,
-          cacheWidth: StyleValues.SpotifyImageSizeDefault.toInt(),
-          cacheHeight: StyleValues.SpotifyImageSizeDefault.toInt(),
           fit: BoxFit.cover,
           semanticLabel: "Background Image: ${AssetValues.BackgroundImagePaths[_crossFadeIndex]}",
         ),

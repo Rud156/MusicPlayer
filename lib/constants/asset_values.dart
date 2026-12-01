@@ -15,11 +15,11 @@ sealed class AssetValues {
   static const String ToastWarningImage = "assets/images/toast_images/Warning.png";
 
   static const String DefaultUnknownNetworkImage640 =
-      "https://fastly.picsum.photos/id/942/640/640.jpg?hmac=h4bZGULWMrf77cVZOT1f37JvbUbDEZKqkjeFCqN-vyU";
+      "https://fastly.picsum.photos/id/89/640/640.jpg?hmac=H2lNwUvgcH_4UVXzAqXEG1KZ0oW-kybZ9wHUq_7cRtQ";
   static const String DefaultUnknownNetworkImage300 =
-      "https://fastly.picsum.photos/id/80/300/300.jpg?hmac=FpkKCZYdHHC9TYA-nRhYoJhaxC7AbrGhoX8oU570cYI";
+      "https://fastly.picsum.photos/id/923/300/300.jpg?hmac=59Wr2M_buq1IG-jCMO4K5cVUvq715lgTmnnxPJQYnZc";
   static const String DefaultUnknownNetworkImage64 =
-      "https://fastly.picsum.photos/id/46/64/64.jpg?hmac=hJQYIJigNhjmIArq7DocgdJlrmInYdbkN8RFFT5jl-0";
+      "https://fastly.picsum.photos/id/69/64/64.jpg?hmac=TlTBEQdwvgkPZUUsS463RWVQUJNbxkD8m6yZEbXquzE";
 
   static const String FakePlayer = "assets/fake_player/index.html";
 
