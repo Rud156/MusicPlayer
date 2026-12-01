@@ -408,6 +408,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     }
 
     return Focus(
+      autofocus: true,
       onKeyEvent: _handleKeyEvent,
 
       child: SizedBox.expand(

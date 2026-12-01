@@ -15,15 +15,18 @@ class HistoryService {
   }
 
   // Data
-  List<HistoryData> history = [];
+  List<HistoryData> backHistory = [];
+  List<HistoryData> forwardHistory = [];
 
   void initialize() {}
 
   void deinitialize() {}
 
   void goNamed(BuildContext context, String appRoute, {Map<String, String>? pathParameters, dynamic extra}) {
-    history = [];
-    history.add(HistoryData(appRoute: appRoute, pathParameters: pathParameters, extra: extra));
+    // When we go forward somewhere we clear the previous Forward history...
+    forwardHistory = [];
+    backHistory = [];
+    backHistory.add(HistoryData(appRoute: appRoute, pathParameters: pathParameters, extra: extra));
 
     if (pathParameters != null) {
       context.goNamed(appRoute, pathParameters: pathParameters, extra: extra);
@@ -33,7 +36,9 @@ class HistoryService {
   }
 
   void pushNamed(BuildContext context, String appRoute, {Map<String, String>? pathParameters, dynamic extra}) {
-    history.add(HistoryData(appRoute: appRoute, pathParameters: pathParameters, extra: extra));
+    // When we go forward somewhere we clear the previous Forward history...
+    forwardHistory = [];
+    backHistory.add(HistoryData(appRoute: appRoute, pathParameters: pathParameters, extra: extra));
 
     if (pathParameters != null) {
       context.goNamed(appRoute, pathParameters: pathParameters, extra: extra);
@@ -42,16 +47,46 @@ class HistoryService {
     }
   }
 
-  void pop(BuildContext context) {
-    final HistoryData? last = history.isNotEmpty ? history.removeLast() : null;
-    if (last == null) {
+  void back(BuildContext context) {
+    if (backHistory.length <= 1) {
       return;
     }
 
-    if (last.pathParameters != null) {
-      context.goNamed(last.appRoute, pathParameters: last.pathParameters!, extra: last.extra);
+    final HistoryData? currentPageHistory = backHistory.isNotEmpty ? backHistory.removeLast() : null;
+    if (currentPageHistory == null) {
+      return;
+    }
+
+    // When we go back we add the current page to the forward history...
+    forwardHistory.add(currentPageHistory);
+
+    // Get the previous page from the back history to navigate to it...
+    final HistoryData previousPage = backHistory.last;
+    if (previousPage.pathParameters != null) {
+      context.goNamed(previousPage.appRoute, pathParameters: previousPage.pathParameters!, extra: previousPage.extra);
     } else {
-      context.goNamed(last.appRoute, extra: last.extra);
+      context.goNamed(previousPage.appRoute, extra: previousPage.extra);
+    }
+  }
+
+  void forward(BuildContext context) {
+    if (forwardHistory.isEmpty) {
+      return;
+    }
+
+    final HistoryData nextPageHistory = forwardHistory.removeLast();
+
+    // Add the next page to the back history...
+    backHistory.add(nextPageHistory);
+
+    if (nextPageHistory.pathParameters != null) {
+      context.goNamed(
+        nextPageHistory.appRoute,
+        pathParameters: nextPageHistory.pathParameters!,
+        extra: nextPageHistory.extra,
+      );
+    } else {
+      context.goNamed(nextPageHistory.appRoute, extra: nextPageHistory.extra);
     }
   }
 }

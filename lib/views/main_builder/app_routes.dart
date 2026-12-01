@@ -1,8 +1,12 @@
+import 'dart:ui';
+
+import 'package:flutter/gestures.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/playlist/playlist_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -53,29 +57,44 @@ sealed class AppRoutes {
 
       ShellRoute(
         builder: (BuildContext context, GoRouterState state, Widget child) {
-          return Scaffold(
-            body: Stack(
-              children: [
-                child,
+          return Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (PointerDownEvent event) {
+              if (event.kind != PointerDeviceKind.mouse) {
+                return;
+              }
 
-                const MWebSdkManager(),
+              if ((event.buttons & kBackMouseButton) != 0) {
+                HistoryService().back(context);
+              } else if ((event.buttons & kForwardMouseButton) != 0) {
+                HistoryService().forward(context);
+              }
+            },
 
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: StyleValues.Space200, top: StyleValues.Space200),
-                    child: const MLogoutButton(),
+            child: Scaffold(
+              body: Stack(
+                children: [
+                  child,
+
+                  const MWebSdkManager(),
+
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: StyleValues.Space200, top: StyleValues.Space200),
+                      child: const MLogoutButton(),
+                    ),
                   ),
-                ),
 
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: StyleValues.Space200, top: StyleValues.Space200),
-                    child: MNavigatorBar(route: state.topRoute?.name),
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: StyleValues.Space200, top: StyleValues.Space200),
+                      child: MNavigatorBar(route: state.topRoute?.name),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },

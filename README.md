@@ -17,8 +17,8 @@ TODOs:
     - [x] We can keep using `context.goNamed` since the render should be fast enough
   - [x] Add a Global Keyboard Handler (Made it specific to Player for now)
     - [x] https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
-  - [ ] Add a Global Mouse Handler
-    - [ ] https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
+  - [x] Add a Global Mouse Handler
+    - [x] https://api.flutter.dev/flutter/services/LogicalKeyboardKey-class.html
   - [x] Add consistency between handling what it means for an item to be in Context, Playing and stuff
   - [ ] Maybe switch to  Authorization Code with PKCE and no secret
   - [ ] Update to better handle query parameters. Use Dio's Query Parameters data
