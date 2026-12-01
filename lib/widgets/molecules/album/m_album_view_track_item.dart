@@ -13,6 +13,7 @@ import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/misc/a_double_tap_detector.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -202,7 +203,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
       width: double.infinity,
       height: StyleValues.ListItemHeightSmall,
 
-      child: GestureDetector(
+      child: ADoubleTapDetector(
         onDoubleTap: _handleDoubleTapped,
 
         child: MouseRegion(

@@ -15,6 +15,7 @@ import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/misc/a_double_tap_detector.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -153,7 +154,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
       );
     }
 
-    return GestureDetector(
+    return ADoubleTapDetector(
       onTap: _handleAlbumPressed,
       onDoubleTap: _handleAlbumDoublePressed,
 
