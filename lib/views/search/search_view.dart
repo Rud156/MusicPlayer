@@ -142,12 +142,7 @@ class _SearchViewState extends State<SearchView> {
 
           SizedBox.expand(
             child: Padding(
-              padding: const EdgeInsets.only(
-                left: StyleValues.Space200 + StyleValues.Space800,
-                right: StyleValues.Space200 + StyleValues.Space800,
-                top: StyleValues.Space200,
-                bottom: StyleValues.Space200,
-              ),
+              padding: const EdgeInsets.only(top: StyleValues.Space200, bottom: StyleValues.Space200),
 
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -166,53 +161,60 @@ class _SearchViewState extends State<SearchView> {
                         width: double.infinity,
                         height: StyleValues.ButtonHeightDefault,
 
-                        child: TextField(
-                          focusNode: _searchFocusNode,
-                          controller: _searchControllerText,
-                          cursorColor: displayColor,
-                          textInputAction: TextInputAction.search,
-                          onSubmitted: _handleSearchSubmitted,
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w400,
-                            fontSize: FontValues.TextSize_25,
-                            color: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            left: StyleValues.Space200 + StyleValues.Space800,
+                            right: StyleValues.Space200 + StyleValues.Space800,
                           ),
 
-                          decoration: InputDecoration(
-                            suffixIcon: Padding(
-                              padding: const EdgeInsets.all(StyleValues.Space100),
-
-                              child: AIconOnlyButton(
-                                iconColor: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
-                                iconSize: StyleValues.IconSizeXXSTiny,
-                                icon: FaIcon(
-                                  FontAwesomeIcons.xmark,
-                                  color: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
-                                ),
-                                onPressed: _handleSearchCleared,
-                              ),
-                            ),
-                            suffixIconColor: displayColor,
-
-                            contentPadding: const EdgeInsets.all(StyleValues.Space200),
-                            supportingTextPadding: const EdgeInsets.all(StyleValues.Space200),
-
-                            hintText: "Search something...",
-                            hintStyle: GoogleFonts.nunito(
+                          child: TextField(
+                            focusNode: _searchFocusNode,
+                            controller: _searchControllerText,
+                            cursorColor: displayColor,
+                            textInputAction: TextInputAction.search,
+                            onSubmitted: _handleSearchSubmitted,
+                            style: GoogleFonts.nunito(
                               fontWeight: FontWeight.w400,
                               fontSize: FontValues.TextSize_25,
                               color: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
                             ),
 
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                              borderSide: BorderSide(color: displayColor, width: StyleValues.StrokeWidth),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                              borderSide: BorderSide(
-                                color: ColorValues.SpotifyMainGray,
-                                width: StyleValues.StrokeWidth,
+                            decoration: InputDecoration(
+                              suffixIcon: Padding(
+                                padding: const EdgeInsets.all(StyleValues.Space100),
+
+                                child: AIconOnlyButton(
+                                  iconColor: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
+                                  iconSize: StyleValues.IconSizeXXSTiny,
+                                  icon: FaIcon(
+                                    FontAwesomeIcons.xmark,
+                                    color: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
+                                  ),
+                                  onPressed: _handleSearchCleared,
+                                ),
+                              ),
+                              suffixIconColor: displayColor,
+
+                              contentPadding: const EdgeInsets.all(StyleValues.Space200),
+                              supportingTextPadding: const EdgeInsets.all(StyleValues.Space200),
+
+                              hintText: "Search something...",
+                              hintStyle: GoogleFonts.nunito(
+                                fontWeight: FontWeight.w400,
+                                fontSize: FontValues.TextSize_25,
+                                color: _isSearchFocused ? displayColor : ColorValues.SpotifyMainGray,
+                              ),
+
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                borderSide: BorderSide(color: displayColor, width: StyleValues.StrokeWidth),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                borderSide: BorderSide(
+                                  color: ColorValues.SpotifyMainGray,
+                                  width: StyleValues.StrokeWidth,
+                                ),
                               ),
                             ),
                           ),
@@ -227,109 +229,116 @@ class _SearchViewState extends State<SearchView> {
                     builder: (_, Color? albumColor, _) {
                       Color displayColor = albumColor ?? ColorValues.SpotifyMainColor;
 
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        spacing: StyleValues.Space200,
+                      return Padding(
+                        padding: const EdgeInsets.only(
+                          left: StyleValues.Space200 + StyleValues.Space800,
+                          right: StyleValues.Space200 + StyleValues.Space800,
+                        ),
 
-                        children: [
-                          // Tracks
-                          Theme(
-                            data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          spacing: StyleValues.Space200,
 
-                            child: ChoiceChip(
-                              mouseCursor: SystemMouseCursors.click,
-                              side: BorderSide(
-                                color: _isTracksSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                width: StyleValues.StrokeWidth,
-                              ),
-                              selected: _isTracksSelected,
-                              onSelected: _handleTracksPressed,
+                          children: [
+                            // Tracks
+                            Theme(
+                              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
 
-                              label: Text(
-                                "Tracks",
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize_25,
+                              child: ChoiceChip(
+                                mouseCursor: SystemMouseCursors.click,
+                                side: BorderSide(
                                   color: _isTracksSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                  width: StyleValues.StrokeWidth,
+                                ),
+                                selected: _isTracksSelected,
+                                onSelected: _handleTracksPressed,
+
+                                label: Text(
+                                  "Tracks",
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize_25,
+                                    color: _isTracksSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          // Artists
-                          Theme(
-                            data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+                            // Artists
+                            Theme(
+                              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
 
-                            child: ChoiceChip(
-                              mouseCursor: SystemMouseCursors.click,
-                              side: BorderSide(
-                                color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                width: StyleValues.StrokeWidth,
-                              ),
-                              selected: _isArtistsSelected,
-                              onSelected: _handleArtistsPressed,
-
-                              label: Text(
-                                "Artists",
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize_25,
+                              child: ChoiceChip(
+                                mouseCursor: SystemMouseCursors.click,
+                                side: BorderSide(
                                   color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                  width: StyleValues.StrokeWidth,
+                                ),
+                                selected: _isArtistsSelected,
+                                onSelected: _handleArtistsPressed,
+
+                                label: Text(
+                                  "Artists",
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize_25,
+                                    color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          // Albums
-                          Theme(
-                            data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+                            // Albums
+                            Theme(
+                              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
 
-                            child: ChoiceChip(
-                              mouseCursor: SystemMouseCursors.click,
-                              side: BorderSide(
-                                color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                width: StyleValues.StrokeWidth,
-                              ),
-                              selected: _isAlbumsSelected,
-                              onSelected: _handleAlbumsPressed,
-
-                              label: Text(
-                                "Albums",
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize_25,
+                              child: ChoiceChip(
+                                mouseCursor: SystemMouseCursors.click,
+                                side: BorderSide(
                                   color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                  width: StyleValues.StrokeWidth,
+                                ),
+                                selected: _isAlbumsSelected,
+                                onSelected: _handleAlbumsPressed,
+
+                                label: Text(
+                                  "Albums",
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize_25,
+                                    color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          // Playlists
-                          Theme(
-                            data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+                            // Playlists
+                            Theme(
+                              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
 
-                            child: ChoiceChip(
-                              mouseCursor: SystemMouseCursors.click,
-                              side: BorderSide(
-                                color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                width: StyleValues.StrokeWidth,
-                              ),
-                              selected: _isPlaylistsSelected,
-                              onSelected: _handlePlaylistsPressed,
-
-                              label: Text(
-                                "Playlists",
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize_25,
+                              child: ChoiceChip(
+                                mouseCursor: SystemMouseCursors.click,
+                                side: BorderSide(
                                   color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                  width: StyleValues.StrokeWidth,
+                                ),
+                                selected: _isPlaylistsSelected,
+                                onSelected: _handlePlaylistsPressed,
+
+                                label: Text(
+                                  "Playlists",
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize_25,
+                                    color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       );
                     },
                   ),
@@ -420,6 +429,10 @@ class _SearchViewState extends State<SearchView> {
                           child: ListView.builder(
                             itemCount: searchViewSections.length,
                             scrollDirection: Axis.vertical,
+                            padding: const EdgeInsets.only(
+                              left: StyleValues.Space200 + StyleValues.Space800,
+                              right: StyleValues.Space200 + StyleValues.Space800,
+                            ),
 
                             itemBuilder: (_, index) {
                               final MapEntry<SearchViewSection, dynamic> item = searchViewSections[index];
