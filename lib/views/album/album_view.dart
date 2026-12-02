@@ -61,7 +61,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   double _additionalActionsPositionX = 0;
   double _additionalActionsPositionY = 0;
   // Actions Data
-  AdditionalActionsType _additionalActionsType = AdditionalActionsType.Album;
+  AlbumAdditionalActionsType _additionalActionsType = AlbumAdditionalActionsType.Album;
   TrackLiteDef? _trackForAdditionalActions;
   List<ArtistLiteDef> _additionalArtistsForActions = [];
 
@@ -140,7 +140,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
       _additionalActionsPositionY = offset.dy;
 
       _isAdditionalActionsOverlayVisible = true;
-      _additionalActionsType = AdditionalActionsType.Album;
+      _additionalActionsType = AlbumAdditionalActionsType.Album;
     });
   }
 
@@ -154,7 +154,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
       _additionalActionsPositionY = offset.dy;
 
       _isAdditionalActionsOverlayVisible = true;
-      _additionalActionsType = AdditionalActionsType.AdditionalArtists;
+      _additionalActionsType = AlbumAdditionalActionsType.AdditionalArtists;
       _additionalArtistsForActions = additionalArtists;
     });
   }
@@ -165,7 +165,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
       _additionalActionsPositionY = offset.dy;
 
       _isAdditionalActionsOverlayVisible = true;
-      _additionalActionsType = AdditionalActionsType.Track;
+      _additionalActionsType = AlbumAdditionalActionsType.Track;
       _trackForAdditionalActions = track;
     });
   }
@@ -224,11 +224,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _albumController.resumeFetchingAlbumTracks();
   }
 
-  void _handleArtistNamePressed(ArtistLiteDef? artist) {
-    if (artist == null) {
-      return;
-    }
-
+  void _handleArtistNamePressed(ArtistLiteDef artist) {
     HistoryService().pushNamed(context, AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
   }
 
@@ -237,7 +233,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     List<ContextActionData> additionalActions = [];
 
     switch (_additionalActionsType) {
-      case AdditionalActionsType.Album:
+      case AlbumAdditionalActionsType.Album:
         {
           additionalActions = [
             // Add To Queue
@@ -254,7 +250,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
             // Add To Playlist
             ContextActionData(
               actionText: "Add To Playlist",
-              onPressed: _handleAddTrackToPlaylistPressed,
+              onPressed: _handleAddAlbumToPlaylistPressed,
               actionIcon: const Icon(
                 Icons.playlist_add,
                 size: StyleValues.GoogleFontIconSizeTiny,
@@ -270,7 +266,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
             ),
           ];
         }
-      case AdditionalActionsType.Track:
+      case AlbumAdditionalActionsType.Track:
         {
           if (_trackForAdditionalActions != null) {
             additionalActions = [
@@ -286,7 +282,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
               ContextActionData(
                 actionText: "Add To Playlist",
-                onPressed: _handleAddAlbumToPlaylistPressed,
+                onPressed: _handleAddTrackToPlaylistPressed,
                 actionIcon: const Icon(
                   Icons.playlist_add,
                   size: StyleValues.GoogleFontIconSizeTiny,
@@ -306,7 +302,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
             ];
           }
         }
-      case AdditionalActionsType.AdditionalArtists:
+      case AlbumAdditionalActionsType.AdditionalArtists:
         {
           additionalActions = [];
 
@@ -339,10 +335,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
           SizedBox.expand(
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: StyleValues.Space200,
-                bottom: StyleValues.Space200,
-              ),
+              padding: const EdgeInsets.only(top: StyleValues.Space200, bottom: StyleValues.Space200),
               child: ListenableBuilder(
                 listenable: Listenable.merge([
                   _albumController.albumDef,
@@ -821,4 +814,4 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
 enum AlbumViewSection { Header, ArtistNameNControls, Disc, Track, Footer, Spacer, Loader, LoadMore }
 
-enum AdditionalActionsType { Album, Track, AdditionalArtists }
+enum AlbumAdditionalActionsType { Album, Track, AdditionalArtists }

@@ -62,15 +62,6 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
     super.dispose();
   }
 
-  void _handleArtistDoublePressed() {
-    final ArtistDef artist = widget._artist;
-    if (_playerController.isArtistContext(artist.uri)) {
-      _playerController.togglePlayback();
-    } else {
-      _playerController.startArtistPlayback(artist.uri);
-    }
-  }
-
   void _handleArtistPressed() {
     final ArtistDef artist = widget._artist;
     HistoryService().pushNamed(context, AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
@@ -125,7 +116,6 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
 
       child: ADoubleTapDetector(
         onTap: _handleArtistPressed,
-        onDoubleTap: _handleArtistDoublePressed,
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,

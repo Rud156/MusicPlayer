@@ -90,11 +90,6 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
     }
   }
 
-  void _handleTrackPressed() {
-    final TrackDef track = widget._track;
-    HistoryService().pushNamed(context, AppRoutes.Album, pathParameters: {"id": track.album.id}, extra: track.album);
-  }
-
   void _handleMouseEnter(_) {
     setState(() {
       _isHovered = true;
@@ -142,6 +137,8 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   }
 
   void _handleAdditionalArtistsPressed() {}
+
+  void _handleTrackAdditionalActionsPressed() {}
 
   @override
   Widget build(BuildContext context) {
@@ -192,7 +189,6 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
       height: StyleValues.ListItemHeightSmall,
 
       child: ADoubleTapDetector(
-        onTap: _handleTrackPressed,
         onDoubleTap: _handleTrackDoublePressed,
 
         child: MouseRegion(
@@ -320,7 +316,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                           AIconOnlyButton(
                             iconColor: ColorValues.Grey,
                             icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                            onPressed: () {},
+                            onPressed: _handleTrackAdditionalActionsPressed,
                             iconSize: StyleValues.IconSizeXXSTiny,
                           ),
                         ],

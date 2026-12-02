@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
@@ -7,10 +8,15 @@ import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_album_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_artist_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_track_item.dart';
@@ -44,6 +50,18 @@ class _SearchViewState extends State<SearchView> {
   bool _isAlbumsSelected = true;
   bool _isArtistsSelected = true;
   bool _isPlaylistsSelected = true;
+
+  // Additional Actions Overlay
+  final GlobalKey _additionalActionsOverlayKey = GlobalKey();
+  bool _isAdditionalActionsOverlayVisible = false;
+  double _additionalActionsPositionX = 0;
+  double _additionalActionsPositionY = 0;
+
+  // Actions Overlay
+  SearchAdditionalActionsType _additionalActionsType = SearchAdditionalActionsType.Track;
+  TrackDef? _trackForAdditionalActions;
+  AlbumLiteDef? _albumForAdditionalActions;
+  List<ArtistLiteDef> _additionalArtistsForActions = [];
 
   @override
   void initState() {
@@ -119,8 +137,165 @@ class _SearchViewState extends State<SearchView> {
     _searchController.search(value);
   }
 
+  void _handleAlbumAdditionalActionsPressed(AlbumLiteDef album, Offset offset) {
+    setState(() {
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
+      _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = SearchAdditionalActionsType.Album;
+      _albumForAdditionalActions = album;
+    });
+  }
+
+  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, Offset offset) {
+    setState(() {
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
+      _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = SearchAdditionalActionsType.AdditionalArtists;
+      _additionalArtistsForActions = additionalArtists;
+    });
+  }
+
+  void _handleTrackAdditionalActionsPressed(TrackDef track, Offset offset) {
+    setState(() {
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
+      _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = SearchAdditionalActionsType.Track;
+      _trackForAdditionalActions = track;
+    });
+  }
+
+  void _handleAdditionalOptionsOverlayPressed() {
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _closeAdditionalActionsOverlay() {
+    setState(() {
+      _isAdditionalActionsOverlayVisible = false;
+    });
+  }
+
+  void _handleAddAlbumToPlaylistPressed() {
+    // TODO: Implement this...
+  }
+
+  void _handleCopyAlbumLinkPressed() {
+    if (_albumForAdditionalActions != null) {
+      final String albumLink = _albumForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
+      Clipboard.setData(ClipboardData(text: albumLink));
+    }
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleAddTrackToQueuePressed() {
+    if (_trackForAdditionalActions == null) {
+      return;
+    }
+
+    _playerController.addItemToQueue(trackUri: _trackForAdditionalActions!.uri);
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleAddTrackToPlaylistPressed() {
+    // TODO: Implement this...
+  }
+
+  void _handleCopyTrackLinkPressed() {
+    if (_trackForAdditionalActions != null) {
+      final String trackLink = _trackForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
+      Clipboard.setData(ClipboardData(text: trackLink));
+    }
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleArtistNamePressed(ArtistLiteDef artist) {
+    HistoryService().pushNamed(context, AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
+  }
+
   @override
   Widget build(BuildContext context) {
+    List<ContextActionData> additionalActions = [];
+
+    switch (_additionalActionsType) {
+      case SearchAdditionalActionsType.Album:
+        {
+          additionalActions = [
+            // Add To Playlist
+            ContextActionData(
+              actionText: "Add To Playlist",
+              onPressed: _handleAddAlbumToPlaylistPressed,
+              actionIcon: const Icon(
+                Icons.playlist_add,
+                size: StyleValues.GoogleFontIconSizeTiny,
+                color: ColorValues.OffWhite,
+              ),
+            ),
+
+            // Copy Album Link
+            ContextActionData(
+              actionText: "Copy Album Link",
+              onPressed: _handleCopyAlbumLinkPressed,
+              actionIcon: const Icon(Icons.link, size: StyleValues.GoogleFontIconSizeTiny, color: ColorValues.OffWhite),
+            ),
+          ];
+        }
+      case SearchAdditionalActionsType.Track:
+        {
+          if (_trackForAdditionalActions != null) {
+            additionalActions = [
+              ContextActionData(
+                actionText: "Add To Queue",
+                onPressed: _handleAddTrackToQueuePressed,
+                actionIcon: const Icon(
+                  Icons.format_list_bulleted_add,
+                  size: StyleValues.GoogleFontIconSizeTiny,
+                  color: ColorValues.OffWhite,
+                ),
+              ),
+
+              ContextActionData(
+                actionText: "Add To Playlist",
+                onPressed: _handleAddTrackToPlaylistPressed,
+                actionIcon: const Icon(
+                  Icons.playlist_add,
+                  size: StyleValues.GoogleFontIconSizeTiny,
+                  color: ColorValues.OffWhite,
+                ),
+              ),
+
+              ContextActionData(
+                actionText: "Copy Track Link",
+                onPressed: _handleCopyTrackLinkPressed,
+                actionIcon: const Icon(
+                  Icons.link,
+                  size: StyleValues.GoogleFontIconSizeTiny,
+                  color: ColorValues.OffWhite,
+                ),
+              ),
+            ];
+          }
+        }
+      case SearchAdditionalActionsType.AdditionalArtists:
+        {
+          additionalActions = [];
+
+          for (final ArtistLiteDef artist in _additionalArtistsForActions) {
+            additionalActions.add(
+              ContextActionData(
+                actionText: artist.name,
+                onPressed: () => _handleArtistNamePressed(artist),
+                actionIcon: FaIcon(FontAwesomeIcons.music, size: StyleValues.IconSizeTiny, color: ColorValues.OffWhite),
+              ),
+            );
+          }
+        }
+    }
+
     return Scaffold(
       body: Stack(
         children: [
@@ -501,6 +676,14 @@ class _SearchViewState extends State<SearchView> {
               ),
             ),
           ),
+
+          if (_isAdditionalActionsOverlayVisible)
+            MContextActionButtonList(
+              onPressed: _handleAdditionalOptionsOverlayPressed,
+              actions: additionalActions,
+              positionX: _additionalActionsPositionX,
+              positionY: _additionalActionsPositionY + StyleValues.Space700,
+            ),
         ],
       ),
     );
@@ -508,3 +691,5 @@ class _SearchViewState extends State<SearchView> {
 }
 
 enum SearchViewSection { Track, Album, Artist, Playlist, Loader, Spacer }
+
+enum SearchAdditionalActionsType { Track, Album, AdditionalArtists }
