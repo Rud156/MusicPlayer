@@ -63,17 +63,13 @@ class UserService {
     List<String> itemUris,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
-    // Setup Query Params here...
-    final StringBuffer queryParams = StringBuffer();
-    queryParams.write("uris=");
-    queryParams.write(itemUris.join(','));
-
     final RpcData rpcData = RpcData(
       rpcKey: rpcKey,
       rpcType: RpcEnum.GET,
-      url: "$_SpotifyLibraryUrl/contains?${queryParams.toString()}",
+      url: "$_SpotifyLibraryUrl/contains",
 
       finishedCallback: finishedCallback,
+      queryParameters: {"uris": itemUris.join(",")},
     );
     _rpcService.queue(rpcData: rpcData);
   }
@@ -83,17 +79,13 @@ class UserService {
     List<String> itemUris,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
-    // Setup Query Params here...
-    final StringBuffer queryParams = StringBuffer();
-    queryParams.write("uris=");
-    queryParams.write(itemUris.join(","));
-
     final RpcData rpcData = RpcData(
       rpcKey: rpcKey,
       rpcType: RpcEnum.PUT,
-      url: "$_SpotifyLibraryUrl?${queryParams.toString()}",
+      url: _SpotifyLibraryUrl,
 
       finishedCallback: finishedCallback,
+      queryParameters: {"uris": itemUris.join(",")},
     );
     _rpcService.queue(rpcData: rpcData);
   }
@@ -103,18 +95,14 @@ class UserService {
     List<String> itemUris,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   ) {
-    // Setup Query Params here...
-    final StringBuffer queryParams = StringBuffer();
-    queryParams.write("uris=");
-    queryParams.write(itemUris.join(","));
-
     // Final URL String...
     final RpcData rpcData = RpcData(
       rpcKey: rpcKey,
       rpcType: RpcEnum.DELETE,
-      url: "$_SpotifyLibraryUrl?${queryParams.toString()}",
+      url: _SpotifyLibraryUrl,
 
       finishedCallback: finishedCallback,
+      queryParameters: {"uris": itemUris.join(",")},
     );
     _rpcService.queue(rpcData: rpcData);
   }

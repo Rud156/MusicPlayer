@@ -163,7 +163,12 @@ class RpcService {
         ..headers = rpcData.headers ?? defaultHeaders;
 
       _activeRequests[rpcData.rpcId] = rpcData;
-      final Response response = await _dio.get(rpcData.url, options: options, cancelToken: rpcData.cancelToken);
+      final Response response = await _dio.get(
+        rpcData.url,
+        options: options,
+        cancelToken: rpcData.cancelToken,
+        queryParameters: rpcData.queryParameters,
+      );
 
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
       rpcData.finishedCallback?.call(response, null);
@@ -202,6 +207,7 @@ class RpcService {
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: options,
         cancelToken: rpcData.cancelToken,
+        queryParameters: rpcData.queryParameters,
       );
 
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
@@ -241,6 +247,7 @@ class RpcService {
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: options,
         cancelToken: rpcData.cancelToken,
+        queryParameters: rpcData.queryParameters,
       );
 
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
@@ -280,6 +287,7 @@ class RpcService {
         data: rpcData.formData ?? rpcData.jsonData ?? rpcData.data,
         options: options,
         cancelToken: rpcData.cancelToken,
+        queryParameters: rpcData.queryParameters,
       );
 
       _errorService.rpcTokenErrorThresholdUpdate(success: true);
@@ -309,9 +317,9 @@ class RpcService {
   CacheOptions _getDefaultCacheOptions(Duration duration) {
     return CacheOptions(
       store: _hiveCacheStore,
-      policy: CachePolicy.request,
+      policy: CachePolicy.forceCache,
       maxStale: duration,
-      priority: CachePriority.normal,
+      priority: CachePriority.high,
       allowPostMethod: false,
       hitCacheOnNetworkFailure: false,
     );
@@ -336,6 +344,7 @@ class RpcData {
   FormData? formData;
   Map<String, Object>? jsonData;
   String? data;
+  Map<String, dynamic>? queryParameters;
 
   void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback;
 
@@ -353,6 +362,7 @@ class RpcData {
     this.formData,
     this.jsonData,
     this.data,
+    this.queryParameters,
 
     this.finishedCallback,
   }) : cancelToken = CancelToken(),

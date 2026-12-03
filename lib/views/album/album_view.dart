@@ -56,7 +56,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
   bool _isPlaying = false;
 
   // Additional Actions Overlay
-  final GlobalKey _additionalActionsOverlayKey = GlobalKey();
   bool _isAdditionalActionsOverlayVisible = false;
   double _additionalActionsPositionX = 0;
   double _additionalActionsPositionY = 0;
@@ -131,8 +130,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _albumController.toggleAlbumSaveToLibrary();
   }
 
-  void _handleArtistAdditionalOptionsPressed() {
-    final RenderBox renderBox = _additionalActionsOverlayKey.currentContext?.findRenderObject() as RenderBox;
+  void _handleArtistAdditionalOptionsPressed(BuildContext additionalOptionsContext) {
+    final RenderBox renderBox = additionalOptionsContext.findRenderObject() as RenderBox;
     final Offset offset = renderBox.localToGlobal(Offset.zero);
 
     setState(() {
@@ -621,10 +620,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                             ),
 
                                             // Additional Options
-                                            AIconOnlyButton(
-                                              key: _additionalActionsOverlayKey,
-                                              icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
-                                              onPressed: _handleArtistAdditionalOptionsPressed,
+                                            Builder(
+                                              builder: (BuildContext additionalOptionsContext) {
+                                                return AIconOnlyButton(
+                                                  icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
+                                                  onPressed: () =>
+                                                      _handleArtistAdditionalOptionsPressed(additionalOptionsContext),
+                                                );
+                                              },
                                             ),
                                           ],
                                         ),

@@ -52,7 +52,6 @@ class _SearchViewState extends State<SearchView> {
   bool _isPlaylistsSelected = true;
 
   // Additional Actions Overlay
-  final GlobalKey _additionalActionsOverlayKey = GlobalKey();
   bool _isAdditionalActionsOverlayVisible = false;
   double _additionalActionsPositionX = 0;
   double _additionalActionsPositionY = 0;
@@ -82,7 +81,7 @@ class _SearchViewState extends State<SearchView> {
 
       if (widget.searchQuery != null) {
         _searchControllerText.text = widget.searchQuery!;
-        _searchController.search(widget.searchQuery!);
+        _searchController.search(widget.searchQuery!, _getSearchFilters());
       }
     });
   }
@@ -124,7 +123,7 @@ class _SearchViewState extends State<SearchView> {
 
   void _handleSearchCleared() {
     _searchControllerText.clear();
-    _searchController.search("");
+    _searchController.search("", []);
   }
 
   void _handleSearchFocusChanged() {
@@ -134,7 +133,8 @@ class _SearchViewState extends State<SearchView> {
   }
 
   void _handleSearchSubmitted(String value) {
-    _searchController.search(value);
+    final List<String> itemFilters = _getSearchFilters();
+    _searchController.search(value, itemFilters);
   }
 
   void _handleAlbumAdditionalActionsPressed(AlbumLiteDef album, Offset offset) {
@@ -205,6 +205,21 @@ class _SearchViewState extends State<SearchView> {
     // TODO: Implement this...
   }
 
+  void _handleTrackGoToAlbumPressed() {
+    if (_trackForAdditionalActions != null) {
+      final albumId = _trackForAdditionalActions!.album.id;
+
+      HistoryService().pushNamed(
+        context,
+        AppRoutes.Album,
+        pathParameters: {"id": albumId},
+        extra: _trackForAdditionalActions!.album,
+      );
+    }
+
+    _closeAdditionalActionsOverlay();
+  }
+
   void _handleCopyTrackLinkPressed() {
     if (_trackForAdditionalActions != null) {
       final String trackLink = _trackForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
@@ -215,6 +230,25 @@ class _SearchViewState extends State<SearchView> {
 
   void _handleArtistNamePressed(ArtistLiteDef artist) {
     HistoryService().pushNamed(context, AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
+  }
+
+  List<String> _getSearchFilters() {
+    List<String> itemFilters = [];
+
+    if (_isTracksSelected) {
+      itemFilters.add(SpotifyItemTypesDef.Track);
+    }
+    if (_isAlbumsSelected) {
+      itemFilters.add(SpotifyItemTypesDef.Album);
+    }
+    if (_isArtistsSelected) {
+      itemFilters.add(SpotifyItemTypesDef.Artist);
+    }
+    if (_isPlaylistsSelected) {
+      itemFilters.add(SpotifyItemTypesDef.Playlist);
+    }
+
+    return itemFilters;
   }
 
   @override
@@ -263,6 +297,16 @@ class _SearchViewState extends State<SearchView> {
                 onPressed: _handleAddTrackToPlaylistPressed,
                 actionIcon: const Icon(
                   Icons.playlist_add,
+                  size: StyleValues.GoogleFontIconSizeTiny,
+                  color: ColorValues.OffWhite,
+                ),
+              ),
+
+              ContextActionData(
+                actionText: "Go to Album",
+                onPressed: _handleTrackGoToAlbumPressed,
+                actionIcon: const Icon(
+                  Icons.album,
                   size: StyleValues.GoogleFontIconSizeTiny,
                   color: ColorValues.OffWhite,
                 ),
@@ -620,6 +664,8 @@ class _SearchViewState extends State<SearchView> {
                                       key: ValueKey(track.id),
                                       track: track,
                                       searchController: _searchController,
+                                      handleAdditionalActionsPressed: _handleTrackAdditionalActionsPressed,
+                                      handleAdditionalArtistsPressed: _handleAdditionalArtistsPressed,
                                     );
                                   }
                                 case SearchViewSection.Album:
@@ -629,6 +675,7 @@ class _SearchViewState extends State<SearchView> {
                                       key: ValueKey(album.id),
                                       albumLiteDef: album,
                                       searchController: _searchController,
+                                      handleAdditionalActionsPressed: _handleAlbumAdditionalActionsPressed,
                                     );
                                   }
 

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 
 class SearchService {
@@ -19,6 +19,7 @@ class SearchService {
 
   // Constants
   static const String _SpotifySearchUrl = "${SpotifyUrlService.ApiBase}/search";
+  static const Duration _DefaultSearchCacheDuration = Duration(minutes: ClockUtils.MinutesInHour);
 
   // Services
   late final RpcService _rpcService;
@@ -29,18 +30,19 @@ class SearchService {
 
   void deinitialize() {}
 
-  void search(String rpcKey, String query, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final StringBuffer queryParams = StringBuffer();
-    queryParams.write("q=$query&");
-    queryParams.write(
-      "type=${SpotifyItemTypesDef.Track},${SpotifyItemTypesDef.Album},${SpotifyItemTypesDef.Artist},${SpotifyItemTypesDef.Playlist}",
-    );
-
+  void search(
+    String rpcKey,
+    String query,
+    List<String> itemFilters,
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
+  ) {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
-      url: "$_SpotifySearchUrl?${queryParams.toString()}",
+      url: _SpotifySearchUrl,
       rpcKey: rpcKey,
       finishedCallback: finishedCallback,
+      cacheDuration: _DefaultSearchCacheDuration,
+      queryParameters: {"q": query, "type": itemFilters.join(",")},
     );
     _rpcService.queue(rpcData: rpcData);
   }

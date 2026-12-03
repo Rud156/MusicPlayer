@@ -145,6 +145,12 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     widget._albumController.playAlbumFromTrack(widget._track.uri);
   }
 
+  void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
+    final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalActionsPressed(widget._track, offset);
+  }
+
   @override
   Widget build(BuildContext context) {
     List<Widget> artistTexts = [];
@@ -173,7 +179,6 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
     }
 
     List<ArtistLiteDef> additionalArtists = [];
-
     if (widget._track.artists.length > _MaxAdditionalArtists) {
       final int additionalArtistsCount = widget._track.artists.length - _MaxAdditionalArtists;
       additionalArtists = widget._track.artists.sublist(_MaxAdditionalArtists);
@@ -331,15 +336,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
                           // Additional Actions
                           Builder(
-                            builder: (additionActionsContext) {
+                            builder: (BuildContext additionalActionsContext) {
                               return AIconOnlyButton(
                                 iconColor: ColorValues.Grey,
                                 icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                                onPressed: () {
-                                  final RenderBox renderBox = additionActionsContext.findRenderObject() as RenderBox;
-                                  final Offset offset = renderBox.localToGlobal(Offset.zero);
-                                  widget._handleAdditionalActionsPressed(widget._track, offset);
-                                },
+                                onPressed: () => _handleTrackAdditionalActionsPressed(additionalActionsContext),
                                 iconSize: StyleValues.IconSizeXXSTiny,
                               );
                             },

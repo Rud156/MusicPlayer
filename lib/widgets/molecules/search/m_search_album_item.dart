@@ -22,8 +22,14 @@ import 'package:material_ui/material_ui.dart';
 class MSearchAlbumItem extends StatefulWidget {
   final AlbumLiteDef _albumLiteDef;
   final SSearchController _searchController;
+  final void Function(AlbumLiteDef, Offset) _handleAdditionalActionsPressed;
 
-  const MSearchAlbumItem({super.key, required this._albumLiteDef, required this._searchController});
+  const MSearchAlbumItem({
+    super.key,
+    required this._albumLiteDef,
+    required this._searchController,
+    required this._handleAdditionalActionsPressed,
+  });
 
   @override
   State<MSearchAlbumItem> createState() => _MSearchAlbumItemState();
@@ -90,7 +96,11 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     });
   }
 
-  void _handleAdditionalOptionsPressed() {}
+  void _handleAdditionalOptionsPressed(BuildContext additionalOptionsContext) {
+    final RenderBox renderBox = additionalOptionsContext.findRenderObject() as RenderBox;
+    final Offset position = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalActionsPressed(widget._albumLiteDef, position);
+  }
 
   void _handleAlbumDoublePressed() {
     final AlbumLiteDef album = widget._albumLiteDef;
@@ -310,9 +320,13 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                 child: Padding(
                   padding: const EdgeInsets.only(right: StyleValues.Space200),
 
-                  child: AIconOnlyButton(
-                    icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
-                    onPressed: _handleAdditionalOptionsPressed,
+                  child: Builder(
+                    builder: (BuildContext additionalOptionsContext) {
+                      return AIconOnlyButton(
+                        icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
+                        onPressed: () => _handleAdditionalOptionsPressed(additionalOptionsContext),
+                      );
+                    },
                   ),
                 ),
               ),

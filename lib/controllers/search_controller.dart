@@ -40,11 +40,15 @@ class SSearchController {
     _rpcService.cancelRequests(rpcKey);
   }
 
-  void search(String query) {
+  void search(String query, List<String> itemFilters) {
+    if (query.isEmpty) {
+      return;
+    }
+
     searchData.value = null;
     isSearching.value = true;
 
-    _searchService.search(rpcKey, query, _handleSearchResponse);
+    _searchService.search(rpcKey, query, itemFilters, _handleSearchResponse);
   }
 
   void clearSearchData() {

@@ -23,8 +23,16 @@ import 'package:material_ui/material_ui.dart';
 class MSearchTrackItem extends StatefulWidget {
   final TrackDef _track;
   final SSearchController _searchController;
+  final void Function(TrackDef, Offset) _handleAdditionalActionsPressed;
+  final void Function(List<ArtistLiteDef>, Offset) _handleAdditionalArtistsPressed;
 
-  const MSearchTrackItem({super.key, required this._track, required this._searchController});
+  const MSearchTrackItem({
+    super.key,
+    required this._track,
+    required this._searchController,
+    required this._handleAdditionalActionsPressed,
+    required this._handleAdditionalArtistsPressed,
+  });
 
   @override
   State<MSearchTrackItem> createState() => _MSearchTrackItemState();
@@ -136,13 +144,21 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
     });
   }
 
-  void _handleAdditionalArtistsPressed() {}
+  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, BuildContext additionalArtistsContext) {
+    final RenderBox renderBox = additionalArtistsContext.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalArtistsPressed(additionalArtists, offset);
+  }
 
-  void _handleTrackAdditionalActionsPressed() {}
+  void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
+    final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalActionsPressed(widget._track, offset);
+  }
 
   @override
   Widget build(BuildContext context) {
-    List<AUnderlineAnimatedText> artistTexts = [];
+    List<Widget> artistTexts = [];
     for (int i = 0; i < widget._track.artists.length && i < _MaxAdditionalArtists; i++) {
       final ArtistLiteDef artistDetail = widget._track.artists[i];
 
@@ -166,18 +182,27 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
         ),
       );
     }
+
+    List<ArtistLiteDef> additionalArtists = [];
     if (widget._track.artists.length > _MaxAdditionalArtists) {
       final int additionalArtistsCount = widget._track.artists.length - _MaxAdditionalArtists;
+      additionalArtists = widget._track.artists.sublist(_MaxAdditionalArtists);
 
       artistTexts.add(
-        AUnderlineAnimatedText(
-          text: "+$additionalArtistsCount more",
-          style: GoogleFonts.nunito(
-            fontWeight: FontWeight.w400,
-            fontSize: FontValues.TextSize_100,
-            color: ColorValues.Grey,
-          ),
-          onPressed: _handleAdditionalArtistsPressed,
+        Builder(
+          builder: (BuildContext additionalArtistsContext) {
+            return AUnderlineAnimatedText(
+              text: "+$additionalArtistsCount more",
+              style: GoogleFonts.nunito(
+                fontWeight: FontWeight.w400,
+                fontSize: FontValues.TextSize_100,
+                color: ColorValues.Grey,
+              ),
+              onPressed: () {
+                _handleAdditionalArtistsPressed(additionalArtists, additionalArtistsContext);
+              },
+            );
+          },
         ),
       );
     }
@@ -257,7 +282,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                             children: [
                               // Track Name
                               SizedBox(
-                                width: StyleValues.Size700 - StyleValues.Space400,
+                                width: StyleValues.Size700 - StyleValues.Space500,
                                 height: StyleValues.Size50,
                                 child: Text(
                                   widget._track.name,
@@ -313,11 +338,15 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                           ),
 
                           // Additional Actions
-                          AIconOnlyButton(
-                            iconColor: ColorValues.Grey,
-                            icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                            onPressed: _handleTrackAdditionalActionsPressed,
-                            iconSize: StyleValues.IconSizeXXSTiny,
+                          Builder(
+                            builder: (additionalActionsContext) {
+                              return AIconOnlyButton(
+                                iconColor: ColorValues.Grey,
+                                icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                                onPressed: () => _handleTrackAdditionalActionsPressed(additionalActionsContext),
+                                iconSize: StyleValues.IconSizeXXSTiny,
+                              );
+                            },
                           ),
                         ],
                       ),
