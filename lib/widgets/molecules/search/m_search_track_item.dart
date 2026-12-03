@@ -183,10 +183,9 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
       );
     }
 
-    List<ArtistLiteDef> additionalArtists = [];
     if (widget._track.artists.length > _MaxAdditionalArtists) {
       final int additionalArtistsCount = widget._track.artists.length - _MaxAdditionalArtists;
-      additionalArtists = widget._track.artists.sublist(_MaxAdditionalArtists);
+      final List<ArtistLiteDef> additionalArtists = widget._track.artists.sublist(_MaxAdditionalArtists);
 
       artistTexts.add(
         Builder(

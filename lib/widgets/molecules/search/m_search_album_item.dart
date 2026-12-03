@@ -22,13 +22,18 @@ import 'package:material_ui/material_ui.dart';
 class MSearchAlbumItem extends StatefulWidget {
   final AlbumLiteDef _albumLiteDef;
   final SSearchController _searchController;
+
   final void Function(AlbumLiteDef, Offset) _handleAdditionalActionsPressed;
+  final void Function(List<ArtistLiteDef>, Offset) _handleAdditionalArtistsPressed;
 
   const MSearchAlbumItem({
     super.key,
+
     required this._albumLiteDef,
     required this._searchController,
+
     required this._handleAdditionalActionsPressed,
+    required this._handleAdditionalArtistsPressed,
   });
 
   @override
@@ -120,11 +125,16 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     );
   }
 
-  void _handleAdditionalArtistsPressed() {}
+  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, BuildContext additionalArtistsContext) {
+    final RenderBox renderBox = additionalArtistsContext.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalArtistsPressed(additionalArtists, offset);
+  }
 
   @override
   Widget build(BuildContext context) {
-    List<AUnderlineAnimatedText> artistTexts = [];
+    List<Widget> artistTexts = [];
+
     for (int i = 0; i < widget._albumLiteDef.artists.length && i < _MaxAdditionalArtists; i++) {
       final ArtistLiteDef artistDetail = widget._albumLiteDef.artists[i];
 
@@ -148,18 +158,24 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
         ),
       );
     }
+
     if (widget._albumLiteDef.artists.length > _MaxAdditionalArtists) {
       final int additionalArtistsCount = widget._albumLiteDef.artists.length - _MaxAdditionalArtists;
+      final List<ArtistLiteDef> additionalArtists = widget._albumLiteDef.artists.sublist(_MaxAdditionalArtists);
 
       artistTexts.add(
-        AUnderlineAnimatedText(
-          text: "+$additionalArtistsCount more",
-          style: GoogleFonts.nunito(
-            fontWeight: FontWeight.w400,
-            fontSize: FontValues.TextSize_100,
-            color: ColorValues.Grey,
-          ),
-          onPressed: _handleAdditionalArtistsPressed,
+        Builder(
+          builder: (BuildContext additionalArtistsContext) {
+            return AUnderlineAnimatedText(
+              text: "+$additionalArtistsCount more",
+              style: GoogleFonts.nunito(
+                fontWeight: FontWeight.w400,
+                fontSize: FontValues.TextSize_100,
+                color: ColorValues.Grey,
+              ),
+              onPressed: () => _handleAdditionalArtistsPressed(additionalArtists, additionalArtistsContext),
+            );
+          },
         ),
       );
     }

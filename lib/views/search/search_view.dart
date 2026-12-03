@@ -283,6 +283,16 @@ class _SearchViewState extends State<SearchView> {
           if (_trackForAdditionalActions != null) {
             additionalActions = [
               ContextActionData(
+                actionText: "Go to Album",
+                onPressed: _handleTrackGoToAlbumPressed,
+                actionIcon: const FaIcon(
+                  FontAwesomeIcons.compactDisc,
+                  size: StyleValues.IconSizeTiny,
+                  color: ColorValues.OffWhite,
+                ),
+              ),
+
+              ContextActionData(
                 actionText: "Add To Queue",
                 onPressed: _handleAddTrackToQueuePressed,
                 actionIcon: const Icon(
@@ -297,16 +307,6 @@ class _SearchViewState extends State<SearchView> {
                 onPressed: _handleAddTrackToPlaylistPressed,
                 actionIcon: const Icon(
                   Icons.playlist_add,
-                  size: StyleValues.GoogleFontIconSizeTiny,
-                  color: ColorValues.OffWhite,
-                ),
-              ),
-
-              ContextActionData(
-                actionText: "Go to Album",
-                onPressed: _handleTrackGoToAlbumPressed,
-                actionIcon: const Icon(
-                  Icons.album,
                   size: StyleValues.GoogleFontIconSizeTiny,
                   color: ColorValues.OffWhite,
                 ),
@@ -676,6 +676,7 @@ class _SearchViewState extends State<SearchView> {
                                       albumLiteDef: album,
                                       searchController: _searchController,
                                       handleAdditionalActionsPressed: _handleAlbumAdditionalActionsPressed,
+                                      handleAdditionalArtistsPressed: _handleAdditionalArtistsPressed,
                                     );
                                   }
 
