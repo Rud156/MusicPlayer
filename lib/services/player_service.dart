@@ -103,6 +103,7 @@ class PlayerService {
     int? offsetPosition,
     String? trackUri,
     int? positionMs,
+    List<String>? uris,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   }) {
     final String startPlaybackUrl = "$_SpotifyPlayerUrl/play";
@@ -116,6 +117,7 @@ class PlayerService {
         "context_uri": ?contextUri,
         if (offsetPosition != null || trackUri != null) "offset": {"position": ?offsetPosition, "uri": ?trackUri},
         "position_ms": ?positionMs,
+        "uris": ?uris,
       },
       finishedCallback: finishedCallback,
     );

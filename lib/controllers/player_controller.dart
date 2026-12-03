@@ -199,7 +199,7 @@ class PlayerController {
   }
 
   void startTrackPlayback(String trackUri) {
-    _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: trackUri);
+    _playerService.startResumePlayback(rpcKey: rpcKey, uris: [trackUri]);
     _triggerForcePlaybackRefreshTimer();
   }
 
