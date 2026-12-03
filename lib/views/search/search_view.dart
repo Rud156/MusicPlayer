@@ -13,9 +13,11 @@ import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_album_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_artist_item.dart';
@@ -285,10 +287,15 @@ class _SearchViewState extends State<SearchView> {
               ContextActionData(
                 actionText: "Go to Album",
                 onPressed: _handleTrackGoToAlbumPressed,
-                actionIcon: const FaIcon(
-                  FontAwesomeIcons.compactDisc,
-                  size: StyleValues.IconSizeTiny,
-                  color: ColorValues.OffWhite,
+                actionIcon: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                  child: ACachedCusImage(
+                    imageUrl: _trackForAdditionalActions!.album.images.getSmallestImage().url,
+                    imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                    imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                    memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                    memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                  ),
                 ),
               ),
 
