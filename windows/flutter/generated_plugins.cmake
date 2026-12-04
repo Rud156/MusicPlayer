@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  flutter_media_session
   url_launcher_windows
   webview_all_windows
 )

@@ -25,4 +25,5 @@ TODOs:
   - [x] Check for all cases of `playerStateDef!` since when going through Search it can be `null`
 
 https://pub.dev/packages/animations
+https://pub.dev/packages/flutter_media_session
 Maybe use later
