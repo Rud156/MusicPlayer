@@ -68,10 +68,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   // Additional Artists Data
   late final LayerLink _additionalArtistCountLink;
-  final GlobalKey _additionalArtistCountKey = GlobalKey();
-  bool _additionalArtistOverlayVisible = false;
-  double _additionalArtistCountPositionX = 0;
-  double _additionalArtistCountPositionY = 0;
+  bool _additionalActionsOverlayVisible = false;
+  PlayerAdditionalActionsType _additionalActionsType = PlayerAdditionalActionsType.AdditionalArtists;
+  double _additionalActionsPositionX = 0;
+  double _additionalActionsPositionY = 0;
 
   // Data
   bool _isArtistHovered = false;
@@ -135,25 +135,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _volumeOverlayHideTimer = null;
 
     super.dispose();
-  }
-
-  void _updateAdditionalArtistCountPosition() {
-    final RenderBox? renderBox = _additionalArtistCountKey.currentContext?.findRenderObject() as RenderBox?;
-    if (renderBox == null) {
-      return;
-    }
-
-    final Offset position = renderBox.localToGlobal(Offset.zero);
-
-    setState(() {
-      final int additionalArtistsCount = _artistController.additionalArtistsCount.value;
-      if (additionalArtistsCount <= 0) {
-        _additionalArtistOverlayVisible = false;
-      }
-
-      _additionalArtistCountPositionX = position.dx;
-      _additionalArtistCountPositionY = position.dy;
-    });
   }
 
   void _handleTrackUriUpdated() {
@@ -358,17 +339,31 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     });
   }
 
-  void _handleAdditionalArtistsPressed() {
-    _updateAdditionalArtistCountPosition();
+  void _handleAdditionalArtistsPressed(BuildContext context) {
+    final RenderBox? renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) {
+      return;
+    }
 
+    final Offset position = renderBox.localToGlobal(Offset.zero);
     setState(() {
-      _additionalArtistOverlayVisible = true;
+      final int additionalArtistsCount = _artistController.additionalArtistsCount.value;
+      if (additionalArtistsCount <= 0) {
+        _additionalActionsOverlayVisible = false;
+      } else {
+        _additionalActionsOverlayVisible = true;
+      }
+
+      _additionalActionsPositionX = position.dx;
+      _additionalActionsPositionY = position.dy;
     });
   }
 
-  void _handleAdditionalArtistsOverlayPressed() {
+  void _handlePlaylistButtonPressed() {}
+
+  void _handleAdditionalActionsOverlayPressed() {
     setState(() {
-      _additionalArtistOverlayVisible = false;
+      _additionalActionsOverlayVisible = false;
     });
   }
 
@@ -386,25 +381,34 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    List<ContextActionData> additionalArtistsContextActions = [];
+    List<ContextActionData> additionalContextActions = [];
 
-    for (final ArtistDef artist in _artistController.additionalArtists) {
-      additionalArtistsContextActions.add(
-        ContextActionData(
-          actionText: artist.name,
-          onPressed: () => _handleArtistNamePressed(artist),
-          actionIcon: ClipRRect(
-            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
-            child: ACachedCusImage(
-              imageUrl: artist.images.getSmallestImage().url,
-              imageWidth: StyleValues.GoogleFontIconSizeTiny,
-              imageHeight: StyleValues.GoogleFontIconSizeTiny,
-              memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
-              memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
-            ),
-          ),
-        ),
-      );
+    switch (_additionalActionsType) {
+      case PlayerAdditionalActionsType.AdditionalArtists:
+        {
+          additionalContextActions = [];
+
+          for (final ArtistDef artist in _artistController.additionalArtists) {
+            additionalContextActions.add(
+              ContextActionData(
+                actionText: artist.name,
+                onPressed: () => _handleArtistNamePressed(artist),
+                actionIcon: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
+                  child: ACachedCusImage(
+                    imageUrl: artist.images.getSmallestImage().url,
+                    imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                    imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                    memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                    memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                  ),
+                ),
+              ),
+            );
+          }
+        }
+      case PlayerAdditionalActionsType.Playlists:
+        {}
     }
 
     return Focus(
@@ -727,16 +731,18 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                 valueListenable: _playerController.playerStateModel.additionalArtistCount,
                 builder: (_, int additionalArtistCount, _) {
                   return additionalArtistCount > 1
-                      ? AUnderlineAnimatedText(
-                          key: _additionalArtistCountKey,
-
-                          text: "+${additionalArtistCount - 1}",
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w400,
-                            fontSize: FontValues.TextSize_100,
-                            color: ColorValues.OffWhite,
-                          ),
-                          onPressed: _handleAdditionalArtistsPressed,
+                      ? Builder(
+                          builder: (BuildContext animatedUnderlineContext) {
+                            return AUnderlineAnimatedText(
+                              text: "+${additionalArtistCount - 1}",
+                              style: GoogleFonts.nunito(
+                                fontWeight: FontWeight.w400,
+                                fontSize: FontValues.TextSize_100,
+                                color: ColorValues.OffWhite,
+                              ),
+                              onPressed: () => _handleAdditionalArtistsPressed(animatedUnderlineContext),
+                            );
+                          },
                         )
                       : SizedBox.shrink();
                 },
@@ -801,7 +807,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     AIconOnlyButton(
                       iconColor: ColorValues.SpotifyMainColor,
                       icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
-                      onPressed: () {},
+                      onPressed: _handlePlaylistButtonPressed,
                     ),
 
                     // Favorite Button
@@ -880,13 +886,13 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             ),
 
             // Additional Artists
-            if (_additionalArtistOverlayVisible)
+            if (_additionalActionsOverlayVisible)
               MContextActionButtonList(
-                onPressed: _handleAdditionalArtistsOverlayPressed,
+                onPressed: _handleAdditionalActionsOverlayPressed,
 
-                actions: additionalArtistsContextActions,
-                positionX: _additionalArtistCountPositionX - StyleValues.Space200,
-                positionY: _additionalArtistCountPositionY + StyleValues.Space500,
+                actions: additionalContextActions,
+                positionX: _additionalActionsPositionX - StyleValues.Space200,
+                positionY: _additionalActionsPositionY + StyleValues.Space500,
               ),
           ],
         ),
@@ -896,3 +902,5 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 }
 
 enum VolumeDebounceState { Debouncing, Idle, RequestSent }
+
+enum PlayerAdditionalActionsType { AdditionalArtists, Playlists }
