@@ -114,15 +114,17 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
     final bool isCurrentTrack = _playerController.isPlayingTrack(widget._track.uri);
     final bool isTrackAlbumContext = _playerController.isAlbumContext(widget._track.album.uri);
 
-    setState(() {
-      if (_isCurrentTrack != isCurrentTrack) {
+    if (_isCurrentTrack != isCurrentTrack) {
+      setState(() {
         _isCurrentTrack = isCurrentTrack;
-      }
+      });
+    }
 
-      if (_isTrackAlbumContext != isTrackAlbumContext) {
+    if (_isTrackAlbumContext != isTrackAlbumContext) {
+      setState(() {
         _isTrackAlbumContext = isTrackAlbumContext;
-      }
-    });
+      });
+    }
   }
 
   void _handleFavoritePressed() {

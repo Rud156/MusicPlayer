@@ -200,6 +200,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
     final String albumLink = _albumController.albumDef.value!.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: albumLink));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Album link copied to clipboard")));
+
     _closeAdditionalActionsOverlay();
   }
 
@@ -210,6 +212,8 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
     final String trackLink = _trackForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: trackLink));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Track link copied to clipboard")));
+
     _closeAdditionalActionsOverlay();
   }
 

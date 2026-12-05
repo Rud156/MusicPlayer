@@ -90,30 +90,23 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     final bool isNowPlayingInAlbum = _playerController.isPlayingAlbum(widget._albumLiteDef.uri);
     final bool isAlbumContext = _playerController.isAlbumContext(widget._albumLiteDef.uri);
 
-    setState(() {
-      if (_isNowPlayingInAlbum != isNowPlayingInAlbum) {
+    if (_isNowPlayingInAlbum != isNowPlayingInAlbum) {
+      setState(() {
         _isNowPlayingInAlbum = isNowPlayingInAlbum;
-      }
+      });
+    }
 
-      if (_isAlbumContext != isAlbumContext) {
+    if (_isAlbumContext != isAlbumContext) {
+      setState(() {
         _isAlbumContext = isAlbumContext;
-      }
-    });
+      });
+    }
   }
 
   void _handleAdditionalOptionsPressed(BuildContext additionalOptionsContext) {
     final RenderBox renderBox = additionalOptionsContext.findRenderObject() as RenderBox;
     final Offset position = renderBox.localToGlobal(Offset.zero);
     widget._handleAdditionalActionsPressed(widget._albumLiteDef, position);
-  }
-
-  void _handleAlbumDoublePressed() {
-    final AlbumLiteDef album = widget._albumLiteDef;
-    if (_playerController.isAlbumContext(album.uri)) {
-      _playerController.togglePlayback();
-    } else {
-      _playerController.startAlbumPlaybackWithOffset(album.uri, 0);
-    }
   }
 
   void _handleAlbumPressed() {
@@ -182,7 +175,6 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
 
     return ADoubleTapDetector(
       onTap: _handleAlbumPressed,
-      onDoubleTap: _handleAlbumDoublePressed,
 
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -239,15 +231,26 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                             ),
 
                             if (_isNowPlayingInAlbum)
-                              Center(
-                                child: ValueListenableBuilder<bool>(
-                                  valueListenable: _playerController.playerStateModel.isPlaying,
-                                  builder: (_, bool isPlaying, _) {
-                                    return ARotatingIcon(
-                                      isRotating: isPlaying,
-                                      iconColor: _isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                                    );
-                                  },
+                              Align(
+                                alignment: Alignment.topRight,
+
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: StyleValues.Space400 - StyleValues.Space100,
+                                    top: StyleValues.Space100,
+                                  ),
+
+                                  child: ValueListenableBuilder<bool>(
+                                    valueListenable: _playerController.playerStateModel.isPlaying,
+                                    builder: (_, bool isPlaying, _) {
+                                      return ARotatingIcon(
+                                        isRotating: isPlaying,
+                                        iconColor: _isAlbumContext
+                                            ? ColorValues.SpotifyMainColor
+                                            : ColorValues.OffWhite,
+                                      );
+                                    },
+                                  ),
                                 ),
                               ),
                           ],

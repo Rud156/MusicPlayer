@@ -119,6 +119,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
   void _handleCopyArtistLinkPressed() {
     final String externalUrl = _artistController.artistDef.value!.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: externalUrl));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Artist link copied to clipboard")));
   }
 
   void _handleAlbumPressed(AlbumLiteDef album) {

@@ -12,9 +12,9 @@ class PlaylistSearchDef {
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalPlaylistDetailsUrl = "";
   @JsonKey(name: "items", required: true)
-  final List<PlaylistLiteDef?> playlist;
+  final List<PlaylistLiteDef?> playlists;
 
-  PlaylistSearchDef({required this.additionalPlaylistDetailsUrl, required this.playlist});
+  PlaylistSearchDef({required this.additionalPlaylistDetailsUrl, required this.playlists});
 
   factory PlaylistSearchDef.fromJson(Map<String, dynamic> json) => _$PlaylistSearchDefFromJson(json);
 

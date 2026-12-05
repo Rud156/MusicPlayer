@@ -34,7 +34,6 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
 
   // Data
   bool _isHovered = false;
-  bool _isFollowing = false;
   bool _isNowPlayingByArtist = false;
   bool _isArtistContext = false;
 
@@ -83,29 +82,23 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
     final bool isNowPlayingByArtist = _playerController.isPlayingArtist(widget._artist.uri);
     final bool isArtistContext = _playerController.isArtistContext(widget._artist.uri);
 
-    setState(() {
-      if (_isArtistContext != isArtistContext) {
+    if (_isArtistContext != isArtistContext) {
+      setState(() {
         _isArtistContext = isArtistContext;
-      }
+      });
+    }
 
-      if (_isNowPlayingByArtist != isNowPlayingByArtist) {
+    if (_isNowPlayingByArtist != isNowPlayingByArtist) {
+      setState(() {
         _isNowPlayingByArtist = isNowPlayingByArtist;
-      }
-    });
-  }
-
-  void _handleFollowPressed() {
-    final bool isFollowing = !_isFollowing;
-    widget._searchController.toggleArtistFollow(widget._artist.uri, isFollowing);
-
-    setState(() {
-      _isFollowing = isFollowing;
-    });
+      });
+    }
   }
 
   void _handleArtistCopyLinkPressed() {
     final String artistLink = widget._artist.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: artistLink));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Artist link copied to clipboard")));
   }
 
   @override
@@ -210,28 +203,10 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
                     // Artist Controls
                     Align(
                       alignment: Alignment.centerRight,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: StyleValues.Space200,
 
-                        children: [
-                          // Following
-                          AIconOnlyButton(
-                            icon: Icon(
-                              _isFollowing ? Icons.check_circle : Icons.add_circle,
-                              color: _isFollowing ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                            ),
-                            onPressed: _handleFollowPressed,
-                          ),
-
-                          // Share
-                          AIconOnlyButton(
-                            icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
-                            onPressed: _handleArtistCopyLinkPressed,
-                          ),
-                        ],
+                      child: AIconOnlyButton(
+                        icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
+                        onPressed: _handleArtistCopyLinkPressed,
                       ),
                     ),
                   ],

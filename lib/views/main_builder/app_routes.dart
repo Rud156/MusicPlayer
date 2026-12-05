@@ -3,6 +3,7 @@ import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/playlist/playlist_def.dart';
+import 'package:idk_some_flutter_app/data/playlist/playlist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
@@ -147,18 +148,22 @@ sealed class AppRoutes {
               ),
 
               GoRoute(
-                path: Playlist,
+                path: "$Playlist/:id",
                 name: Playlist,
                 builder: (BuildContext _, GoRouterState state) {
-                  PlaylistDef playlistDef;
+                  final String id = state.pathParameters["id"]!;
+                  PlaylistDef? playlistDef;
+                  PlaylistLiteDef? playlistLiteDef;
 
                   if (state.extra is PlaylistDef) {
                     playlistDef = state.extra as PlaylistDef;
+                  } else if (state.extra is PlaylistLiteDef) {
+                    playlistLiteDef = state.extra as PlaylistLiteDef;
                   } else {
                     playlistDef = PlaylistDef.fromJson(state.extra as Map<String, dynamic>);
                   }
 
-                  return PlaylistView(playlistDef: playlistDef);
+                  return PlaylistView(playlistId: id, playlistDef: playlistDef, playlistLiteDef: playlistLiteDef);
                 },
               ),
 
