@@ -73,25 +73,25 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
     await _webViewSession.close();
   }
 
-  void _handleMessageReceivedFromChannel(JavaScriptMessage jsMsg) {
+  void _handleMessageReceivedFromChannel(JavaScriptMessage jsMsg) async {
     final Map<String, dynamic> message = jsonDecode(jsMsg.message);
 
     switch (message['type']) {
       case SpotifyWebPlayerEventsDef.SdkReady:
-        _updateAccessToken();
-        _createSpotifyPlayer();
+        await _updateAccessToken();
+        await _createSpotifyPlayer();
         break;
       case SpotifyWebPlayerEventsDef.PlayerReady:
-        _connectSpotifyPlayer();
+        await _connectSpotifyPlayer();
         break;
       case SpotifyWebPlayerEventsDef.PlayerConnected:
-        _handlePlayerConnected();
+        await _handlePlayerConnected();
         break;
       case SpotifyWebPlayerEventsDef.PlayerUnReady:
-        _handlePlayerUnReady();
+        await _handlePlayerUnReady();
         break;
       case SpotifyWebPlayerEventsDef.PlayerStateChanged:
-        _handlePlayerStateChange(message);
+        await _handlePlayerStateChange(message);
         break;
       case SpotifyWebPlayerEventsDef.AutoPlayFailed:
         // Not sure what to do with this...
@@ -99,32 +99,32 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
     }
   }
 
-  void _updateAccessToken() {
+  Future<void> _updateAccessToken() async {
     debugPrint("SDK is ready");
-    _webViewController.runJavaScript(
+    await _webViewController.runJavaScript(
       "Object.getOwnPropertyNames(window).updateAccessToken('${_tokenService.accessToken}');",
     );
   }
 
-  void _createSpotifyPlayer() {
+  Future<void> _createSpotifyPlayer() async {
     debugPrint("Token updated");
-    _webViewController.runJavaScript("Object.getOwnPropertyNames(window).createSpotifyPlayer();");
+    await _webViewController.runJavaScript("Object.getOwnPropertyNames(window).createSpotifyPlayer();");
   }
 
-  void _connectSpotifyPlayer() {
+  Future<void> _connectSpotifyPlayer() async {
     debugPrint("Player is ready");
-    _webViewController.runJavaScript("Object.getOwnPropertyNames(window).connectSpotifyPlayer()");
+    await _webViewController.runJavaScript("Object.getOwnPropertyNames(window).connectSpotifyPlayer()");
   }
 
-  void _handlePlayerConnected() {
+  Future<void> _handlePlayerConnected() async {
     debugPrint("Player is connected");
   }
 
-  void _handlePlayerUnReady() {
+  Future<void> _handlePlayerUnReady() async {
     debugPrint("Player is not ready");
   }
 
-  void _handlePlayerStateChange(Map<String, dynamic> message) {
+  Future<void> _handlePlayerStateChange(Map<String, dynamic> message) async {
     debugPrint("Player state changed: $message");
   }
 
