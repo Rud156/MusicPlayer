@@ -50,8 +50,6 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
       );
       await _webViewController.loadFlutterAsset(AssetValues.FakePlayer);
     });
-
-    _tokenService.tokenUpdated.addListener(_updateAccessToken);
   }
 
   @override
@@ -78,8 +76,12 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
     switch (message['type']) {
       case SpotifyWebPlayerEventsDef.SdkReady:
-        await _updateAccessToken();
-        await _createSpotifyPlayer();
+        {
+          _tokenService.tokenUpdated.addListener(_updateAccessToken);
+          await _updateAccessToken();
+          await _createSpotifyPlayer();
+        }
+
         break;
       case SpotifyWebPlayerEventsDef.PlayerReady:
         await _connectSpotifyPlayer();
@@ -101,19 +103,17 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
   Future<void> _updateAccessToken() async {
     debugPrint("SDK is ready");
-    await _webViewController.runJavaScript(
-      "Object.getOwnPropertyNames(window).updateAccessToken('${_tokenService.accessToken}');",
-    );
+    await _webViewController.runJavaScript("window.updateAccessToken('${_tokenService.accessToken}');");
   }
 
   Future<void> _createSpotifyPlayer() async {
     debugPrint("Token updated");
-    await _webViewController.runJavaScript("Object.getOwnPropertyNames(window).createSpotifyPlayer();");
+    await _webViewController.runJavaScript("window.createSpotifyPlayer();");
   }
 
   Future<void> _connectSpotifyPlayer() async {
     debugPrint("Player is ready");
-    await _webViewController.runJavaScript("Object.getOwnPropertyNames(window).connectSpotifyPlayer()");
+    await _webViewController.runJavaScript("window.connectSpotifyPlayer()");
   }
 
   Future<void> _handlePlayerConnected() async {

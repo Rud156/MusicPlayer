@@ -420,7 +420,10 @@ class PlayerController {
       return;
     }
 
-    final List<DeviceDef> devices = response!.data;
+    final Map<String, dynamic> data = response!.data;
+    final List<dynamic> devicesData = data["devices"];
+
+    final List<DeviceDef> devices = devicesData.map((deviceData) => DeviceDef.fromJson(deviceData)).toList();
     playerStateModel.updateAvailableDevices(devices);
   }
 }

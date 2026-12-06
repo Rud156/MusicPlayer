@@ -387,7 +387,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     });
   }
 
-  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+  KeyEventResult _handleKeyEvent(_, KeyEvent event) {
     if (event is KeyDownEvent) {
       if (event.logicalKey == LogicalKeyboardKey.space) {
         _playerController.togglePlayback();
