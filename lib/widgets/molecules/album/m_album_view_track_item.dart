@@ -100,12 +100,13 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   }
 
   void _handleAlbumFavoritesUpdated() {
-    if (_isFavorited == widget._albumController.isTrackFavorited(widget._trackIndex)) {
+    final bool isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
+    if (_isFavorited == isFavorited) {
       return;
     }
 
     setState(() {
-      _isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
+      _isFavorited = isFavorited;
 
       if (_isFavorited) {
         // This means we are going to favorite the track

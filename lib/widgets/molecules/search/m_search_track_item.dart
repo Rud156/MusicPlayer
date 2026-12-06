@@ -61,6 +61,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
     _playerController = PlayerService().playerController;
 
+    _isFavorited = widget._searchController.isTrackFavorited(widget._track.uri);
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _isFavorited ? 0 : 1,
@@ -74,8 +75,10 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       widget._searchController.searchData.addListener(_handleTrackUriUpdated);
+      widget._searchController.searchFavoritesUpdated.addListener(_handleSearchFavoritesUpdated);
 
       _handleTrackUriUpdated();
+      _handleSearchFavoritesUpdated();
     });
   }
 
@@ -85,6 +88,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     widget._searchController.searchData.removeListener(_handleTrackUriUpdated);
+    widget._searchController.searchFavoritesUpdated.removeListener(_handleSearchFavoritesUpdated);
 
     super.dispose();
   }
@@ -128,8 +132,26 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   }
 
   void _handleFavoritePressed() {
-    final bool isFavorited = !_isFavorited;
-    widget._searchController.toggleFavoriteTrack(widget._track.uri, isFavorited);
+    widget._searchController.toggleFavoriteTrack(widget._track.uri);
+  }
+
+  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, BuildContext additionalArtistsContext) {
+    final RenderBox renderBox = additionalArtistsContext.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalArtistsPressed(additionalArtists, offset);
+  }
+
+  void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
+    final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalActionsPressed(widget._track, offset);
+  }
+
+  void _handleSearchFavoritesUpdated() {
+    final bool isFavorited = widget._searchController.isTrackFavorited(widget._track.uri);
+    if (_isFavorited == isFavorited) {
+      return;
+    }
 
     setState(() {
       _isFavorited = isFavorited;
@@ -144,18 +166,6 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
         _favoriteAnimController.forward();
       }
     });
-  }
-
-  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, BuildContext additionalArtistsContext) {
-    final RenderBox renderBox = additionalArtistsContext.findRenderObject() as RenderBox;
-    final Offset offset = renderBox.localToGlobal(Offset.zero);
-    widget._handleAdditionalArtistsPressed(additionalArtists, offset);
-  }
-
-  void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
-    final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
-    final Offset offset = renderBox.localToGlobal(Offset.zero);
-    widget._handleAdditionalActionsPressed(widget._track, offset);
   }
 
   @override

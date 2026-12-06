@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/search/search_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/search_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
@@ -19,6 +20,11 @@ class SSearchController {
   // Data
   ValueNotifier<SearchDef?> searchData = ValueNotifier<SearchDef?>(null);
   ValueNotifier<bool> isSearching = ValueNotifier<bool>(false);
+
+  // Search Favorites
+  ValueNotifier<bool> searchFavoritesUpdated = ValueNotifier<bool>(false);
+  Map<String, bool> searchTrackFavorites = {};
+  bool _isFetchingFavorites = false;
 
   // RPC Key UID
   late final String _rpcKeyUid;
@@ -63,13 +69,57 @@ class SSearchController {
     final SearchDef searchResult = SearchDef.fromJson(response!.data);
     searchData.value = searchResult;
     isSearching.value = false;
+
+    _fetchAllSearchTrackFavorites();
   }
 
-  void toggleFavoriteTrack(String trackUri, bool isFavorite) {
-    if (isFavorite) {
+  bool isTrackFavorited(String trackUri) {
+    return searchTrackFavorites[trackUri] ?? false;
+  }
+
+  void toggleFavoriteTrack(String trackUri) {
+    searchTrackFavorites[trackUri] = !searchTrackFavorites[trackUri]!;
+    searchFavoritesUpdated.value = !searchFavoritesUpdated.value;
+
+    if (searchTrackFavorites[trackUri]!) {
       _userService.saveItemsToLibrary(rpcKey, [trackUri], null);
     } else {
       _userService.removeItemsFromLibrary(rpcKey, [trackUri], null);
     }
+  }
+
+  void _fetchAllSearchTrackFavorites() {
+    if (_isFetchingFavorites) {
+      return;
+    }
+
+    final int totalTracks = searchData.value!.tracks!.tracks.length;
+    assert(
+      totalTracks <= UserService.MaxFavoritesInBatch,
+      "Total tracks exceed the maximum allowed favorites in a batch...",
+    );
+
+    final List<String> uris = [];
+    for (int i = 0; i < searchData.value!.tracks!.tracks.length; i++) {
+      final TrackDef track = searchData.value!.tracks!.tracks[i]!;
+      uris.add(track.uri);
+    }
+
+    _isFetchingFavorites = true;
+    _userService.checkItemsInLibrary(rpcKey, uris, _handleCheckItemsInLibrary);
+  }
+
+  void _handleCheckItemsInLibrary(Response<dynamic>? response, SpotifyErrorDef? error) {
+    if (error != null) {
+      return;
+    }
+
+    final List<dynamic> isFavorite = response!.data;
+    for (int i = 0; i < isFavorite.length; i++) {
+      searchTrackFavorites[searchData.value!.tracks!.tracks[i]!.uri] = isFavorite[i] as bool;
+    }
+    searchFavoritesUpdated.value = !searchFavoritesUpdated.value;
+
+    _isFetchingFavorites = false;
   }
 }
