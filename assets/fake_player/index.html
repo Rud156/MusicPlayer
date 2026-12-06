@@ -25,10 +25,6 @@
                 getOAuthToken: cb => { cb(window.customSpotifyPlayerAccessToken); }
             });
 
-            window.customSpotifyPlayer.on("initialization_error", ({ message }) => {
-                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkError", message }));
-            });
-
             window.customSpotifyPlayer.addListener("ready", ({ device_id }) => {
                 window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "PlayerReady", deviceId: device_id }));
             });
@@ -44,6 +40,18 @@
             window.customSpotifyPlayer.addListener("autoplay_failed", () => {
                 // Not sure when this will happen. We will see...
                 window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "AutoPlayFailed" }));
+            });
+
+            window.customSpotifyPlayer.on("initialization_error", ({ message }) => {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkError", message }));
+            });
+
+            window.customSpotifyPlayer.addListener("authentication_error", ({ message }) => {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkError", message }));
+            });
+
+            window.customSpotifyPlayer.addListener("playback_error", ({ message }) => {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkError", message }));
             });
         }
 
