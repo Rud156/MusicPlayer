@@ -9,7 +9,6 @@ import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/views/artist/artist_view.dart';
 import 'package:idk_some_flutter_app/views/home/home_view.dart';
-import 'package:idk_some_flutter_app/views/library/library_view.dart';
 import 'package:idk_some_flutter_app/views/loader/loader_view.dart';
 import 'package:idk_some_flutter_app/views/login/login_view.dart';
 import 'package:idk_some_flutter_app/views/album/album_view.dart';
@@ -25,7 +24,6 @@ sealed class AppRoutes {
   static const String Album = "album";
   static const String Artist = "artist";
   static const String Search = "search";
-  static const String Library = "library";
 
   static GoRouter getRoutesData() => GoRouter(
     initialLocation: "/$Loader",
@@ -149,14 +147,6 @@ sealed class AppRoutes {
                 builder: (BuildContext _, GoRouterState state) {
                   final String? query = state.extra as String?;
                   return SearchView(searchQuery: query);
-                },
-              ),
-
-              GoRoute(
-                path: Library,
-                name: Library,
-                builder: (BuildContext _, GoRouterState _) {
-                  return const LibraryView();
                 },
               ),
             ],

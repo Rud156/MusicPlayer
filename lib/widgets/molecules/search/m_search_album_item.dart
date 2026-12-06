@@ -59,6 +59,8 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     _playerController = PlayerService().playerController;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       widget._searchController.searchData.addListener(_handleTrackUriUpdated);
 

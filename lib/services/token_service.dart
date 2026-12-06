@@ -89,10 +89,7 @@ class TokenService {
   void executeSpotifyAccessCodeLaunch({required void Function(String) onUrlLaunchFailed}) async {
     _refreshStateData();
 
-    final Uri url = Uri.parse(
-      SpotifyUrlService.getAccessCodeUrl(_spotifyClientId, _spotifyScope, _spotifyRedirectUri, _state),
-    );
-
+    final Uri url = SpotifyUrlService.getAccessCodeUrl(_spotifyClientId, _spotifyScope, _spotifyRedirectUri, _state);
     try {
       if (!await launchUrl(url)) {
         onUrlLaunchFailed("Unable to launch $url");

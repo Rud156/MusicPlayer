@@ -41,7 +41,7 @@ class SSearchController {
   }
 
   void search(String query, List<String> itemFilters) {
-    if (query.isEmpty) {
+    if (query.isEmpty || itemFilters.isEmpty) {
       return;
     }
 
@@ -63,14 +63,6 @@ class SSearchController {
     final SearchDef searchResult = SearchDef.fromJson(response!.data);
     searchData.value = searchResult;
     isSearching.value = false;
-  }
-
-  void toggleArtistFollow(String artistUri, bool isFollowing) {
-    if (isFollowing) {
-      _userService.saveItemsToLibrary(rpcKey, [artistUri], null);
-    } else {
-      _userService.removeItemsFromLibrary(rpcKey, [artistUri], null);
-    }
   }
 
   void toggleFavoriteTrack(String trackUri, bool isFavorite) {

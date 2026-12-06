@@ -87,6 +87,12 @@ class RpcService {
 
     // On pausing clear the queue...
     if (isPaused) {
+      for (final RpcData data in _rpcQueue) {
+        data.finishedCallback?.call(
+          null,
+          SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: "Request cancelled"))..rpcData = data,
+        );
+      }
       _rpcQueue.clear();
     }
   }

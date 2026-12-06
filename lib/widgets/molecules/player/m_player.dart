@@ -333,10 +333,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _playerController.albumPrimaryColor.value!,
     );
 
-    setState(() {
-      _albumPrimaryColor = _playerController.albumPrimaryColor.value!;
-      _albumContrastingColor = _playerController.albumContrastingColor.value!;
-    });
+    if (mounted) {
+      setState(() {
+        _albumPrimaryColor = _playerController.albumPrimaryColor.value!;
+        _albumContrastingColor = _playerController.albumContrastingColor.value!;
+      });
+    }
   }
 
   void _handleAdditionalArtistsPressed(BuildContext context) {

@@ -35,7 +35,7 @@ class LoginServerService {
     _server = null;
   }
 
-  Future<bool> startServer({required bool killExisting, required void Function(String) onSeverStartError}) async {
+  Future<bool> startServer({required bool killExisting, required void Function(String) onServerStartError}) async {
     try {
       if (killExisting && _server != null) {
         await _shutdownServer();
@@ -48,7 +48,7 @@ class LoginServerService {
       return true;
     } catch (exception) {
       log("Error starting Login Server: $exception");
-      onSeverStartError(exception.toString());
+      onServerStartError(exception.toString());
       return false;
     }
   }
