@@ -25,19 +25,19 @@
                 getOAuthToken: cb => { cb(window.customSpotifyPlayerAccessToken); }
             });
 
-            window.customSpotifyPlayer.addListener('ready', () => {
-                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "Ready" }));
+            window.customSpotifyPlayer.addListener("ready", ({ device_id }) => {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "PlayerReady", deviceId: device_id }));
             });
 
-            window.customSpotifyPlayer.addListener('not_ready', () => {
-                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "NotReady" }));
+            window.customSpotifyPlayer.addListener("not_ready", ({ device_id }) => {
+                window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "PlayerNotReady", deviceId: device_id }));
             });
 
-            window.customSpotifyPlayer.addListener('player_state_changed', (trackData) => {
+            window.customSpotifyPlayer.addListener("player_state_changed", (trackData) => {
                 window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "PlayerStateChanged", trackData }));
             });
 
-            window.customSpotifyPlayer.addListener('autoplay_failed', () => {
+            window.customSpotifyPlayer.addListener("autoplay_failed", () => {
                 // Not sure when this will happen. We will see...
                 window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "AutoPlayFailed" }));
             });

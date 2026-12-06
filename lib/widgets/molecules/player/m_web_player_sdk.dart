@@ -80,23 +80,27 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
           _tokenService.tokenUpdated.addListener(_updateAccessToken);
           await _updateAccessToken();
           await _createSpotifyPlayer();
+          await _connectSpotifyPlayer();
         }
 
         break;
       case SpotifyWebPlayerEventsDef.PlayerReady:
-        await _connectSpotifyPlayer();
+        _handlePlayerReady();
         break;
       case SpotifyWebPlayerEventsDef.PlayerConnected:
         await _handlePlayerConnected();
         break;
-      case SpotifyWebPlayerEventsDef.PlayerUnReady:
-        await _handlePlayerUnReady();
+      case SpotifyWebPlayerEventsDef.PlayerNotReady:
+        await _handlePlayerNotReady();
         break;
       case SpotifyWebPlayerEventsDef.PlayerStateChanged:
         await _handlePlayerStateChange(message);
         break;
       case SpotifyWebPlayerEventsDef.AutoPlayFailed:
         // Not sure what to do with this...
+        break;
+      case SpotifyWebPlayerEventsDef.SkdTest:
+        debugPrint("SDK test event received: $message");
         break;
     }
   }
@@ -120,7 +124,11 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
     debugPrint("Player is connected");
   }
 
-  Future<void> _handlePlayerUnReady() async {
+  void _handlePlayerReady() {
+    debugPrint("Player is ready");
+  }
+
+  Future<void> _handlePlayerNotReady() async {
     debugPrint("Player is not ready");
   }
 
