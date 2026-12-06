@@ -101,17 +101,19 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
   void _updateAccessToken() {
     debugPrint("SDK is ready");
-    _webViewController.runJavaScript("window.updateAccessToken('${_tokenService.accessToken}');");
+    _webViewController.runJavaScript(
+      "Object.getOwnPropertyNames(window).updateAccessToken('${_tokenService.accessToken}');",
+    );
   }
 
   void _createSpotifyPlayer() {
     debugPrint("Token updated");
-    _webViewController.runJavaScript("window.createSpotifyPlayer();");
+    _webViewController.runJavaScript("Object.getOwnPropertyNames(window).createSpotifyPlayer();");
   }
 
   void _connectSpotifyPlayer() {
     debugPrint("Player is ready");
-    _webViewController.runJavaScript("window.connectSpotifyPlayer()");
+    _webViewController.runJavaScript("Object.getOwnPropertyNames(window).connectSpotifyPlayer()");
   }
 
   void _handlePlayerConnected() {
