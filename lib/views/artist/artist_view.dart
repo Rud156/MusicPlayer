@@ -173,7 +173,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
       _artistController.artistDef.value!.images.getBestImage().url,
     );
 
-    if (mounted){
+    if (mounted) {
       setState(() {
         _artistPrimaryColor = albumColorScheme.primaryContainer;
       });

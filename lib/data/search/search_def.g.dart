@@ -175,19 +175,5 @@ const _$SearchDefJsonSchema = {
       },
       'required': ['href', 'items'],
     },
-    'UserLiteDef': {
-      'type': 'object',
-      'properties': {
-        'id': {'type': 'string'},
-        'display_name': {'type': 'string', 'default': ''},
-        'uri': {'type': 'string', 'default': ''},
-        'external_urls': {
-          'type': 'object',
-          'additionalProperties': {'type': 'string'},
-          'default': {},
-        },
-      },
-      'required': ['id'],
-    },
   },
 };
