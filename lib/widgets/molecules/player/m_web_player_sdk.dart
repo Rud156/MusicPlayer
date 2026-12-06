@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_web_player_events_def.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
@@ -79,32 +81,36 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
     switch (message['type']) {
       case SpotifyWebPlayerEventsDef.SdkReady:
-        {
-          _tokenService.tokenUpdated.addListener(_updateAccessToken);
-          await _updateAccessToken();
-          await _createSpotifyPlayer();
-          await _connectSpotifyPlayer();
-        }
+        _tokenService.tokenUpdated.addListener(_updateAccessToken);
+        await _updateAccessToken();
+        await _createSpotifyPlayer();
+        await _connectSpotifyPlayer();
+        break;
 
-        break;
-      case SpotifyWebPlayerEventsDef.PlayerReady:
-        await _handlePlayerReady();
-        break;
       case SpotifyWebPlayerEventsDef.PlayerConnected:
-        await _handlePlayerConnected();
+        await _handlePlayerConnected(message);
         break;
+
+      case SpotifyWebPlayerEventsDef.PlayerReady:
+        await _handlePlayerReady(message);
+        break;
+
       case SpotifyWebPlayerEventsDef.PlayerNotReady:
-        await _handlePlayerNotReady();
+        await _handlePlayerNotReady(message);
         break;
+
       case SpotifyWebPlayerEventsDef.PlayerStateChanged:
         await _handlePlayerStateChange(message);
         break;
+
       case SpotifyWebPlayerEventsDef.AutoPlayFailed:
         // Not sure what to do with this...
         break;
+
       case SpotifyWebPlayerEventsDef.SkdTest:
         debugPrint("SDK test event received: $message");
         break;
+
       case SpotifyWebPlayerEventsDef.SdkError:
         debugPrint("SDK error event received: $message");
         break;
@@ -126,15 +132,27 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
     await _webViewController.runJavaScript("window.connectSpotifyPlayer()");
   }
 
-  Future<void> _handlePlayerConnected() async {
-    debugPrint("Player is connected");
+  Future<void> _handlePlayerConnected(Map<String, dynamic> message) async {
+    final bool success = message["success"] ?? false;
+    if (!success) {
+      ToastService toastService = ToastService();
+      toastService.queueToast(
+        ToastData(type: ToastType.Error, title: "Failed to load Spotify Player...")
+          ..toastDuration = 10 * ClockUtils.MillisecondsInSecond,
+      );
+    } else {
+      debugPrint("Player connected successfully");
+    }
   }
 
-  Future<void> _handlePlayerReady() async {
-    debugPrint("Player is ready");
+  Future<void> _handlePlayerReady(Map<String, dynamic> message) async {
+    final String deviceId = message["device_id"] ?? "";
+    _playerController.playerStateModel.updateLocalPlaybackDeviceId(deviceId);
+    _playerController.isWebPlayerSdkReady.value = true;
+    debugPrint("Player ready with device ID: $deviceId");
   }
 
-  Future<void> _handlePlayerNotReady() async {
+  Future<void> _handlePlayerNotReady(Map<String, dynamic> message) async {
     debugPrint("Player is not ready");
   }
 

@@ -40,6 +40,7 @@ class PlayerController {
 
   // Data
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
+  ValueNotifier<bool> isWebPlayerSdkReady = ValueNotifier(false);
   ValueNotifier<bool> initialDataLoaded = ValueNotifier(false);
 
   // Colors
@@ -132,6 +133,8 @@ class PlayerController {
         _trackProgressTimer = Timer.periodic(_TrackProgressUpdateDuration, _handlePlaybackTimerUpdated);
       }
     } else if (response.statusCode == HttpStatus.noContent) {
+      // This can only happen the first time...
+      // So basically we check if we have some playback state. If there is no state then we automatically transfer the device to the current device...
       initialDataLoaded.value = true;
     } else {
       _toastService.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
@@ -425,5 +428,9 @@ class PlayerController {
 
     final List<DeviceDef> devices = devicesData.map((deviceData) => DeviceDef.fromJson(deviceData)).toList();
     playerStateModel.updateAvailableDevices(devices);
+  }
+
+  void transferPlayback(String deviceId) {
+    _playerService.transferPlayback(rpcKey, deviceId, null);
   }
 }

@@ -39,6 +39,7 @@ class PlayerStateModel {
   // Device Data
   ValueNotifier<bool> availableDevicesUpdated = ValueNotifier(false);
   List<DeviceDef> availableDevices = [];
+  String localPlaybackDeviceId = "";
 
   void dispose() {
     trackUri.dispose();
@@ -89,5 +90,9 @@ class PlayerStateModel {
   void updateAvailableDevices(List<DeviceDef> devices) {
     availableDevices = devices;
     availableDevicesUpdated.value = !availableDevicesUpdated.value;
+  }
+
+  void updateLocalPlaybackDeviceId(String deviceId) {
+    localPlaybackDeviceId = deviceId;
   }
 }

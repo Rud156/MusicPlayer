@@ -381,7 +381,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerController.fetchAvailableDevices();
   }
 
-  void _handleAdditionalActionsOverlayPressed() {
+  void _closeAdditionalActionsOverlay() {
     setState(() {
       _additionalActionsOverlayVisible = false;
     });
@@ -405,7 +405,15 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     });
   }
 
-  void _handleDevicePressed(DeviceDef device) {}
+  void _handleDevicePressed(DeviceDef device) {
+    _playerController.transferPlayback(device.id);
+    _playerController.playerStateModel.playerStateDef!.device = device;
+
+    // Force a refresh of the Device selected...
+    setState(() {
+      _additionalActionsOverlayVisible = true;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -927,7 +935,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             // Additional Artists
             if (_additionalActionsOverlayVisible)
               MContextActionButtonList(
-                onPressed: _handleAdditionalActionsOverlayPressed,
+                onPressed: _closeAdditionalActionsOverlay,
 
                 actions: additionalContextActions,
                 positionX: _additionalActionsPositionX - StyleValues.Space200,

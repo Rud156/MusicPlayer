@@ -30,6 +30,7 @@ class _LoaderViewState extends State<LoaderView> {
       if (!mounted) return;
 
       _playerController.initialDataLoaded.addListener(_handleInitialDataLoaded);
+      _playerController.isWebPlayerSdkReady.addListener(_handleInitialDataLoaded);
 
       final TokenService tokenService = TokenService();
       if (tokenService.accessToken == null) {
@@ -44,11 +45,18 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   void dispose() {
     _playerController.initialDataLoaded.removeListener(_handleInitialDataLoaded);
+    _playerController.isWebPlayerSdkReady.removeListener(_handleInitialDataLoaded);
+
     super.dispose();
   }
 
   void _handleInitialDataLoaded() {
-    if (_playerController.initialDataLoaded.value) {
+    if (_playerController.initialDataLoaded.value && _playerController.isWebPlayerSdkReady.value) {
+      // So basically we check if we have some playback state. If there is no state then we automatically transfer the device to the current device...
+      if (_playerController.playerStateModel.playerStateDef == null) {
+        _playerController.transferPlayback(_playerController.playerStateModel.localPlaybackDeviceId);
+      }
+
       HistoryService().goNamed(context, AppRoutes.Home);
     }
   }
