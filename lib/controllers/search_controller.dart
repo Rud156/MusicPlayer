@@ -45,6 +45,8 @@ class SSearchController {
     searchData.dispose();
     isSearching.dispose();
 
+    searchFavoritesUpdated.dispose();
+
     _rpcService.cancelRequests(rpcKey);
   }
 
