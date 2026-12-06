@@ -102,6 +102,9 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
       case SpotifyWebPlayerEventsDef.SkdTest:
         debugPrint("SDK test event received: $message");
         break;
+      case SpotifyWebPlayerEventsDef.SdkError:
+        debugPrint("SDK error event received: $message");
+        break;
     }
   }
 
@@ -116,7 +119,7 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   }
 
   Future<void> _connectSpotifyPlayer() async {
-    debugPrint("Player is ready");
+    debugPrint("Connecting Spotify player");
     await _webViewController.runJavaScript("window.connectSpotifyPlayer()");
   }
 
@@ -124,7 +127,7 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
     debugPrint("Player is connected");
   }
 
-  void _handlePlayerReady() {
+  Future<void> _handlePlayerReady() async {
     debugPrint("Player is ready");
   }
 

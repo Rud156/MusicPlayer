@@ -8,4 +8,5 @@ sealed class SpotifyWebPlayerEventsDef {
   static const String AutoPlayFailed = "AutoPlayFailed";
 
   static const String SkdTest = "SkdTest";
+  static const String SdkError = "SdkError";
 }
