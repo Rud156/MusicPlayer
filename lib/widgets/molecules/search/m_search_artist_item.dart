@@ -34,6 +34,7 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
 
   // Data
   bool _isHovered = false;
+  bool _isFollowing = false;
   bool _isNowPlayingByArtist = false;
   bool _isArtistContext = false;
 
@@ -46,10 +47,14 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
+      _isFollowing = widget._searchController.isSearchItemFavorited(widget._artist.uri);
+
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       widget._searchController.searchData.addListener(_handleTrackUriUpdated);
+      widget._searchController.searchFavoritesUpdated.addListener(_handleSearchFavoritesUpdated);
 
       _handleTrackUriUpdated();
+      _handleSearchFavoritesUpdated();
     });
   }
 
@@ -57,6 +62,7 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
   void dispose() {
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     widget._searchController.searchData.removeListener(_handleTrackUriUpdated);
+    widget._searchController.searchFavoritesUpdated.removeListener(_handleSearchFavoritesUpdated);
 
     super.dispose();
   }
@@ -99,6 +105,21 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
     final String artistLink = widget._artist.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: artistLink));
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Artist link copied to clipboard")));
+  }
+
+  void _handleSearchFavoritesUpdated() {
+    final bool isFavorited = widget._searchController.isSearchItemFavorited(widget._artist.uri);
+    if (_isFollowing == isFavorited) {
+      return;
+    }
+
+    setState(() {
+      _isFollowing = isFavorited;
+    });
+  }
+
+  void _handleFollowArtistPressed() {
+    widget._searchController.toggleSearchItemFavorite(widget._artist.uri);
   }
 
   @override
@@ -183,7 +204,7 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
 
                           // Artist Name
                           SizedBox(
-                            width: StyleValues.Size700 - StyleValues.Space300,
+                            width: StyleValues.Size700 - StyleValues.Space400,
                             height: StyleValues.Size50,
                             child: Text(
                               widget._artist.name,
@@ -204,9 +225,29 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProvid
                     Align(
                       alignment: Alignment.centerRight,
 
-                      child: AIconOnlyButton(
-                        icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
-                        onPressed: _handleArtistCopyLinkPressed,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space200,
+
+                        children: [
+                          AIconOnlyButton(
+                            iconSize: StyleValues.GoogleFontIconSizeTiny,
+                            onPressed: _handleFollowArtistPressed,
+                            iconColor: _isFollowing ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+
+                            icon: Icon(
+                              _isFollowing ? Icons.check_circle : Icons.add_circle,
+                              color: _isFollowing ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                            ),
+                          ),
+
+                          AIconOnlyButton(
+                            icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
+                            onPressed: _handleArtistCopyLinkPressed,
+                          ),
+                        ],
                       ),
                     ),
                   ],

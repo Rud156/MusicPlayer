@@ -61,7 +61,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
     _playerController = PlayerService().playerController;
 
-    _isFavorited = widget._searchController.isTrackFavorited(widget._track.uri);
+    _isFavorited = widget._searchController.isSearchItemFavorited(widget._track.uri);
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _isFavorited ? 0 : 1,
@@ -132,7 +132,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   }
 
   void _handleFavoritePressed() {
-    widget._searchController.toggleFavoriteTrack(widget._track.uri);
+    widget._searchController.toggleSearchItemFavorite(widget._track.uri);
   }
 
   void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, BuildContext additionalArtistsContext) {
@@ -148,7 +148,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   }
 
   void _handleSearchFavoritesUpdated() {
-    final bool isFavorited = widget._searchController.isTrackFavorited(widget._track.uri);
+    final bool isFavorited = widget._searchController.isSearchItemFavorited(widget._track.uri);
     if (_isFavorited == isFavorited) {
       return;
     }

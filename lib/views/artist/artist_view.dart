@@ -412,31 +412,32 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                       // Add To Library
                                                       Padding(
                                                         padding: const EdgeInsets.only(left: StyleValues.Space200),
-                                                        child: AIconOnlyButton(
-                                                          iconSize: StyleValues.GoogleFontIconSizeTiny,
-                                                          onPressed: _handleFollowArtistPressed,
-                                                          iconColor: _isArtistContext
-                                                              ? ColorValues.SpotifyMainColor
-                                                              : ColorValues.OffWhite,
 
-                                                          icon: ValueListenableBuilder<bool>(
-                                                            valueListenable: _artistController.isFollowingArtist,
-                                                            builder:
-                                                                (
-                                                                  BuildContext context,
-                                                                  bool isFollowingArtist,
-                                                                  Widget? child,
-                                                                ) {
-                                                                  return Icon(
+                                                        child: ValueListenableBuilder<bool>(
+                                                          valueListenable: _artistController.isFollowingArtist,
+                                                          builder:
+                                                              (
+                                                                BuildContext context,
+                                                                bool isFollowingArtist,
+                                                                Widget? child,
+                                                              ) {
+                                                                return AIconOnlyButton(
+                                                                  iconSize: StyleValues.GoogleFontIconSizeTiny,
+                                                                  onPressed: _handleFollowArtistPressed,
+                                                                  iconColor: isFollowingArtist
+                                                                      ? ColorValues.SpotifyMainColor
+                                                                      : ColorValues.OffWhite,
+
+                                                                  icon: Icon(
                                                                     isFollowingArtist
                                                                         ? Icons.check_circle
                                                                         : Icons.add_circle,
                                                                     color: isFollowingArtist
                                                                         ? ColorValues.SpotifyMainColor
                                                                         : ColorValues.OffWhite,
-                                                                  );
-                                                                },
-                                                          ),
+                                                                  ),
+                                                                );
+                                                              },
                                                         ),
                                                       ),
 

@@ -49,6 +49,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
 
   // Data
   bool _isHovering = false;
+  bool _isSavedToLibrary = false;
   bool _isNowPlayingInAlbum = false;
   bool _isAlbumContext = false;
 
@@ -61,10 +62,14 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
+      _isSavedToLibrary = widget._searchController.isSearchItemFavorited(widget._albumLiteDef.uri);
+
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       widget._searchController.searchData.addListener(_handleTrackUriUpdated);
+      widget._searchController.searchFavoritesUpdated.addListener(_handleSearchFavoritesUpdated);
 
       _handleTrackUriUpdated();
+      _handleSearchFavoritesUpdated();
     });
   }
 
@@ -72,6 +77,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
   void dispose() {
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     widget._searchController.searchData.removeListener(_handleTrackUriUpdated);
+    widget._searchController.searchFavoritesUpdated.removeListener(_handleSearchFavoritesUpdated);
 
     super.dispose();
   }
@@ -124,6 +130,21 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     final String albumLink = widget._albumLiteDef.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: albumLink));
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Album link copied to clipboard")));
+  }
+
+  void _handleSearchFavoritesUpdated() {
+    final bool isFavorited = widget._searchController.isSearchItemFavorited(widget._albumLiteDef.uri);
+    if (_isSavedToLibrary == isFavorited) {
+      return;
+    }
+
+    setState(() {
+      _isSavedToLibrary = isFavorited;
+    });
+  }
+
+  void _handleSaveToLibraryPressed() {
+    widget._searchController.toggleSearchItemFavorite(widget._albumLiteDef.uri);
   }
 
   @override
@@ -209,139 +230,163 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                 child: Padding(
                   padding: const EdgeInsets.all(StyleValues.Space200),
 
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.max,
-                    spacing: StyleValues.Space400,
-
+                  child: Stack(
                     children: [
-                      // Album Art
-                      SizedBox.square(
-                        dimension: StyleValues.Size250,
-                        child: Stack(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                              child: ACachedCusImage(
-                                imageWidth: StyleValues.Size250,
-                                imageHeight: StyleValues.Size250,
-                                imageUrl: widget._albumLiteDef.images.getBestImage().url,
-                                memCacheWidth: StyleValues.Size250,
-                                memCacheHeight: StyleValues.Size250,
-                              ),
-                            ),
-
-                            if (_isNowPlayingInAlbum)
-                              Align(
-                                alignment: Alignment.topRight,
-
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    right: StyleValues.Space400 - StyleValues.Space100,
-                                    top: StyleValues.Space100,
-                                  ),
-
-                                  child: ValueListenableBuilder<bool>(
-                                    valueListenable: _playerController.playerStateModel.isPlaying,
-                                    builder: (_, bool isPlaying, _) {
-                                      return ARotatingIcon(
-                                        isRotating: isPlaying,
-                                        iconColor: _isAlbumContext
-                                            ? ColorValues.SpotifyMainColor
-                                            : ColorValues.OffWhite,
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-
-                      // Album Name, Album Artist, and other details...
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: StyleValues.Space50,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.max,
+                        spacing: StyleValues.Space400,
 
                         children: [
-                          // Album Name
-                          SizedBox(
-                            width: StyleValues.Size800,
-                            child: Text(
-                              widget._albumLiteDef.name,
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
-                              style: GoogleFonts.nunito(
-                                fontWeight: FontWeight.w400,
-                                fontSize: FontValues.TextSize25,
-                                color: _isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                              ),
+                          // Album Art
+                          SizedBox.square(
+                            dimension: StyleValues.Size250,
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                  child: ACachedCusImage(
+                                    imageWidth: StyleValues.Size250,
+                                    imageHeight: StyleValues.Size250,
+                                    imageUrl: widget._albumLiteDef.images.getBestImage().url,
+                                    memCacheWidth: StyleValues.Size250,
+                                    memCacheHeight: StyleValues.Size250,
+                                  ),
+                                ),
+
+                                if (_isNowPlayingInAlbum)
+                                  Align(
+                                    alignment: Alignment.topRight,
+
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(
+                                        right: StyleValues.Space400 - StyleValues.Space100,
+                                        top: StyleValues.Space100,
+                                      ),
+
+                                      child: ValueListenableBuilder<bool>(
+                                        valueListenable: _playerController.playerStateModel.isPlaying,
+                                        builder: (_, bool isPlaying, _) {
+                                          return ARotatingIcon(
+                                            isRotating: isPlaying,
+                                            iconColor: _isAlbumContext
+                                                ? ColorValues.SpotifyMainColor
+                                                : ColorValues.OffWhite,
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
 
-                          // Artist Name
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisAlignment: MainAxisAlignment.start,
+                          // Album Name, Album Artist, and other details...
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.end,
                             mainAxisSize: MainAxisSize.min,
-                            spacing: StyleValues.Space200,
-                            children: artistTexts,
-                          ),
-
-                          // Release Date, Track Count
-                          Row(
-                            spacing: StyleValues.Space200,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
+                            spacing: StyleValues.Space50,
 
                             children: [
-                              // Release Date
-                              Text(
-                                widget._albumLiteDef.releaseDate.toDateString(),
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize_50,
-                                  color: ColorValues.Grey,
+                              // Album Name
+                              SizedBox(
+                                width: StyleValues.Size800,
+                                child: Text(
+                                  widget._albumLiteDef.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize25,
+                                    color: _isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                  ),
                                 ),
                               ),
 
-                              Text(
-                                "／",
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize_25,
-                                  color: ColorValues.Grey,
-                                ),
+                              // Artist Name
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: StyleValues.Space200,
+                                children: artistTexts,
                               ),
 
-                              // Track Count
-                              Text(
-                                "${widget._albumLiteDef.trackCount.toString()} Tracks",
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize_50,
-                                  color: ColorValues.Grey,
-                                ),
+                              // Release Date, Track Count
+                              Row(
+                                spacing: StyleValues.Space200,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+
+                                children: [
+                                  // Release Date
+                                  Text(
+                                    widget._albumLiteDef.releaseDate.toDateString(),
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize_50,
+                                      color: ColorValues.Grey,
+                                    ),
+                                  ),
+
+                                  Text(
+                                    "／",
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize_25,
+                                      color: ColorValues.Grey,
+                                    ),
+                                  ),
+
+                                  // Track Count
+                                  Text(
+                                    "${widget._albumLiteDef.trackCount.toString()} Tracks",
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize_50,
+                                      color: ColorValues.Grey,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
                         ],
                       ),
+
+                      Align(
+                        alignment: Alignment.centerRight,
+
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: StyleValues.Space200,
+
+                          children: [
+                            AIconOnlyButton(
+                              iconSize: StyleValues.GoogleFontIconSizeTiny,
+                              onPressed: _handleSaveToLibraryPressed,
+                              iconColor: _isSavedToLibrary ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+
+                              icon: Icon(
+                                _isSavedToLibrary ? Icons.check_circle : Icons.add_circle,
+                                color: _isSavedToLibrary ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                              ),
+                            ),
+
+                            AIconOnlyButton(
+                              icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
+                              onPressed: _handleAlbumCopyLinkPressed,
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                ),
-              ),
-
-              Align(
-                alignment: Alignment.centerRight,
-
-                child: AIconOnlyButton(
-                  icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
-                  onPressed: _handleAlbumCopyLinkPressed,
                 ),
               ),
             ],

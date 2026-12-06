@@ -25,7 +25,7 @@ class AlbumController {
 
   // Data
   ValueNotifier<AlbumDef?> albumDef = ValueNotifier<AlbumDef?>(null);
-  ValueNotifier<bool> isAlbumFavorite = ValueNotifier<bool>(false);
+  ValueNotifier<bool> isAlbumSavedToLibrary = ValueNotifier<bool>(false);
 
   // Album Tracks
   ValueNotifier<int> albumTracksCount = ValueNotifier<int>(0);
@@ -55,7 +55,7 @@ class AlbumController {
 
   void deinitialize() {
     albumDef.dispose();
-    isAlbumFavorite.dispose();
+    isAlbumSavedToLibrary.dispose();
     albumTracksCount.dispose();
     isFetchingAlbumTracks.dispose();
     albumFavoritesUpdated.dispose();
@@ -111,9 +111,9 @@ class AlbumController {
       return;
     }
 
-    isAlbumFavorite.value = !isAlbumFavorite.value;
+    isAlbumSavedToLibrary.value = !isAlbumSavedToLibrary.value;
 
-    if (isAlbumFavorite.value) {
+    if (isAlbumSavedToLibrary.value) {
       _userService.saveItemsToLibrary(rpcKey, [albumDef.value!.uri], null);
     } else {
       _userService.removeItemsFromLibrary(rpcKey, [albumDef.value!.uri], null);
@@ -180,7 +180,7 @@ class AlbumController {
 
     final List<dynamic> isFavorite = response!.data;
     if (isFavorite.isNotEmpty) {
-      isAlbumFavorite.value = isFavorite[0] as bool;
+      isAlbumSavedToLibrary.value = isFavorite[0] as bool;
     }
   }
 

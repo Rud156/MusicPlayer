@@ -142,6 +142,7 @@ class RpcService {
       }
 
       rpcCounter.value += 1;
+      debugPrint("RPC Count: ${rpcCounter.value}");
 
       final RpcData rpcData = _rpcQueue.removeFirst();
       switch (rpcData.rpcType) {

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/search/search_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
@@ -23,7 +25,7 @@ class SSearchController {
 
   // Search Favorites
   ValueNotifier<bool> searchFavoritesUpdated = ValueNotifier<bool>(false);
-  Map<String, bool> searchTrackFavorites = {};
+  Map<String, bool> searchItemFavorites = {};
   bool _isFetchingFavorites = false;
 
   // RPC Key UID
@@ -70,39 +72,50 @@ class SSearchController {
     searchData.value = searchResult;
     isSearching.value = false;
 
-    _fetchAllSearchTrackFavorites();
+    _fetchAllSearchItemFavorites();
   }
 
-  bool isTrackFavorited(String trackUri) {
-    return searchTrackFavorites[trackUri] ?? false;
+  bool isSearchItemFavorited(String itemUri) {
+    return searchItemFavorites[itemUri] ?? false;
   }
 
-  void toggleFavoriteTrack(String trackUri) {
-    searchTrackFavorites[trackUri] = !searchTrackFavorites[trackUri]!;
+  void toggleSearchItemFavorite(String itemUri) {
+    searchItemFavorites[itemUri] = !searchItemFavorites[itemUri]!;
     searchFavoritesUpdated.value = !searchFavoritesUpdated.value;
 
-    if (searchTrackFavorites[trackUri]!) {
-      _userService.saveItemsToLibrary(rpcKey, [trackUri], null);
+    if (searchItemFavorites[itemUri]!) {
+      _userService.saveItemsToLibrary(rpcKey, [itemUri], null);
     } else {
-      _userService.removeItemsFromLibrary(rpcKey, [trackUri], null);
+      _userService.removeItemsFromLibrary(rpcKey, [itemUri], null);
     }
   }
 
-  void _fetchAllSearchTrackFavorites() {
+  void _fetchAllSearchItemFavorites() {
     if (_isFetchingFavorites) {
       return;
     }
 
     final int totalTracks = searchData.value!.tracks!.tracks.length;
+    final int totalArtists = searchData.value!.artists!.artists.length;
+    final int totalAlbums = searchData.value!.albums!.albums.length;
+    final int totalItems = totalTracks + totalArtists + totalAlbums;
     assert(
-      totalTracks <= UserService.MaxFavoritesInBatch,
-      "Total tracks exceed the maximum allowed favorites in a batch...",
+      totalItems <= UserService.MaxFavoritesInBatch,
+      "Total items exceed the maximum allowed favorites in a batch...",
     );
 
     final List<String> uris = [];
     for (int i = 0; i < searchData.value!.tracks!.tracks.length; i++) {
       final TrackDef track = searchData.value!.tracks!.tracks[i]!;
       uris.add(track.uri);
+    }
+    for (int i = 0; i < searchData.value!.artists!.artists.length; i++) {
+      final ArtistDef artist = searchData.value!.artists!.artists[i]!;
+      uris.add(artist.uri);
+    }
+    for (int i = 0; i < searchData.value!.albums!.albums.length; i++) {
+      final AlbumLiteDef album = searchData.value!.albums!.albums[i]!;
+      uris.add(album.uri);
     }
 
     _isFetchingFavorites = true;
@@ -115,11 +128,21 @@ class SSearchController {
     }
 
     final List<dynamic> isFavorite = response!.data;
-    for (int i = 0; i < isFavorite.length; i++) {
-      searchTrackFavorites[searchData.value!.tracks!.tracks[i]!.uri] = isFavorite[i] as bool;
+    int index = 0;
+    for (int i = 0; i < searchData.value!.tracks!.tracks.length; i++) {
+      final TrackDef track = searchData.value!.tracks!.tracks[i]!;
+      searchItemFavorites[track.uri] = isFavorite[index++] as bool;
     }
-    searchFavoritesUpdated.value = !searchFavoritesUpdated.value;
+    for (int i = 0; i < searchData.value!.artists!.artists.length; i++) {
+      final ArtistDef artist = searchData.value!.artists!.artists[i]!;
+      searchItemFavorites[artist.uri] = isFavorite[index++] as bool;
+    }
+    for (int i = 0; i < searchData.value!.albums!.albums.length; i++) {
+      final AlbumLiteDef album = searchData.value!.albums!.albums[i]!;
+      searchItemFavorites[album.uri] = isFavorite[index++] as bool;
+    }
 
+    searchFavoritesUpdated.value = !searchFavoritesUpdated.value;
     _isFetchingFavorites = false;
   }
 }

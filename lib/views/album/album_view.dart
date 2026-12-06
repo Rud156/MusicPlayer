@@ -571,18 +571,18 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
                                             // Add To Library
                                             ValueListenableBuilder<bool>(
-                                              valueListenable: _albumController.isAlbumFavorite,
-                                              builder: (_, bool isFavorite, _) {
+                                              valueListenable: _albumController.isAlbumSavedToLibrary,
+                                              builder: (_, bool isSavedToLibrary, _) {
                                                 return Padding(
                                                   padding: const EdgeInsets.only(left: StyleValues.Space200),
                                                   child: AIconOnlyButton(
-                                                    iconColor: _isAlbumContext
+                                                    iconColor: isSavedToLibrary
                                                         ? ColorValues.SpotifyMainColor
                                                         : ColorValues.OffWhite,
                                                     iconSize: StyleValues.GoogleFontIconSizeTiny,
                                                     icon: Icon(
-                                                      isFavorite ? Icons.check_circle : Icons.add_circle,
-                                                      color: isFavorite
+                                                      isSavedToLibrary ? Icons.check_circle : Icons.add_circle,
+                                                      color: isSavedToLibrary
                                                           ? ColorValues.SpotifyMainColor
                                                           : ColorValues.OffWhite,
                                                     ),

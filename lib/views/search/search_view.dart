@@ -388,16 +388,13 @@ class _SearchViewState extends State<SearchView> {
                       Color displayColor = albumColor ?? ColorValues.SpotifyMainColor;
 
                       return Align(
-                        alignment: Alignment.centerRight,
+                        alignment: Alignment.centerLeft,
 
                         child: Padding(
-                          padding: const EdgeInsets.only(
-                            left: StyleValues.Space200 + StyleValues.Space800,
-                            right: StyleValues.Space200 + StyleValues.Space800,
-                          ),
+                          padding: const EdgeInsets.only(left: StyleValues.Space200 + StyleValues.Space800),
 
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             spacing: StyleValues.Space200,
