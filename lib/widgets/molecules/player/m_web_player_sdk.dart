@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
+import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_web_player_events_def.dart';
@@ -22,6 +23,7 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   late final WebViewController _webViewController;
 
   // Controllers
+  late final PlayerController _playerController;
 
   // Services
   late final PlayerService _playerService;
@@ -32,6 +34,7 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
     super.initState();
 
     _playerService = PlayerService();
+    _playerController = _playerService.playerController;
 
     _tokenService = TokenService();
 
@@ -85,7 +88,7 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
         break;
       case SpotifyWebPlayerEventsDef.PlayerReady:
-        _handlePlayerReady();
+        await _handlePlayerReady();
         break;
       case SpotifyWebPlayerEventsDef.PlayerConnected:
         await _handlePlayerConnected();
