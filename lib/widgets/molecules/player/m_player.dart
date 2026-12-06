@@ -359,8 +359,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     });
   }
 
-  void _handlePlaylistButtonPressed() {}
-
   void _handleAdditionalActionsOverlayPressed() {
     setState(() {
       _additionalActionsOverlayVisible = false;
@@ -407,8 +405,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
             );
           }
         }
-      case PlayerAdditionalActionsType.Playlists:
-        {}
     }
 
     return Focus(
@@ -778,7 +774,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
               ),
             ),
 
-            // Device Button, Playlist Button, Favorite Button
+            // Device Button, Favorite Button
             Align(
               alignment: Alignment.bottomRight,
               child: Padding(
@@ -801,13 +797,6 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         },
                       ),
                       onPressed: () {},
-                    ),
-
-                    // Playlist Button
-                    AIconOnlyButton(
-                      iconColor: ColorValues.SpotifyMainColor,
-                      icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
-                      onPressed: _handlePlaylistButtonPressed,
                     ),
 
                     // Favorite Button
@@ -903,4 +892,4 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
 enum VolumeDebounceState { Debouncing, Idle, RequestSent }
 
-enum PlayerAdditionalActionsType { AdditionalArtists, Playlists }
+enum PlayerAdditionalActionsType { AdditionalArtists }

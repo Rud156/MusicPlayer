@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
@@ -7,6 +8,7 @@ import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/search_controller.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
@@ -23,7 +25,6 @@ class MSearchAlbumItem extends StatefulWidget {
   final AlbumLiteDef _albumLiteDef;
   final SSearchController _searchController;
 
-  final void Function(AlbumLiteDef, Offset) _handleAdditionalActionsPressed;
   final void Function(List<ArtistLiteDef>, Offset) _handleAdditionalArtistsPressed;
 
   const MSearchAlbumItem({
@@ -32,7 +33,6 @@ class MSearchAlbumItem extends StatefulWidget {
     required this._albumLiteDef,
     required this._searchController,
 
-    required this._handleAdditionalActionsPressed,
     required this._handleAdditionalArtistsPressed,
   });
 
@@ -103,12 +103,6 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     }
   }
 
-  void _handleAdditionalOptionsPressed(BuildContext additionalOptionsContext) {
-    final RenderBox renderBox = additionalOptionsContext.findRenderObject() as RenderBox;
-    final Offset position = renderBox.localToGlobal(Offset.zero);
-    widget._handleAdditionalActionsPressed(widget._albumLiteDef, position);
-  }
-
   void _handleAlbumPressed() {
     HistoryService().pushNamed(
       context,
@@ -122,6 +116,12 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
     final RenderBox renderBox = additionalArtistsContext.findRenderObject() as RenderBox;
     final Offset offset = renderBox.localToGlobal(Offset.zero);
     widget._handleAdditionalArtistsPressed(additionalArtists, offset);
+  }
+
+  void _handleAlbumCopyLinkPressed() {
+    final String albumLink = widget._albumLiteDef.externalUrls[SpotifyItemTypesDef.Spotify]!;
+    Clipboard.setData(ClipboardData(text: albumLink));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Album link copied to clipboard")));
   }
 
   @override
@@ -336,17 +336,10 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
 
               Align(
                 alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: StyleValues.Space200),
 
-                  child: Builder(
-                    builder: (BuildContext additionalOptionsContext) {
-                      return AIconOnlyButton(
-                        icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.OffWhite),
-                        onPressed: () => _handleAdditionalOptionsPressed(additionalOptionsContext),
-                      );
-                    },
-                  ),
+                child: AIconOnlyButton(
+                  icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
+                  onPressed: _handleAlbumCopyLinkPressed,
                 ),
               ),
             ],

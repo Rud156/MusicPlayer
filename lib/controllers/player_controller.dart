@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:idk_some_flutter_app/controllers/user_playlist_controller.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
@@ -25,9 +24,6 @@ class PlayerController {
   static const Duration _FavoritesPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 3);
   static const Duration _TrackProgressUpdateDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
   static const Duration _ForcePlaybackRefreshDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5);
-
-  // Controllers
-  late final UserPlaylistController _userPlaylistController;
 
   // Services
   final PlayerService _playerService = PlayerService();
@@ -61,9 +57,6 @@ class PlayerController {
   void initialize() {
     playerStateModel = PlayerStateModel();
 
-    _userPlaylistController = UserPlaylistController();
-    _userPlaylistController.initialize();
-
     isPlayingLocally.value = false;
     initialDataLoaded.value = false;
 
@@ -88,7 +81,6 @@ class PlayerController {
 
     _stopAllTimers();
     _rpcService.cancelRequests(rpcKey);
-    _userPlaylistController.deinitialize();
   }
 
   void _setupInitialSystems() {
@@ -368,15 +360,6 @@ class PlayerController {
     }
 
     return playerStateModel.playerStateDef!.context!.uri == artistUri;
-  }
-
-  bool isPlaylistContext(String playlistUri) {
-    final bool hasContext = _hasContext();
-    if (!hasContext) {
-      return false;
-    }
-
-    return playerStateModel.playerStateDef!.context!.uri == playlistUri;
   }
 
   bool _hasValidTrack() {

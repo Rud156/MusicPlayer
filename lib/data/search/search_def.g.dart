@@ -9,16 +9,12 @@ part of 'search_def.dart';
 SearchDef _$SearchDefFromJson(Map<String, dynamic> json) => SearchDef()
   ..tracks = json['tracks'] == null ? null : TrackSearchDef.fromJson(json['tracks'] as Map<String, dynamic>)
   ..albums = json['albums'] == null ? null : AlbumSearchDef.fromJson(json['albums'] as Map<String, dynamic>)
-  ..artists = json['artists'] == null ? null : ArtistSearchDef.fromJson(json['artists'] as Map<String, dynamic>)
-  ..playlists = json['playlists'] == null
-      ? null
-      : PlaylistSearchDef.fromJson(json['playlists'] as Map<String, dynamic>);
+  ..artists = json['artists'] == null ? null : ArtistSearchDef.fromJson(json['artists'] as Map<String, dynamic>);
 
 Map<String, dynamic> _$SearchDefToJson(SearchDef instance) => <String, dynamic>{
   'tracks': instance.tracks,
   'albums': instance.albums,
   'artists': instance.artists,
-  'playlists': instance.playlists,
 };
 
 const _$SearchDefJsonSchema = {
@@ -28,7 +24,6 @@ const _$SearchDefJsonSchema = {
     'tracks': {r'$ref': r'#/$defs/TrackSearchDef'},
     'albums': {r'$ref': r'#/$defs/AlbumSearchDef'},
     'artists': {r'$ref': r'#/$defs/ArtistSearchDef'},
-    'playlists': {r'$ref': r'#/$defs/PlaylistSearchDef'},
   },
   r'$defs': {
     'ArtistLiteDef': {
@@ -193,52 +188,6 @@ const _$SearchDefJsonSchema = {
         },
       },
       'required': ['id'],
-    },
-    'PlaylistLiteTracksDef': {
-      'type': 'object',
-      'properties': {
-        'href': {'type': 'string'},
-        'total': {'type': 'integer', 'default': 0},
-      },
-      'required': ['href'],
-    },
-    'PlaylistLiteDef': {
-      'type': 'object',
-      'properties': {
-        'id': {'type': 'string'},
-        'name': {'type': 'string'},
-        'description': {'type': 'string', 'default': ''},
-        'images': {
-          'type': 'array',
-          'items': {r'$ref': r'#/$defs/ImageDef'},
-        },
-        'collaborative': {'type': 'boolean', 'default': false},
-        'public': {'type': 'boolean', 'default': false},
-        'owner': {r'$ref': r'#/$defs/UserLiteDef'},
-        'items': {r'$ref': r'#/$defs/PlaylistLiteTracksDef'},
-        'snapshot_id': {'type': 'string', 'default': ''},
-        'uri': {'type': 'string', 'default': ''},
-        'href': {'type': 'string', 'default': ''},
-        'external_urls': {
-          'type': 'object',
-          'additionalProperties': {'type': 'string'},
-          'default': {},
-        },
-      },
-      'required': ['id', 'name', 'images', 'owner', 'items'],
-    },
-    'PlaylistSearchDef': {
-      'type': 'object',
-      'properties': {
-        'href': {'type': 'string'},
-        'next': {'type': 'string', 'default': ''},
-        'previous': {'type': 'string', 'default': ''},
-        'items': {
-          'type': 'array',
-          'items': {r'$ref': r'#/$defs/PlaylistLiteDef'},
-        },
-      },
-      'required': ['href', 'items'],
     },
   },
 };

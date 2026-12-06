@@ -380,7 +380,4 @@ enum RpcFilterType {
   PlayerSetVolume,
   PlayerShuffleState,
   PlayerSeekPosition,
-
-  // Playlists
-  TrackToLiked,
 }

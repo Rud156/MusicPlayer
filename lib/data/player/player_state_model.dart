@@ -33,9 +33,8 @@ class PlayerStateModel {
   ValueNotifier<int> volumePercent = ValueNotifier(100);
   int previousVolumePercent = 100;
 
-  // Playlist State
+  // Favorite State
   ValueNotifier<bool> isFavorite = ValueNotifier(false);
-  ValueNotifier<bool> isInAnotherPlaylist = ValueNotifier(false);
 
   void dispose() {
     trackUri.dispose();
@@ -57,7 +56,6 @@ class PlayerStateModel {
     volumePercent.dispose();
 
     isFavorite.dispose();
-    isInAnotherPlaylist.dispose();
   }
 
   void updatePlayerState(PlayerStateDef playerStateDef) {

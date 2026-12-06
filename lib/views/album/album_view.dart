@@ -183,16 +183,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _closeAdditionalActionsOverlay();
   }
 
-  void _handleAddAlbumToPlaylistPressed() {
-    // TODO: Implement this...
-    _closeAdditionalActionsOverlay();
-  }
-
-  void _handleAddTrackToPlaylistPressed() {
-    // TODO: Implement this...
-    _closeAdditionalActionsOverlay();
-  }
-
   void _handleCopyAlbumLinkPressed() {
     if (_albumController.albumDef.value == null) {
       return;
@@ -250,17 +240,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
               ),
             ),
 
-            // Add To Playlist
-            ContextActionData(
-              actionText: "Add To Playlist",
-              onPressed: _handleAddAlbumToPlaylistPressed,
-              actionIcon: const Icon(
-                Icons.playlist_add,
-                size: StyleValues.GoogleFontIconSizeTiny,
-                color: ColorValues.OffWhite,
-              ),
-            ),
-
             // Copy Album Link
             ContextActionData(
               actionText: "Copy Album Link",
@@ -278,16 +257,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                 onPressed: _handleAddTrackToQueuePressed,
                 actionIcon: const Icon(
                   Icons.format_list_bulleted_add,
-                  size: StyleValues.GoogleFontIconSizeTiny,
-                  color: ColorValues.OffWhite,
-                ),
-              ),
-
-              ContextActionData(
-                actionText: "Add To Playlist",
-                onPressed: _handleAddTrackToPlaylistPressed,
-                actionIcon: const Icon(
-                  Icons.playlist_add,
                   size: StyleValues.GoogleFontIconSizeTiny,
                   color: ColorValues.OffWhite,
                 ),

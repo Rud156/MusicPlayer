@@ -10,7 +10,6 @@ import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
-import 'package:idk_some_flutter_app/data/playlist/playlist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
@@ -22,7 +21,6 @@ import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dar
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_album_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_artist_item.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_playlist_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_track_item.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,7 +51,6 @@ class _SearchViewState extends State<SearchView> {
   bool _isTracksSelected = true;
   bool _isAlbumsSelected = true;
   bool _isArtistsSelected = true;
-  bool _isPlaylistsSelected = true;
 
   // Additional Actions Overlay
   bool _isAdditionalActionsOverlayVisible = false;
@@ -63,7 +60,6 @@ class _SearchViewState extends State<SearchView> {
   // Actions Overlay
   SearchAdditionalActionsType _additionalActionsType = SearchAdditionalActionsType.Track;
   TrackDef? _trackForAdditionalActions;
-  AlbumLiteDef? _albumForAdditionalActions;
   List<ArtistLiteDef> _additionalArtistsForActions = [];
 
   @override
@@ -119,12 +115,6 @@ class _SearchViewState extends State<SearchView> {
     });
   }
 
-  void _handlePlaylistsPressed(bool value) {
-    setState(() {
-      _isPlaylistsSelected = value;
-    });
-  }
-
   void _handleSearchCleared() {
     _searchControllerText.clear();
     _searchController.search("", []);
@@ -139,17 +129,6 @@ class _SearchViewState extends State<SearchView> {
   void _handleSearchSubmitted(String value) {
     final List<String> itemFilters = _getSearchFilters();
     _searchController.search(value, itemFilters);
-  }
-
-  void _handleAlbumAdditionalActionsPressed(AlbumLiteDef album, Offset offset) {
-    setState(() {
-      _additionalActionsPositionX = offset.dx;
-      _additionalActionsPositionY = offset.dy;
-
-      _isAdditionalActionsOverlayVisible = true;
-      _additionalActionsType = SearchAdditionalActionsType.Album;
-      _albumForAdditionalActions = album;
-    });
   }
 
   void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, Offset offset) {
@@ -184,19 +163,6 @@ class _SearchViewState extends State<SearchView> {
     });
   }
 
-  void _handleAddAlbumToPlaylistPressed() {
-    // TODO: Implement this...
-  }
-
-  void _handleCopyAlbumLinkPressed() {
-    if (_albumForAdditionalActions != null) {
-      final String albumLink = _albumForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
-      Clipboard.setData(ClipboardData(text: albumLink));
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Album link copied to clipboard")));
-    }
-    _closeAdditionalActionsOverlay();
-  }
-
   void _handleAddTrackToQueuePressed() {
     if (_trackForAdditionalActions == null) {
       return;
@@ -204,10 +170,6 @@ class _SearchViewState extends State<SearchView> {
 
     _playerController.addItemToQueue(trackUri: _trackForAdditionalActions!.uri);
     _closeAdditionalActionsOverlay();
-  }
-
-  void _handleAddTrackToPlaylistPressed() {
-    // TODO: Implement this...
   }
 
   void _handleTrackGoToAlbumPressed() {
@@ -251,9 +213,6 @@ class _SearchViewState extends State<SearchView> {
     if (_isArtistsSelected) {
       itemFilters.add(SpotifyItemTypesDef.Artist);
     }
-    if (_isPlaylistsSelected) {
-      itemFilters.add(SpotifyItemTypesDef.Playlist);
-    }
 
     return itemFilters;
   }
@@ -263,28 +222,6 @@ class _SearchViewState extends State<SearchView> {
     List<ContextActionData> additionalActions = [];
 
     switch (_additionalActionsType) {
-      case SearchAdditionalActionsType.Album:
-        {
-          additionalActions = [
-            // Add To Playlist
-            ContextActionData(
-              actionText: "Add To Playlist",
-              onPressed: _handleAddAlbumToPlaylistPressed,
-              actionIcon: const Icon(
-                Icons.playlist_add,
-                size: StyleValues.GoogleFontIconSizeTiny,
-                color: ColorValues.OffWhite,
-              ),
-            ),
-
-            // Copy Album Link
-            ContextActionData(
-              actionText: "Copy Album Link",
-              onPressed: _handleCopyAlbumLinkPressed,
-              actionIcon: const Icon(Icons.link, size: StyleValues.GoogleFontIconSizeTiny, color: ColorValues.OffWhite),
-            ),
-          ];
-        }
       case SearchAdditionalActionsType.Track:
         {
           if (_trackForAdditionalActions != null) {
@@ -309,16 +246,6 @@ class _SearchViewState extends State<SearchView> {
                 onPressed: _handleAddTrackToQueuePressed,
                 actionIcon: const Icon(
                   Icons.format_list_bulleted_add,
-                  size: StyleValues.GoogleFontIconSizeTiny,
-                  color: ColorValues.OffWhite,
-                ),
-              ),
-
-              ContextActionData(
-                actionText: "Add To Playlist",
-                onPressed: _handleAddTrackToPlaylistPressed,
-                actionIcon: const Icon(
-                  Icons.playlist_add,
                   size: StyleValues.GoogleFontIconSizeTiny,
                   color: ColorValues.OffWhite,
                 ),
@@ -544,30 +471,6 @@ class _SearchViewState extends State<SearchView> {
                                 ),
                               ),
                             ),
-
-                            // Playlists
-                            Theme(
-                              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
-
-                              child: ChoiceChip(
-                                mouseCursor: SystemMouseCursors.click,
-                                side: BorderSide(
-                                  color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                  width: StyleValues.StrokeWidth,
-                                ),
-                                selected: _isPlaylistsSelected,
-                                onSelected: _handlePlaylistsPressed,
-
-                                label: Text(
-                                  "Playlists",
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize_25,
-                                    color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                  ),
-                                ),
-                              ),
-                            ),
                           ],
                         ),
                       );
@@ -599,13 +502,6 @@ class _SearchViewState extends State<SearchView> {
                             if (_searchController.searchData.value!.artists!.artists.isNotEmpty &&
                                 _searchController.searchData.value!.artists!.artists.length > mostSearchItems) {
                               mostSearchItems = _searchController.searchData.value!.artists!.artists.length;
-                            }
-                          }
-                          // Add Playlists
-                          if (_searchController.searchData.value!.playlists != null) {
-                            if (_searchController.searchData.value!.playlists!.playlists.isNotEmpty &&
-                                _searchController.searchData.value!.playlists!.playlists.length > mostSearchItems) {
-                              mostSearchItems = _searchController.searchData.value!.playlists!.playlists.length;
                             }
                           }
 
@@ -657,23 +553,6 @@ class _SearchViewState extends State<SearchView> {
                                 }
                               }
                             }
-
-                            if (_searchController.searchData.value!.playlists != null &&
-                                i < _searchController.searchData.value!.playlists!.playlists.length) {
-                              final int playlistsLength =
-                                  _searchController.searchData.value!.playlists!.playlists.length;
-
-                              for (int j = i; j < i + _MaxItemsPerSection && j < playlistsLength; j++) {
-                                if (_searchController.searchData.value!.playlists!.playlists[j] != null) {
-                                  searchViewSections.add(
-                                    MapEntry(
-                                      SearchViewSection.Playlist,
-                                      _searchController.searchData.value!.playlists!.playlists[j],
-                                    ),
-                                  );
-                                }
-                              }
-                            }
                           }
                         }
 
@@ -717,7 +596,6 @@ class _SearchViewState extends State<SearchView> {
                                       key: ValueKey(album.id),
                                       albumLiteDef: album,
                                       searchController: _searchController,
-                                      handleAdditionalActionsPressed: _handleAlbumAdditionalActionsPressed,
                                       handleAdditionalArtistsPressed: _handleAdditionalArtistsPressed,
                                     );
                                   }
@@ -730,11 +608,6 @@ class _SearchViewState extends State<SearchView> {
                                       artist: artist,
                                       searchController: _searchController,
                                     );
-                                  }
-                                case SearchViewSection.Playlist:
-                                  {
-                                    final PlaylistLiteDef playlist = item.value;
-                                    return MSearchPlaylistItem(key: ValueKey(playlist.id), playlistLite: playlist);
                                   }
 
                                 case SearchViewSection.Loader:
@@ -783,6 +656,6 @@ class _SearchViewState extends State<SearchView> {
   }
 }
 
-enum SearchViewSection { Track, Album, Artist, Playlist, Loader, Spacer }
+enum SearchViewSection { Track, Album, Artist, Loader, Spacer }
 
-enum SearchAdditionalActionsType { Track, Album, AdditionalArtists }
+enum SearchAdditionalActionsType { Track, AdditionalArtists }
