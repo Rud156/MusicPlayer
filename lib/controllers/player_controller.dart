@@ -179,8 +179,11 @@ class PlayerController {
     playerStateModel.isPlaying.value = !playerStateModel.isPlaying.value;
     if (playerStateModel.isPlaying.value) {
       _playerService.startResumePlayback(rpcKey: rpcKey);
+      _trackProgressTimer ??= Timer.periodic(_TrackProgressUpdateDuration, _handlePlaybackTimerUpdated);
     } else {
       _playerService.pausePlayback(rpcKey: rpcKey);
+      _trackProgressTimer!.cancel();
+      _trackProgressTimer = null;
     }
   }
 
