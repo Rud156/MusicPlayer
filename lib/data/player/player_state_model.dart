@@ -36,6 +36,10 @@ class PlayerStateModel {
   // Favorite State
   ValueNotifier<bool> isFavorite = ValueNotifier(false);
 
+  // Device Data
+  ValueNotifier<bool> availableDevicesUpdated = ValueNotifier(false);
+  List<DeviceDef> availableDevices = [];
+
   void dispose() {
     trackUri.dispose();
     spotifyContext.dispose();
@@ -56,6 +60,8 @@ class PlayerStateModel {
     volumePercent.dispose();
 
     isFavorite.dispose();
+
+    availableDevicesUpdated.dispose();
   }
 
   void updatePlayerState(PlayerStateDef playerStateDef) {
@@ -78,5 +84,10 @@ class PlayerStateModel {
     deviceType.value = playerStateDef.device.type;
 
     volumePercent.value = playerStateDef.device.volumePercent;
+  }
+
+  void updateAvailableDevices(List<DeviceDef> devices) {
+    availableDevices = devices;
+    availableDevicesUpdated.value = !availableDevicesUpdated.value;
   }
 }

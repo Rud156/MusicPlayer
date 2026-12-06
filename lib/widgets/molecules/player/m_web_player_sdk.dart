@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
+import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_web_player_events_def.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
@@ -20,12 +21,25 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   // Controllers
   late final WebViewController _webViewController;
 
+  // Controllers
+
+  // Services
+  late final PlayerService _playerService;
+  late final TokenService _tokenService;
+
   @override
   void initState() {
     super.initState();
 
+    _playerService = PlayerService();
+
+    _tokenService = TokenService();
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+
+      _tokenService.isInitialized.addListener(_handleTokenServiceInitialized);
+      _handleTokenServiceInitialized();
 
       _webViewSession = await OffscreenWebViewSession.create();
       _webViewController = _webViewSession.controller;
@@ -36,11 +50,17 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
       );
       await _webViewController.loadFlutterAsset(AssetValues.FakePlayer);
     });
+
+    _tokenService.tokenUpdated.addListener(_updateAccessToken);
   }
 
   @override
   void dispose() {
     _disposeWebViewController();
+    _tokenService.tokenUpdated.removeListener(_updateAccessToken);
+
+    _playerService.deactivatePlayerController();
+    _tokenService.isInitialized.removeListener(_handleTokenServiceInitialized);
 
     super.dispose();
   }
@@ -58,10 +78,11 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
     switch (message['type']) {
       case SpotifyWebPlayerEventsDef.SdkReady:
-        _handleSdkReady();
+        _updateAccessToken();
+        _createSpotifyPlayer();
         break;
       case SpotifyWebPlayerEventsDef.PlayerReady:
-        _handlePlayerReady();
+        _connectSpotifyPlayer();
         break;
       case SpotifyWebPlayerEventsDef.PlayerConnected:
         _handlePlayerConnected();
@@ -78,13 +99,17 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
     }
   }
 
-  void _handleSdkReady() {
+  void _updateAccessToken() {
     debugPrint("SDK is ready");
-    final TokenService tokenService = TokenService();
-    _webViewController.runJavaScript("window.createSpotifyPlayer('${tokenService.accessToken}');");
+    _webViewController.runJavaScript("window.updateAccessToken('${_tokenService.accessToken}');");
   }
 
-  void _handlePlayerReady() {
+  void _createSpotifyPlayer() {
+    debugPrint("Token updated");
+    _webViewController.runJavaScript("window.createSpotifyPlayer();");
+  }
+
+  void _connectSpotifyPlayer() {
     debugPrint("Player is ready");
     _webViewController.runJavaScript("window.connectSpotifyPlayer()");
   }
@@ -99,6 +124,15 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
   void _handlePlayerStateChange(Map<String, dynamic> message) {
     debugPrint("Player state changed: $message");
+  }
+
+  void _handleTokenServiceInitialized() {
+    if (!_tokenService.isInitialized.value) {
+      return;
+    }
+
+    _playerService.activatePlayerController();
+    _tokenService.isInitialized.removeListener(_handleTokenServiceInitialized);
   }
 
   @override

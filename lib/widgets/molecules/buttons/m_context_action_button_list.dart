@@ -168,7 +168,7 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
                                 style: GoogleFonts.nunito(
                                   fontWeight: FontWeight.w400,
                                   fontSize: FontValues.TextSize25,
-                                  color: ColorValues.OffWhite,
+                                  color: action.textColor,
                                 ),
                               ),
                             ],
@@ -190,7 +190,15 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
 class ContextActionData {
   String actionText;
   Widget actionIcon;
+
   void Function() onPressed;
 
-  ContextActionData({required this.actionText, required this.actionIcon, required this.onPressed});
+  Color textColor;
+
+  ContextActionData({
+    required this.actionText,
+    required this.actionIcon,
+    required this.onPressed,
+    this.textColor = ColorValues.OffWhite,
+  });
 }

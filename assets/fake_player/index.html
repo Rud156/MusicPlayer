@@ -7,18 +7,22 @@
 </head>
 
 <body>
-    <script src="https://sdk.scdn.co/spotify-player.js"></script>
     <script>
+        window.customSpotifyPlayerAccessToken = "";
+        window.updateAccessToken = (accessToken) => {
+            window.customSpotifyPlayerAccessToken = accessToken;
+        };
+
         window.customSpotifyPlaybackSdkReady = false;
         window.onSpotifyWebPlaybackSDKReady = () => {
             window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkReady" }));
             window.customSpotifyPlaybackSdkReady = true;
         }
 
-        window.createSpotifyPlayer = (accessToken) => {
+        window.createSpotifyPlayer = () => {
             window.customSpotifyPlayer = new window.Spotify.Player({
                 name: "Flutter: Music Player",
-                getOAuthToken: cb => { cb(accessToken); }
+                getOAuthToken: cb => { cb(window.customSpotifyPlayerAccessToken); }
             });
 
             window.customSpotifyPlayer.addListener('ready', () => {
@@ -54,6 +58,7 @@
             }
         }
     </script>
+    <script src="https://sdk.scdn.co/spotify-player.js"></script>
 </body>
 
 </html>

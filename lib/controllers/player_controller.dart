@@ -410,4 +410,17 @@ class PlayerController {
       _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
     });
   }
+
+  void fetchAvailableDevices() {
+    _playerService.getAvailableDevices(rpcKey, _handleFetchAvailableDevicesResponse);
+  }
+
+  void _handleFetchAvailableDevicesResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
+    if (error != null) {
+      return;
+    }
+
+    final List<DeviceDef> devices = response!.data;
+    playerStateModel.updateAvailableDevices(devices);
+  }
 }

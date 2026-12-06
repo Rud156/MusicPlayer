@@ -109,6 +109,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _playerController.playerStateModel.isFavorite.addListener(_handleIsFavoriteUpdated);
       _playerController.playerStateModel.isPlaying.addListener(_handlePlayPauseUpdated);
       _playerController.playerStateModel.albumArt.addListener(_handleAlbumArtUpdated);
+      _playerController.playerStateModel.availableDevicesUpdated.addListener(_handleAvailableDevicesUpdated);
 
       _handleIsFavoriteUpdated();
       _handlePlayPauseUpdated();
@@ -128,6 +129,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerController.playerStateModel.isFavorite.removeListener(_handleIsFavoriteUpdated);
     _playerController.playerStateModel.isPlaying.removeListener(_handlePlayPauseUpdated);
     _playerController.playerStateModel.albumArt.removeListener(_handleAlbumArtUpdated);
+    _playerController.playerStateModel.availableDevicesUpdated.removeListener(_handleAvailableDevicesUpdated);
 
     _volumeDebounceTimer?.cancel();
     _volumeDebounceTimer = null;
@@ -356,9 +358,27 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
         _additionalActionsOverlayVisible = true;
       }
 
+      _additionalActionsType = PlayerAdditionalActionsType.AdditionalArtists;
       _additionalActionsPositionX = position.dx;
       _additionalActionsPositionY = position.dy;
     });
+  }
+
+  void _handleDevicesPressed(BuildContext context) {
+    final RenderBox? renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) {
+      return;
+    }
+
+    final Offset position = renderBox.localToGlobal(Offset.zero);
+    setState(() {
+      _additionalActionsOverlayVisible = true;
+      _additionalActionsType = PlayerAdditionalActionsType.Devices;
+      _additionalActionsPositionX = position.dx;
+      _additionalActionsPositionY = position.dy;
+    });
+
+    _playerController.fetchAvailableDevices();
   }
 
   void _handleAdditionalActionsOverlayPressed() {
@@ -378,6 +398,14 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
     return KeyEventResult.ignored;
   }
+
+  void _handleAvailableDevicesUpdated() {
+    setState(() {
+      _additionalActionsOverlayVisible = _playerController.playerStateModel.availableDevices.isNotEmpty;
+    });
+  }
+
+  void _handleDevicePressed(DeviceDef device) {}
 
   @override
   Widget build(BuildContext context) {
@@ -403,6 +431,26 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                     memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
                   ),
                 ),
+              ),
+            );
+          }
+        }
+      case PlayerAdditionalActionsType.Devices:
+        {
+          additionalContextActions = [];
+          final String currentDeviceId = _playerController.playerStateModel.playerStateDef!.device.id;
+
+          for (final DeviceDef device in _playerController.playerStateModel.availableDevices) {
+            final Color deviceColor = device.id == currentDeviceId
+                ? ColorValues.SpotifyMainColor
+                : ColorValues.OffWhite;
+
+            additionalContextActions.add(
+              ContextActionData(
+                actionText: device.name,
+                onPressed: () => _handleDevicePressed(device),
+                actionIcon: Icon(PlayerUtils.resolveDeviceIcon(device.type), color: deviceColor),
+                textColor: deviceColor,
               ),
             );
           }
@@ -787,18 +835,18 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Device Button
-                    AIconOnlyButton(
-                      iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
-                      icon: ValueListenableBuilder<DeviceType>(
-                        valueListenable: _playerController.playerStateModel.deviceType,
-                        builder: (_, DeviceType deviceType, _) {
-                          return Icon(
+                    ValueListenableBuilder<DeviceType>(
+                      valueListenable: _playerController.playerStateModel.deviceType,
+                      builder: (BuildContext context, DeviceType deviceType, _) {
+                        return AIconOnlyButton(
+                          iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
+                          icon: Icon(
                             PlayerUtils.resolveDeviceIcon(_playerController.playerStateModel.deviceType.value),
                             color: ColorValues.OffWhite,
-                          );
-                        },
-                      ),
-                      onPressed: () {},
+                          ),
+                          onPressed: () => _handleDevicesPressed(context),
+                        );
+                      },
                     ),
 
                     // Favorite Button
@@ -894,4 +942,4 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
 enum VolumeDebounceState { Debouncing, Idle, RequestSent }
 
-enum PlayerAdditionalActionsType { AdditionalArtists }
+enum PlayerAdditionalActionsType { AdditionalArtists, Devices }

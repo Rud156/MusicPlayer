@@ -3,6 +3,7 @@ import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_player_sdk.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -15,7 +16,6 @@ import 'package:idk_some_flutter_app/views/album/album_view.dart';
 import 'package:idk_some_flutter_app/views/search/search_view.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_logout_button.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/misc/m_navigator_bar.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_sdk_manager.dart';
 
 sealed class AppRoutes {
   static const String Loader = "loader";
@@ -66,7 +66,7 @@ sealed class AppRoutes {
                 children: [
                   child,
 
-                  const MWebSdkManager(),
+                  const MWebPlayerSdk(),
 
                   Align(
                     alignment: Alignment.topRight,
