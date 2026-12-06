@@ -387,91 +387,104 @@ class _SearchViewState extends State<SearchView> {
                     builder: (_, Color? albumColor, _) {
                       Color displayColor = albumColor ?? ColorValues.SpotifyMainColor;
 
-                      return Padding(
-                        padding: const EdgeInsets.only(
-                          left: StyleValues.Space200 + StyleValues.Space800,
-                          right: StyleValues.Space200 + StyleValues.Space800,
-                        ),
+                      return Align(
+                        alignment: Alignment.centerRight,
 
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          spacing: StyleValues.Space200,
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            left: StyleValues.Space200 + StyleValues.Space800,
+                            right: StyleValues.Space200 + StyleValues.Space800,
+                          ),
 
-                          children: [
-                            // Tracks
-                            Theme(
-                              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            spacing: StyleValues.Space200,
 
-                              child: ChoiceChip(
-                                mouseCursor: SystemMouseCursors.click,
-                                side: BorderSide(
-                                  color: _isTracksSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                  width: StyleValues.StrokeWidth,
-                                ),
-                                selected: _isTracksSelected,
-                                onSelected: _handleTracksPressed,
+                            children: [
+                              // Tracks
+                              Theme(
+                                data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
 
-                                label: Text(
-                                  "Tracks",
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize_25,
+                                child: ChoiceChip(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+                                  ),
+                                  mouseCursor: SystemMouseCursors.click,
+                                  side: BorderSide(
                                     color: _isTracksSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    width: StyleValues.StrokeWidth,
+                                  ),
+                                  selected: _isTracksSelected,
+                                  onSelected: _handleTracksPressed,
+
+                                  label: Text(
+                                    "Tracks",
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize_25,
+                                      color: _isTracksSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
 
-                            // Artists
-                            Theme(
-                              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+                              // Artists
+                              Theme(
+                                data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
 
-                              child: ChoiceChip(
-                                mouseCursor: SystemMouseCursors.click,
-                                side: BorderSide(
-                                  color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                  width: StyleValues.StrokeWidth,
-                                ),
-                                selected: _isArtistsSelected,
-                                onSelected: _handleArtistsPressed,
-
-                                label: Text(
-                                  "Artists",
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize_25,
+                                child: ChoiceChip(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+                                  ),
+                                  mouseCursor: SystemMouseCursors.click,
+                                  side: BorderSide(
                                     color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    width: StyleValues.StrokeWidth,
+                                  ),
+                                  selected: _isArtistsSelected,
+                                  onSelected: _handleArtistsPressed,
+
+                                  label: Text(
+                                    "Artists",
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize_25,
+                                      color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
 
-                            // Albums
-                            Theme(
-                              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+                              // Albums
+                              Theme(
+                                data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
 
-                              child: ChoiceChip(
-                                mouseCursor: SystemMouseCursors.click,
-                                side: BorderSide(
-                                  color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyMainGray,
-                                  width: StyleValues.StrokeWidth,
-                                ),
-                                selected: _isAlbumsSelected,
-                                onSelected: _handleAlbumsPressed,
-
-                                label: Text(
-                                  "Albums",
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize_25,
+                                child: ChoiceChip(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+                                  ),
+                                  mouseCursor: SystemMouseCursors.click,
+                                  side: BorderSide(
                                     color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    width: StyleValues.StrokeWidth,
+                                  ),
+                                  selected: _isAlbumsSelected,
+                                  onSelected: _handleAlbumsPressed,
+
+                                  label: Text(
+                                    "Albums",
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize_25,
+                                      color: _isAlbumsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       );
                     },
