@@ -415,6 +415,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     });
   }
 
+  void _handleQueueButtonPressed() {}
+
   @override
   Widget build(BuildContext context) {
     List<ContextActionData> additionalContextActions = [];
@@ -857,6 +859,13 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                           onPressed: () => _handleDevicesPressed(context),
                         );
                       },
+                    ),
+
+                    // Queue Button
+                    AIconOnlyButton(
+                      iconColor: ColorValues.SpotifyMainColor,
+                      icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
+                      onPressed: _handleQueueButtonPressed,
                     ),
 
                     // Favorite Button
