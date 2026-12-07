@@ -36,13 +36,15 @@ class PlayerService {
     _playerController = null;
   }
 
-  void activatePlayerController() {
+  Future<void> activatePlayerController() async {
     _playerController!.initialize();
+    await _playerController!.setupWebPlaybackSdk();
   }
 
   PlayerController get playerController => _playerController ??= PlayerController();
 
-  void deactivatePlayerController() {
+  Future<void> deactivatePlayerController() async {
+    await _playerController!.disposeWebPlaybackSdk();
     _playerController!.deinitialize();
     _playerController = null;
   }

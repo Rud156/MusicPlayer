@@ -69,6 +69,66 @@
                     });
             }
         }
+
+        window.disconnectSpotifyPlayer = () => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.disconnect();
+            }
+        }
+
+        //======================================================================================================
+        // Player Controls
+        //======================================================================================================
+
+        window.spotifyGetCurrentState = () => {
+            if (window.customSpotifyPlayer) {
+                return window.customSpotifyPlayer.getCurrentState();
+            }
+
+            return null;
+        }
+
+        window.spotifySetVolume = (amount) => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.setVolume(amount);
+            }
+        }
+
+        window.spotifyPause = () => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.pause();
+            }
+        }
+
+        window.spotifyResume = () => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.resume();
+            }
+        }
+
+        window.spotifyTogglePlay = () => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.togglePlay();
+            }
+        }
+
+        window.spotifySeek = (position) => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.seek(position);
+            }
+        }
+
+        window.spotifyPreviousTrack = () => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.previousTrack();
+            }
+        }
+
+        window.spotifyNextTrack = () => {
+            if (window.customSpotifyPlayer) {
+                window.customSpotifyPlayer.nextTrack();
+            }
+        }
     </script>
     <script src="https://sdk.scdn.co/spotify-player.js"></script>
 </body>
