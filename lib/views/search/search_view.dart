@@ -516,7 +516,8 @@ class _SearchViewState extends State<SearchView> {
                           }
 
                           for (int i = 0; i < mostSearchItems; i += _MaxItemsPerSection) {
-                            if (_searchController.searchData.value!.tracks != null &&
+                            if (_isTracksSelected &&
+                                _searchController.searchData.value!.tracks != null &&
                                 i < _searchController.searchData.value!.tracks!.tracks.length) {
                               final int tracksLength = _searchController.searchData.value!.tracks!.tracks.length;
 
@@ -532,7 +533,8 @@ class _SearchViewState extends State<SearchView> {
                               }
                             }
 
-                            if (_searchController.searchData.value!.albums != null &&
+                            if (_isAlbumsSelected &&
+                                _searchController.searchData.value!.albums != null &&
                                 i < _searchController.searchData.value!.albums!.albums.length) {
                               final int albumsLength = _searchController.searchData.value!.albums!.albums.length;
 
@@ -548,7 +550,8 @@ class _SearchViewState extends State<SearchView> {
                               }
                             }
 
-                            if (_searchController.searchData.value!.artists != null &&
+                            if (_isArtistsSelected &&
+                                _searchController.searchData.value!.artists != null &&
                                 i < _searchController.searchData.value!.artists!.artists.length) {
                               final int artistsLength = _searchController.searchData.value!.artists!.artists.length;
 
