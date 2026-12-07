@@ -53,7 +53,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   bool _isTrackAlbumContext = false;
 
   // Track Number
-  late final LayerLink _trackNumberLayerLink;
+  late final LayerLink _albumImageLayerLink;
 
   @override
   void initState() {
@@ -68,7 +68,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
-    _trackNumberLayerLink = LayerLink();
+    _albumImageLayerLink = LayerLink();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -263,7 +263,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                         children: [
                           // Album Image
                           CompositedTransformTarget(
-                            link: _trackNumberLayerLink,
+                            link: _albumImageLayerLink,
 
                             child: ClipRRect(
                               borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
@@ -364,7 +364,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                     ),
 
                     CompositedTransformFollower(
-                      link: _trackNumberLayerLink,
+                      link: _albumImageLayerLink,
                       followerAnchor: Alignment.center,
                       targetAnchor: Alignment.center,
 
@@ -385,7 +385,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                     ),
 
                     CompositedTransformFollower(
-                      link: _trackNumberLayerLink,
+                      link: _albumImageLayerLink,
                       targetAnchor: Alignment.center,
                       followerAnchor: Alignment.center,
 

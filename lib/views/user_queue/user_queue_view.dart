@@ -6,7 +6,6 @@ class UserQueueView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('User Queue')),
       body: const Center(child: Text('User Queue View')),
     );
   }
