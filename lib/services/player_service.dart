@@ -31,10 +31,7 @@ class PlayerService {
     _rpcService = rpcService;
   }
 
-  void deinitialize() {
-    _playerController?.deinitialize();
-    _playerController = null;
-  }
+  void deinitialize() {}
 
   Future<void> activatePlayerController() async {
     _playerController!.initialize();

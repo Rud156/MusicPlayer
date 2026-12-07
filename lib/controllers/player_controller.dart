@@ -69,7 +69,6 @@ class PlayerController {
 
     playerStateModel = PlayerStateModel();
     playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
-    _tokenService.tokenUpdated.addListener(_updateAccessToken);
 
     _rpcKeyUid = CommonUtils.generateUid();
 
@@ -79,7 +78,6 @@ class PlayerController {
 
   void deinitialize() {
     playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
-    _tokenService.tokenUpdated.removeListener(_updateAccessToken);
 
     playerStateModel.dispose();
 
@@ -486,9 +484,14 @@ class PlayerController {
       onMessageReceived: _handleMessageReceivedFromChannel,
     );
     await _webViewController.loadFlutterAsset(AssetValues.FakePlayer);
+
+    _tokenService.tokenUpdated.addListener(_updateAccessToken);
+    _updateAccessToken();
   }
 
   Future<void> disposeWebPlaybackSdk() async {
+    _tokenService.tokenUpdated.removeListener(_updateAccessToken);
+
     await _disconnectPlayer();
 
     await _webViewController.clearCache();
@@ -569,7 +572,7 @@ class PlayerController {
   }
 
   Future<void> _handlePlayerReady(Map<String, dynamic> message) async {
-    final String deviceId = message["device_id"] ?? "";
+    final String deviceId = message["deviceId"] ?? "";
     playerStateModel.updateLocalPlaybackDeviceId(deviceId);
     isWebPlayerSdkReady.value = true;
     debugPrint("Player ready with device ID: $deviceId");

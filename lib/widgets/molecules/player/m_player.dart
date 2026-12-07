@@ -446,7 +446,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       case PlayerAdditionalActionsType.Devices:
         {
           additionalContextActions = [];
-          final String currentDeviceId = _playerController.playerStateModel.playerStateDef!.device.id;
+          final String currentDeviceId = _playerController.isPlayingLocally.value
+              ? _playerController.playerStateModel.localPlaybackDeviceId
+              : _playerController.playerStateModel.playerStateDef!.device.id;
 
           for (final DeviceDef device in _playerController.playerStateModel.availableDevices) {
             final Color deviceColor = device.id == currentDeviceId
