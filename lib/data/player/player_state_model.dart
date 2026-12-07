@@ -1,5 +1,6 @@
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
@@ -41,6 +42,10 @@ class PlayerStateModel {
   List<DeviceDef> availableDevices = [];
   String localPlaybackDeviceId = "";
 
+  // Queue Data
+  List<TrackDef> queue = [];
+  ValueNotifier<bool> queueUpdated = ValueNotifier(false);
+
   void dispose() {
     trackUri.dispose();
     spotifyContext.dispose();
@@ -63,6 +68,8 @@ class PlayerStateModel {
     isFavorite.dispose();
 
     availableDevicesUpdated.dispose();
+
+    queueUpdated.dispose();
   }
 
   void updatePlayerState(PlayerStateDef playerStateDef) {
@@ -94,5 +101,10 @@ class PlayerStateModel {
 
   void updateLocalPlaybackDeviceId(String deviceId) {
     localPlaybackDeviceId = deviceId;
+  }
+
+  void updateQueue(List<TrackDef> newQueue) {
+    queue = newQueue;
+    queueUpdated.value = !queueUpdated.value;
   }
 }

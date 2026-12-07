@@ -3,6 +3,7 @@ import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
+import 'package:idk_some_flutter_app/views/user_queue/user_queue_view.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_player_sdk.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,7 @@ sealed class AppRoutes {
   static const String Album = "album";
   static const String Artist = "artist";
   static const String Search = "search";
+  static const String UserQueue = "queue";
 
   static GoRouter getRoutesData() => GoRouter(
     initialLocation: "/$Loader",
@@ -138,6 +140,14 @@ sealed class AppRoutes {
                   }
 
                   return ArtistView(artistId: id, artistDef: artistDef, artistLiteDef: artistLiteDef);
+                },
+              ),
+
+              GoRoute(
+                path: UserQueue,
+                name: UserQueue,
+                builder: (BuildContext _, GoRouterState _) {
+                  return UserQueueView();
                 },
               ),
 

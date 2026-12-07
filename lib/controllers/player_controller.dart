@@ -9,6 +9,7 @@ import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
 import 'package:idk_some_flutter_app/data/spotify/spotify_web_player_events_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
@@ -95,6 +96,8 @@ class PlayerController {
     _favoritesRefreshTimer = Timer.periodic(_FavoritesPollDuration, _handleFavoritesTimerUpdated);
 
     _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
+    _playerService.getQueue(rpcKey: rpcKey, finishedCallback: _handleUserQueueFetched);
+
     _remotePlayerPollTimer = Timer.periodic(_RemotePlayerPollDuration, (_) {
       if (_tokenService.accessToken == null) {
         _stopAllTimers();
@@ -102,6 +105,7 @@ class PlayerController {
       }
 
       _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
+      _playerService.getQueue(rpcKey: rpcKey, finishedCallback: _handleUserQueueFetched);
     });
   }
 
@@ -468,6 +472,17 @@ class PlayerController {
     } else {
       isPlayingLocally.value = false;
     }
+  }
+
+  void _handleUserQueueFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
+    if (error != null) {
+      return;
+    }
+
+    final Map<String, dynamic> data = response!.data;
+    final List<dynamic> queueData = data["queue"];
+    final List<TrackDef> queue = queueData.map((trackData) => TrackDef.fromJson(trackData)).toList();
+    playerStateModel.updateQueue(queue);
   }
 
   //======================================================================================================

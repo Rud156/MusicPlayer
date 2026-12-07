@@ -415,7 +415,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     });
   }
 
-  void _handleQueueButtonPressed() {}
+  void _handleQueueButtonPressed() {
+    HistoryService().pushNamed(context, AppRoutes.UserQueue);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -863,8 +865,9 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                     // Queue Button
                     AIconOnlyButton(
-                      iconColor: ColorValues.SpotifyMainColor,
-                      icon: FaIcon(FontAwesomeIcons.list, color: ColorValues.SpotifyMainColor),
+                      iconSize: StyleValues.GoogleFontIconSizeTiny,
+                      iconColor: ColorValues.OffWhite,
+                      icon: Icon(Icons.queue_music, color: ColorValues.OffWhite),
                       onPressed: _handleQueueButtonPressed,
                     ),
 
