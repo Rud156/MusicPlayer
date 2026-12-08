@@ -94,9 +94,7 @@ class PlayerController {
 
   void _setupInitialSystems() {
     _favoritesRefreshTimer = Timer.periodic(_FavoritesPollDuration, _handleFavoritesTimerUpdated);
-
-    _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
-    _playerService.getQueue(rpcKey: rpcKey, finishedCallback: _handleUserQueueFetched);
+    _fetchPlayerData();
 
     _remotePlayerPollTimer = Timer.periodic(_RemotePlayerPollDuration, (_) {
       if (_tokenService.accessToken == null) {
@@ -104,8 +102,7 @@ class PlayerController {
         return;
       }
 
-      _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
-      _playerService.getQueue(rpcKey: rpcKey, finishedCallback: _handleUserQueueFetched);
+      _fetchPlayerData();
     });
   }
 
@@ -359,8 +356,8 @@ class PlayerController {
     }
   }
 
-  void addItemToQueue({String? deviceId, required String trackUri}) {
-    _playerService.addToQueue(rpcKey: rpcKey, trackUri: trackUri);
+  void addItemToQueue({String? deviceId, required String itemUri}) {
+    _playerService.addToQueue(rpcKey: rpcKey, itemUri: itemUri);
   }
 
   bool _hasContext() {
@@ -444,7 +441,7 @@ class PlayerController {
   void _triggerForcePlaybackRefreshTimer() {
     _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
     _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {
-      _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
+      _fetchPlayerData();
     });
   }
 
@@ -483,6 +480,11 @@ class PlayerController {
     final List<dynamic> queueData = data["queue"];
     final List<TrackDef> queue = queueData.map((trackData) => TrackDef.fromJson(trackData)).toList();
     playerStateModel.updateQueue(queue);
+  }
+
+  void _fetchPlayerData() {
+    _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
+    _playerService.getQueue(rpcKey: rpcKey, finishedCallback: _handleUserQueueFetched);
   }
 
   //======================================================================================================
@@ -588,9 +590,15 @@ class PlayerController {
 
   Future<void> _handlePlayerReady(Map<String, dynamic> message) async {
     final String deviceId = message["deviceId"] ?? "";
+    debugPrint("Player ready with device ID: $deviceId");
+
     playerStateModel.updateLocalPlaybackDeviceId(deviceId);
     isWebPlayerSdkReady.value = true;
-    debugPrint("Player ready with device ID: $deviceId");
+
+    // So basically we check if we have some playback state. If there is no state then we automatically transfer the device to the current device...
+    if (playerStateModel.playerStateDef == null) {
+      transferPlayback(deviceId);
+    }
   }
 
   Future<void> _handlePlayerNotReady(Map<String, dynamic> message) async {

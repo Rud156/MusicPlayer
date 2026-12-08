@@ -28,7 +28,7 @@ class MSearchArtistItem extends StatefulWidget {
   State<MSearchArtistItem> createState() => _MSearchArtistItemState();
 }
 
-class _MSearchArtistItemState extends State<MSearchArtistItem> with TickerProviderStateMixin {
+class _MSearchArtistItemState extends State<MSearchArtistItem> {
   // Controller
   late final PlayerController _playerController;
 

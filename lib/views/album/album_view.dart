@@ -179,7 +179,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
       return;
     }
 
-    _albumController.addTrackToQueue(_trackForAdditionalActions!.uri);
+    _playerController.addItemToQueue(itemUri: _trackForAdditionalActions!.uri);
     _closeAdditionalActionsOverlay();
   }
 

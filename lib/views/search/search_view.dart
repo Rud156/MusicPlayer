@@ -168,7 +168,7 @@ class _SearchViewState extends State<SearchView> {
       return;
     }
 
-    _playerController.addItemToQueue(trackUri: _trackForAdditionalActions!.uri);
+    _playerController.addItemToQueue(itemUri: _trackForAdditionalActions!.uri);
     _closeAdditionalActionsOverlay();
   }
 

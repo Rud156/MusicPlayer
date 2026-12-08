@@ -286,7 +286,7 @@ class PlayerService {
   void addToQueue({
     required String rpcKey,
     String? deviceId,
-    required String trackUri,
+    required String itemUri,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   }) {
     final String addToQueueUrl = "$_SpotifyPlayerUrl/queue";
@@ -294,7 +294,7 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcKey: rpcKey,
       rpcType: RpcEnum.POST,
-      url: addToQueueUrl + (deviceId != null ? "?device_id=$deviceId&uri=$trackUri" : "?uri=$trackUri"),
+      url: addToQueueUrl + (deviceId != null ? "?device_id=$deviceId&uri=$itemUri" : "?uri=$itemUri"),
 
       finishedCallback: finishedCallback,
     );

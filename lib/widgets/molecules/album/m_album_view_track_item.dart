@@ -43,7 +43,7 @@ class MAlbumViewTrackItem extends StatefulWidget {
   State<MAlbumViewTrackItem> createState() => _MAlbumViewTrackItemState();
 }
 
-class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerProviderStateMixin {
+class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTickerProviderStateMixin {
   // Constants
   static const int _MaxAdditionalArtists = 2;
 

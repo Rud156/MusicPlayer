@@ -1,13 +1,22 @@
+import 'package:flutter/services.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
+import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
+import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
-import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
+import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/utils/list_utils.dart';
+import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/user_queue/m_user_queue_track_item.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UserQueueView extends StatefulWidget {
@@ -20,48 +29,156 @@ class UserQueueView extends StatefulWidget {
 class _UserQueueViewState extends State<UserQueueView> {
   // Constants
   static const double _BackgroundBlurAmount = 14;
-  static const int _MaxArtistDetails = 2;
 
   // Controllers
   late final PlayerController _playerController;
 
   // Additional Actions Overlay
+  QueueViewAdditionalActionsType _additionalActionsType = QueueViewAdditionalActionsType.Track;
   bool _isAdditionalActionsOverlayVisible = false;
   double _additionalActionsPositionX = 0;
   double _additionalActionsPositionY = 0;
 
   // Additional Actions Data
   TrackDef? _trackForAdditionalActions;
+  List<ArtistLiteDef> _additionalArtistsForActions = [];
+
+  // Current Track Display
+  bool _isLatestAlbumHovering = false;
 
   @override
   void initState() {
     super.initState();
 
     _playerController = PlayerService().playerController;
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+  void _handleAdditionalOptionsOverlayPressed() {
+    _closeAdditionalActionsOverlay();
+  }
 
-      _playerController.playerStateModel.trackUri.addListener(_handlePlaybackStateUpdated);
-      _playerController.playerStateModel.isPlaying.addListener(_handlePlaybackStateUpdated);
+  void _handleTrackAdditionalOptionsPressed(TrackDef track, Offset offset) {
+    setState(() {
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
+      _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = QueueViewAdditionalActionsType.Track;
+      _trackForAdditionalActions = track;
+    });
+  }
+
+  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, Offset offset) {
+    setState(() {
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
+      _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = QueueViewAdditionalActionsType.AdditionalArtists;
+      _additionalArtistsForActions = additionalArtists;
+    });
+  }
+
+  void _handleTrackGoToAlbumPressed() {
+    if (_trackForAdditionalActions != null) {
+      final albumId = _trackForAdditionalActions!.album.id;
+
+      HistoryService().pushNamed(
+        context,
+        AppRoutes.Album,
+        pathParameters: {"id": albumId},
+        extra: _trackForAdditionalActions!.album,
+      );
+    }
+
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleAddTrackToQueuePressed() {
+    if (_trackForAdditionalActions == null) {
+      return;
+    }
+
+    _playerController.addItemToQueue(itemUri: _trackForAdditionalActions!.uri);
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleCopyTrackLinkPressed() {
+    if (_trackForAdditionalActions == null) {
+      return;
+    }
+
+    final String trackLink = _trackForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
+    Clipboard.setData(ClipboardData(text: trackLink));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Track link copied to clipboard")));
+
+    _closeAdditionalActionsOverlay();
+  }
+
+  void _handleArtistNamePressed(ArtistLiteDef artist) {
+    HistoryService().pushNamed(context, AppRoutes.Artist, pathParameters: {"id": artist.id}, extra: artist);
+  }
+
+  void _closeAdditionalActionsOverlay() {
+    setState(() {
+      _isAdditionalActionsOverlayVisible = false;
     });
   }
 
   @override
-  void dispose() {
-    _playerController.playerStateModel.trackUri.removeListener(_handlePlaybackStateUpdated);
-    _playerController.playerStateModel.isPlaying.removeListener(_handlePlaybackStateUpdated);
-
-    super.dispose();
-  }
-
-  void _handleAdditionalOptionsOverlayPressed() {}
-
-  void _handlePlaybackStateUpdated() {}
-
-  @override
   Widget build(BuildContext context) {
     List<ContextActionData> additionalActions = [];
+    switch (_additionalActionsType) {
+      case QueueViewAdditionalActionsType.Track:
+        if (_trackForAdditionalActions != null) {
+          additionalActions = [
+            ContextActionData(
+              actionText: "Go to Album",
+              onPressed: _handleTrackGoToAlbumPressed,
+              actionIcon: ClipRRect(
+                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                child: ACachedCusImage(
+                  imageUrl: _trackForAdditionalActions!.album.images.getSmallestImage().url,
+                  imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                  imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                  memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                  memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                ),
+              ),
+            ),
+
+            ContextActionData(
+              actionText: "Add To Queue",
+              onPressed: _handleAddTrackToQueuePressed,
+              actionIcon: const Icon(
+                Icons.format_list_bulleted_add,
+                size: StyleValues.GoogleFontIconSizeTiny,
+                color: ColorValues.OffWhite,
+              ),
+            ),
+
+            ContextActionData(
+              actionText: "Copy Track Link",
+              onPressed: _handleCopyTrackLinkPressed,
+              actionIcon: const Icon(Icons.link, size: StyleValues.GoogleFontIconSizeTiny, color: ColorValues.OffWhite),
+            ),
+          ];
+        }
+      case QueueViewAdditionalActionsType.AdditionalArtists:
+        {
+          additionalActions = [];
+
+          for (final ArtistLiteDef artist in _additionalArtistsForActions) {
+            additionalActions.add(
+              ContextActionData(
+                actionText: artist.name,
+                onPressed: () => _handleArtistNamePressed(artist),
+                actionIcon: FaIcon(FontAwesomeIcons.music, size: StyleValues.IconSizeTiny, color: ColorValues.OffWhite),
+              ),
+            );
+          }
+        }
+    }
 
     return Scaffold(
       body: Stack(
@@ -86,10 +203,21 @@ class _UserQueueViewState extends State<UserQueueView> {
           SizedBox.expand(
             child: Padding(
               padding: const EdgeInsets.only(top: StyleValues.Space200, bottom: StyleValues.Space200),
-              child: ListenableBuilder(
-                listenable: Listenable.merge([]),
-                builder: (BuildContext context, Widget? child) {
+              child: ValueListenableBuilder<String>(
+                valueListenable: _playerController.playerStateModel.trackUri,
+                builder: (_, String trackUri, _) {
                   List<MapEntry<QueueViewSection, dynamic>> userQueueSections = [];
+
+                  userQueueSections.add(MapEntry(QueueViewSection.Header, null));
+                  userQueueSections.add(MapEntry(QueueViewSection.Spacer, StyleValues.Space200));
+                  userQueueSections.add(MapEntry(QueueViewSection.CurrentTrack, null));
+                  userQueueSections.add(MapEntry(QueueViewSection.Spacer, StyleValues.Space200));
+
+                  if (_playerController.playerStateModel.queue.isNotEmpty) {
+                    for (TrackDef track in _playerController.playerStateModel.queue) {
+                      userQueueSections.add(MapEntry(QueueViewSection.Track, track));
+                    }
+                  }
 
                   return ScrollConfiguration(
                     behavior: ScrollConfiguration.of(context)
@@ -129,14 +257,108 @@ class _UserQueueViewState extends State<UserQueueView> {
 
                           case QueueViewSection.CurrentTrack:
                             {
-                              return Container();
+                              return GestureDetector(
+                                onTap: () => _handleAlbumPressed(item.value as AlbumLiteDef),
+
+                                child: MouseRegion(
+                                  onEnter: (_) => _handleLatestAlbumMouseEntered(),
+                                  onExit: (_) => _handleLatestAlbumMouseExited(),
+                                  cursor: SystemMouseCursors.click,
+
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                                    curve: Curves.easeInOut,
+                                    padding: EdgeInsets.all(StyleValues.Space200),
+                                    decoration: BoxDecoration(
+                                      color: ColorValues.SpotifyMainGray.withValues(
+                                        alpha: _isLatestAlbumHovering ? ColorValues.DefaultHoverAlpha : 0,
+                                      ),
+                                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                    ),
+
+                                    child: Column(
+                                      spacing: StyleValues.Space200,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+
+                                      children: [
+                                        Text(
+                                          "Currently Playing!",
+                                          style: GoogleFonts.nunito(
+                                            fontWeight: FontWeight.w300,
+                                            fontSize: FontValues.TextSize25,
+                                            color: ColorValues.OffWhite,
+                                          ),
+                                        ),
+
+                                        Row(
+                                          spacing: StyleValues.Space400,
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          mainAxisSize: MainAxisSize.min,
+
+                                          children: [
+                                            ClipRRect(
+                                              borderRadius: BorderRadius.all(
+                                                Radius.circular(StyleValues.BorderRadiusDefault),
+                                              ),
+                                              child: ACachedCusImage(
+                                                imageWidth: StyleValues.Size350,
+                                                imageHeight: StyleValues.Size350,
+                                                imageUrl: (item.value as AlbumLiteDef).images.getBestImage().url,
+                                                memCacheWidth: StyleValues.Size350,
+                                                memCacheHeight: StyleValues.Size350,
+                                              ),
+                                            ),
+
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.end,
+                                              mainAxisSize: MainAxisSize.min,
+                                              spacing: StyleValues.Space200,
+
+                                              children: [
+                                                // Album Name
+                                                SizedBox(
+                                                  width: StyleValues.Size800,
+                                                  child: Text(
+                                                    (item.value as AlbumLiteDef).name,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    maxLines: 2,
+                                                    style: GoogleFonts.nunito(
+                                                      fontWeight: FontWeight.w600,
+                                                      fontSize: FontValues.TextSize50,
+                                                      color: ColorValues.OffWhite,
+                                                    ),
+                                                  ),
+                                                ),
+
+                                                Text(
+                                                  "Release Date: ${(item.value as AlbumLiteDef).releaseDate.toDateString()}",
+                                                  style: GoogleFonts.nunito(
+                                                    fontWeight: FontWeight.w400,
+                                                    fontSize: FontValues.TextSize_25,
+                                                    color: ColorValues.Grey,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
                             }
                           case QueueViewSection.Track:
                             {
-                              final MapEntry<int, TrackLiteDef> trackData =
-                                  userQueueSections[index].value as MapEntry<int, TrackLiteDef>;
-
-                              return Container();
+                              TrackDef track = userQueueSections[index].value as TrackDef;
+                              return MUserQueueTrackItem(
+                                track: track,
+                                handleAdditionalActionsPressed: _handleTrackAdditionalOptionsPressed,
+                                handleAdditionalArtistsPressed: _handleAdditionalArtistsPressed,
+                              );
                             }
 
                           case QueueViewSection.Spacer:
@@ -164,6 +386,14 @@ class _UserQueueViewState extends State<UserQueueView> {
       ),
     );
   }
+
+  void _handleLatestAlbumMouseEntered() {}
+
+  void _handleLatestAlbumMouseExited() {}
+
+  void _handleAlbumPressed(AlbumLiteDef value) {}
 }
 
 enum QueueViewSection { Header, CurrentTrack, Track, Spacer }
+
+enum QueueViewAdditionalActionsType { Track, AdditionalArtists }

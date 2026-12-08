@@ -142,12 +142,8 @@ class AlbumController {
     }
 
     for (final track in albumDef.value!.tracks.tracks) {
-      _playerController.addItemToQueue(trackUri: track.uri);
+      _playerController.addItemToQueue(itemUri: track.uri);
     }
-  }
-
-  void addTrackToQueue(String trackUri) {
-    _playerController.addItemToQueue(trackUri: trackUri);
   }
 
   void resumeFetchingAlbumTracks() {
