@@ -151,6 +151,10 @@ class _UserQueueViewState extends State<UserQueueView> {
     });
   }
 
+  void _handleQueueRefreshPressed() {
+    _playerController.refreshUserQueue();
+  }
+
   @override
   Widget build(BuildContext context) {
     List<Widget> artistTexts = [];
@@ -257,9 +261,12 @@ class _UserQueueViewState extends State<UserQueueView> {
           SizedBox.expand(
             child: Padding(
               padding: const EdgeInsets.only(top: StyleValues.Space200, bottom: StyleValues.Space200),
-              child: ValueListenableBuilder<String>(
-                valueListenable: _playerController.playerStateModel.trackUri,
-                builder: (_, String trackUri, _) {
+              child: ListenableBuilder(
+                listenable: Listenable.merge([
+                  _playerController.playerStateModel.trackUri,
+                  _playerController.playerStateModel.queueUpdated,
+                ]),
+                builder: (_, _) {
                   List<MapEntry<QueueViewSection, dynamic>> userQueueSections = [];
 
                   userQueueSections.add(MapEntry(QueueViewSection.CurrentTrack, null));
@@ -298,147 +305,133 @@ class _UserQueueViewState extends State<UserQueueView> {
                                   onExit: (_) => _handleCurrentPlayingTrackMouseExited(),
                                   cursor: SystemMouseCursors.click,
 
-                                  child: ValueListenableBuilder<Color?>(
-                                    valueListenable: _playerController.albumPrimaryColor,
-                                    builder: (_, Color? albumPrimaryColor, _) {
-                                      Color displayColor = albumPrimaryColor ?? ColorValues.SpotifyMainGray;
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                                    curve: Curves.easeInOut,
+                                    padding: EdgeInsets.all(StyleValues.Space200),
+                                    decoration: BoxDecoration(
+                                      color: ColorValues.SpotifyMainGray.withValues(
+                                        alpha: _isCurrentTrackHovering ? ColorValues.DefaultHoverAlpha : 0,
+                                      ),
+                                      borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                                    ),
 
-                                      return AnimatedContainer(
-                                        duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                                        curve: Curves.easeInOut,
-                                        padding: EdgeInsets.all(StyleValues.Space200),
-                                        decoration: BoxDecoration(
-                                          color: displayColor.withValues(
-                                            alpha: _isCurrentTrackHovering ? ColorValues.DefaultHoverAlpha : 0,
-                                          ),
-                                          borderRadius: BorderRadius.all(
-                                            Radius.circular(StyleValues.BorderRadiusDefault),
-                                          ),
-                                        ),
+                                    child: SizedBox(
+                                      height: StyleValues.Size500,
+                                      child: Stack(
+                                        children: [
+                                          Column(
+                                            spacing: StyleValues.Space200,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
 
-                                        child: SizedBox(
-                                          height: StyleValues.Size500,
-                                          child: Stack(
                                             children: [
-                                              Column(
-                                                spacing: StyleValues.Space200,
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                              Text(
+                                                "Currently Playing!",
+                                                style: GoogleFonts.nunito(
+                                                  fontWeight: FontWeight.w300,
+                                                  fontSize: FontValues.TextSize25,
+                                                  color: ColorValues.OffWhite,
+                                                ),
+                                              ),
+
+                                              Row(
+                                                spacing: StyleValues.Space400,
                                                 mainAxisAlignment: MainAxisAlignment.start,
                                                 mainAxisSize: MainAxisSize.min,
 
                                                 children: [
-                                                  Text(
-                                                    "Currently Playing!",
-                                                    style: GoogleFonts.nunito(
-                                                      fontWeight: FontWeight.w300,
-                                                      fontSize: FontValues.TextSize25,
-                                                      color: ColorValues.OffWhite,
+                                                  ClipRRect(
+                                                    borderRadius: BorderRadius.all(
+                                                      Radius.circular(StyleValues.BorderRadiusDefault),
+                                                    ),
+                                                    child: RepaintBoundary(
+                                                      child: ACachedCusImage(
+                                                        imageWidth: StyleValues.Size350,
+                                                        imageHeight: StyleValues.Size350,
+                                                        imageUrl: currentPlayingTrack.album.images.getBestImage().url,
+                                                        memCacheWidth: StyleValues.Size350,
+                                                        memCacheHeight: StyleValues.Size350,
+                                                      ),
                                                     ),
                                                   ),
 
-                                                  Row(
-                                                    spacing: StyleValues.Space400,
-                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                  Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    mainAxisAlignment: MainAxisAlignment.end,
                                                     mainAxisSize: MainAxisSize.min,
+                                                    spacing: StyleValues.Space200,
 
                                                     children: [
-                                                      ClipRRect(
-                                                        borderRadius: BorderRadius.all(
-                                                          Radius.circular(StyleValues.BorderRadiusDefault),
-                                                        ),
-                                                        child: RepaintBoundary(
-                                                          child: ACachedCusImage(
-                                                            imageWidth: StyleValues.Size350,
-                                                            imageHeight: StyleValues.Size350,
-                                                            imageUrl: currentPlayingTrack.album.images
-                                                                .getBestImage()
-                                                                .url,
-                                                            memCacheWidth: StyleValues.Size350,
-                                                            memCacheHeight: StyleValues.Size350,
+                                                      // Track Name
+                                                      SizedBox(
+                                                        width: StyleValues.Size800,
+                                                        child: Text(
+                                                          currentPlayingTrack.name,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          maxLines: 2,
+                                                          style: GoogleFonts.nunito(
+                                                            fontWeight: FontWeight.w600,
+                                                            fontSize: FontValues.TextSize50,
+                                                            color: ColorValues.OffWhite,
                                                           ),
                                                         ),
                                                       ),
 
-                                                      Column(
-                                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                                        mainAxisAlignment: MainAxisAlignment.end,
+                                                      // Track Length
+                                                      ValueListenableBuilder<int>(
+                                                        valueListenable:
+                                                            _playerController.playerStateModel.trackProgress,
+                                                        builder: (_, int trackProgress, _) {
+                                                          return Text(
+                                                            "Duration: ${trackProgress.durationMillisToString()} / ${currentPlayingTrack.durationMs.durationMillisToString()}",
+                                                            style: GoogleFonts.nunito(
+                                                              fontWeight: FontWeight.w400,
+                                                              fontSize: FontValues.TextSize_25,
+                                                              color: ColorValues.Grey,
+                                                            ),
+                                                          );
+                                                        },
+                                                      ),
+
+                                                      // Artist Names
+                                                      Row(
+                                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                                        mainAxisAlignment: MainAxisAlignment.start,
                                                         mainAxisSize: MainAxisSize.min,
                                                         spacing: StyleValues.Space200,
-
-                                                        children: [
-                                                          // Track Name
-                                                          SizedBox(
-                                                            width: StyleValues.Size800,
-                                                            child: Text(
-                                                              currentPlayingTrack.name,
-                                                              overflow: TextOverflow.ellipsis,
-                                                              maxLines: 2,
-                                                              style: GoogleFonts.nunito(
-                                                                fontWeight: FontWeight.w600,
-                                                                fontSize: FontValues.TextSize50,
-                                                                color: ColorValues.OffWhite,
-                                                              ),
-                                                            ),
-                                                          ),
-
-                                                          // Track Length
-                                                          ValueListenableBuilder<int>(
-                                                            valueListenable:
-                                                                _playerController.playerStateModel.trackProgress,
-                                                            builder: (_, int trackProgress, _) {
-                                                              return Text(
-                                                                "Duration: ${trackProgress.durationMillisToString()} / ${currentPlayingTrack.durationMs.durationMillisToString()}",
-                                                                style: GoogleFonts.nunito(
-                                                                  fontWeight: FontWeight.w400,
-                                                                  fontSize: FontValues.TextSize_25,
-                                                                  color: ColorValues.Grey,
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-
-                                                          // Artist Names
-                                                          Row(
-                                                            crossAxisAlignment: CrossAxisAlignment.end,
-                                                            mainAxisAlignment: MainAxisAlignment.start,
-                                                            mainAxisSize: MainAxisSize.min,
-                                                            spacing: StyleValues.Space200,
-                                                            children: artistTexts,
-                                                          ),
-                                                        ],
+                                                        children: artistTexts,
                                                       ),
                                                     ],
                                                   ),
                                                 ],
                                               ),
-
-                                              Align(
-                                                alignment: Alignment.centerRight,
-
-                                                child: Builder(
-                                                  builder: (BuildContext additionalActionsContext) {
-                                                    return AIconOnlyButton(
-                                                      iconColor: ColorValues.Grey,
-                                                      icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                                                      onPressed: () {
-                                                        final RenderBox renderBox =
-                                                            additionalActionsContext.findRenderObject() as RenderBox;
-                                                        final Offset offset = renderBox.localToGlobal(Offset.zero);
-                                                        _handleTrackAdditionalOptionsPressed(
-                                                          currentPlayingTrack,
-                                                          offset,
-                                                        );
-                                                      },
-                                                      iconSize: StyleValues.IconSizeSmall,
-                                                    );
-                                                  },
-                                                ),
-                                              ),
                                             ],
                                           ),
-                                        ),
-                                      );
-                                    },
+
+                                          Align(
+                                            alignment: Alignment.centerRight,
+
+                                            child: Builder(
+                                              builder: (BuildContext additionalActionsContext) {
+                                                return AIconOnlyButton(
+                                                  iconColor: ColorValues.Grey,
+                                                  icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                                                  onPressed: () {
+                                                    final RenderBox renderBox =
+                                                        additionalActionsContext.findRenderObject() as RenderBox;
+                                                    final Offset offset = renderBox.localToGlobal(Offset.zero);
+                                                    _handleTrackAdditionalOptionsPressed(currentPlayingTrack, offset);
+                                                  },
+                                                  iconSize: StyleValues.IconSizeSmall,
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               );
@@ -463,6 +456,20 @@ class _UserQueueViewState extends State<UserQueueView> {
                     ),
                   );
                 },
+              ),
+            ),
+          ),
+
+          // Device Button, Favorite Button
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: StyleValues.Space200, bottom: StyleValues.Space200),
+              child: AIconOnlyButton(
+                iconSize: StyleValues.GoogleFontIconSizeTiny,
+                iconColor: ColorValues.OffWhite,
+                icon: Icon(Icons.refresh, color: ColorValues.OffWhite),
+                onPressed: _handleQueueRefreshPressed,
               ),
             ),
           ),

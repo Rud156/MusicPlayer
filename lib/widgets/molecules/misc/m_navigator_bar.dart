@@ -17,7 +17,7 @@ class MNavigatorBar extends StatefulWidget {
 
 class _MNavigatorBarState extends State<MNavigatorBar> {
   // Constants
-  static const List<String> _HomeRoutes = [AppRoutes.Home, AppRoutes.Artist, AppRoutes.Album];
+  static const List<String> _HomeRoutes = [AppRoutes.Home, AppRoutes.Artist, AppRoutes.Album, AppRoutes.UserQueue];
   static const List<String> _SearchRoutes = [AppRoutes.Search];
 
   Color _activeColor(bool isActive) => isActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite;

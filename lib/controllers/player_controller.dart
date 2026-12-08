@@ -471,6 +471,10 @@ class PlayerController {
     }
   }
 
+  void refreshUserQueue() {
+    _playerService.getQueue(rpcKey: rpcKey, finishedCallback: _handleUserQueueFetched);
+  }
+
   void _handleUserQueueFetched(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
       return;
@@ -484,7 +488,7 @@ class PlayerController {
 
   void _fetchPlayerData() {
     _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
-    _playerService.getQueue(rpcKey: rpcKey, finishedCallback: _handleUserQueueFetched);
+    refreshUserQueue();
   }
 
   //======================================================================================================
