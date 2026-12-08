@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
@@ -56,6 +57,7 @@ class PlayerController {
   // Webview Data
   late final OffscreenWebViewSession _webViewSession;
   late final WebViewController _webViewController;
+  final ValueNotifier<WebViewController?> mountableWebViewController = ValueNotifier(null);
 
   // Model
   late final PlayerStateModel playerStateModel;
@@ -505,7 +507,8 @@ class PlayerController {
     // WebView2 ignores the per-view media policy, so the flag must be set on the shared environment before any WebView is created.
     if (Platform.isWindows) {
       await WindowsWebViewController.ensureEnvironment(
-        additionalArguments: "--autoplay-policy=no-user-gesture-required",
+        additionalArguments:
+            "--autoplay-policy=no-user-gesture-required${kDebugMode ? " --remote-debugging-port=9222" : ""}",
       );
     }
 
@@ -513,6 +516,7 @@ class PlayerController {
       mediaPlaybackPolicy: Platform.isWindows ? null : WebViewMediaPlaybackPolicy.allowWithoutUserGesture,
     );
     _webViewController = _webViewSession.controller;
+    mountableWebViewController.value = _webViewController;
 
     await _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
     await _webViewController.addJavaScriptChannel(
@@ -534,6 +538,9 @@ class PlayerController {
     await _webViewController.clearLocalStorage();
     await _webViewController.clearNavigationHistory();
     await _webViewController.removeAllJavaScriptHandlers();
+
+    mountableWebViewController.dispose();
+    mountableWebViewController.value = null;
 
     await _webViewSession.close();
   }

@@ -1,6 +1,7 @@
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
+import 'package:webview_all/webview_all.dart';
 
 class MWebPlayerSdk extends StatefulWidget {
   const MWebPlayerSdk({super.key});
@@ -49,6 +50,23 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox.shrink();
+    return Positioned(
+      left: 0,
+      bottom: 0,
+      width: 1,
+      height: 1,
+      child: IgnorePointer(
+        child: ValueListenableBuilder<WebViewController?>(
+          valueListenable: _playerService.playerController.mountableWebViewController,
+          builder: (_, WebViewController? controller, _) {
+            if (controller == null) {
+              return const SizedBox.shrink();
+            }
+
+            return WebViewWidget(controller: controller);
+          },
+        ),
+      ),
+    );
   }
 }

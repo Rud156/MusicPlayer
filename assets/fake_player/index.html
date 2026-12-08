@@ -13,6 +13,39 @@
             window.customSpotifyPlayerAccessToken = accessToken;
         };
 
+        window.runPlaybackDiagnostics = async () => {
+            const emeConfig = [{
+                initDataTypes: ["cenc"],
+                audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }],
+            }];
+            const keySystems = {};
+            for (const keySystem of ["com.widevine.alpha", "com.microsoft.playready", "com.microsoft.playready.recommendation"]) {
+                try {
+                    await navigator.requestMediaKeySystemAccess(keySystem, emeConfig);
+                    keySystems[keySystem] = true;
+                } catch (e) {
+                    keySystems[keySystem] = false;
+                }
+            }
+
+            let audioContextState = "unavailable";
+            try {
+                const ctx = new AudioContext();
+                await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 500))]);
+                audioContextState = ctx.state;
+                await ctx.close();
+            } catch (e) {
+                audioContextState = "error: " + e.message;
+            }
+
+            window.CustomSpotifyPlayer.postMessage(JSON.stringify({
+                type: "SkdTest",
+                userAgent: navigator.userAgent,
+                keySystems,
+                audioContextState,
+            }));
+        };
+
         window.customSpotifyPlaybackSdkReady = false;
         window.onSpotifyWebPlaybackSDKReady = () => {
             window.CustomSpotifyPlayer.postMessage(JSON.stringify({ type: "SdkReady" }));

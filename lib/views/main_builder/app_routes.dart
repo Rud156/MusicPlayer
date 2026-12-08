@@ -66,9 +66,9 @@ sealed class AppRoutes {
             child: Scaffold(
               body: Stack(
                 children: [
-                  child,
-
                   const MWebPlayerSdk(),
+
+                  child,
 
                   Align(
                     alignment: Alignment.topRight,
