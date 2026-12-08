@@ -50,6 +50,7 @@ dependencies:
   intl: ^0.20.0
   any_date: ^1.0.0
   flutter_media_session: ^3.3.0
+  webview_all_windows: 1.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

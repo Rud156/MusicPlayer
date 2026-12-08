@@ -20,6 +20,7 @@ import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_all/webview_all.dart';
+import 'package:webview_all_windows/webview_all_windows.dart';
 
 class PlayerController {
   // Constant
@@ -230,6 +231,10 @@ class PlayerController {
 
   void toggleFavorite() {
     final String trackUri = playerStateModel.trackUri.value;
+    if (trackUri.isEmpty) {
+      return;
+    }
+
     playerStateModel.isFavorite.value = !playerStateModel.isFavorite.value;
 
     if (playerStateModel.isFavorite.value) {
@@ -496,7 +501,17 @@ class PlayerController {
   //======================================================================================================
 
   Future<void> setupWebPlaybackSdk() async {
-    _webViewSession = await OffscreenWebViewSession.create();
+    // The offscreen WebView never receives a user gesture, so Chromium's autoplay policy keeps the SDK's audio element silent.
+    // WebView2 ignores the per-view media policy, so the flag must be set on the shared environment before any WebView is created.
+    if (Platform.isWindows) {
+      await WindowsWebViewController.ensureEnvironment(
+        additionalArguments: "--autoplay-policy=no-user-gesture-required",
+      );
+    }
+
+    _webViewSession = await OffscreenWebViewSession.create(
+      mediaPlaybackPolicy: Platform.isWindows ? null : WebViewMediaPlaybackPolicy.allowWithoutUserGesture,
+    );
     _webViewController = _webViewSession.controller;
 
     await _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
@@ -551,7 +566,7 @@ class PlayerController {
         break;
 
       case SpotifyWebPlayerEventsDef.AutoPlayFailed:
-        // Not sure what to do with this...
+        debugPrint("SDK autoplay was blocked by the WebView's media policy");
         break;
 
       case SpotifyWebPlayerEventsDef.SkdTest:
