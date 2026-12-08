@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:flutter_media_session/flutter_media_session.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,10 +20,11 @@ import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/music_player_app.dart';
 
 Future<void> main() async {
-  // Debug Settings for Flutter Rendering...
-  // debugRepaintRainbowEnabled = true;
-
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (Platform.isWindows) {
+    await FlutterMediaSession().setAppId(SpotifyItemTypesDef.AppName, displayName: SpotifyItemTypesDef.AppName);
+  }
 
   // Load Environment File
   await dotenv.load();

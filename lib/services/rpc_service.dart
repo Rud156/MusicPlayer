@@ -56,6 +56,7 @@ class RpcService {
     await _hiveCacheStore.openBox();
 
     _dio = Dio();
+    _dio.transformer = FusedTransformer(contentLengthIsolateThreshold: 0);
     _dio.interceptors.add(
       DioCacheInterceptor(options: _getDefaultCacheOptions(const Duration(seconds: ClockUtils.SecondsInMinute * 10))),
     );

@@ -52,9 +52,9 @@
             window.customSpotifyPlaybackSdkReady = true;
         }
 
-        window.createSpotifyPlayer = () => {
+        window.createSpotifyPlayer = (playerName) => {
             window.customSpotifyPlayer = new window.Spotify.Player({
-                name: "Flutter: Music Player",
+                name: playerName,
                 getOAuthToken: cb => { cb(window.customSpotifyPlayerAccessToken); }
             });
 

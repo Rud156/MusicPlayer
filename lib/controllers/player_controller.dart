@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_media_session/flutter_media_session.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
@@ -49,6 +50,9 @@ class PlayerController {
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
   ValueNotifier<bool> isWebPlayerSdkReady = ValueNotifier(false);
   ValueNotifier<bool> initialDataLoaded = ValueNotifier(false);
+
+  // Media Session
+  late final FlutterMediaSession _mediaSession;
 
   // Colors
   ValueNotifier<Color?> albumPrimaryColor = ValueNotifier(null);
@@ -97,6 +101,7 @@ class PlayerController {
 
   void _setupInitialSystems() {
     _favoritesRefreshTimer = Timer.periodic(_FavoritesPollDuration, _handleFavoritesTimerUpdated);
+    _setupMediaSessionActionHandlers();
     _fetchPlayerData();
 
     _remotePlayerPollTimer = Timer.periodic(_RemotePlayerPollDuration, (_) {
@@ -123,7 +128,35 @@ class PlayerController {
     _forcePlaybackRefreshTimer = null;
   }
 
-  void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
+  void _setupMediaSessionActionHandlers() {
+    FlutterMediaSessionPlatform.instance.updateAvailableActions({
+      MediaAction.play,
+      MediaAction.pause,
+      MediaAction.skipToNext,
+      MediaAction.skipToPrevious,
+      MediaAction.seekTo,
+      MediaAction.shuffle,
+      MediaAction.repeat,
+    });
+
+    _mediaSession.setActionHandler(
+      onPlay: togglePlayback,
+      onPause: togglePlayback,
+      onSkipToNext: skipToNextTrack,
+      onSkipToPrevious: checkAndSkipToPreviousTrack,
+      onShuffle: toggleShuffle,
+      onRepeat: incrementRepeat,
+      onSeekTo: (Duration duration) {
+        if (playerStateModel.playerStateDef == null) {
+          return;
+        }
+
+        seekToPosition(duration.inMilliseconds.clamp(0, playerStateModel.playerStateDef!.track!.durationMs).toDouble());
+      },
+    );
+  }
+
+  void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) async {
     if (error != null) {
       return;
     }
@@ -131,6 +164,8 @@ class PlayerController {
     if (response!.statusCode == HttpStatus.ok) {
       final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
       playerStateModel.updatePlayerState(playerStateDef);
+      await _mediaSession.activate();
+
       initialDataLoaded.value = true;
 
       if (_trackProgressTimer != null) {
@@ -146,6 +181,7 @@ class PlayerController {
     } else if (response.statusCode == HttpStatus.noContent) {
       // This can only happen the first time...
       // So basically we check if we have some playback state. If there is no state then we automatically transfer the device to the current device...
+      await _mediaSession.activate();
       initialDataLoaded.value = true;
     } else {
       _toastService.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
@@ -158,6 +194,16 @@ class PlayerController {
     final int mappedTrackProgress = (trackProgress + ClockUtils.MillisecondsInSecond).clamp(0, trackDuration);
 
     playerStateModel.trackProgress.value = mappedTrackProgress;
+
+    FlutterMediaSessionPlatform.instance.updatePlaybackState(
+      PlaybackState(
+        status: PlaybackStatus.playing,
+        position: Duration(milliseconds: mappedTrackProgress),
+        speed: 1.0,
+        shuffleModeEnabled: playerStateModel.isShuffleActive.value,
+        // TODO:
+      ),
+    );
 
     // This means that the track has reached the end...
     // So we can safely request the next track details...
@@ -546,7 +592,7 @@ class PlayerController {
   }
 
   void _handleMessageReceivedFromChannel(JavaScriptMessage jsMsg) async {
-    final Map<String, dynamic> message = jsonDecode(jsMsg.message);
+    final Map<String, dynamic> message = await compute(jsonDecode, jsMsg.message) as Map<String, dynamic>;
 
     switch (message['type']) {
       case SpotifyWebPlayerEventsDef.SdkReady:
