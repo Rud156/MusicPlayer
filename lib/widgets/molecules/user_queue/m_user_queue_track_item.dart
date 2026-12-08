@@ -174,7 +174,7 @@ class _MUserQueueTrackItemState extends State<MUserQueueTrackItem> {
                           children: [
                             // Track Name
                             SizedBox(
-                              width: StyleValues.Size700 - StyleValues.Space500,
+                              width: StyleValues.Size700 - StyleValues.Space300,
                               height: StyleValues.Size50,
                               child: Text(
                                 widget._track.name,

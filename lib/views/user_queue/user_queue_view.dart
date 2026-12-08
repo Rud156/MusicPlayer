@@ -14,7 +14,9 @@ import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
+import 'package:idk_some_flutter_app/utils/math_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
@@ -260,8 +262,6 @@ class _UserQueueViewState extends State<UserQueueView> {
                 builder: (_, String trackUri, _) {
                   List<MapEntry<QueueViewSection, dynamic>> userQueueSections = [];
 
-                  userQueueSections.add(MapEntry(QueueViewSection.Header, null));
-                  userQueueSections.add(MapEntry(QueueViewSection.Spacer, StyleValues.Space200));
                   userQueueSections.add(MapEntry(QueueViewSection.CurrentTrack, null));
                   userQueueSections.add(MapEntry(QueueViewSection.Spacer, StyleValues.Space200));
 
@@ -283,30 +283,9 @@ class _UserQueueViewState extends State<UserQueueView> {
                       itemCount: userQueueSections.length,
                       scrollDirection: Axis.vertical,
 
-                      itemBuilder: (_, index) {
+                      itemBuilder: (_, int index) {
                         final MapEntry<QueueViewSection, dynamic> item = userQueueSections[index];
                         switch (item.key) {
-                          case QueueViewSection.Header:
-                            {
-                              return Align(
-                                alignment: Alignment.centerLeft,
-
-                                child: ValueListenableBuilder<Color?>(
-                                  valueListenable: _playerController.albumPrimaryColor,
-                                  builder: (_, Color? displayColor, _) {
-                                    return Text(
-                                      "Playback Queue",
-                                      style: GoogleFonts.nunito(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: FontValues.TextSize200,
-                                        color: displayColor ?? ColorValues.OffWhite,
-                                      ),
-                                    );
-                                  },
-                                ),
-                              );
-                            }
-
                           case QueueViewSection.CurrentTrack:
                             {
                               TrackDef currentPlayingTrack = _playerController.playerStateModel.playerStateDef!.track!;
@@ -337,78 +316,126 @@ class _UserQueueViewState extends State<UserQueueView> {
                                           ),
                                         ),
 
-                                        child: Column(
-                                          spacing: StyleValues.Space200,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
+                                        child: SizedBox(
+                                          height: StyleValues.Size500,
+                                          child: Stack(
+                                            children: [
+                                              Column(
+                                                spacing: StyleValues.Space200,
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                mainAxisAlignment: MainAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
 
-                                          children: [
-                                            Text(
-                                              "Currently Playing!",
-                                              style: GoogleFonts.nunito(
-                                                fontWeight: FontWeight.w300,
-                                                fontSize: FontValues.TextSize25,
-                                                color: ColorValues.OffWhite,
-                                              ),
-                                            ),
-
-                                            Row(
-                                              spacing: StyleValues.Space400,
-                                              mainAxisAlignment: MainAxisAlignment.start,
-                                              mainAxisSize: MainAxisSize.min,
-
-                                              children: [
-                                                ClipRRect(
-                                                  borderRadius: BorderRadius.all(
-                                                    Radius.circular(StyleValues.BorderRadiusDefault),
-                                                  ),
-                                                  child: RepaintBoundary(
-                                                    child: ACachedCusImage(
-                                                      imageWidth: StyleValues.Size350,
-                                                      imageHeight: StyleValues.Size350,
-                                                      imageUrl: currentPlayingTrack.album.images.getBestImage().url,
-                                                      memCacheWidth: StyleValues.Size350,
-                                                      memCacheHeight: StyleValues.Size350,
+                                                children: [
+                                                  Text(
+                                                    "Currently Playing!",
+                                                    style: GoogleFonts.nunito(
+                                                      fontWeight: FontWeight.w300,
+                                                      fontSize: FontValues.TextSize25,
+                                                      color: ColorValues.OffWhite,
                                                     ),
                                                   ),
-                                                ),
 
-                                                Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  mainAxisAlignment: MainAxisAlignment.end,
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  spacing: StyleValues.Space200,
+                                                  Row(
+                                                    spacing: StyleValues.Space400,
+                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                    mainAxisSize: MainAxisSize.min,
 
-                                                  children: [
-                                                    // Track Name
-                                                    SizedBox(
-                                                      width: StyleValues.Size800,
-                                                      child: Text(
-                                                        currentPlayingTrack.name,
-                                                        overflow: TextOverflow.ellipsis,
-                                                        maxLines: 2,
-                                                        style: GoogleFonts.nunito(
-                                                          fontWeight: FontWeight.w600,
-                                                          fontSize: FontValues.TextSize50,
-                                                          color: ColorValues.OffWhite,
+                                                    children: [
+                                                      ClipRRect(
+                                                        borderRadius: BorderRadius.all(
+                                                          Radius.circular(StyleValues.BorderRadiusDefault),
+                                                        ),
+                                                        child: RepaintBoundary(
+                                                          child: ACachedCusImage(
+                                                            imageWidth: StyleValues.Size350,
+                                                            imageHeight: StyleValues.Size350,
+                                                            imageUrl: currentPlayingTrack.album.images
+                                                                .getBestImage()
+                                                                .url,
+                                                            memCacheWidth: StyleValues.Size350,
+                                                            memCacheHeight: StyleValues.Size350,
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
 
-                                                    // Artist Names
-                                                    Row(
-                                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                                      mainAxisAlignment: MainAxisAlignment.start,
-                                                      mainAxisSize: MainAxisSize.min,
-                                                      spacing: StyleValues.Space200,
-                                                      children: artistTexts,
-                                                    ),
-                                                  ],
+                                                      Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        mainAxisAlignment: MainAxisAlignment.end,
+                                                        mainAxisSize: MainAxisSize.min,
+                                                        spacing: StyleValues.Space200,
+
+                                                        children: [
+                                                          // Track Name
+                                                          SizedBox(
+                                                            width: StyleValues.Size800,
+                                                            child: Text(
+                                                              currentPlayingTrack.name,
+                                                              overflow: TextOverflow.ellipsis,
+                                                              maxLines: 2,
+                                                              style: GoogleFonts.nunito(
+                                                                fontWeight: FontWeight.w600,
+                                                                fontSize: FontValues.TextSize50,
+                                                                color: ColorValues.OffWhite,
+                                                              ),
+                                                            ),
+                                                          ),
+
+                                                          // Track Length
+                                                          ValueListenableBuilder<int>(
+                                                            valueListenable:
+                                                                _playerController.playerStateModel.trackProgress,
+                                                            builder: (_, int trackProgress, _) {
+                                                              return Text(
+                                                                "Duration: ${trackProgress.durationMillisToString()} / ${currentPlayingTrack.durationMs.durationMillisToString()}",
+                                                                style: GoogleFonts.nunito(
+                                                                  fontWeight: FontWeight.w400,
+                                                                  fontSize: FontValues.TextSize_25,
+                                                                  color: ColorValues.Grey,
+                                                                ),
+                                                              );
+                                                            },
+                                                          ),
+
+                                                          // Artist Names
+                                                          Row(
+                                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                                            mainAxisAlignment: MainAxisAlignment.start,
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            spacing: StyleValues.Space200,
+                                                            children: artistTexts,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+
+                                              Align(
+                                                alignment: Alignment.centerRight,
+
+                                                child: Builder(
+                                                  builder: (BuildContext additionalActionsContext) {
+                                                    return AIconOnlyButton(
+                                                      iconColor: ColorValues.Grey,
+                                                      icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                                                      onPressed: () {
+                                                        final RenderBox renderBox =
+                                                            additionalActionsContext.findRenderObject() as RenderBox;
+                                                        final Offset offset = renderBox.localToGlobal(Offset.zero);
+                                                        _handleTrackAdditionalOptionsPressed(
+                                                          currentPlayingTrack,
+                                                          offset,
+                                                        );
+                                                      },
+                                                      iconSize: StyleValues.IconSizeSmall,
+                                                    );
+                                                  },
                                                 ),
-                                              ],
-                                            ),
-                                          ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       );
                                     },
@@ -453,6 +480,6 @@ class _UserQueueViewState extends State<UserQueueView> {
   }
 }
 
-enum QueueViewSection { Header, CurrentTrack, Track, Spacer }
+enum QueueViewSection { CurrentTrack, Track, Spacer }
 
 enum QueueViewAdditionalActionsType { Track, AdditionalArtists }
