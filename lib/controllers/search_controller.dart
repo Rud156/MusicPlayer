@@ -114,14 +114,14 @@ class SSearchController {
       }
     }
 
-    if (searchData.value!.albums != null) {
+    if (searchData.value!.artists != null) {
       for (int i = 0; i < searchData.value!.artists!.artists.length; i++) {
         final ArtistDef artist = searchData.value!.artists!.artists[i]!;
         uris.add(artist.uri);
       }
     }
 
-    if (searchData.value!.artists != null) {
+    if (searchData.value!.albums != null) {
       for (int i = 0; i < searchData.value!.albums!.albums.length; i++) {
         final AlbumLiteDef album = searchData.value!.albums!.albums[i]!;
         uris.add(album.uri);
