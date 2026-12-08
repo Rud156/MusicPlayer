@@ -27,7 +27,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(500, 500);
-  if (!window.Create(L"idk_some_flutter_app", origin, size)) {
+  if (!window.Create(L"Flutter Music", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
