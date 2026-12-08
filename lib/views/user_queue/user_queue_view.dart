@@ -20,6 +20,7 @@ import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.da
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/misc/a_double_tap_detector.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/user_queue/m_user_queue_track_item.dart';
 import 'package:material_ui/material_ui.dart';
@@ -137,6 +138,11 @@ class _UserQueueViewState extends State<UserQueueView> {
   void _handleCurrentPlayingTrackPressed() {
     final AlbumLiteDef album = _playerController.playerStateModel.playerStateDef!.track!.album;
     HistoryService().pushNamed(context, AppRoutes.Album, pathParameters: {"id": album.id}, extra: album);
+  }
+
+  void _handleCurrentPlayingSecondaryPressed(TapDownDetails tapDetails) {
+    final Offset offset = tapDetails.globalPosition;
+    _handleTrackAdditionalOptionsPressed(_playerController.playerStateModel.playerStateDef!.track!, offset);
   }
 
   void _handleCurrentPlayingTrackMouseEntered() {
@@ -297,8 +303,9 @@ class _UserQueueViewState extends State<UserQueueView> {
                             {
                               TrackDef currentPlayingTrack = _playerController.playerStateModel.playerStateDef!.track!;
 
-                              return GestureDetector(
+                              return ADoubleTapDetector(
                                 onTap: () => _handleCurrentPlayingTrackPressed(),
+                                onSecondaryTap: _handleCurrentPlayingSecondaryPressed,
 
                                 child: MouseRegion(
                                   onEnter: (_) => _handleCurrentPlayingTrackMouseEntered(),
