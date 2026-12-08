@@ -8,5 +8,6 @@ class SpotifyItemTypesDef {
 
   static const String Spotify = "spotify";
 
+  static const String AppId = "com.rud156.flutter_music";
   static String get AppName => "Flutter Music: ${Platform.localHostname}";
 }

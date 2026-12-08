@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_media_session/flutter_media_session.dart';
+import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
@@ -23,7 +24,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (Platform.isWindows) {
-    await FlutterMediaSession().setAppId(SpotifyItemTypesDef.AppName, displayName: SpotifyItemTypesDef.AppName);
+    await FlutterMediaSession().setAppId(
+      SpotifyItemTypesDef.AppId,
+      displayName: SpotifyItemTypesDef.AppName,
+      iconPath: AssetValues.LogoPath,
+    );
   }
 
   // Load Environment File

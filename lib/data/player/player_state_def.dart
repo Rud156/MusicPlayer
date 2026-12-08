@@ -1,3 +1,4 @@
+import 'package:flutter_media_session/flutter_media_session.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
@@ -74,4 +75,15 @@ enum RepeatState {
   final String repeatState;
 
   const RepeatState(this.repeatState);
+
+  static MediaRepeatMode toMediaRepeatMode(RepeatState repeatState) {
+    switch (repeatState) {
+      case RepeatState.Off:
+        return MediaRepeatMode.none;
+      case RepeatState.Context:
+        return MediaRepeatMode.all;
+      case RepeatState.Track:
+        return MediaRepeatMode.one;
+    }
+  }
 }

@@ -10,6 +10,8 @@ sealed class AssetValues {
     "assets/images/background_images/Background_4.jpg",
   ];
 
+  static const String LogoPath = "assets/images/Logo.ico";
+
   static const String ToastSuccessImage = "assets/images/toast_images/Success.png";
   static const String ToastErrorImage = "assets/images/toast_images/Error.png";
   static const String ToastWarningImage = "assets/images/toast_images/Warning.png";

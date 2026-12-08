@@ -14,4 +14,3 @@ Maybe use later
 
 ### Player
 - `MWebSdkManager.dispose` → `deactivatePlayerController()` disposes `playerStateModel` notifiers. Sibling widgets (AlbumView, MPlayer and others) then call `removeListener` on already-disposed notifiers. Depending on dispose order, this triggers "used after being disposed" assertions.
-- `isPlayingLocally` is never set to `true`, so `MWebPlayerSdk` is never built (Web Playback SDK integration is dead code).

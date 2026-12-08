@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_media_session/flutter_media_session.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
@@ -19,6 +20,7 @@ import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/common_utils.dart';
+import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_all/webview_all.dart';
@@ -101,7 +103,7 @@ class PlayerController {
 
   void _setupInitialSystems() {
     _favoritesRefreshTimer = Timer.periodic(_FavoritesPollDuration, _handleFavoritesTimerUpdated);
-    _setupMediaSessionActionHandlers();
+    _setupMediaSession();
     _fetchPlayerData();
 
     _remotePlayerPollTimer = Timer.periodic(_RemotePlayerPollDuration, (_) {
@@ -128,8 +130,11 @@ class PlayerController {
     _forcePlaybackRefreshTimer = null;
   }
 
-  void _setupMediaSessionActionHandlers() {
-    FlutterMediaSessionPlatform.instance.updateAvailableActions({
+  void _setupMediaSession() async {
+    _mediaSession = FlutterMediaSession();
+    await _mediaSession.activate();
+
+    await FlutterMediaSessionPlatform.instance.updateAvailableActions({
       MediaAction.play,
       MediaAction.pause,
       MediaAction.skipToNext,
@@ -156,7 +161,7 @@ class PlayerController {
     );
   }
 
-  void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) async {
+  void _handlePlayerStateResponse(Response<dynamic>? response, SpotifyErrorDef? error) {
     if (error != null) {
       return;
     }
@@ -164,7 +169,6 @@ class PlayerController {
     if (response!.statusCode == HttpStatus.ok) {
       final PlayerStateDef playerStateDef = PlayerStateDef.fromJson(response.data);
       playerStateModel.updatePlayerState(playerStateDef);
-      await _mediaSession.activate();
 
       initialDataLoaded.value = true;
 
@@ -181,7 +185,6 @@ class PlayerController {
     } else if (response.statusCode == HttpStatus.noContent) {
       // This can only happen the first time...
       // So basically we check if we have some playback state. If there is no state then we automatically transfer the device to the current device...
-      await _mediaSession.activate();
       initialDataLoaded.value = true;
     } else {
       _toastService.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
@@ -201,7 +204,7 @@ class PlayerController {
         position: Duration(milliseconds: mappedTrackProgress),
         speed: 1.0,
         shuffleModeEnabled: playerStateModel.isShuffleActive.value,
-        // TODO:
+        repeatMode: RepeatState.toMediaRepeatMode(playerStateModel.repeatState.value),
       ),
     );
 
@@ -218,6 +221,17 @@ class PlayerController {
   void _handleTrackUriUpdated() {
     final String trackUri = playerStateModel.trackUri.value;
     if (!trackUri.isNullOrEmpty()) {
+      final TrackDef track = playerStateModel.playerStateDef!.track!;
+      FlutterMediaSessionPlatform.instance.updateMetadata(
+        MediaMetadata(
+          title: track.name,
+          artist: track.artists.first.name,
+          album: track.album.name,
+          artworkUri: track.album.images.getBestImage().url,
+          duration: Duration(milliseconds: track.durationMs),
+        ),
+      );
+
       _userService.checkItemsInLibrary(rpcKey, [trackUri], _handleIsItemInLibraryFetched);
     }
   }
@@ -639,7 +653,7 @@ class PlayerController {
 
   Future<void> _createSpotifyPlayer() async {
     debugPrint("Token updated");
-    await _webViewController.runJavaScript("window.createSpotifyPlayer();");
+    await _webViewController.runJavaScript("window.createSpotifyPlayer('${SpotifyItemTypesDef.AppName}');");
   }
 
   Future<void> _connectSpotifyPlayer() async {

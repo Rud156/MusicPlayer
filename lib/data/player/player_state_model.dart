@@ -75,7 +75,6 @@ class PlayerStateModel {
   void updatePlayerState(PlayerStateDef playerStateDef) {
     this.playerStateDef = playerStateDef;
 
-    trackUri.value = playerStateDef.track?.uri ?? "";
     spotifyContext.value = playerStateDef.context;
 
     albumArt.value = playerStateDef.track?.album.images.getBestImage().url ?? "";
@@ -92,6 +91,10 @@ class PlayerStateModel {
     deviceType.value = playerStateDef.device.type;
 
     volumePercent.value = playerStateDef.device.volumePercent;
+
+    // We update the Track URI the last since we want to ensure everything else is setup
+    // Most things rely on the track URI being set correctly...
+    trackUri.value = playerStateDef.track?.uri ?? "";
   }
 
   void updateAvailableDevices(List<DeviceDef> devices) {
