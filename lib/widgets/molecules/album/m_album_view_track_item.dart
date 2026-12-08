@@ -152,6 +152,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
     widget._handleAdditionalActionsPressed(widget._track, offset);
   }
 
+  void _handleTrackSecondaryPressed(TapDownDetails tapDetails) {
+    final Offset offset = tapDetails.globalPosition;
+    widget._handleAdditionalActionsPressed(widget._track, offset);
+  }
+
   @override
   Widget build(BuildContext context) {
     List<Widget> artistTexts = [];
@@ -211,6 +216,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
 
       child: ADoubleTapDetector(
         onDoubleTap: _handleDoubleTapped,
+        onSecondaryTap: _handleTrackSecondaryPressed,
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,

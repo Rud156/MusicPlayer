@@ -12,6 +12,7 @@ import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
+import 'package:idk_some_flutter_app/widgets/atoms/misc/a_double_tap_detector.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MUserQueueTrackItem extends StatefulWidget {
@@ -58,6 +59,11 @@ class _MUserQueueTrackItemState extends State<MUserQueueTrackItem> {
   void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
     final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
     final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalActionsPressed(widget._track, offset);
+  }
+
+  void _handleTrackSecondaryPressed(TapDownDetails tapDetails) {
+    final Offset offset = tapDetails.globalPosition;
     widget._handleAdditionalActionsPressed(widget._track, offset);
   }
 
@@ -117,128 +123,132 @@ class _MUserQueueTrackItemState extends State<MUserQueueTrackItem> {
       width: double.infinity,
       height: StyleValues.ListItemHeightSmall,
 
-      child: MouseRegion(
-        onEnter: _handleMouseEnter,
-        onExit: _handleMouseExit,
-        cursor: SystemMouseCursors.click,
+      child: ADoubleTapDetector(
+        onSecondaryTap: _handleTrackSecondaryPressed,
 
-        child: Stack(
-          children: [
-            AnimatedOpacity(
-              duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-              opacity: _isHovered ? 1.0 : 0.0,
+        child: MouseRegion(
+          onEnter: _handleMouseEnter,
+          onExit: _handleMouseExit,
+          cursor: SystemMouseCursors.click,
 
-              child: ClipRRect(
-                borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                child: SizedBox.expand(
-                  child: ColoredBox(
-                    color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
+          child: Stack(
+            children: [
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                opacity: _isHovered ? 1.0 : 0.0,
+
+                child: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                  child: SizedBox.expand(
+                    child: ColoredBox(
+                      color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            Padding(
-              padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
-              child: Stack(
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: StyleValues.Space300,
+              Padding(
+                padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
+                child: Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space300,
 
-                      children: [
-                        // Album Image
-                        ClipRRect(
-                          borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                          child: RepaintBoundary(
-                            child: ACachedCusImage(
-                              imageWidth: StyleValues.IconSizeDefault,
-                              imageHeight: StyleValues.IconSizeDefault,
-                              imageUrl: albumImage,
-                              memCacheWidth: StyleValues.IconSizeDefault,
-                              memCacheHeight: StyleValues.IconSizeDefault,
-                            ),
-                          ),
-                        ),
-
-                        // Track Name, Artist Name
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-
-                          children: [
-                            // Track Name
-                            SizedBox(
-                              width: StyleValues.Size700 - StyleValues.Space300,
-                              height: StyleValues.Size50,
-                              child: Text(
-                                widget._track.name,
-                                overflow: TextOverflow.ellipsis,
-                                softWrap: false,
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: FontValues.TextSize25,
-                                  color: ColorValues.OffWhite,
-                                ),
+                        children: [
+                          // Album Image
+                          ClipRRect(
+                            borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                            child: RepaintBoundary(
+                              child: ACachedCusImage(
+                                imageWidth: StyleValues.IconSizeDefault,
+                                imageHeight: StyleValues.IconSizeDefault,
+                                imageUrl: albumImage,
+                                memCacheWidth: StyleValues.IconSizeDefault,
+                                memCacheHeight: StyleValues.IconSizeDefault,
                               ),
                             ),
-
-                            // Artist Name
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: StyleValues.Space200,
-                              children: artistTexts,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: StyleValues.Space200,
-
-                      children: [
-                        // Duration
-                        Text(
-                          widget._track.durationMs.durationMillisToString(),
-                          style: GoogleFonts.nunito(
-                            fontWeight: FontWeight.w400,
-                            fontSize: FontValues.TextSize25,
-                            color: ColorValues.Grey,
                           ),
-                        ),
 
-                        // Additional Actions
-                        Builder(
-                          builder: (additionalActionsContext) {
-                            return AIconOnlyButton(
-                              iconColor: ColorValues.Grey,
-                              icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                              onPressed: () => _handleTrackAdditionalActionsPressed(additionalActionsContext),
-                              iconSize: StyleValues.IconSizeXXSTiny,
-                            );
-                          },
-                        ),
-                      ],
+                          // Track Name, Artist Name
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+
+                            children: [
+                              // Track Name
+                              SizedBox(
+                                width: StyleValues.Size700 - StyleValues.Space300,
+                                height: StyleValues.Size50,
+                                child: Text(
+                                  widget._track.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  softWrap: false,
+                                  style: GoogleFonts.nunito(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: FontValues.TextSize25,
+                                    color: ColorValues.OffWhite,
+                                  ),
+                                ),
+                              ),
+
+                              // Artist Name
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: StyleValues.Space200,
+                                children: artistTexts,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space200,
+
+                        children: [
+                          // Duration
+                          Text(
+                            widget._track.durationMs.durationMillisToString(),
+                            style: GoogleFonts.nunito(
+                              fontWeight: FontWeight.w400,
+                              fontSize: FontValues.TextSize25,
+                              color: ColorValues.Grey,
+                            ),
+                          ),
+
+                          // Additional Actions
+                          Builder(
+                            builder: (additionalActionsContext) {
+                              return AIconOnlyButton(
+                                iconColor: ColorValues.Grey,
+                                icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                                onPressed: () => _handleTrackAdditionalActionsPressed(additionalActionsContext),
+                                iconSize: StyleValues.IconSizeXXSTiny,
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

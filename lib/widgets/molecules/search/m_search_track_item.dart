@@ -168,6 +168,11 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
     });
   }
 
+  void _handleTrackSecondaryPressed(TapDownDetails tapDetails) {
+    final Offset offset = tapDetails.globalPosition;
+    widget._handleAdditionalActionsPressed(widget._track, offset);
+  }
+
   @override
   Widget build(BuildContext context) {
     List<Widget> artistTexts = [];
@@ -226,6 +231,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
       child: ADoubleTapDetector(
         onDoubleTap: _handleTrackDoublePressed,
+        onSecondaryTap: _handleTrackSecondaryPressed,
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,

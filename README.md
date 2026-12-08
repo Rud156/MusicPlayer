@@ -9,5 +9,7 @@
 ![Player View](./app_images/PlayerView.png)
 
 https://pub.dev/packages/animations
-https://pub.dev/packages/flutter_media_session
 Maybe use later
+
+- [ ] Implement Taskbar Controls
+- [ ] Respect Spotify Restrictions
