@@ -11,6 +11,7 @@ import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
@@ -129,7 +130,10 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
   void _handleAlbumCopyLinkPressed() {
     final String albumLink = widget._albumLiteDef.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: albumLink));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Album link copied to clipboard")));
+    ToastService().queueToast(
+      ToastData(type: ToastType.Success, title: "Album link copied to clipboard")
+        ..toastDuration = 5 * ClockUtils.MillisecondsInSecond,
+    );
   }
 
   void _handleSearchFavoritesUpdated() {
@@ -246,12 +250,14 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                               children: [
                                 ClipRRect(
                                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                                  child: ACachedCusImage(
-                                    imageWidth: StyleValues.Size250,
-                                    imageHeight: StyleValues.Size250,
-                                    imageUrl: widget._albumLiteDef.images.getBestImage().url,
-                                    memCacheWidth: StyleValues.Size250,
-                                    memCacheHeight: StyleValues.Size250,
+                                  child: RepaintBoundary(
+                                    child: ACachedCusImage(
+                                      imageWidth: StyleValues.Size250,
+                                      imageHeight: StyleValues.Size250,
+                                      imageUrl: widget._albumLiteDef.images.getBestImage().url,
+                                      memCacheWidth: StyleValues.Size250,
+                                      memCacheHeight: StyleValues.Size250,
+                                    ),
                                   ),
                                 ),
 

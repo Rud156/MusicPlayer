@@ -578,8 +578,7 @@ class PlayerController {
   Future<void> _handlePlayerConnected(Map<String, dynamic> message) async {
     final bool success = message["success"] ?? false;
     if (!success) {
-      ToastService toastService = ToastService();
-      toastService.queueToast(
+      _toastService.queueToast(
         ToastData(type: ToastType.Error, title: "Failed to load Spotify Player...")
           ..toastDuration = 10 * ClockUtils.MillisecondsInSecond,
       );

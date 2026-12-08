@@ -6,6 +6,7 @@ import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
@@ -416,6 +417,13 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleQueueButtonPressed() {
+    if (_playerController.playerStateModel.playerStateDef == null || _playerController.playerStateModel.queue.isEmpty) {
+      ToastService().queueToast(
+        ToastData(type: ToastType.Error, title: "Queue is Empty")..toastDuration = 5 * ClockUtils.MillisecondsInSecond,
+      );
+      return;
+    }
+
     HistoryService().pushNamed(context, AppRoutes.UserQueue);
   }
 
@@ -435,12 +443,14 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                 onPressed: () => _handleArtistNamePressed(artist),
                 actionIcon: ClipRRect(
                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
-                  child: ACachedCusImage(
-                    imageUrl: artist.images.getSmallestImage().url,
-                    imageWidth: StyleValues.GoogleFontIconSizeTiny,
-                    imageHeight: StyleValues.GoogleFontIconSizeTiny,
-                    memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
-                    memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                  child: RepaintBoundary(
+                    child: ACachedCusImage(
+                      imageUrl: artist.images.getSmallestImage().url,
+                      imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                      imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                      memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                      memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                    ),
                   ),
                 ),
               ),
@@ -513,12 +523,14 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                             child: ValueListenableBuilder<String>(
                               valueListenable: _playerController.playerStateModel.albumArt,
                               builder: (_, String albumArtUrl, _) {
-                                return ACachedCusImage(
-                                  imageUrl: albumArtUrl,
-                                  imageWidth: StyleValues.Size700,
-                                  imageHeight: StyleValues.Size700,
-                                  memCacheWidth: StyleValues.Size700,
-                                  memCacheHeight: StyleValues.Size700,
+                                return RepaintBoundary(
+                                  child: ACachedCusImage(
+                                    imageUrl: albumArtUrl,
+                                    imageWidth: StyleValues.Size700,
+                                    imageHeight: StyleValues.Size700,
+                                    memCacheWidth: StyleValues.Size700,
+                                    memCacheHeight: StyleValues.Size700,
+                                  ),
                                 );
                               },
                             ),
@@ -573,12 +585,14 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                                             borderRadius: BorderRadius.all(
                                               Radius.circular(StyleValues.BorderRadiusCircle),
                                             ),
-                                            child: ACachedCusImage(
-                                              imageUrl: artist.images.getSmallestImage().url,
-                                              imageWidth: StyleValues.GoogleFontIconSizeTiny,
-                                              imageHeight: StyleValues.GoogleFontIconSizeTiny,
-                                              memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
-                                              memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                                            child: RepaintBoundary(
+                                              child: ACachedCusImage(
+                                                imageUrl: artist.images.getSmallestImage().url,
+                                                imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                                                imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                                                memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                                                memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                                              ),
                                             ),
                                           );
                                   },

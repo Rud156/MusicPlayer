@@ -94,8 +94,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
       _loadingAnimController.stop();
     });
 
-    ToastService toastService = ToastService();
-    toastService.queueToast(
+    ToastService().queueToast(
       ToastData(type: ToastType.Error, title: errorMessage)..toastDuration = 30 * ClockUtils.MillisecondsInSecond,
     );
   }

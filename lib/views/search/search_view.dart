@@ -13,6 +13,8 @@ import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
@@ -191,7 +193,10 @@ class _SearchViewState extends State<SearchView> {
     if (_trackForAdditionalActions != null) {
       final String trackLink = _trackForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
       Clipboard.setData(ClipboardData(text: trackLink));
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Track link copied to clipboard")));
+      ToastService().queueToast(
+        ToastData(type: ToastType.Success, title: "Track link copied to clipboard")
+          ..toastDuration = 5 * ClockUtils.MillisecondsInSecond,
+      );
     }
 
     _closeAdditionalActionsOverlay();
@@ -231,12 +236,14 @@ class _SearchViewState extends State<SearchView> {
                 onPressed: _handleTrackGoToAlbumPressed,
                 actionIcon: ClipRRect(
                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                  child: ACachedCusImage(
-                    imageUrl: _trackForAdditionalActions!.album.images.getSmallestImage().url,
-                    imageWidth: StyleValues.GoogleFontIconSizeTiny,
-                    imageHeight: StyleValues.GoogleFontIconSizeTiny,
-                    memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
-                    memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                  child: RepaintBoundary(
+                    child: ACachedCusImage(
+                      imageUrl: _trackForAdditionalActions!.album.images.getSmallestImage().url,
+                      imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                      imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                      memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                      memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                    ),
                   ),
                 ),
               ),

@@ -10,6 +10,8 @@ import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
@@ -104,7 +106,10 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> {
   void _handleArtistCopyLinkPressed() {
     final String artistLink = widget._artist.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: artistLink));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Artist link copied to clipboard")));
+    ToastService().queueToast(
+      ToastData(type: ToastType.Success, title: "Artist link copied to clipboard")
+        ..toastDuration = 5 * ClockUtils.MillisecondsInSecond,
+    );
   }
 
   void _handleSearchFavoritesUpdated() {
@@ -172,12 +177,14 @@ class _MSearchArtistItemState extends State<MSearchArtistItem> {
                               Center(
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusCircle)),
-                                  child: ACachedCusImage(
-                                    imageWidth: StyleValues.IconSizeLarge,
-                                    imageHeight: StyleValues.IconSizeLarge,
-                                    imageUrl: widget._artist.images.getSmallestImage().url,
-                                    memCacheWidth: StyleValues.IconSizeLarge,
-                                    memCacheHeight: StyleValues.IconSizeLarge,
+                                  child: RepaintBoundary(
+                                    child: ACachedCusImage(
+                                      imageWidth: StyleValues.IconSizeLarge,
+                                      imageHeight: StyleValues.IconSizeLarge,
+                                      imageUrl: widget._artist.images.getSmallestImage().url,
+                                      memCacheWidth: StyleValues.IconSizeLarge,
+                                      memCacheHeight: StyleValues.IconSizeLarge,
+                                    ),
                                   ),
                                 ),
                               ),
