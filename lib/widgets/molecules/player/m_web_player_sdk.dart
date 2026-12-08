@@ -32,9 +32,9 @@ class _MWebPlayerSdkState extends State<MWebPlayerSdk> {
   }
 
   @override
-  void dispose() async {
+  void dispose() {
     _tokenService.isInitialized.removeListener(_handleTokenServiceInitialized);
-    await _playerService.deactivatePlayerController();
+    _playerService.deactivatePlayerController();
 
     super.dispose();
   }

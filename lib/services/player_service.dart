@@ -4,6 +4,7 @@ import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PlayerService {
   // Singleton
@@ -40,10 +41,12 @@ class PlayerService {
 
   PlayerController get playerController => _playerController ??= PlayerController();
 
-  Future<void> deactivatePlayerController() async {
-    await _playerController!.disposeWebPlaybackSdk();
-    _playerController!.deinitialize();
-    _playerController = null;
+  void deactivatePlayerController() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _playerController!.disposeWebPlaybackSdk();
+      _playerController!.deinitialize();
+      _playerController = null;
+    });
   }
 
   void getPlayerState(String rpcKey, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {

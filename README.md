@@ -11,6 +11,3 @@
 https://pub.dev/packages/animations
 https://pub.dev/packages/flutter_media_session
 Maybe use later
-
-### Player
-- `MWebSdkManager.dispose` → `deactivatePlayerController()` disposes `playerStateModel` notifiers. Sibling widgets (AlbumView, MPlayer and others) then call `removeListener` on already-disposed notifiers. Depending on dispose order, this triggers "used after being disposed" assertions.

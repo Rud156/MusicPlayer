@@ -105,6 +105,7 @@ class PlayerController {
     _favoritesRefreshTimer = Timer.periodic(_FavoritesPollDuration, _handleFavoritesTimerUpdated);
     _setupMediaSession();
     _fetchPlayerData();
+    fetchAvailableDevices();
 
     _remotePlayerPollTimer = Timer.periodic(_RemotePlayerPollDuration, (_) {
       if (_tokenService.accessToken == null) {
@@ -600,7 +601,6 @@ class PlayerController {
     await _webViewController.removeAllJavaScriptHandlers();
 
     mountableWebViewController.dispose();
-    mountableWebViewController.value = null;
 
     await _webViewSession.close();
   }
