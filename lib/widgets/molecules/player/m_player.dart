@@ -403,9 +403,11 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleAvailableDevicesUpdated() {
-    setState(() {
-      _additionalActionsOverlayVisible = _playerController.playerStateModel.availableDevices.isNotEmpty;
-    });
+    if (_playerController.playerStateModel.availableDevices.isEmpty) {
+      setState(() {
+        _additionalActionsOverlayVisible = false;
+      });
+    }
   }
 
   void _handleDevicePressed(DeviceDef device) {

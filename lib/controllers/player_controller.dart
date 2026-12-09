@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_media_session/flutter_media_session.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
@@ -244,6 +245,10 @@ class PlayerController {
 
   void togglePlayback() {
     playerStateModel.isPlaying.value = !playerStateModel.isPlaying.value;
+    _triggerPlayback();
+  }
+
+  void _triggerPlayback() {
     if (playerStateModel.isPlaying.value) {
       if (isPlayingLocally.value && _soloistService.isInitialized.value) {
         _soloistService.startResumePlayback();
@@ -526,14 +531,20 @@ class PlayerController {
     if (deviceId == SpotifyItemTypesDef.AppName) {
       isPlayingLocally.value = true;
       _soloistService.activateSoloist();
-      _soloistService.setVolume(playerStateModel.volumePercent.value);
+
+      Timer(const Duration(milliseconds: StyleValues.AnimDurationLong), () {
+        _soloistService.setVolume(playerStateModel.volumePercent.value);
+      });
     } else {
       if (isPlayingLocally.value) {
         _soloistService.deactivateSoloist();
       }
 
       isPlayingLocally.value = false;
-      _playerService.transferPlayback(rpcKey, deviceId, null);
+      Timer(const Duration(milliseconds: StyleValues.AnimDurationLong), () {
+        _playerService.transferPlayback(rpcKey, deviceId, null);
+        _triggerPlayback();
+      });
     }
   }
 
