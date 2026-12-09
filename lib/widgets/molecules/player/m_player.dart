@@ -42,6 +42,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   // Constants
   static const int _VolumeOverlayHideDelay = 3 * ClockUtils.MillisecondsInSecond;
   static const double _VolumeOverlayScrollMultiplier = 0.1;
+  static const int _MaxDeviceNameLength = 50;
 
   static const double _BackgroundBlurAmount = 14;
 
@@ -471,7 +472,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
             additionalContextActions.add(
               ContextActionData(
-                actionText: device.name,
+                actionText: device.name.truncate(_MaxDeviceNameLength),
                 onPressed: () => _handleDevicePressed(device),
                 actionIcon: Icon(PlayerUtils.resolveDeviceIcon(device.type), color: deviceColor),
                 textColor: deviceColor,
