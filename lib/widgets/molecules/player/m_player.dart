@@ -42,7 +42,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   // Constants
   static const int _VolumeOverlayHideDelay = 3 * ClockUtils.MillisecondsInSecond;
   static const double _VolumeOverlayScrollMultiplier = 0.1;
-  static const int _MaxDeviceNameLength = 50;
+  static const int _MaxDeviceNameLength = 30;
 
   static const double _BackgroundBlurAmount = 14;
 
