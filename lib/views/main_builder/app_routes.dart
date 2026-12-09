@@ -4,7 +4,6 @@ import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/views/user_queue/user_queue_view.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/player/m_web_player_sdk.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -66,8 +65,6 @@ sealed class AppRoutes {
             child: Scaffold(
               body: Stack(
                 children: [
-                  const MWebPlayerSdk(),
-
                   child,
 
                   Align(

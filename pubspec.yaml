@@ -41,7 +41,6 @@ dependencies:
   toastification: ^3.0.0
   google_fonts: ^9.0.0
   font_awesome_flutter: ^11.0.0
-  webview_all: ^1.0.0
   material_ui: ^1.0.0
   cached_network_image: ^4.0.0
   flutter_cache_manager: ^3.0.0
@@ -50,7 +49,6 @@ dependencies:
   intl: ^0.20.0
   any_date: ^1.0.0
   flutter_media_session: ^3.3.0
-  webview_all_windows: 1.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -81,7 +79,6 @@ flutter:
     - assets/images/
     - assets/images/background_images/
     - assets/images/toast_images/
-    - assets/fake_player/
     - assets/soloist/
 
   # An image asset can refer to one or more resolution-specific "variants", see

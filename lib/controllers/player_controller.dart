@@ -1,20 +1,17 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_media_session/flutter_media_session.dart';
-import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
-import 'package:idk_some_flutter_app/data/spotify/spotify_web_player_events_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/services/soloist_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
@@ -23,8 +20,6 @@ import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:webview_all/webview_all.dart';
-import 'package:webview_all_windows/webview_all_windows.dart';
 
 class PlayerController {
   // Constant
@@ -38,6 +33,7 @@ class PlayerController {
   // Services
   final PlayerService _playerService = PlayerService();
   final RpcService _rpcService = RpcService();
+  final SoloistService _soloistService = SoloistService();
   final ToastService _toastService = ToastService();
   final TokenService _tokenService = TokenService();
   final UserService _userService = UserService();
@@ -59,11 +55,6 @@ class PlayerController {
   // Colors
   ValueNotifier<Color?> albumPrimaryColor = ValueNotifier(null);
   ValueNotifier<Color?> albumContrastingColor = ValueNotifier(null);
-
-  // Webview Data
-  late final OffscreenWebViewSession _webViewSession;
-  late final WebViewController _webViewController;
-  final ValueNotifier<WebViewController?> mountableWebViewController = ValueNotifier(null);
 
   // Model
   late final PlayerStateModel playerStateModel;
@@ -253,16 +244,16 @@ class PlayerController {
   void togglePlayback() {
     playerStateModel.isPlaying.value = !playerStateModel.isPlaying.value;
     if (playerStateModel.isPlaying.value) {
-      if (isPlayingLocally.value) {
-        spotifyResume();
+      if (isPlayingLocally.value && _soloistService.isInitialized.value) {
+        _soloistService.startResumePlayback();
       } else {
         _playerService.startResumePlayback(rpcKey: rpcKey);
       }
 
       _trackProgressTimer ??= Timer.periodic(_TrackProgressUpdateDuration, _handlePlaybackTimerUpdated);
     } else {
-      if (isPlayingLocally.value) {
-        spotifyPause();
+      if (isPlayingLocally.value && _soloistService.isInitialized.value) {
+        _soloistService.pausePlayback();
       } else {
         _playerService.pausePlayback(rpcKey: rpcKey);
       }
@@ -314,8 +305,8 @@ class PlayerController {
 
     final int maxPosition = playerStateModel.playerStateDef!.track!.durationMs;
     final int mappedPosition = positionMs.ceil().clamp(0, maxPosition);
-    if (isPlayingLocally.value) {
-      spotifySeek(mappedPosition.toDouble());
+    if (isPlayingLocally.value && _soloistService.isInitialized.value) {
+      _soloistService.seekToPosition(mappedPosition);
     } else {
       _playerService.seekToPosition(rpcKey: rpcKey, positionMs: mappedPosition);
     }
@@ -326,8 +317,8 @@ class PlayerController {
       return;
     }
 
-    if (isPlayingLocally.value) {
-      spotifyNextTrack();
+    if (isPlayingLocally.value && _soloistService.isInitialized.value) {
+      _soloistService.skipToNext();
     } else {
       _playerService.skipToNext(rpcKey: rpcKey);
     }
@@ -342,8 +333,8 @@ class PlayerController {
 
     final int trackProgress = playerStateModel.trackProgress.value;
     if (trackProgress < _PreviousTrackThresholdMs) {
-      if (isPlayingLocally.value) {
-        spotifyPreviousTrack();
+      if (isPlayingLocally.value && _soloistService.isInitialized.value) {
+        _soloistService.skipToPrevious();
       } else {
         _playerService.skipToPrevious(rpcKey: rpcKey);
       }
@@ -394,8 +385,8 @@ class PlayerController {
     }
 
     final int clampedVolume = volumePercent.ceil().clamp(DeviceDef.MinVolume, DeviceDef.MaxVolume);
-    if (isPlayingLocally.value) {
-      spotifySetVolume(clampedVolume / DeviceDef.MaxVolume);
+    if (isPlayingLocally.value && _soloistService.isInitialized.value) {
+      _soloistService.setVolume(clampedVolume);
     } else {
       _playerService.setVolume(rpcKey: rpcKey, volumePercent: clampedVolume);
     }
@@ -557,178 +548,5 @@ class PlayerController {
   void _fetchPlayerData() {
     _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
     refreshUserQueue();
-  }
-
-  //======================================================================================================
-  // Player Controls
-  //======================================================================================================
-
-  Future<void> setupWebPlaybackSdk() async {
-    // The offscreen WebView never receives a user gesture, so Chromium's autoplay policy keeps the SDK's audio element silent.
-    // WebView2 ignores the per-view media policy, so the flag must be set on the shared environment before any WebView is created.
-    if (Platform.isWindows) {
-      await WindowsWebViewController.ensureEnvironment(
-        additionalArguments:
-            "--autoplay-policy=no-user-gesture-required${kDebugMode ? " --remote-debugging-port=9222" : ""}",
-      );
-    }
-
-    _webViewSession = await OffscreenWebViewSession.create(
-      mediaPlaybackPolicy: Platform.isWindows ? null : WebViewMediaPlaybackPolicy.allowWithoutUserGesture,
-    );
-    _webViewController = _webViewSession.controller;
-    mountableWebViewController.value = _webViewController;
-
-    await _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
-    await _webViewController.addJavaScriptChannel(
-      SpotifyWebPlayerEventsDef.JSChannel,
-      onMessageReceived: _handleMessageReceivedFromChannel,
-    );
-    await _webViewController.loadFlutterAsset(AssetValues.FakePlayer);
-
-    _tokenService.tokenUpdated.addListener(_updateAccessToken);
-    _updateAccessToken();
-  }
-
-  Future<void> disposeWebPlaybackSdk() async {
-    _tokenService.tokenUpdated.removeListener(_updateAccessToken);
-
-    await _disconnectPlayer();
-
-    await _webViewController.clearCache();
-    await _webViewController.clearLocalStorage();
-    await _webViewController.clearNavigationHistory();
-    await _webViewController.removeAllJavaScriptHandlers();
-
-    mountableWebViewController.dispose();
-
-    await _webViewSession.close();
-  }
-
-  void _handleMessageReceivedFromChannel(JavaScriptMessage jsMsg) async {
-    final Map<String, dynamic> message = await compute(jsonDecode, jsMsg.message) as Map<String, dynamic>;
-
-    switch (message['type']) {
-      case SpotifyWebPlayerEventsDef.SdkReady:
-        _tokenService.tokenUpdated.addListener(_updateAccessToken);
-        await _updateAccessToken();
-        await _createSpotifyPlayer();
-        await _connectSpotifyPlayer();
-        break;
-
-      case SpotifyWebPlayerEventsDef.PlayerConnected:
-        await _handlePlayerConnected(message);
-        break;
-
-      case SpotifyWebPlayerEventsDef.PlayerReady:
-        await _handlePlayerReady(message);
-        break;
-
-      case SpotifyWebPlayerEventsDef.PlayerNotReady:
-        await _handlePlayerNotReady(message);
-        break;
-
-      case SpotifyWebPlayerEventsDef.PlayerStateChanged:
-        await _handlePlayerStateChange(message);
-        break;
-
-      case SpotifyWebPlayerEventsDef.AutoPlayFailed:
-        debugPrint("SDK autoplay was blocked by the WebView's media policy");
-        break;
-
-      case SpotifyWebPlayerEventsDef.SkdTest:
-        debugPrint("SDK test event received: $message");
-        break;
-
-      case SpotifyWebPlayerEventsDef.SdkError:
-        debugPrint("SDK error event received: $message");
-        break;
-    }
-  }
-
-  Future<void> _updateAccessToken() async {
-    debugPrint("SDK is ready");
-    await _webViewController.runJavaScript("window.updateAccessToken('${_tokenService.accessToken}');");
-  }
-
-  Future<void> _createSpotifyPlayer() async {
-    debugPrint("Token updated");
-    await _webViewController.runJavaScript("window.createSpotifyPlayer('${SpotifyItemTypesDef.AppName}');");
-  }
-
-  Future<void> _connectSpotifyPlayer() async {
-    debugPrint("Connecting Spotify player");
-    await _webViewController.runJavaScript("window.connectSpotifyPlayer()");
-  }
-
-  Future<void> _handlePlayerConnected(Map<String, dynamic> message) async {
-    final bool success = message["success"] ?? false;
-    if (!success) {
-      _toastService.queueToast(
-        ToastData(type: ToastType.Error, title: "Failed to load Spotify Player...")
-          ..toastDuration = 10 * ClockUtils.MillisecondsInSecond,
-      );
-    } else {
-      debugPrint("Player connected successfully");
-    }
-  }
-
-  Future<void> _handlePlayerReady(Map<String, dynamic> message) async {
-    final String deviceId = message["deviceId"] ?? "";
-    debugPrint("Player ready with device ID: $deviceId");
-
-    playerStateModel.updateLocalPlaybackDeviceId(deviceId);
-    isWebPlayerSdkReady.value = true;
-
-    // So basically we check if we have some playback state. If there is no state then we automatically transfer the device to the current device...
-    if (playerStateModel.playerStateDef == null) {
-      transferPlayback(deviceId);
-    }
-  }
-
-  Future<void> _handlePlayerNotReady(Map<String, dynamic> message) async {
-    debugPrint("Player is not ready");
-  }
-
-  Future<void> _handlePlayerStateChange(Map<String, dynamic> message) async {
-    debugPrint("Player state changed: $message");
-  }
-
-  Future<void> _disconnectPlayer() async {
-    debugPrint("Disconnecting Spotify player");
-    await _webViewController.runJavaScript("window.disconnectSpotifyPlayer()");
-  }
-
-  Future<Map<String, dynamic>> spotifyGetCurrentState() async {
-    final Object result = await _webViewController.runJavaScriptReturningResult("window.spotifyGetCurrentState()");
-    return result as Map<String, dynamic>;
-  }
-
-  void spotifySetVolume(double volume) async {
-    await _webViewController.runJavaScript("window.spotifySetVolume($volume)");
-  }
-
-  void spotifyPause() async {
-    await _webViewController.runJavaScript("window.spotifyPause()");
-  }
-
-  void spotifyResume() async {
-    await _webViewController.runJavaScript("window.spotifyResume()");
-  }
-
-  void spotifyTogglePlay() async {
-    await _webViewController.runJavaScript("window.spotifyTogglePlay()");
-  }
-
-  void spotifySeek(double positionMs) async {
-    await _webViewController.runJavaScript("window.spotifySeek($positionMs)");
-  }
-
-  void spotifyPreviousTrack() async {
-    await _webViewController.runJavaScript("window.spotifyPreviousTrack()");
-  }
-
-  void spotifyNextTrack() async {
-    await _webViewController.runJavaScript("window.spotifyNextTrack()");
   }
 }

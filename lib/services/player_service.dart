@@ -1,10 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
-import 'package:material_ui/material_ui.dart';
 
 class PlayerService {
   // Singleton
@@ -27,26 +28,41 @@ class PlayerService {
 
   // Services
   late final RpcService _rpcService;
+  late final TokenService _tokenService;
 
-  void initialize({required RpcService rpcService}) {
+  void initialize({required RpcService rpcService, required TokenService tokenService}) {
     _rpcService = rpcService;
+    _tokenService = tokenService;
+
+    _tokenService.isInitialized.addListener(_activatePlayerController);
+    _handleTokenServiceInitialized();
   }
 
-  void deinitialize() {}
+  Future<void> deinitialize() async {
+    await _deactivatePlayerController();
+  }
 
-  Future<void> activatePlayerController() async {
+  void _handleTokenServiceInitialized() {
+    if (!_tokenService.isInitialized.value) {
+      return;
+    }
+
+    _activatePlayerController();
+    _tokenService.isInitialized.removeListener(_activatePlayerController);
+  }
+
+  void _activatePlayerController() {
+    _playerController = playerController;
     _playerController!.initialize();
-    await _playerController!.setupWebPlaybackSdk();
   }
 
   PlayerController get playerController => _playerController ??= PlayerController();
 
-  void deactivatePlayerController() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _playerController!.disposeWebPlaybackSdk();
-      _playerController!.deinitialize();
-      _playerController = null;
-    });
+  Future<void> _deactivatePlayerController() async {
+    await Future.delayed(const Duration(milliseconds: StyleValues.AnimDurationShort));
+
+    _playerController!.deinitialize();
+    _playerController = null;
   }
 
   void getPlayerState(String rpcKey, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {

@@ -9,9 +9,7 @@ import "package:idk_some_flutter_app/controllers/player_controller.dart";
 import "package:idk_some_flutter_app/data/common/env_def.dart";
 import "package:idk_some_flutter_app/data/common/spotify_item_types_def.dart";
 import "package:idk_some_flutter_app/data/player/device_def.dart";
-import "package:idk_some_flutter_app/data/player/player_state_def.dart";
 import "package:idk_some_flutter_app/services/player_service.dart";
-import "package:idk_some_flutter_app/services/rpc_service.dart";
 import "package:idk_some_flutter_app/services/toast_service.dart";
 import "package:idk_some_flutter_app/services/token_service.dart";
 import "package:idk_some_flutter_app/utils/clock_utils.dart";
@@ -48,15 +46,12 @@ class SoloistService {
   // Data
   ValueNotifier<bool> isInitialized = ValueNotifier(false);
 
-  Future<void> initialize({
-    required RpcService rpcService,
-    required ToastService toastService,
-    required TokenService tokenService,
-  }) async {
+  void initialize({required ToastService toastService, required TokenService tokenService}) {
     _toastService = toastService;
     _tokenService = tokenService;
 
     _tokenService.isInitialized.addListener(_handleTokenInitialized);
+    _handleTokenInitialized();
   }
 
   Future<void> deinitialize() async {
@@ -91,37 +86,24 @@ class SoloistService {
 
   void _deactivateSoloist() => _send("deactivate");
 
-  void play({String? uri}) => _send("play", {"uri": ?uri});
-  void pause() => _send("pause");
-  void seek(int positionMs) => _send("seek", {"position_ms": positionMs});
+  void startResumePlayback({String? uri}) => _send("play", {"uri": ?uri});
+  void pausePlayback() => _send("pause");
+  void seekToPosition(int positionMs) => _send("seek", {"position_ms": positionMs});
 
-  void next() => _send("next");
-  void previous() => _send("prev");
+  void skipToNext() => _send("next");
+  void skipToPrevious() => _send("prev");
 
   void setVolume(int volume) => _send("set_volume", {"volume": volume});
-  void setShuffle(bool enabled) => _send("set_shuffle", {"enabled": enabled});
-  void setRepeat(RepeatState mode) {
-    switch (mode) {
-      case RepeatState.Off:
-        _send("set_repeat_context", {"enabled": false});
-        _send("set_repeat_track", {"enabled": false});
-        break;
-      case RepeatState.Context:
-        _send("set_repeat_context", {"enabled": true});
-        _send("set_repeat_track", {"enabled": false});
-        break;
-      case RepeatState.Track:
-        _send("set_repeat_context", {"enabled": false});
-        _send("set_repeat_track", {"enabled": true});
-        break;
-    }
-  }
 
   void _send(String command, [Map<String, dynamic> fields = const {}]) {
     _socket.add(jsonEncode({"type": "command", "command": command, ...fields}));
   }
 
   void _handleTokenInitialized() async {
+    if (!_tokenService.isInitialized.value) {
+      return;
+    }
+
     _playerController = PlayerService().playerController;
 
     _playerController.initialDataLoaded.addListener(_handlePlayerControllerLoaded);

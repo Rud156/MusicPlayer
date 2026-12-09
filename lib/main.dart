@@ -63,9 +63,9 @@ Future<void> main() async {
   loginServerService.initialize(tokenService: tokenService);
   albumService.initialize(rpcService: rpcService);
   artistService.initialize(rpcService: rpcService);
-  playerService.initialize(rpcService: rpcService);
+  playerService.initialize(rpcService: rpcService, tokenService: tokenService);
   searchService.initialize(rpcService: rpcService);
-  soloistService.initialize();
+  soloistService.initialize(toastService: toastService, tokenService: tokenService);
   userService.initialize(rpcService: rpcService);
 
   // Run The App
@@ -73,9 +73,9 @@ Future<void> main() async {
     MusicPlayerApp(
       onExit: () async {
         userService.deinitialize();
-        soloistService.deinitialize();
+        await soloistService.deinitialize();
         searchService.deinitialize();
-        playerService.deinitialize();
+        await playerService.deinitialize();
         artistService.deinitialize();
         albumService.deinitialize();
         loginServerService.deinitialize();
