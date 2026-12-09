@@ -105,4 +105,8 @@ class PlayerStateModel {
     queue = newQueue;
     queueUpdated.value = !queueUpdated.value;
   }
+
+  void updateDeviceType(DeviceType newDeviceType) {
+    deviceType.value = newDeviceType;
+  }
 }

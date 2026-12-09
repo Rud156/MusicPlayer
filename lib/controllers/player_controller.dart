@@ -526,7 +526,7 @@ class PlayerController {
     playerStateModel.updateAvailableDevices(devices);
   }
 
-  void transferPlayback(String deviceId) {
+  void transferPlayback(String deviceId, DeviceType newDeviceType) {
     // Since means we want to switch to Soloist...
     if (deviceId == SpotifyItemTypesDef.AppName) {
       isPlayingLocally.value = true;
@@ -543,9 +543,12 @@ class PlayerController {
       isPlayingLocally.value = false;
       Timer(const Duration(milliseconds: StyleValues.AnimDurationLong), () {
         _playerService.transferPlayback(rpcKey, deviceId, null);
+
         _triggerPlayback();
       });
     }
+
+    playerStateModel.updateDeviceType(newDeviceType);
   }
 
   void refreshUserQueue() {

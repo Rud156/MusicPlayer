@@ -411,7 +411,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleDevicePressed(DeviceDef device) {
-    _playerController.transferPlayback(device.id);
+    _playerController.transferPlayback(device.id, device.type);
     _playerController.playerStateModel.playerStateDef!.device = device;
 
     _closeAdditionalActionsOverlay();
@@ -429,7 +429,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleSoloistPressed() {
-    _playerController.transferPlayback(SpotifyItemTypesDef.AppName);
+    _playerController.transferPlayback(SpotifyItemTypesDef.AppName, DeviceType.Speaker);
     _closeAdditionalActionsOverlay();
   }
 
@@ -876,14 +876,19 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Device Button
-                    ValueListenableBuilder<DeviceType>(
-                      valueListenable: _playerController.playerStateModel.deviceType,
-                      builder: (BuildContext context, DeviceType deviceType, _) {
+                    ListenableBuilder(
+                      listenable: Listenable.merge([
+                        _playerController.playerStateModel.deviceType,
+                        _playerController.isPlayingLocally,
+                      ]),
+                      builder: (BuildContext context, _) {
                         return AIconOnlyButton(
                           iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
                           icon: Icon(
                             PlayerUtils.resolveDeviceIcon(_playerController.playerStateModel.deviceType.value),
-                            color: ColorValues.OffWhite,
+                            color: _playerController.isPlayingLocally.value
+                                ? ColorValues.SpotifyMainColor
+                                : ColorValues.OffWhite,
                           ),
                           onPressed: () => _handleDevicesPressed(context),
                         );
