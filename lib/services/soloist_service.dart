@@ -166,6 +166,8 @@ class SoloistService {
       "${InternetAddress.loopbackIPv4.address}:$_SoloistPort",
     ]);
 
+    _process.stdout.transform(utf8.decoder).listen((String log) => debugPrint('[soloist] $log'));
+    _process.stderr.transform(utf8.decoder).listen((String log) => debugPrint('[soloist:err] $log'));
     _process.exitCode.then((int code) {
       if (code == _SoloistExitCodeExpired) {
         _toastService.queueToast(
