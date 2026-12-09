@@ -9,7 +9,6 @@ import "package:idk_some_flutter_app/constants/style_values.dart";
 import "package:idk_some_flutter_app/controllers/player_controller.dart";
 import "package:idk_some_flutter_app/data/common/env_def.dart";
 import "package:idk_some_flutter_app/data/common/spotify_item_types_def.dart";
-import "package:idk_some_flutter_app/data/player/device_def.dart";
 import "package:idk_some_flutter_app/services/player_service.dart";
 import "package:idk_some_flutter_app/services/toast_service.dart";
 import "package:idk_some_flutter_app/services/token_service.dart";
@@ -60,7 +59,7 @@ class SoloistService {
     _tokenService.isInitialized.removeListener(_handleTokenInitialized);
     isInitialized.dispose();
 
-    _deactivateSoloist();
+    deactivateSoloist();
     await _socket.close();
 
     // Let the soloist process terminate gracefully before killing it...
@@ -86,7 +85,8 @@ class SoloistService {
 
   void getState() => _send("get_state");
 
-  void _deactivateSoloist() => _send("deactivate");
+  void activateSoloist() => _send("activate");
+  void deactivateSoloist() => _send("deactivate");
 
   void startResumePlayback({String? uri}) => _send("play", {"uri": ?uri});
   void pausePlayback() => _send("pause");
@@ -120,36 +120,9 @@ class SoloistService {
     _playerController.initialDataLoaded.removeListener(_handlePlayerControllerLoaded);
     await _setupSoloist();
 
-    _playerController.fetchAvailableDevices();
-    _playerController.playerStateModel.availableDevicesUpdated.addListener(_handleAvailableDevicesUpdated);
-    _handleAvailableDevicesUpdated();
-  }
-
-  void _handleAvailableDevicesUpdated() {
-    bool deviceFound = false;
-    final List<DeviceDef> availableDevices = _playerController.playerStateModel.availableDevices;
-
-    for (final DeviceDef device in availableDevices) {
-      // Since we don't get the Device Id from the Soloist directly, we match by device name...
-      if (device.name == SpotifyItemTypesDef.AppName) {
-        final String deviceId = device.id;
-        _playerController.playerStateModel.updateLocalPlaybackDeviceId(deviceId);
-
-        if (isInitialized.value) {
-          // So basically we check if we have some playback state. If there is no state then we automatically transfer the device to the current device...
-          if (_playerController.playerStateModel.playerStateDef == null) {
-            _playerController.transferPlayback(deviceId);
-          }
-        }
-
-        deviceFound = true;
-        break;
-      }
-    }
-
-    if (deviceFound) {
-      isInitialized.value = true;
-      _playerController.playerStateModel.availableDevicesUpdated.removeListener(_handleAvailableDevicesUpdated);
+    if (_playerController.playerStateModel.playerStateDef == null) {
+      
+      activateSoloist();
     }
   }
 

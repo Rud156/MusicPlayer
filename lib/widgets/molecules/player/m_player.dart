@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
@@ -428,6 +429,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     HistoryService().pushNamed(context, AppRoutes.UserQueue);
   }
 
+  void _handleSoloistPressed() {
+    _playerController.transferPlayback(SpotifyItemTypesDef.AppName);
+  }
+
   @override
   Widget build(BuildContext context) {
     List<ContextActionData> additionalContextActions = [];
@@ -461,9 +466,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       case PlayerAdditionalActionsType.Devices:
         {
           additionalContextActions = [];
-          final String currentDeviceId = _playerController.isPlayingLocally.value
-              ? _playerController.playerStateModel.localPlaybackDeviceId
-              : _playerController.playerStateModel.playerStateDef!.device.id;
+          final String currentDeviceId = _playerController.playerStateModel.playerStateDef!.device.id;
 
           for (final DeviceDef device in _playerController.playerStateModel.availableDevices) {
             final Color deviceColor = device.id == currentDeviceId
@@ -479,6 +482,15 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
               ),
             );
           }
+
+          additionalContextActions.add(
+            ContextActionData(
+              actionText: SpotifyItemTypesDef.AppName,
+              onPressed: _handleSoloistPressed,
+              actionIcon: Icon(Icons.speaker, color: ColorValues.SpotifyMainColor),
+              textColor: _playerController.isPlayingLocally.value ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+            ),
+          );
         }
     }
 

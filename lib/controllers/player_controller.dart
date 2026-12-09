@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_media_session/flutter_media_session.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_model.dart';
@@ -521,12 +522,17 @@ class PlayerController {
   }
 
   void transferPlayback(String deviceId) {
-    _playerService.transferPlayback(rpcKey, deviceId, null);
-
-    if (deviceId == playerStateModel.localPlaybackDeviceId) {
+    // Since means we want to switch to Soloist...
+    if (deviceId == SpotifyItemTypesDef.AppName) {
       isPlayingLocally.value = true;
+      _soloistService.activateSoloist();
     } else {
+      if (isPlayingLocally.value) {
+        _soloistService.deactivateSoloist();
+      }
+
       isPlayingLocally.value = false;
+      _playerService.transferPlayback(rpcKey, deviceId, null);
     }
   }
 
