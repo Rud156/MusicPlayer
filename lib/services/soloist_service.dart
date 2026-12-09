@@ -3,6 +3,7 @@ import "dart:convert";
 import "dart:io";
 
 import "package:flutter/foundation.dart";
+import "package:flutter_dotenv/flutter_dotenv.dart";
 import "package:idk_some_flutter_app/constants/asset_values.dart";
 import "package:idk_some_flutter_app/constants/style_values.dart";
 import "package:idk_some_flutter_app/controllers/player_controller.dart";
@@ -29,6 +30,7 @@ class SoloistService {
 
   // Constants
   static const int _SoloistPort = 4000;
+  static const int _SoloistExitCodeExpired = 10;
   static const String _AuthEvent = "auth_state";
   static const String _ErrorEvent = "error";
 
@@ -153,20 +155,24 @@ class SoloistService {
 
   Future<void> _setupSoloist() async {
     final String soloistPath = Platform.isWindows ? AssetValues.SoloistWindowsPath : AssetValues.SoloistLinuxPath;
+    final String soloistKey = dotenv.get(EnvDef.spotifySoloistKey);
+
     _process = await Process.start(soloistPath, [
       "--device-name",
       SpotifyItemTypesDef.AppName,
       "--api-key",
-      EnvDef.spotifySoloistKey,
+      soloistKey,
       "--ws",
       "${InternetAddress.loopbackIPv4.address}:$_SoloistPort",
     ]);
 
-    _process.exitCode.then((code) {
-      _toastService.queueToast(
-        ToastData(type: ToastType.Error, title: "SOLOIST EXPIRED...")
-          ..toastDuration = 30 * ClockUtils.MillisecondsInSecond,
-      );
+    _process.exitCode.then((int code) {
+      if (code == _SoloistExitCodeExpired) {
+        _toastService.queueToast(
+          ToastData(type: ToastType.Error, title: "SOLOIST EXPIRED...")
+            ..toastDuration = 30 * ClockUtils.MillisecondsInSecond,
+        );
+      }
     });
 
     final Uri endpoint = Uri.parse("ws://${InternetAddress.loopbackIPv4.address}:$_SoloistPort");
