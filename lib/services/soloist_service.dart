@@ -1,12 +1,20 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
+import "dart:async";
+import "dart:convert";
+import "dart:io";
 
-import 'package:idk_some_flutter_app/constants/style_values.dart';
-import 'package:idk_some_flutter_app/data/common/env_def.dart';
-import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
-import 'package:material_ui/material_ui.dart';
+import "package:flutter/foundation.dart";
+import "package:idk_some_flutter_app/constants/asset_values.dart";
+import "package:idk_some_flutter_app/constants/style_values.dart";
+import "package:idk_some_flutter_app/controllers/player_controller.dart";
+import "package:idk_some_flutter_app/data/common/env_def.dart";
+import "package:idk_some_flutter_app/data/common/spotify_item_types_def.dart";
+import "package:idk_some_flutter_app/data/player/device_def.dart";
+import "package:idk_some_flutter_app/data/player/player_state_def.dart";
+import "package:idk_some_flutter_app/services/player_service.dart";
+import "package:idk_some_flutter_app/services/rpc_service.dart";
+import "package:idk_some_flutter_app/services/toast_service.dart";
+import "package:idk_some_flutter_app/services/token_service.dart";
+import "package:idk_some_flutter_app/utils/clock_utils.dart";
 
 class SoloistService {
   // Singleton
@@ -23,98 +31,164 @@ class SoloistService {
 
   // Constants
   static const int _SoloistPort = 4000;
+  static const String _AuthEvent = "auth_state";
+  static const String _ErrorEvent = "error";
+
+  // Services
+  late final ToastService _toastService;
+  late final TokenService _tokenService;
 
   // Controller
-  Process? _process;
-  WebSocket? _socket;
+  late final PlayerController _playerController;
 
-  // Events
-  final StreamController<Map<String, dynamic>> _events = StreamController.broadcast();
-  Stream<Map<String, dynamic>> get events => _events.stream;
+  // Soloist Controllers
+  late final Process _process;
+  late final WebSocket _socket;
 
-  String get _exePath => [
-    File(Platform.resolvedExecutable).parent.path,
-    'data',
-    'flutter_assets',
-    'assets',
-    'soloist',
-    Platform.isWindows ? 'soloist.exe' : 'soloist',
-  ].join(Platform.pathSeparator);
+  // Data
+  ValueNotifier<bool> isInitialized = ValueNotifier(false);
 
-  String get _dataDir => '${Platform.environment['LOCALAPPDATA']}\\idk_some_flutter_app\\soloist';
+  Future<void> initialize({
+    required RpcService rpcService,
+    required ToastService toastService,
+    required TokenService tokenService,
+  }) async {
+    _toastService = toastService;
+    _tokenService = tokenService;
 
-  Future<void> initialize() async {
-    await _checkAndKillSoloist();
-    await _deleteRuntimeFiles();
-
-    _process = await Process.start(_exePath, [
-      "--device-name",
-      SpotifyItemTypesDef.AppName,
-      "--api-key",
-      EnvDef.spotifySoloistKey,
-      "--data-dir",
-      _dataDir,
-      "--ws",
-      "${InternetAddress.loopbackIPv4.address}:$_SoloistPort",
-    ]);
-
-    _process!.stdout.transform(utf8.decoder).listen((l) => debugPrint('[soloist] $l'));
-    _process!.stderr.transform(utf8.decoder).listen((l) => debugPrint('[soloist:err] $l'));
-    _process!.exitCode.then((code) {
-      debugPrint('Soloist exited with $code${code == 10 ? ' (build expired)' : ''}');
-      _process = null;
-    });
-
-    final Uri endpoint = Uri.parse("ws://${InternetAddress.loopbackIPv4.address}:$_SoloistPort");
-    _socket = await WebSocket.connect(endpoint.toString());
-    _socket!.listen(
-      (data) => _events.add(jsonDecode(data as String) as Map<String, dynamic>),
-      onDone: () => debugPrint("Soloist socket closed"),
-    );
+    _tokenService.isInitialized.addListener(_handleTokenInitialized);
   }
 
   Future<void> deinitialize() async {
-    await _socket?.close();
-    _process?.kill();
-  }
+    _tokenService.isInitialized.removeListener(_handleTokenInitialized);
+    isInitialized.dispose();
 
-  Future<void> _checkAndKillSoloist() async {
-    final File pidFile = File('$_dataDir\\soloist.pid');
-    if (!await pidFile.exists()) return;
-    final int? pid = int.tryParse((await pidFile.readAsString()).trim());
-    if (pid != null) Process.killPid(pid);
+    _deactivateSoloist();
+    await _socket.close();
+
+    // Let the soloist process terminate gracefully before killing it...
     await Future.delayed(const Duration(milliseconds: StyleValues.AnimDurationXShort));
+    _process.kill();
   }
 
-  Future<void> _deleteRuntimeFiles() async {
-    for (final String name in ["ws.addr", "ws.port"]) {
-      final File f = File('$_dataDir\\$name');
-      if (await f.exists()) await f.delete();
+  void _handleDataReceived(dynamic data) async {
+    final Map<String, dynamic> jsonData = await compute(jsonDecode, data as String) as Map<String, dynamic>;
+
+    switch (jsonData["type"]) {
+      case _AuthEvent:
+        {
+          final bool loggedIn = jsonData["logged_in"] as bool;
+          isInitialized.value = loggedIn;
+        }
+        break;
+      case _ErrorEvent:
+        debugPrint("Error event received: ${jsonData["error"]}");
+        break;
     }
   }
 
-  void play({String? uri}) => _send('play', {'uri': ?uri});
-  void pause() => _send('pause');
-  void next() => _send('next');
-  void previous() => _send('prev');
-  void seek(int positionMs) => _send('seek', {'position_ms': positionMs});
-  void setVolume(int volume) => _send('set_volume', {'volume': volume.clamp(0, 100)});
-  void setShuffle(bool enabled) => _send('set_shuffle', {'enabled': enabled});
-  void addToQueue(String trackUri) => _send('add_to_queue', {'uri': trackUri});
-  void activate() => _send('activate');
-  void getState() => _send('get_state'); // replies with a playback_state event
-  void getQueue({int limit = 0}) => _send('get_queue', {'limit': limit});
+  void getState() => _send("get_state");
+
+  void _deactivateSoloist() => _send("deactivate");
+
+  void play({String? uri}) => _send("play", {"uri": ?uri});
+  void pause() => _send("pause");
+  void seek(int positionMs) => _send("seek", {"position_ms": positionMs});
+
+  void next() => _send("next");
+  void previous() => _send("prev");
+
+  void setVolume(int volume) => _send("set_volume", {"volume": volume});
+  void setShuffle(bool enabled) => _send("set_shuffle", {"enabled": enabled});
   void setRepeat(RepeatState mode) {
-    if (mode == RepeatState.Track) {
-      _send('set_repeat_context', {'enabled': false});
-      _send('set_repeat_track', {'enabled': true});
-    } else {
-      _send('set_repeat_track', {'enabled': false});
-      _send('set_repeat_context', {'enabled': mode == 'context'});
+    switch (mode) {
+      case RepeatState.Off:
+        _send("set_repeat_context", {"enabled": false});
+        _send("set_repeat_track", {"enabled": false});
+        break;
+      case RepeatState.Context:
+        _send("set_repeat_context", {"enabled": true});
+        _send("set_repeat_track", {"enabled": false});
+        break;
+      case RepeatState.Track:
+        _send("set_repeat_context", {"enabled": false});
+        _send("set_repeat_track", {"enabled": true});
+        break;
     }
   }
 
   void _send(String command, [Map<String, dynamic> fields = const {}]) {
-    _socket?.add(jsonEncode({'type': 'command', 'command': command, ...fields}));
+    _socket.add(jsonEncode({"type": "command", "command": command, ...fields}));
+  }
+
+  void _handleTokenInitialized() async {
+    _playerController = PlayerService().playerController;
+
+    _playerController.initialDataLoaded.addListener(_handlePlayerControllerLoaded);
+    _handlePlayerControllerLoaded();
+  }
+
+  void _handlePlayerControllerLoaded() async {
+    if (!_playerController.initialDataLoaded.value) {
+      return;
+    }
+
+    _playerController.initialDataLoaded.removeListener(_handlePlayerControllerLoaded);
+    await _setupSoloist();
+
+    _playerController.fetchAvailableDevices();
+    _playerController.playerStateModel.availableDevicesUpdated.addListener(_handleAvailableDevicesUpdated);
+    _handleAvailableDevicesUpdated();
+  }
+
+  void _handleAvailableDevicesUpdated() {
+    bool deviceFound = false;
+    final List<DeviceDef> availableDevices = _playerController.playerStateModel.availableDevices;
+
+    for (final DeviceDef device in availableDevices) {
+      // Since we don't get the Device Id from the Soloist directly, we match by device name...
+      if (device.name == SpotifyItemTypesDef.AppName) {
+        final String deviceId = device.id;
+        _playerController.playerStateModel.updateLocalPlaybackDeviceId(deviceId);
+
+        if (isInitialized.value) {
+          // So basically we check if we have some playback state. If there is no state then we automatically transfer the device to the current device...
+          if (_playerController.playerStateModel.playerStateDef == null) {
+            _playerController.transferPlayback(deviceId);
+          }
+        }
+
+        deviceFound = true;
+        break;
+      }
+    }
+
+    if (deviceFound) {
+      isInitialized.value = true;
+      _playerController.playerStateModel.availableDevicesUpdated.removeListener(_handleAvailableDevicesUpdated);
+    }
+  }
+
+  Future<void> _setupSoloist() async {
+    final String soloistPath = Platform.isWindows ? AssetValues.SoloistWindowsPath : AssetValues.SoloistLinuxPath;
+    _process = await Process.start(soloistPath, [
+      "--device-name",
+      SpotifyItemTypesDef.AppName,
+      "--api-key",
+      EnvDef.spotifySoloistKey,
+      "--ws",
+      "${InternetAddress.loopbackIPv4.address}:$_SoloistPort",
+    ]);
+
+    _process.exitCode.then((code) {
+      _toastService.queueToast(
+        ToastData(type: ToastType.Error, title: "SOLOIST EXPIRED...")
+          ..toastDuration = 30 * ClockUtils.MillisecondsInSecond,
+      );
+    });
+
+    final Uri endpoint = Uri.parse("ws://${InternetAddress.loopbackIPv4.address}:$_SoloistPort");
+    _socket = await WebSocket.connect(endpoint.toString());
+    _socket.listen(_handleDataReceived);
   }
 }
