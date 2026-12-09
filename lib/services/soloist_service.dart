@@ -78,7 +78,7 @@ class SoloistService {
         }
         break;
       case _ErrorEvent:
-        debugPrint("Error event received: ${jsonData["error"]}");
+        debugPrint("Error event received: ${jsonData["message"]}");
         break;
     }
   }
@@ -121,7 +121,6 @@ class SoloistService {
     await _setupSoloist();
 
     if (_playerController.playerStateModel.playerStateDef == null) {
-      
       activateSoloist();
     }
   }
@@ -129,6 +128,12 @@ class SoloistService {
   Future<void> _setupSoloist() async {
     final String soloistPath = Platform.isWindows ? AssetValues.SoloistWindowsPath : AssetValues.SoloistLinuxPath;
     final String soloistKey = dotenv.get(EnvDef.spotifySoloistKey);
+
+    if (Platform.isWindows) {
+      await _stopExistingSoloistWindows(soloistPath);
+    } else {
+      await _stopExistingSoloistLinux(soloistPath);
+    }
 
     _process = await Process.start(soloistPath, [
       "--device-name",
@@ -153,5 +158,77 @@ class SoloistService {
     final Uri endpoint = Uri.parse("ws://${InternetAddress.loopbackIPv4.address}:$_SoloistPort");
     _socket = await WebSocket.connect(endpoint.toString());
     _socket.listen(_handleDataReceived);
+  }
+
+  Future<void> _stopExistingSoloistWindows(String soloistPath) async {
+    final String executablePath = await File(soloistPath).resolveSymbolicLinks();
+
+    const String script = r'''
+$ErrorActionPreference = 'Stop'
+
+Get-Process | Where-Object { $_.ProcessName -ieq 'soloist' } | ForEach-Object {
+  $process = $_
+  $path = $process.Path
+
+  if (-not $path) {
+    throw "Cannot determine executable path for process $($process.Id)."
+  }
+
+  if ($path -ieq $env:SOLOIST_EXPECTED_PATH) {
+    Stop-Process -InputObject $process -Force
+    if (-not $process.WaitForExit(5000)) {
+      throw "Soloist process $($process.Id) did not exit."
+    }
+  }
+}
+''';
+
+    final ProcessResult result = await Process.run(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", script],
+      environment: {"SOLOIST_EXPECTED_PATH": executablePath},
+    );
+
+    if (result.exitCode != 0) {
+      throw ProcessException("powershell.exe", [], result.stderr.toString(), result.exitCode);
+    }
+  }
+
+  Future<void> _stopExistingSoloistLinux(String soloistPath) async {
+    final String executablePath = await File(soloistPath).resolveSymbolicLinks();
+    final ProcessResult result = await Process.run("pgrep", ["-x", "soloist"]);
+
+    if (result.exitCode == 1) return; // No matching processes.
+    if (result.exitCode != 0) {
+      throw ProcessException("pgrep", ["-x", "soloist"], result.stderr.toString(), result.exitCode);
+    }
+
+    for (final String line in const LineSplitter().convert(result.stdout.toString())) {
+      final int pid = int.parse(line.trim());
+      final Directory processDirectory = Directory("/proc/$pid");
+
+      String processPath;
+      try {
+        processPath = await Link("/proc/$pid/exe").target();
+      } on FileSystemException {
+        if (!await processDirectory.exists()) continue; // Already exited.
+        rethrow;
+      }
+
+      if (processPath != executablePath) continue;
+
+      if (!Process.killPid(pid, ProcessSignal.sigterm)) {
+        if (!await processDirectory.exists()) continue;
+        throw StateError("Could not stop Soloist process $pid.");
+      }
+
+      final DateTime deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (await processDirectory.exists()) {
+        if (DateTime.now().isAfter(deadline)) {
+          throw StateError("Soloist process $pid did not exit.");
+        }
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+    }
   }
 }

@@ -412,10 +412,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerController.transferPlayback(device.id);
     _playerController.playerStateModel.playerStateDef!.device = device;
 
-    // Force a refresh of the Device selected...
-    setState(() {
-      _additionalActionsOverlayVisible = true;
-    });
+    _closeAdditionalActionsOverlay();
   }
 
   void _handleQueueButtonPressed() {
@@ -431,6 +428,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
   void _handleSoloistPressed() {
     _playerController.transferPlayback(SpotifyItemTypesDef.AppName);
+    _closeAdditionalActionsOverlay();
   }
 
   @override
@@ -467,30 +465,30 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
         {
           additionalContextActions = [];
           final String currentDeviceId = _playerController.playerStateModel.playerStateDef!.device.id;
+          final bool isPlayingLocally = _playerController.isPlayingLocally.value;
 
           for (final DeviceDef device in _playerController.playerStateModel.availableDevices) {
-            final Color deviceColor = device.id == currentDeviceId
-                ? ColorValues.SpotifyMainColor
-                : ColorValues.OffWhite;
+            final bool isSoloistSdk = device.name == SpotifyItemTypesDef.AppName;
+            Color deviceColor = ColorValues.OffWhite;
+            if (isPlayingLocally) {
+              if (isSoloistSdk) {
+                deviceColor = ColorValues.SpotifyMainColor;
+              } else {
+                deviceColor = ColorValues.OffWhite;
+              }
+            } else {
+              deviceColor = device.id == currentDeviceId ? ColorValues.SpotifyMainColor : ColorValues.OffWhite;
+            }
 
             additionalContextActions.add(
               ContextActionData(
                 actionText: device.name.truncate(_MaxDeviceNameLength),
-                onPressed: () => _handleDevicePressed(device),
+                onPressed: () => isSoloistSdk ? _handleSoloistPressed() : _handleDevicePressed(device),
                 actionIcon: Icon(PlayerUtils.resolveDeviceIcon(device.type), color: deviceColor),
                 textColor: deviceColor,
               ),
             );
           }
-
-          additionalContextActions.add(
-            ContextActionData(
-              actionText: SpotifyItemTypesDef.AppName,
-              onPressed: _handleSoloistPressed,
-              actionIcon: Icon(Icons.speaker, color: ColorValues.SpotifyMainColor),
-              textColor: _playerController.isPlayingLocally.value ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-            ),
-          );
         }
     }
 

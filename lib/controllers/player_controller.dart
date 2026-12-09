@@ -526,6 +526,7 @@ class PlayerController {
     if (deviceId == SpotifyItemTypesDef.AppName) {
       isPlayingLocally.value = true;
       _soloistService.activateSoloist();
+      _soloistService.setVolume(playerStateModel.volumePercent.value);
     } else {
       if (isPlayingLocally.value) {
         _soloistService.deactivateSoloist();
