@@ -49,6 +49,7 @@ dependencies:
   intl: ^0.20.0
   any_date: ^1.0.0
   flutter_media_session: ^3.3.0
+  path: ^1.9.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

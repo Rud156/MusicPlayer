@@ -2,6 +2,8 @@ import "dart:async";
 import "dart:convert";
 import "dart:io";
 
+import 'package:path/path.dart' as path;
+
 import "package:flutter/foundation.dart";
 import "package:flutter_dotenv/flutter_dotenv.dart";
 import "package:idk_some_flutter_app/constants/asset_values.dart";
@@ -147,7 +149,9 @@ class SoloistService {
   }
 
   Future<void> _setupSoloist() async {
-    final String soloistPath = Platform.isWindows ? AssetValues.SoloistWindowsPath : AssetValues.SoloistLinuxPath;
+    final String exeDir = File(Platform.resolvedExecutable).parent.path;
+    final String soloistOsPath = Platform.isWindows ? AssetValues.SoloistWindowsPath : AssetValues.SoloistLinuxPath;
+    final String soloistPath = path.joinAll([exeDir, "data", "flutter_assets", ...path.posix.split(soloistOsPath)]);
     final String soloistKey = dotenv.get(EnvDef.spotifySoloistKey);
 
     if (Platform.isWindows) {
