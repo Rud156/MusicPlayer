@@ -52,6 +52,10 @@ class PlayerService {
   }
 
   void _activatePlayerController() {
+    if (!_tokenService.isInitialized.value) {
+      return;
+    }
+
     _playerController = playerController;
     _playerController!.initialize();
   }

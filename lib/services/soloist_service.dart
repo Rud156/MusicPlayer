@@ -38,11 +38,11 @@ class SoloistService {
   late final TokenService _tokenService;
 
   // Controller
-  late final PlayerController _playerController;
+  PlayerController? _playerController;
 
   // Soloist Controllers
-  late final Process _process;
-  late final WebSocket _socket;
+  Process? _process;
+  WebSocket? _socket;
 
   // Data
   ValueNotifier<bool> isInitialized = ValueNotifier(false);
@@ -52,19 +52,31 @@ class SoloistService {
     _tokenService = tokenService;
 
     _tokenService.isInitialized.addListener(_handleTokenInitialized);
-    _handleTokenInitialized();
+    _setupSoloistService();
   }
 
   Future<void> deinitialize() async {
     _tokenService.isInitialized.removeListener(_handleTokenInitialized);
     isInitialized.dispose();
 
+    _disposeSoloistService();
+  }
+
+  void _setupSoloistService() {
+    _handleTokenInitialized();
+  }
+
+  void _disposeSoloistService() async {
     deactivateSoloist();
-    await _socket.close();
+    await _socket!.close();
+
+    isInitialized.value = false;
 
     // Let the soloist process terminate gracefully before killing it...
     await Future.delayed(const Duration(milliseconds: StyleValues.AnimDurationXShort));
-    _process.kill();
+    _process!.kill();
+
+    _playerController = null;
   }
 
   void _handleDataReceived(dynamic data) async {
@@ -98,29 +110,37 @@ class SoloistService {
   void setVolume(int volume) => _send("set_volume", {"volume": volume});
 
   void _send(String command, [Map<String, dynamic> fields = const {}]) {
-    _socket.add(jsonEncode({"type": "command", "command": command, ...fields}));
+    _socket!.add(jsonEncode({"type": "command", "command": command, ...fields}));
   }
 
   void _handleTokenInitialized() async {
     if (!_tokenService.isInitialized.value) {
+      if (isInitialized.value) {
+        _disposeSoloistService();
+      }
+
+      return;
+    }
+
+    if (isInitialized.value) {
       return;
     }
 
     _playerController = PlayerService().playerController;
 
-    _playerController.initialDataLoaded.addListener(_handlePlayerControllerLoaded);
+    _playerController!.initialDataLoaded.addListener(_handlePlayerControllerLoaded);
     _handlePlayerControllerLoaded();
   }
 
   void _handlePlayerControllerLoaded() async {
-    if (!_playerController.initialDataLoaded.value) {
+    if (!_playerController!.initialDataLoaded.value) {
       return;
     }
 
-    _playerController.initialDataLoaded.removeListener(_handlePlayerControllerLoaded);
+    _playerController!.initialDataLoaded.removeListener(_handlePlayerControllerLoaded);
     await _setupSoloist();
 
-    if (_playerController.playerStateModel.playerStateDef == null) {
+    if (_playerController!.playerStateModel.playerStateDef == null) {
       activateSoloist();
     }
   }
@@ -144,9 +164,9 @@ class SoloistService {
       "${InternetAddress.loopbackIPv4.address}:$_SoloistPort",
     ]);
 
-    _process.stdout.transform(utf8.decoder).listen((String log) => debugPrint('[soloist] $log'));
-    _process.stderr.transform(utf8.decoder).listen((String log) => debugPrint('[soloist:err] $log'));
-    _process.exitCode.then((int code) {
+    _process!.stdout.transform(utf8.decoder).listen((String log) => debugPrint('[soloist] $log'));
+    _process!.stderr.transform(utf8.decoder).listen((String log) => debugPrint('[soloist:err] $log'));
+    _process!.exitCode.then((int code) {
       if (code == _SoloistExitCodeExpired) {
         _toastService.queueToast(
           ToastData(type: ToastType.Error, title: "SOLOIST EXPIRED...")
@@ -157,7 +177,7 @@ class SoloistService {
 
     final Uri endpoint = Uri.parse("ws://${InternetAddress.loopbackIPv4.address}:$_SoloistPort");
     _socket = await WebSocket.connect(endpoint.toString());
-    _socket.listen(_handleDataReceived);
+    _socket!.listen(_handleDataReceived);
   }
 
   Future<void> _stopExistingSoloistWindows(String soloistPath) async {
