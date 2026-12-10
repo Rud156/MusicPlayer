@@ -57,9 +57,9 @@ class SoloistService {
 
   Future<void> deinitialize() async {
     _tokenService.isInitialized.removeListener(_handleTokenInitialized);
-    isInitialized.dispose();
-
     _disposeSoloistService();
+
+    isInitialized.dispose();
   }
 
   void _setupSoloistService() {
