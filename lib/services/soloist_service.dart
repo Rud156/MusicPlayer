@@ -57,7 +57,7 @@ class SoloistService {
 
   Future<void> deinitialize() async {
     _tokenService.isInitialized.removeListener(_handleTokenInitialized);
-    _disposeSoloistService();
+    await _disposeSoloistService();
 
     isInitialized.dispose();
   }
@@ -66,11 +66,12 @@ class SoloistService {
     _handleTokenInitialized();
   }
 
-  void _disposeSoloistService() async {
+  Future<void> _disposeSoloistService() async {
+    // Need to do this first since we can't wait for Async gap
+    isInitialized.value = false;
+
     deactivateSoloist();
     await _socket!.close();
-
-    isInitialized.value = false;
 
     // Let the soloist process terminate gracefully before killing it...
     await Future.delayed(const Duration(milliseconds: StyleValues.AnimDurationXShort));
@@ -116,7 +117,7 @@ class SoloistService {
   void _handleTokenInitialized() async {
     if (!_tokenService.isInitialized.value) {
       if (isInitialized.value) {
-        _disposeSoloistService();
+        await _disposeSoloistService();
       }
 
       return;
