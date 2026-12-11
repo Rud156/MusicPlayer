@@ -150,8 +150,8 @@ class SoloistService {
   void pausePlayback() => _send("pause");
   void seekToPosition(int positionMs) => _send("seek", {"position_ms": positionMs});
 
-  void skipToNext() => _send("next");
-  void skipToPrevious() => _send("prev");
+  void skipToNext() => _send("skip_next");
+  void skipToPrevious() => _send("skip_prev");
 
   void setVolume(int volume) => _send("set_volume", {"volume": volume});
 
