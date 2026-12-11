@@ -11,7 +11,7 @@ class DeviceDef {
   final String id;
   @JsonKey(name: "name", defaultValue: "")
   final String name;
-  @JsonKey(name: "type", defaultValue: DeviceType.Computer)
+  @JsonKey(name: "type", defaultValue: DeviceType.Computer, unknownEnumValue: DeviceType.Unknown)
   final DeviceType type;
   @JsonKey(name: "is_active", defaultValue: true)
   final bool isActive;
@@ -47,7 +47,14 @@ class DeviceDef {
 enum DeviceType {
   Computer("Computer"),
   Smartphone("Smartphone"),
-  Speaker("Speaker");
+  Speaker("Speaker"),
+  TV("TV"),
+  AudioDongle("AudioDongle"),
+  GameConsole("GameConsole"),
+  Automobile("Automobile"),
+  Tablet("Tablet"),
+  CastAudio("CastAudio"),
+  Unknown("Unknown");
 
   final String type;
 

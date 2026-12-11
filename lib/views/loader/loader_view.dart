@@ -44,6 +44,7 @@ class _LoaderViewState extends State<LoaderView> {
   @override
   void dispose() {
     _playerController.initialDataLoaded.removeListener(_handleInitialDataLoaded);
+
     super.dispose();
   }
 

@@ -61,6 +61,20 @@ sealed class PlayerUtils {
         return Icons.smartphone;
       case DeviceType.Speaker:
         return Icons.speaker;
+      case DeviceType.TV:
+        return Icons.tv;
+      case DeviceType.AudioDongle:
+        return Icons.usb;
+      case DeviceType.GameConsole:
+        return Icons.videogame_asset;
+      case DeviceType.Automobile:
+        return Icons.directions_car;
+      case DeviceType.Tablet:
+        return Icons.tablet;
+      case DeviceType.CastAudio:
+        return Icons.cast;
+      case DeviceType.Unknown:
+        return Icons.device_unknown;
     }
   }
 }

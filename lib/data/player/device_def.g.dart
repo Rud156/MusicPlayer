@@ -10,7 +10,9 @@ DeviceDef _$DeviceDefFromJson(Map<String, dynamic> json) =>
     DeviceDef(
         id: json['id'] as String? ?? '',
         name: json['name'] as String? ?? '',
-        type: $enumDecodeNullable(_$DeviceTypeEnumMap, json['type']) ?? DeviceType.Computer,
+        type:
+            $enumDecodeNullable(_$DeviceTypeEnumMap, json['type'], unknownValue: DeviceType.Unknown) ??
+            DeviceType.Computer,
         isActive: json['is_active'] as bool? ?? true,
         supportsVolume: json['supports_volume'] as bool? ?? true,
       )
@@ -36,7 +38,18 @@ const _$DeviceDefJsonSchema = {
     'id': {'type': 'string', 'default': ''},
     'name': {'type': 'string', 'default': ''},
     'type': {
-      'enum': ['Computer', 'Smartphone', 'Speaker'],
+      'enum': [
+        'Computer',
+        'Smartphone',
+        'Speaker',
+        'TV',
+        'AudioDongle',
+        'GameConsole',
+        'Automobile',
+        'Tablet',
+        'CastAudio',
+        'Unknown',
+      ],
       'default': 'Computer',
     },
     'is_active': {'type': 'boolean', 'default': true},
@@ -51,4 +64,11 @@ const _$DeviceTypeEnumMap = {
   DeviceType.Computer: 'Computer',
   DeviceType.Smartphone: 'Smartphone',
   DeviceType.Speaker: 'Speaker',
+  DeviceType.TV: 'TV',
+  DeviceType.AudioDongle: 'AudioDongle',
+  DeviceType.GameConsole: 'GameConsole',
+  DeviceType.Automobile: 'Automobile',
+  DeviceType.Tablet: 'Tablet',
+  DeviceType.CastAudio: 'CastAudio',
+  DeviceType.Unknown: 'Unknown',
 };

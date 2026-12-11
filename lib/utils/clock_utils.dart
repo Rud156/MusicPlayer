@@ -1,3 +1,4 @@
+import 'package:any_date/any_date.dart';
 import 'package:intl/intl.dart';
 
 sealed class ClockUtils {
@@ -6,6 +7,27 @@ sealed class ClockUtils {
   static const int MinutesInHour = 60;
   static const int DaysInWeek = 7;
   static const int DaysInMonth = 30;
+}
+
+sealed class DateUtils {
+  // Spotify Date Format (YYYY or YYYY-MM)...
+  static final RegExp _partialDateRegex = RegExp(r'^(\d{4})(?:-(\d{1,2}))?$');
+  static const AnyDate _anyDateParser = AnyDate();
+
+  static DateTime parsePartialDate(String dateString) {
+    final String trimmed = dateString.trim();
+    final RegExpMatch? match = _partialDateRegex.firstMatch(trimmed);
+
+    if (match != null) {
+      final int year = int.parse(match.group(1)!);
+      final int month = match.group(2) != null ? int.parse(match.group(2)!) : 1;
+      if (month >= 1 && month <= 12) {
+        return DateTime(year, month);
+      }
+    }
+
+    return _anyDateParser.parse(trimmed);
+  }
 }
 
 extension DateTimeUtils on DateTime {

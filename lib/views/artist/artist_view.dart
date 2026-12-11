@@ -14,6 +14,7 @@ import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/color_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
@@ -119,7 +120,10 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
   void _handleCopyArtistLinkPressed() {
     final String externalUrl = _artistController.artistDef.value!.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: externalUrl));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Artist link copied to clipboard")));
+    ToastService().queueToast(
+      ToastData(type: ToastType.Success, title: "Artist link copied to clipboard")
+        ..toastDuration = 5 * ClockUtils.MillisecondsInSecond,
+    );
   }
 
   void _handleAlbumPressed(AlbumLiteDef album) {
@@ -173,9 +177,11 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
       _artistController.artistDef.value!.images.getBestImage().url,
     );
 
-    setState(() {
-      _artistPrimaryColor = albumColorScheme.primaryContainer;
-    });
+    if (mounted) {
+      setState(() {
+        _artistPrimaryColor = albumColorScheme.primaryContainer;
+      });
+    }
   }
 
   @override
@@ -223,10 +229,16 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
               // Check for Latest Album
               if (_artistController.artistAlbums.isNotEmpty) {
-                final AlbumLiteDef latestAlbum = _artistController.artistAlbums.first;
+                AlbumLiteDef? latestAlbum;
+                for (final AlbumLiteDef album in _artistController.artistAlbums) {
+                  if (latestAlbum == null || album.releaseDate.isAfter(latestAlbum.releaseDate)) {
+                    latestAlbum = album;
+                  }
+                }
+
                 final DateTime now = DateTime.now();
 
-                if (now.difference(latestAlbum.releaseDate) <= ArtistController.LatestAlbumThreshold) {
+                if (now.difference(latestAlbum!.releaseDate) <= ArtistController.LatestAlbumThreshold) {
                   artistViewSections.add(MapEntry(ArtistViewSection.LatestAlbum, latestAlbum));
                 }
               }
@@ -340,12 +352,14 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                 borderRadius: BorderRadius.all(
                                                   Radius.circular(StyleValues.BorderRadiusCircle),
                                                 ),
-                                                child: ACachedCusImage(
-                                                  imageWidth: StyleValues.Size500,
-                                                  imageHeight: StyleValues.Size500,
-                                                  imageUrl: artistImage,
-                                                  memCacheWidth: StyleValues.Size500,
-                                                  memCacheHeight: StyleValues.Size500,
+                                                child: RepaintBoundary(
+                                                  child: ACachedCusImage(
+                                                    imageWidth: StyleValues.Size500,
+                                                    imageHeight: StyleValues.Size500,
+                                                    imageUrl: artistImage,
+                                                    memCacheWidth: StyleValues.Size500,
+                                                    memCacheHeight: StyleValues.Size500,
+                                                  ),
                                                 ),
                                               ),
 
@@ -410,31 +424,32 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                       // Add To Library
                                                       Padding(
                                                         padding: const EdgeInsets.only(left: StyleValues.Space200),
-                                                        child: AIconOnlyButton(
-                                                          iconSize: StyleValues.GoogleFontIconSizeTiny,
-                                                          onPressed: _handleFollowArtistPressed,
-                                                          iconColor: _isArtistContext
-                                                              ? ColorValues.SpotifyMainColor
-                                                              : ColorValues.OffWhite,
 
-                                                          icon: ValueListenableBuilder<bool>(
-                                                            valueListenable: _artistController.isFollowingArtist,
-                                                            builder:
-                                                                (
-                                                                  BuildContext context,
-                                                                  bool isFollowingArtist,
-                                                                  Widget? child,
-                                                                ) {
-                                                                  return Icon(
+                                                        child: ValueListenableBuilder<bool>(
+                                                          valueListenable: _artistController.isFollowingArtist,
+                                                          builder:
+                                                              (
+                                                                BuildContext context,
+                                                                bool isFollowingArtist,
+                                                                Widget? child,
+                                                              ) {
+                                                                return AIconOnlyButton(
+                                                                  iconSize: StyleValues.GoogleFontIconSizeTiny,
+                                                                  onPressed: _handleFollowArtistPressed,
+                                                                  iconColor: isFollowingArtist
+                                                                      ? ColorValues.SpotifyMainColor
+                                                                      : ColorValues.OffWhite,
+
+                                                                  icon: Icon(
                                                                     isFollowingArtist
                                                                         ? Icons.check_circle
                                                                         : Icons.add_circle,
                                                                     color: isFollowingArtist
                                                                         ? ColorValues.SpotifyMainColor
                                                                         : ColorValues.OffWhite,
-                                                                  );
-                                                                },
-                                                          ),
+                                                                  ),
+                                                                );
+                                                              },
                                                         ),
                                                       ),
 
@@ -503,14 +518,16 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
                                                         borderRadius: BorderRadius.all(
                                                           Radius.circular(StyleValues.BorderRadiusDefault),
                                                         ),
-                                                        child: ACachedCusImage(
-                                                          imageWidth: StyleValues.Size350,
-                                                          imageHeight: StyleValues.Size350,
-                                                          imageUrl: (item.value as AlbumLiteDef).images
-                                                              .getBestImage()
-                                                              .url,
-                                                          memCacheWidth: StyleValues.Size350,
-                                                          memCacheHeight: StyleValues.Size350,
+                                                        child: RepaintBoundary(
+                                                          child: ACachedCusImage(
+                                                            imageWidth: StyleValues.Size350,
+                                                            imageHeight: StyleValues.Size350,
+                                                            imageUrl: (item.value as AlbumLiteDef).images
+                                                                .getBestImage()
+                                                                .url,
+                                                            memCacheWidth: StyleValues.Size350,
+                                                            memCacheHeight: StyleValues.Size350,
+                                                          ),
                                                         ),
                                                       ),
 

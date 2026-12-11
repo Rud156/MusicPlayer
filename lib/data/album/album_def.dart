@@ -1,10 +1,10 @@
-import 'package:any_date/any_date.dart';
 import 'package:idk_some_flutter_app/data/album/album_tracks_def.dart';
 import 'package:idk_some_flutter_app/data/album/album_type.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/common/image_def.dart';
 import 'package:idk_some_flutter_app/data/common/restrictions_def.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'album_def.g.dart';
@@ -85,8 +85,7 @@ class AlbumDef {
 
   // Custom Json Parsers
   static DateTime _releaseDateStringToDateTime(String releaseDateString) {
-    final AnyDate parser = AnyDate();
-    return parser.parse(releaseDateString);
+    return DateUtils.parsePartialDate(releaseDateString);
   }
 
   static String _releaseDateDateTimeToString(DateTime dateTime) {

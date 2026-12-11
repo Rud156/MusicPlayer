@@ -6,6 +6,7 @@ class ADoubleTapDetector extends StatefulWidget {
 
   final void Function()? _onDoubleTap;
   final void Function()? _onTap;
+  final void Function(TapDownDetails)? _onSecondaryTap;
 
   final HitTestBehavior _behavior;
   final Duration _timeout;
@@ -17,6 +18,7 @@ class ADoubleTapDetector extends StatefulWidget {
 
     this._onDoubleTap,
     this._onTap,
+    this._onSecondaryTap,
 
     this._behavior = HitTestBehavior.opaque,
     this._timeout = kDoubleTapTimeout,
@@ -43,8 +45,17 @@ class _ADoubleTapDetectorState extends State<ADoubleTapDetector> {
     }
   }
 
+  void _handleGestureDetectorSecondaryTapped(TapDownDetails details) {
+    widget._onSecondaryTap?.call(details);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(behavior: widget._behavior, onTap: _handleGestureDetectorTapped, child: widget._child);
+    return GestureDetector(
+      behavior: widget._behavior,
+      onTap: _handleGestureDetectorTapped,
+      onSecondaryTapDown: _handleGestureDetectorSecondaryTapped,
+      child: widget._child,
+    );
   }
 }

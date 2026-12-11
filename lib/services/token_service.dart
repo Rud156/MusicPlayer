@@ -45,6 +45,7 @@ class TokenService {
 
   // Init State
   ValueNotifier<bool> isInitialized = ValueNotifier(false);
+  ValueNotifier<bool> tokenUpdated = ValueNotifier(false);
 
   // Services
   late final RpcService _rpcService;
@@ -80,6 +81,7 @@ class TokenService {
     _refreshTokenTimer = null;
 
     isInitialized.dispose();
+    tokenUpdated.dispose();
   }
 
   void forceClearTokenData() {
@@ -89,10 +91,7 @@ class TokenService {
   void executeSpotifyAccessCodeLaunch({required void Function(String) onUrlLaunchFailed}) async {
     _refreshStateData();
 
-    final Uri url = Uri.parse(
-      SpotifyUrlService.getAccessCodeUrl(_spotifyClientId, _spotifyScope, _spotifyRedirectUri, _state),
-    );
-
+    final Uri url = SpotifyUrlService.getAccessCodeUrl(_spotifyClientId, _spotifyScope, _spotifyRedirectUri, _state);
     try {
       if (!await launchUrl(url)) {
         onUrlLaunchFailed("Unable to launch $url");
@@ -215,6 +214,7 @@ class TokenService {
       // So we can say Token Service is ready to go...
       if (_expiresIn!.isAfter(DateTime.now())) {
         isInitialized.value = true;
+        tokenUpdated.value = !tokenUpdated.value;
       }
 
       _startRefreshTokenTimer(_expiresIn!);
@@ -235,6 +235,7 @@ class TokenService {
 
     // If we are trying to save a Token means we have a valid Token...
     isInitialized.value = true;
+    tokenUpdated.value = !tokenUpdated.value;
     _startRefreshTokenTimer(tokenExpireDateTime);
   }
 

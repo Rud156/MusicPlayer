@@ -23,6 +23,12 @@ class HistoryService {
   void deinitialize() {}
 
   void goNamed(BuildContext context, String appRoute, {Map<String, String>? pathParameters, dynamic extra}) {
+    // Don't navigate to the same page...
+    final HistoryData? currentPageHistory = backHistory.isNotEmpty ? backHistory.last : null;
+    if (currentPageHistory != null && currentPageHistory.appRoute == appRoute) {
+      return;
+    }
+
     // When we go forward somewhere we clear the previous Forward history...
     forwardHistory = [];
     backHistory = [];
@@ -36,6 +42,12 @@ class HistoryService {
   }
 
   void pushNamed(BuildContext context, String appRoute, {Map<String, String>? pathParameters, dynamic extra}) {
+    // Don't navigate to the same page...
+    final HistoryData? currentPageHistory = backHistory.isNotEmpty ? backHistory.last : null;
+    if (currentPageHistory != null && currentPageHistory.appRoute == appRoute) {
+      return;
+    }
+
     // When we go forward somewhere we clear the previous Forward history...
     forwardHistory = [];
     backHistory.add(HistoryData(appRoute: appRoute, pathParameters: pathParameters, extra: extra));

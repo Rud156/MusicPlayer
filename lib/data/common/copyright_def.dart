@@ -15,7 +15,7 @@ class CopyrightDef {
 
   Map<String, dynamic> toJson() => _$CopyrightDefToJson(this);
 
-  static final Map<String, Object> jsonSchema = _$CopyrightDefJsonSchema;
+  static const Map<String, Object> jsonSchema = _$CopyrightDefJsonSchema;
 }
 
 @JsonEnum(valueField: "copyrightType")

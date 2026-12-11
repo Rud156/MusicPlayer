@@ -56,6 +56,7 @@ class RpcService {
     await _hiveCacheStore.openBox();
 
     _dio = Dio();
+    _dio.transformer = FusedTransformer(contentLengthIsolateThreshold: 0);
     _dio.interceptors.add(
       DioCacheInterceptor(options: _getDefaultCacheOptions(const Duration(seconds: ClockUtils.SecondsInMinute * 10))),
     );
@@ -87,6 +88,12 @@ class RpcService {
 
     // On pausing clear the queue...
     if (isPaused) {
+      for (final RpcData data in _rpcQueue) {
+        data.finishedCallback?.call(
+          null,
+          SpotifyErrorDef(error: SpotifyErrorDetailsDef(status: -1, message: "Request cancelled"))..rpcData = data,
+        );
+      }
       _rpcQueue.clear();
     }
   }
@@ -136,6 +143,7 @@ class RpcService {
       }
 
       rpcCounter.value += 1;
+      debugPrint("RPC Count: ${rpcCounter.value}");
 
       final RpcData rpcData = _rpcQueue.removeFirst();
       switch (rpcData.rpcType) {
@@ -317,9 +325,9 @@ class RpcService {
   CacheOptions _getDefaultCacheOptions(Duration duration) {
     return CacheOptions(
       store: _hiveCacheStore,
-      policy: CachePolicy.forceCache,
+      policy: CachePolicy.request,
       maxStale: duration,
-      priority: CachePriority.high,
+      priority: CachePriority.normal,
       allowPostMethod: false,
       hitCacheOnNetworkFailure: false,
     );
@@ -380,7 +388,4 @@ enum RpcFilterType {
   PlayerSetVolume,
   PlayerShuffleState,
   PlayerSeekPosition,
-
-  // Playlists
-  TrackToLiked,
 }

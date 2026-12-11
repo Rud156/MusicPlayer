@@ -43,7 +43,7 @@ class MAlbumViewTrackItem extends StatefulWidget {
   State<MAlbumViewTrackItem> createState() => _MAlbumViewTrackItemState();
 }
 
-class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerProviderStateMixin {
+class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTickerProviderStateMixin {
   // Constants
   static const int _MaxAdditionalArtists = 2;
 
@@ -100,12 +100,13 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   }
 
   void _handleAlbumFavoritesUpdated() {
-    if (_isFavorited == widget._albumController.isTrackFavorited(widget._trackIndex)) {
+    final bool isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
+    if (_isFavorited == isFavorited) {
       return;
     }
 
     setState(() {
-      _isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
+      _isFavorited = isFavorited;
 
       if (_isFavorited) {
         // This means we are going to favorite the track
@@ -148,6 +149,11 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
   void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
     final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
     final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalActionsPressed(widget._track, offset);
+  }
+
+  void _handleTrackSecondaryPressed(TapDownDetails tapDetails) {
+    final Offset offset = tapDetails.globalPosition;
     widget._handleAdditionalActionsPressed(widget._track, offset);
   }
 
@@ -210,6 +216,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with TickerPr
 
       child: ADoubleTapDetector(
         onDoubleTap: _handleDoubleTapped,
+        onSecondaryTap: _handleTrackSecondaryPressed,
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,

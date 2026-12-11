@@ -53,7 +53,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   bool _isTrackAlbumContext = false;
 
   // Track Number
-  late final LayerLink _trackNumberLayerLink;
+  late final LayerLink _albumImageLayerLink;
 
   @override
   void initState() {
@@ -61,21 +61,24 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
     _playerController = PlayerService().playerController;
 
+    _isFavorited = widget._searchController.isSearchItemFavorited(widget._track.uri);
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _isFavorited ? 0 : 1,
       duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
-    _trackNumberLayerLink = LayerLink();
+    _albumImageLayerLink = LayerLink();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
       widget._searchController.searchData.addListener(_handleTrackUriUpdated);
+      widget._searchController.searchFavoritesUpdated.addListener(_handleSearchFavoritesUpdated);
 
       _handleTrackUriUpdated();
+      _handleSearchFavoritesUpdated();
     });
   }
 
@@ -85,6 +88,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
     widget._searchController.searchData.removeListener(_handleTrackUriUpdated);
+    widget._searchController.searchFavoritesUpdated.removeListener(_handleSearchFavoritesUpdated);
 
     super.dispose();
   }
@@ -128,8 +132,26 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
   }
 
   void _handleFavoritePressed() {
-    final bool isFavorited = !_isFavorited;
-    widget._searchController.toggleFavoriteTrack(widget._track.uri, isFavorited);
+    widget._searchController.toggleSearchItemFavorite(widget._track.uri);
+  }
+
+  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, BuildContext additionalArtistsContext) {
+    final RenderBox renderBox = additionalArtistsContext.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalArtistsPressed(additionalArtists, offset);
+  }
+
+  void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
+    final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    widget._handleAdditionalActionsPressed(widget._track, offset);
+  }
+
+  void _handleSearchFavoritesUpdated() {
+    final bool isFavorited = widget._searchController.isSearchItemFavorited(widget._track.uri);
+    if (_isFavorited == isFavorited) {
+      return;
+    }
 
     setState(() {
       _isFavorited = isFavorited;
@@ -146,15 +168,8 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
     });
   }
 
-  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, BuildContext additionalArtistsContext) {
-    final RenderBox renderBox = additionalArtistsContext.findRenderObject() as RenderBox;
-    final Offset offset = renderBox.localToGlobal(Offset.zero);
-    widget._handleAdditionalArtistsPressed(additionalArtists, offset);
-  }
-
-  void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
-    final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
-    final Offset offset = renderBox.localToGlobal(Offset.zero);
+  void _handleTrackSecondaryPressed(TapDownDetails tapDetails) {
+    final Offset offset = tapDetails.globalPosition;
     widget._handleAdditionalActionsPressed(widget._track, offset);
   }
 
@@ -216,6 +231,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
       child: ADoubleTapDetector(
         onDoubleTap: _handleTrackDoublePressed,
+        onSecondaryTap: _handleTrackSecondaryPressed,
 
         child: MouseRegion(
           onEnter: _handleMouseEnter,
@@ -253,7 +269,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                         children: [
                           // Album Image
                           CompositedTransformTarget(
-                            link: _trackNumberLayerLink,
+                            link: _albumImageLayerLink,
 
                             child: ClipRRect(
                               borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
@@ -354,7 +370,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                     ),
 
                     CompositedTransformFollower(
-                      link: _trackNumberLayerLink,
+                      link: _albumImageLayerLink,
                       followerAnchor: Alignment.center,
                       targetAnchor: Alignment.center,
 
@@ -375,7 +391,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
                     ),
 
                     CompositedTransformFollower(
-                      link: _trackNumberLayerLink,
+                      link: _albumImageLayerLink,
                       targetAnchor: Alignment.center,
                       followerAnchor: Alignment.center,
 

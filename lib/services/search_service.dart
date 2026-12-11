@@ -20,6 +20,7 @@ class SearchService {
   // Constants
   static const String _SpotifySearchUrl = "${SpotifyUrlService.ApiBase}/search";
   static const Duration _DefaultSearchCacheDuration = Duration(minutes: ClockUtils.MinutesInHour);
+  static const int _DefaultSearchLimit = 10;
 
   // Services
   late final RpcService _rpcService;
@@ -34,15 +35,16 @@ class SearchService {
     String rpcKey,
     String query,
     List<String> itemFilters,
-    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
-  ) {
+    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback, {
+    int limit = _DefaultSearchLimit,
+  }) {
     final RpcData rpcData = RpcData(
       rpcType: RpcEnum.GET,
       url: _SpotifySearchUrl,
       rpcKey: rpcKey,
       finishedCallback: finishedCallback,
       cacheDuration: _DefaultSearchCacheDuration,
-      queryParameters: {"q": query, "type": itemFilters.join(",")},
+      queryParameters: {"q": query, "type": itemFilters.join(","), "limit": limit},
     );
     _rpcService.queue(rpcData: rpcData);
   }

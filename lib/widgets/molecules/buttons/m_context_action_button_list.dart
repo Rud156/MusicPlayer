@@ -64,7 +64,11 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
     super.didUpdateWidget(oldWidget);
 
     _isHoveredList = List<bool>.filled(widget._actions.length, false);
-    _adjustToScreenBounds();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _adjustToScreenBounds();
+    });
   }
 
   void _handleHovered(int index, bool hovered) {
@@ -88,21 +92,23 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
       screenSize.height - StyleValues.Space400,
     );
 
-    if (widget._positionX < topLeft.dx) {
-      _adjustedX = topLeft.dx;
-    } else if (widget._positionX + columnSize.width > bottomRight.dx) {
-      _adjustedX = bottomRight.dx - columnSize.width;
-    } else {
-      _adjustedX = widget._positionX;
-    }
+    setState(() {
+      if (widget._positionX < topLeft.dx) {
+        _adjustedX = topLeft.dx;
+      } else if (widget._positionX + columnSize.width > bottomRight.dx) {
+        _adjustedX = bottomRight.dx - columnSize.width;
+      } else {
+        _adjustedX = widget._positionX;
+      }
 
-    if (widget._positionY < topLeft.dy) {
-      _adjustedY = topLeft.dy;
-    } else if (widget._positionY + columnSize.height > bottomRight.dy) {
-      _adjustedY = bottomRight.dy - columnSize.height;
-    } else {
-      _adjustedY = widget._positionY;
-    }
+      if (widget._positionY < topLeft.dy) {
+        _adjustedY = topLeft.dy;
+      } else if (widget._positionY + columnSize.height > bottomRight.dy) {
+        _adjustedY = bottomRight.dy - columnSize.height;
+      } else {
+        _adjustedY = widget._positionY;
+      }
+    });
   }
 
   @override
@@ -168,7 +174,7 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
                                 style: GoogleFonts.nunito(
                                   fontWeight: FontWeight.w400,
                                   fontSize: FontValues.TextSize25,
-                                  color: ColorValues.OffWhite,
+                                  color: action.textColor,
                                 ),
                               ),
                             ],
@@ -190,7 +196,15 @@ class _MContextActionButtonListState extends State<MContextActionButtonList> {
 class ContextActionData {
   String actionText;
   Widget actionIcon;
+
   void Function() onPressed;
 
-  ContextActionData({required this.actionText, required this.actionIcon, required this.onPressed});
+  Color textColor;
+
+  ContextActionData({
+    required this.actionText,
+    required this.actionIcon,
+    required this.onPressed,
+    this.textColor = ColorValues.OffWhite,
+  });
 }

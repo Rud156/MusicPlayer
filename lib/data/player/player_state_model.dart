@@ -1,5 +1,6 @@
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
@@ -33,9 +34,16 @@ class PlayerStateModel {
   ValueNotifier<int> volumePercent = ValueNotifier(100);
   int previousVolumePercent = 100;
 
-  // Playlist State
+  // Favorite State
   ValueNotifier<bool> isFavorite = ValueNotifier(false);
-  ValueNotifier<bool> isInAnotherPlaylist = ValueNotifier(false);
+
+  // Device Data
+  ValueNotifier<bool> availableDevicesUpdated = ValueNotifier(false);
+  List<DeviceDef> availableDevices = [];
+
+  // Queue Data
+  List<TrackDef> queue = [];
+  ValueNotifier<bool> queueUpdated = ValueNotifier(false);
 
   void dispose() {
     trackUri.dispose();
@@ -57,13 +65,15 @@ class PlayerStateModel {
     volumePercent.dispose();
 
     isFavorite.dispose();
-    isInAnotherPlaylist.dispose();
+
+    availableDevicesUpdated.dispose();
+
+    queueUpdated.dispose();
   }
 
   void updatePlayerState(PlayerStateDef playerStateDef) {
     this.playerStateDef = playerStateDef;
 
-    trackUri.value = playerStateDef.track?.uri ?? "";
     spotifyContext.value = playerStateDef.context;
 
     albumArt.value = playerStateDef.track?.album.images.getBestImage().url ?? "";
@@ -80,5 +90,23 @@ class PlayerStateModel {
     deviceType.value = playerStateDef.device.type;
 
     volumePercent.value = playerStateDef.device.volumePercent;
+
+    // We update the Track URI the last since we want to ensure everything else is setup
+    // Most things rely on the track URI being set correctly...
+    trackUri.value = playerStateDef.track?.uri ?? "";
+  }
+
+  void updateAvailableDevices(List<DeviceDef> devices) {
+    availableDevices = devices;
+    availableDevicesUpdated.value = !availableDevicesUpdated.value;
+  }
+
+  void updateQueue(List<TrackDef> newQueue) {
+    queue = newQueue;
+    queueUpdated.value = !queueUpdated.value;
+  }
+
+  void updateDeviceType(DeviceType newDeviceType) {
+    deviceType.value = newDeviceType;
   }
 }

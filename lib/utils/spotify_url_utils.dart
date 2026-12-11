@@ -1,12 +1,14 @@
 class SpotifyUrlService {
   static const String ApiBase = "https://api.spotify.com/v1";
 
-  static String getAccessCodeUrl(String clientId, String scope, String redirectUri, String state) {
-    return "https://accounts.spotify.com/authorize?response_type=code&"
-        "client_id=$clientId"
-        "&scope=$scope"
-        "&redirect_uri=$redirectUri"
-        "&state=$state";
+  static Uri getAccessCodeUrl(String clientId, String scope, String redirectUri, String state) {
+    return Uri.https("accounts.spotify.com", "/authorize", {
+      "response_type": "code",
+      "client_id": clientId,
+      "scope": scope,
+      "redirect_uri": redirectUri,
+      "state": state,
+    });
   }
 
   static const String LoginPath = "/spotify_login";

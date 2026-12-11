@@ -1,5 +1,5 @@
 name: idk_some_flutter_app
-description: "A new Flutter project."
+description: "A simplified version of Spotify Player"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -41,7 +41,6 @@ dependencies:
   toastification: ^3.0.0
   google_fonts: ^9.0.0
   font_awesome_flutter: ^11.0.0
-  webview_all: ^1.0.0
   material_ui: ^1.0.0
   cached_network_image: ^4.0.0
   flutter_cache_manager: ^3.0.0
@@ -50,6 +49,7 @@ dependencies:
   intl: ^0.20.0
   any_date: ^1.0.0
   flutter_media_session: ^3.3.0
+  path: ^1.9.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -80,9 +80,12 @@ flutter:
     - assets/images/
     - assets/images/background_images/
     - assets/images/toast_images/
-    - assets/fake_player/
-    - assets/temp/
-    - assets/spotify/playlists/
+    - path: assets/soloist/soloist.exe
+      platforms:
+        - windows
+    - path: assets/soloist/soloist
+      platforms:
+        - linux
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -15,6 +15,7 @@ import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
+import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
@@ -179,17 +180,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
       return;
     }
 
-    _albumController.addTrackToQueue(_trackForAdditionalActions!.uri);
-    _closeAdditionalActionsOverlay();
-  }
-
-  void _handleAddAlbumToPlaylistPressed() {
-    // TODO: Implement this...
-    _closeAdditionalActionsOverlay();
-  }
-
-  void _handleAddTrackToPlaylistPressed() {
-    // TODO: Implement this...
+    _playerController.addItemToQueue(itemUri: _trackForAdditionalActions!.uri);
     _closeAdditionalActionsOverlay();
   }
 
@@ -200,7 +191,10 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
     final String albumLink = _albumController.albumDef.value!.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: albumLink));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Album link copied to clipboard")));
+    ToastService().queueToast(
+      ToastData(type: ToastType.Success, title: "Album link copied to clipboard")
+        ..toastDuration = 5 * ClockUtils.MillisecondsInSecond,
+    );
 
     _closeAdditionalActionsOverlay();
   }
@@ -212,7 +206,10 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
     final String trackLink = _trackForAdditionalActions!.externalUrls[SpotifyItemTypesDef.Spotify]!;
     Clipboard.setData(ClipboardData(text: trackLink));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Track link copied to clipboard")));
+    ToastService().queueToast(
+      ToastData(type: ToastType.Success, title: "Track link copied to clipboard")
+        ..toastDuration = 5 * ClockUtils.MillisecondsInSecond,
+    );
 
     _closeAdditionalActionsOverlay();
   }
@@ -250,17 +247,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
               ),
             ),
 
-            // Add To Playlist
-            ContextActionData(
-              actionText: "Add To Playlist",
-              onPressed: _handleAddAlbumToPlaylistPressed,
-              actionIcon: const Icon(
-                Icons.playlist_add,
-                size: StyleValues.GoogleFontIconSizeTiny,
-                color: ColorValues.OffWhite,
-              ),
-            ),
-
             // Copy Album Link
             ContextActionData(
               actionText: "Copy Album Link",
@@ -278,16 +264,6 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                 onPressed: _handleAddTrackToQueuePressed,
                 actionIcon: const Icon(
                   Icons.format_list_bulleted_add,
-                  size: StyleValues.GoogleFontIconSizeTiny,
-                  color: ColorValues.OffWhite,
-                ),
-              ),
-
-              ContextActionData(
-                actionText: "Add To Playlist",
-                onPressed: _handleAddTrackToPlaylistPressed,
-                actionIcon: const Icon(
-                  Icons.playlist_add,
                   size: StyleValues.GoogleFontIconSizeTiny,
                   color: ColorValues.OffWhite,
                 ),
@@ -468,12 +444,14 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                                     // Album Art
                                     ClipRRect(
                                       borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                                      child: ACachedCusImage(
-                                        imageWidth: StyleValues.Size500,
-                                        imageHeight: StyleValues.Size500,
-                                        imageUrl: albumArt,
-                                        memCacheWidth: StyleValues.Size500,
-                                        memCacheHeight: StyleValues.Size500,
+                                      child: RepaintBoundary(
+                                        child: ACachedCusImage(
+                                          imageWidth: StyleValues.Size500,
+                                          imageHeight: StyleValues.Size500,
+                                          imageUrl: albumArt,
+                                          memCacheWidth: StyleValues.Size500,
+                                          memCacheHeight: StyleValues.Size500,
+                                        ),
                                       ),
                                     ),
 
@@ -602,18 +580,18 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
 
                                             // Add To Library
                                             ValueListenableBuilder<bool>(
-                                              valueListenable: _albumController.isAlbumFavorite,
-                                              builder: (_, bool isFavorite, _) {
+                                              valueListenable: _albumController.isAlbumSavedToLibrary,
+                                              builder: (_, bool isSavedToLibrary, _) {
                                                 return Padding(
                                                   padding: const EdgeInsets.only(left: StyleValues.Space200),
                                                   child: AIconOnlyButton(
-                                                    iconColor: _isAlbumContext
+                                                    iconColor: isSavedToLibrary
                                                         ? ColorValues.SpotifyMainColor
                                                         : ColorValues.OffWhite,
                                                     iconSize: StyleValues.GoogleFontIconSizeTiny,
                                                     icon: Icon(
-                                                      isFavorite ? Icons.check_circle : Icons.add_circle,
-                                                      color: isFavorite
+                                                      isSavedToLibrary ? Icons.check_circle : Icons.add_circle,
+                                                      color: isSavedToLibrary
                                                           ? ColorValues.SpotifyMainColor
                                                           : ColorValues.OffWhite,
                                                     ),

@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/player/player_state_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
+import 'package:idk_some_flutter_app/services/token_service.dart';
 import 'package:idk_some_flutter_app/utils/spotify_url_utils.dart';
 
 class PlayerService {
@@ -26,23 +28,43 @@ class PlayerService {
 
   // Services
   late final RpcService _rpcService;
+  late final TokenService _tokenService;
 
-  void initialize({required RpcService rpcService}) {
+  void initialize({required RpcService rpcService, required TokenService tokenService}) {
     _rpcService = rpcService;
+    _tokenService = tokenService;
+
+    _tokenService.isInitialized.addListener(_activatePlayerController);
+    _handleTokenServiceInitialized();
   }
 
-  void deinitialize() {
-    _playerController?.deinitialize();
-    _playerController = null;
+  Future<void> deinitialize() async {
+    await _deactivatePlayerController();
   }
 
-  void activatePlayerController() {
+  void _handleTokenServiceInitialized() {
+    if (!_tokenService.isInitialized.value) {
+      return;
+    }
+
+    _activatePlayerController();
+    _tokenService.isInitialized.removeListener(_activatePlayerController);
+  }
+
+  void _activatePlayerController() {
+    if (!_tokenService.isInitialized.value) {
+      return;
+    }
+
+    _playerController = playerController;
     _playerController!.initialize();
   }
 
   PlayerController get playerController => _playerController ??= PlayerController();
 
-  void deactivatePlayerController() {
+  Future<void> _deactivatePlayerController() async {
+    await Future.delayed(const Duration(milliseconds: StyleValues.AnimDurationShort));
+
     _playerController!.deinitialize();
     _playerController = null;
   }
@@ -287,7 +309,7 @@ class PlayerService {
   void addToQueue({
     required String rpcKey,
     String? deviceId,
-    required String trackUri,
+    required String itemUri,
     void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
   }) {
     final String addToQueueUrl = "$_SpotifyPlayerUrl/queue";
@@ -295,7 +317,7 @@ class PlayerService {
     final RpcData rpcData = RpcData(
       rpcKey: rpcKey,
       rpcType: RpcEnum.POST,
-      url: addToQueueUrl + (deviceId != null ? "?device_id=$deviceId&uri=$trackUri" : "?uri=$trackUri"),
+      url: addToQueueUrl + (deviceId != null ? "?device_id=$deviceId&uri=$itemUri" : "?uri=$itemUri"),
 
       finishedCallback: finishedCallback,
     );

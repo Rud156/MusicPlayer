@@ -1,28 +1,36 @@
+import 'dart:io';
+
+import 'package:flutter_media_session/flutter_media_session.dart';
+import 'package:idk_some_flutter_app/constants/asset_values.dart';
+import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
+import 'package:idk_some_flutter_app/services/soloist_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:idk_some_flutter_app/services/album_service.dart';
 import 'package:idk_some_flutter_app/services/artist_service.dart';
 import 'package:idk_some_flutter_app/services/error_service.dart';
-import 'package:idk_some_flutter_app/services/last_fm_service.dart';
 import 'package:idk_some_flutter_app/services/login_server_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
-import 'package:idk_some_flutter_app/services/playlist_service.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
 import 'package:idk_some_flutter_app/services/search_service.dart';
 import 'package:idk_some_flutter_app/services/storage_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/services/token_service.dart';
-import 'package:idk_some_flutter_app/services/track_service.dart';
 import 'package:idk_some_flutter_app/services/user_service.dart';
 import 'package:idk_some_flutter_app/views/main_builder/music_player_app.dart';
 
 Future<void> main() async {
-  // Debug Settings for Flutter Rendering...
-  // debugRepaintRainbowEnabled = true;
-
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (Platform.isWindows) {
+    await FlutterMediaSession().setAppId(
+      SpotifyItemTypesDef.AppId,
+      displayName: SpotifyItemTypesDef.AppName,
+      iconPath: AssetValues.LogoPath,
+    );
+  }
 
   // Load Environment File
   await dotenv.load();
@@ -38,11 +46,9 @@ Future<void> main() async {
   final LoginServerService loginServerService = LoginServerService();
   final AlbumService albumService = AlbumService();
   final ArtistService artistService = ArtistService();
-  final TrackService trackService = TrackService();
-  final PlaylistService playlistService = PlaylistService();
   final PlayerService playerService = PlayerService();
   final SearchService searchService = SearchService();
-  final LastFmService lastFmService = LastFmService();
+  final SoloistService soloistService = SoloistService();
   final UserService userService = UserService();
 
   // Initialize All Services
@@ -57,11 +63,9 @@ Future<void> main() async {
   loginServerService.initialize(tokenService: tokenService);
   albumService.initialize(rpcService: rpcService);
   artistService.initialize(rpcService: rpcService);
-  trackService.initialize(rpcService: rpcService);
-  playlistService.initialize(rpcService: rpcService);
-  playerService.initialize(rpcService: rpcService);
+  playerService.initialize(rpcService: rpcService, tokenService: tokenService);
   searchService.initialize(rpcService: rpcService);
-  lastFmService.initialize(rpcService: rpcService);
+  soloistService.initialize(toastService: toastService, tokenService: tokenService);
   userService.initialize(rpcService: rpcService);
 
   // Run The App
@@ -69,11 +73,9 @@ Future<void> main() async {
     MusicPlayerApp(
       onExit: () async {
         userService.deinitialize();
-        lastFmService.deinitialize();
+        await soloistService.deinitialize();
         searchService.deinitialize();
-        playerService.deinitialize();
-        playlistService.deinitialize();
-        trackService.deinitialize();
+        await playerService.deinitialize();
         artistService.deinitialize();
         albumService.deinitialize();
         loginServerService.deinitialize();

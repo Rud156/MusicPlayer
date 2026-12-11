@@ -10,9 +10,14 @@ sealed class AssetValues {
     "assets/images/background_images/Background_4.jpg",
   ];
 
+  static const String LogoPath = "assets/images/Logo.ico";
+
   static const String ToastSuccessImage = "assets/images/toast_images/Success.png";
   static const String ToastErrorImage = "assets/images/toast_images/Error.png";
   static const String ToastWarningImage = "assets/images/toast_images/Warning.png";
+
+  static const String SoloistWindowsPath = "assets/soloist/soloist.exe";
+  static const String SoloistLinuxPath = "assets/soloist/soloist";
 
   static const String DefaultUnknownNetworkImage640 =
       "https://fastly.picsum.photos/id/89/640/640.jpg?hmac=H2lNwUvgcH_4UVXzAqXEG1KZ0oW-kybZ9wHUq_7cRtQ";

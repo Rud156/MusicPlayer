@@ -81,7 +81,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
     // Setup the required login data
     final bool serverStarted = await loginServerService.startServer(
       killExisting: true,
-      onSeverStartError: _handleLoginActionFailed,
+      onServerStartError: _handleLoginActionFailed,
     );
     if (serverStarted) {
       tokenService.executeSpotifyAccessCodeLaunch(onUrlLaunchFailed: _handleLoginActionFailed);
@@ -94,8 +94,7 @@ class _LoginViewState extends State<LoginView> with SingleTickerProviderStateMix
       _loadingAnimController.stop();
     });
 
-    ToastService toastService = ToastService();
-    toastService.queueToast(
+    ToastService().queueToast(
       ToastData(type: ToastType.Error, title: errorMessage)..toastDuration = 30 * ClockUtils.MillisecondsInSecond,
     );
   }

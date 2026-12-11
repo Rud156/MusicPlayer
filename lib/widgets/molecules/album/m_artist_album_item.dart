@@ -116,12 +116,14 @@ class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
                   // Add album artwork here
                   ClipRRect(
                     borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                    child: ACachedCusImage(
-                      imageWidth: StyleValues.Size400,
-                      imageHeight: StyleValues.Size400,
-                      imageUrl: widget._album.images.getMiddleImage().url,
-                      memCacheWidth: StyleValues.Size400,
-                      memCacheHeight: StyleValues.Size400,
+                    child: RepaintBoundary(
+                      child: ACachedCusImage(
+                        imageWidth: StyleValues.Size400,
+                        imageHeight: StyleValues.Size400,
+                        imageUrl: widget._album.images.getMiddleImage().url,
+                        memCacheWidth: StyleValues.Size400,
+                        memCacheHeight: StyleValues.Size400,
+                      ),
                     ),
                   ),
 

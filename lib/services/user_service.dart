@@ -21,8 +21,6 @@ class UserService {
   static const int MaxFavoritesInBatch = 40;
   static const String _SpotifyUserUrl = "${SpotifyUrlService.ApiBase}/me";
   static const String _SpotifyLibraryUrl = "$_SpotifyUserUrl/library";
-  static const String _SpotifyUsersUrl = "${SpotifyUrlService.ApiBase}/users";
-  static const String _SpotifyUserPlaylistsUrl = "$_SpotifyUserUrl/playlists";
 
   // Services
   late final RpcService _rpcService;
@@ -148,55 +146,6 @@ class UserService {
       rpcKey: rpcKey,
       rpcType: RpcEnum.GET,
       url: savedTracksUrl,
-      finishedCallback: finishedCallback,
-    );
-    _rpcService.queue(rpcData: rpcData);
-  }
-
-  //=======================================================
-  // Playlists
-  //=======================================================
-
-  void createPlaylist(
-    String rpcKey,
-    String name,
-    String description,
-    bool isPublic,
-    bool isCollaborative,
-    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
-  ) {
-    final RpcData rpcData = RpcData(
-      rpcKey: rpcKey,
-      rpcType: RpcEnum.POST,
-      url: _SpotifyUserPlaylistsUrl,
-
-      jsonData: {"name": name, "description": description, "public": isPublic, "collaborative": isCollaborative},
-      finishedCallback: finishedCallback,
-    );
-    _rpcService.queue(rpcData: rpcData);
-  }
-
-  void getPlaylists(String rpcKey, void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback) {
-    final RpcData rpcData = RpcData(
-      rpcKey: rpcKey,
-      rpcType: RpcEnum.GET,
-      url: _SpotifyUserPlaylistsUrl,
-
-      finishedCallback: finishedCallback,
-    );
-    _rpcService.queue(rpcData: rpcData);
-  }
-
-  void getPlaylistsWithUserId(
-    String rpcKey,
-    String userId,
-    void Function(Response<dynamic>?, SpotifyErrorDef?)? finishedCallback,
-  ) {
-    final String savedPlaylistsUrl = "$_SpotifyUsersUrl/$userId/playlists";
-    final RpcData rpcData = RpcData(
-      rpcKey: rpcKey,
-      rpcType: RpcEnum.GET,
-      url: savedPlaylistsUrl,
       finishedCallback: finishedCallback,
     );
     _rpcService.queue(rpcData: rpcData);
