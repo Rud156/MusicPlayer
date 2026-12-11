@@ -508,12 +508,12 @@ class PlayerController {
   }
 
   void _triggerForcePlaybackRefreshTimer() {
-    // if (isPlayingLocally.value) {
-    //   _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
-    //   _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {
-    //     _fetchPlayerData();
-    //   });
-    // }
+    if (isPlayingLocally.value) {
+      _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
+      _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {
+        _fetchPlayerData();
+      });
+    }
   }
 
   void fetchAvailableDevices() {
