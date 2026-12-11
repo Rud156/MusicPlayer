@@ -80,7 +80,12 @@ flutter:
     - assets/images/
     - assets/images/background_images/
     - assets/images/toast_images/
-    - assets/soloist/
+    - path: assets/soloist/soloist.exe
+      platforms:
+        - windows
+    - path: assets/soloist/soloist
+      platforms:
+        - linux
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
