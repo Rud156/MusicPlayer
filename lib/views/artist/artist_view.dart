@@ -229,10 +229,16 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
               // Check for Latest Album
               if (_artistController.artistAlbums.isNotEmpty) {
-                final AlbumLiteDef latestAlbum = _artistController.artistAlbums.first;
+                AlbumLiteDef? latestAlbum;
+                for (final AlbumLiteDef album in _artistController.artistAlbums) {
+                  if (latestAlbum == null || album.releaseDate.isAfter(latestAlbum.releaseDate)) {
+                    latestAlbum = album;
+                  }
+                }
+
                 final DateTime now = DateTime.now();
 
-                if (now.difference(latestAlbum.releaseDate) <= ArtistController.LatestAlbumThreshold) {
+                if (now.difference(latestAlbum!.releaseDate) <= ArtistController.LatestAlbumThreshold) {
                   artistViewSections.add(MapEntry(ArtistViewSection.LatestAlbum, latestAlbum));
                 }
               }

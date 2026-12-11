@@ -107,22 +107,32 @@ class SoloistService {
         break;
 
       case _TrackChanged:
-        trackChanged.value = !trackChanged.value;
+        {
+          debugPrint("Track changed: ${jsonData["item"]}");
+          trackChanged.value = !trackChanged.value;
+        }
         break;
 
       case _PlaybackChanged:
         {
+          debugPrint("Playback changed: ${jsonData["status"]}");
           final String status = jsonData["status"] as String;
           playbackChanged.value = status == "playing";
         }
         break;
 
       case _VolumeChanged:
-        soloistVolumeChanged.value = jsonData["volume"] as int;
+        {
+          debugPrint("Volume changed: ${jsonData["volume"]}");
+          soloistVolumeChanged.value = jsonData["volume"] as int;
+        }
         break;
 
       case _DeviceChanged:
-        soloistDeviceChanged.value = jsonData["is_active"] as bool;
+        {
+          debugPrint("Device changed: ${jsonData["is_active"]}");
+          soloistDeviceChanged.value = jsonData["is_active"] as bool;
+        }
         break;
 
       case _ErrorEvent:

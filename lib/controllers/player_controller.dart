@@ -29,6 +29,7 @@ class PlayerController {
   static const Duration _RemotePlayerPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 2);
   static const Duration _FavoritesPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 3);
   static const Duration _TrackProgressUpdateDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
+  static const Duration _ForcePlaybackRefreshDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5);
 
   // Services
   final PlayerService _playerService = PlayerService();
@@ -42,6 +43,7 @@ class PlayerController {
   Timer? _favoritesRefreshTimer;
   Timer? _remotePlayerPollTimer;
   Timer? _trackProgressTimer;
+  Timer? _forcePlaybackRefreshTimer;
 
   // Data
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
@@ -121,6 +123,9 @@ class PlayerController {
 
     _trackProgressTimer?.cancel();
     _trackProgressTimer = null;
+
+    _forcePlaybackRefreshTimer?.cancel();
+    _forcePlaybackRefreshTimer = null;
   }
 
   void _setupMediaSession() async {
@@ -206,6 +211,8 @@ class PlayerController {
     if (mappedTrackProgress >= trackDuration) {
       _trackProgressTimer!.cancel();
       _trackProgressTimer = null;
+
+      _triggerForcePlaybackRefreshTimer();
     }
   }
 
@@ -268,18 +275,22 @@ class PlayerController {
 
   void startAlbumPlayback(String albumUri, String trackUri) {
     _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: albumUri, trackUri: trackUri);
+    _triggerForcePlaybackRefreshTimer();
   }
 
   void startAlbumPlaybackWithOffset(String albumUri, int trackOffset) {
     _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: albumUri, offsetPosition: trackOffset);
+    _triggerForcePlaybackRefreshTimer();
   }
 
   void startArtistPlayback(String artistUri) {
     _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: artistUri);
+    _triggerForcePlaybackRefreshTimer();
   }
 
   void startTrackPlayback(String trackUri) {
     _playerService.startResumePlayback(rpcKey: rpcKey, uris: [trackUri]);
+    _triggerForcePlaybackRefreshTimer();
   }
 
   void toggleFavorite() {
@@ -321,6 +332,8 @@ class PlayerController {
     } else {
       _playerService.skipToNext(rpcKey: rpcKey);
     }
+
+    _triggerForcePlaybackRefreshTimer();
   }
 
   void checkAndSkipToPreviousTrack() {
@@ -335,6 +348,7 @@ class PlayerController {
       } else {
         _playerService.skipToPrevious(rpcKey: rpcKey);
       }
+      _triggerForcePlaybackRefreshTimer();
     } else {
       seekToPosition(0);
 
@@ -491,6 +505,15 @@ class PlayerController {
     }
 
     return playerStateModel.playerStateDef!.track!.artists.any((artist) => artist.uri == artistUri);
+  }
+
+  void _triggerForcePlaybackRefreshTimer() {
+    // if (isPlayingLocally.value) {
+    //   _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
+    //   _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {
+    //     _fetchPlayerData();
+    //   });
+    // }
   }
 
   void fetchAvailableDevices() {
