@@ -407,6 +407,13 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       setState(() {
         _additionalActionsOverlayVisible = false;
       });
+    } else {
+      // Reset it to force a redraw...
+      if (_additionalActionsOverlayVisible) {
+        setState(() {
+          _additionalActionsOverlayVisible = true;
+        });
+      }
     }
   }
 
@@ -466,7 +473,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       case PlayerAdditionalActionsType.Devices:
         {
           additionalContextActions = [];
-          final String currentDeviceId = _playerController.playerStateModel.playerStateDef!.device.id;
+          final String currentDeviceId = _playerController.playerStateModel.playerStateDef?.device.id ?? "";
           final bool isPlayingLocally = _playerController.isPlayingLocally.value;
 
           for (final DeviceDef device in _playerController.playerStateModel.availableDevices) {

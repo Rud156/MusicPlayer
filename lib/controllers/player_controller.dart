@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_media_session/flutter_media_session.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
@@ -30,7 +29,6 @@ class PlayerController {
   static const Duration _RemotePlayerPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 2);
   static const Duration _FavoritesPollDuration = Duration(seconds: ClockUtils.SecondsInMinute * 3);
   static const Duration _TrackProgressUpdateDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond);
-  static const Duration _ForcePlaybackRefreshDuration = Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5);
 
   // Services
   final PlayerService _playerService = PlayerService();
@@ -44,7 +42,6 @@ class PlayerController {
   Timer? _favoritesRefreshTimer;
   Timer? _remotePlayerPollTimer;
   Timer? _trackProgressTimer;
-  Timer? _forcePlaybackRefreshTimer;
 
   // Data
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
@@ -72,6 +69,11 @@ class PlayerController {
 
     playerStateModel = PlayerStateModel();
     playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
+
+    _soloistService.trackChanged.addListener(_handleEventTrackChanged);
+    _soloistService.playbackChanged.addListener(_handleEventPlaybackChanged);
+    _soloistService.soloistVolumeChanged.addListener(_handleEventVolumeChanged);
+    _soloistService.soloistDeviceChanged.addListener(_handleEventDeviceChanged);
 
     _rpcKeyUid = CommonUtils.generateUid();
 
@@ -119,9 +121,6 @@ class PlayerController {
 
     _trackProgressTimer?.cancel();
     _trackProgressTimer = null;
-
-    _forcePlaybackRefreshTimer?.cancel();
-    _forcePlaybackRefreshTimer = null;
   }
 
   void _setupMediaSession() async {
@@ -207,8 +206,6 @@ class PlayerController {
     if (mappedTrackProgress >= trackDuration) {
       _trackProgressTimer!.cancel();
       _trackProgressTimer = null;
-
-      _triggerForcePlaybackRefreshTimer();
     }
   }
 
@@ -264,29 +261,25 @@ class PlayerController {
         _playerService.pausePlayback(rpcKey: rpcKey);
       }
 
-      _trackProgressTimer!.cancel();
+      _trackProgressTimer?.cancel();
       _trackProgressTimer = null;
     }
   }
 
   void startAlbumPlayback(String albumUri, String trackUri) {
     _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: albumUri, trackUri: trackUri);
-    _triggerForcePlaybackRefreshTimer();
   }
 
   void startAlbumPlaybackWithOffset(String albumUri, int trackOffset) {
     _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: albumUri, offsetPosition: trackOffset);
-    _triggerForcePlaybackRefreshTimer();
   }
 
   void startArtistPlayback(String artistUri) {
     _playerService.startResumePlayback(rpcKey: rpcKey, contextUri: artistUri);
-    _triggerForcePlaybackRefreshTimer();
   }
 
   void startTrackPlayback(String trackUri) {
     _playerService.startResumePlayback(rpcKey: rpcKey, uris: [trackUri]);
-    _triggerForcePlaybackRefreshTimer();
   }
 
   void toggleFavorite() {
@@ -328,8 +321,6 @@ class PlayerController {
     } else {
       _playerService.skipToNext(rpcKey: rpcKey);
     }
-
-    _triggerForcePlaybackRefreshTimer();
   }
 
   void checkAndSkipToPreviousTrack() {
@@ -344,7 +335,6 @@ class PlayerController {
       } else {
         _playerService.skipToPrevious(rpcKey: rpcKey);
       }
-      _triggerForcePlaybackRefreshTimer();
     } else {
       seekToPosition(0);
 
@@ -503,13 +493,6 @@ class PlayerController {
     return playerStateModel.playerStateDef!.track!.artists.any((artist) => artist.uri == artistUri);
   }
 
-  void _triggerForcePlaybackRefreshTimer() {
-    _forcePlaybackRefreshTimer?.cancel(); // Ideally this line should never run...
-    _forcePlaybackRefreshTimer = Timer(_ForcePlaybackRefreshDuration, () {
-      _fetchPlayerData();
-    });
-  }
-
   void fetchAvailableDevices() {
     _playerService.getAvailableDevices(rpcKey, _handleFetchAvailableDevicesResponse);
   }
@@ -532,7 +515,7 @@ class PlayerController {
       isPlayingLocally.value = true;
       _soloistService.activateSoloist();
 
-      Timer(const Duration(milliseconds: StyleValues.AnimDurationLong), () {
+      Timer(const Duration(milliseconds: StyleValues.AnimDurationXLong), () {
         _soloistService.setVolume(playerStateModel.volumePercent.value);
       });
     } else {
@@ -541,7 +524,7 @@ class PlayerController {
       }
 
       isPlayingLocally.value = false;
-      Timer(const Duration(milliseconds: StyleValues.AnimDurationLong), () {
+      Timer(const Duration(milliseconds: StyleValues.AnimDurationXLong), () {
         _playerService.transferPlayback(rpcKey, deviceId, null);
 
         _triggerPlayback();
@@ -569,5 +552,45 @@ class PlayerController {
   void _fetchPlayerData() {
     _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
     refreshUserQueue();
+  }
+
+  void _handleEventTrackChanged() {
+    _fetchPlayerData();
+  }
+
+  void _handleEventPlaybackChanged() {
+    final bool wasPlaying = playerStateModel.isPlaying.value;
+    final bool isPlaying = _soloistService.playbackChanged.value;
+
+    if (wasPlaying != isPlaying) {
+      if (wasPlaying && !isPlaying) {
+        _trackProgressTimer?.cancel();
+        _trackProgressTimer = null;
+      } else if (!wasPlaying && isPlaying) {
+        _trackProgressTimer ??= Timer.periodic(_TrackProgressUpdateDuration, _handlePlaybackTimerUpdated);
+      }
+    }
+
+    playerStateModel.isPlaying.value = isPlaying;
+  }
+
+  void _handleEventVolumeChanged() {
+    playerStateModel.volumePercent.value = _soloistService.soloistVolumeChanged.value;
+  }
+
+  void _handleEventDeviceChanged() {
+    final bool isUsingSoloist = _soloistService.soloistDeviceChanged.value;
+
+    if (isUsingSoloist) {
+      isPlayingLocally.value = true;
+      Timer(const Duration(milliseconds: StyleValues.AnimDurationXLong), () {
+        _soloistService.setVolume(playerStateModel.volumePercent.value);
+      });
+    } else {
+      isPlayingLocally.value = false;
+    }
+
+    _fetchPlayerData();
+    fetchAvailableDevices();
   }
 }

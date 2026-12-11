@@ -2,6 +2,7 @@ import "dart:async";
 import "dart:convert";
 import "dart:io";
 
+import "package:idk_some_flutter_app/data/player/device_def.dart";
 import 'package:path/path.dart' as path;
 
 import "package:flutter/foundation.dart";
@@ -35,6 +36,12 @@ class SoloistService {
   static const String _AuthEvent = "auth_state";
   static const String _ErrorEvent = "error";
 
+  // Playback Events
+  static const String _TrackChanged = "track_changed";
+  static const String _PlaybackChanged = "playback_changed";
+  static const String _VolumeChanged = "volume_changed";
+  static const String _DeviceChanged = "device_changed";
+
   // Services
   late final ToastService _toastService;
   late final TokenService _tokenService;
@@ -48,6 +55,12 @@ class SoloistService {
 
   // Data
   ValueNotifier<bool> isInitialized = ValueNotifier(false);
+
+  // Additional Events...
+  ValueNotifier<bool> trackChanged = ValueNotifier(false);
+  ValueNotifier<bool> playbackChanged = ValueNotifier(false);
+  ValueNotifier<int> soloistVolumeChanged = ValueNotifier(0);
+  ValueNotifier<bool> soloistDeviceChanged = ValueNotifier(false);
 
   void initialize({required ToastService toastService, required TokenService tokenService}) {
     _toastService = toastService;
@@ -92,6 +105,26 @@ class SoloistService {
           isInitialized.value = loggedIn;
         }
         break;
+
+      case _TrackChanged:
+        trackChanged.value = !trackChanged.value;
+        break;
+
+      case _PlaybackChanged:
+        {
+          final String status = jsonData["status"] as String;
+          playbackChanged.value = status == "playing";
+        }
+        break;
+
+      case _VolumeChanged:
+        soloistVolumeChanged.value = jsonData["volume"] as int;
+        break;
+
+      case _DeviceChanged:
+        soloistDeviceChanged.value = jsonData["is_active"] as bool;
+        break;
+
       case _ErrorEvent:
         debugPrint("Error event received: ${jsonData["message"]}");
         break;
@@ -144,7 +177,8 @@ class SoloistService {
     await _setupSoloist();
 
     if (_playerController!.playerStateModel.playerStateDef == null) {
-      activateSoloist();
+      await Future.delayed(const Duration(milliseconds: StyleValues.AnimDurationXLong));
+      _playerController!.transferPlayback(SpotifyItemTypesDef.AppName, DeviceType.Speaker);
     }
   }
 
