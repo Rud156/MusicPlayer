@@ -33,6 +33,8 @@ class SoloistService {
   // Constants
   static const int _SoloistPort = 4000;
   static const int _SoloistExitCodeExpired = 10;
+  static const int _SoloistConnectRetries = 3;
+  static const Duration _SoloistConnectRetryDelay = Duration(milliseconds: StyleValues.AnimDurationShort);
   static const String _AuthEvent = "auth_state";
   static const String _ErrorEvent = "error";
 
@@ -55,6 +57,7 @@ class SoloistService {
 
   // Data
   ValueNotifier<bool> isInitialized = ValueNotifier(false);
+  int _soloistConnectionAttempts = 0;
 
   // Additional Events...
   ValueNotifier<bool> trackChanged = ValueNotifier(false);
@@ -225,8 +228,27 @@ class SoloistService {
     });
 
     final Uri endpoint = Uri.parse("ws://${InternetAddress.loopbackIPv4.address}:$_SoloistPort");
-    _socket = await WebSocket.connect(endpoint.toString());
+    _socket = await _connectToSoloist(endpoint);
     _socket!.listen(_handleDataReceived);
+  }
+
+  Future<WebSocket> _connectToSoloist(Uri endpoint) async {
+    _soloistConnectionAttempts = 0;
+
+    while (true) {
+      try {
+        return await WebSocket.connect(endpoint.toString());
+      } on SocketException {
+        _soloistConnectionAttempts += 1;
+        if (_soloistConnectionAttempts >= _SoloistConnectRetries) {
+          break;
+        }
+
+        await Future.delayed(_SoloistConnectRetryDelay);
+      }
+    }
+
+    throw StateError("Could not connect to Soloist after $_SoloistConnectRetries attempts.");
   }
 
   Future<void> _stopExistingSoloistWindows(String soloistPath) async {
