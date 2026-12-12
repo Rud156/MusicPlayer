@@ -533,6 +533,13 @@ class PlayerController {
   }
 
   void transferPlayback(String deviceId, DeviceType newDeviceType) {
+    final String currentDeviceId = playerStateModel.playerStateDef?.device.id ?? "";
+    if (isPlayingLocally.value && deviceId == SpotifyItemTypesDef.AppName) {
+      return;
+    } else if (deviceId == currentDeviceId) {
+      return;
+    }
+
     // Since means we want to switch to Soloist...
     if (deviceId == SpotifyItemTypesDef.AppName) {
       isPlayingLocally.value = true;
