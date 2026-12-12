@@ -377,7 +377,7 @@ class _UserQueueViewState extends State<UserQueueView> {
                                                         child: Text(
                                                           currentPlayingTrack.name,
                                                           overflow: TextOverflow.ellipsis,
-                                                          maxLines: 2,
+                                                          maxLines: 1,
                                                           style: GoogleFonts.nunito(
                                                             fontWeight: FontWeight.w600,
                                                             fontSize: FontValues.TextSize50,
