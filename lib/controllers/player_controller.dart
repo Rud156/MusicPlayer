@@ -650,12 +650,12 @@ class PlayerController {
       );
     }
 
-    // Left
+    // Skip Previous
     taskbarButtons.add(
       ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.CaretLeft), "Previous", checkAndSkipToPreviousTrack),
     );
 
-    // Right
+    // Skip Next
     taskbarButtons.add(
       ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.CaretRight), "Next", skipToNextTrack),
     );
