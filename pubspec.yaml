@@ -87,7 +87,7 @@ flutter:
     - path: assets/soloist/soloist
       platforms:
         - linux
-    - path: assets/images/taskbar_icons
+    - path: assets/images/taskbar_icons/
       platforms:
         - windows
 

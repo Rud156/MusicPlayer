@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_media_session/flutter_media_session.dart';
 import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
@@ -631,13 +632,29 @@ class PlayerController {
     fetchAvailableDevices();
   }
 
-  void _setupTaskbarButtons() {
+  void _setupTaskbarButtons() async {
     if (!Platform.isWindows) {
       return;
     }
 
-    WindowsTaskbar.resetThumbnailToolbar();
     List<ThumbnailToolbarButton> taskbarButtons = [];
+
+    // Skip Previous
+    taskbarButtons.add(
+      ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.CaretLeft), "Previous", checkAndSkipToPreviousTrack),
+    );
+
+    // Playback
+    if (playerStateModel.isPlaying.value) {
+      taskbarButtons.add(ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.Pause), "Pause", togglePlayback));
+    } else {
+      taskbarButtons.add(ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.Play), "Play", togglePlayback));
+    }
+
+    // Skip Next
+    taskbarButtons.add(
+      ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.CaretRight), "Next", skipToNextTrack),
+    );
 
     // Favorite
     if (playerStateModel.isFavorite.value) {
@@ -650,21 +667,14 @@ class PlayerController {
       );
     }
 
-    // Skip Previous
-    taskbarButtons.add(
-      ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.CaretLeft), "Previous", checkAndSkipToPreviousTrack),
-    );
+    try {
+      await WindowsTaskbar.setThumbnailToolbar(taskbarButtons);
+    } on PlatformException catch (e) {
+      debugPrint("Failed to update taskbar buttons: ${e.message}");
 
-    // Skip Next
-    taskbarButtons.add(
-      ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.CaretRight), "Next", skipToNextTrack),
-    );
-
-    // Playback
-    if (playerStateModel.isPlaying.value) {
-      taskbarButtons.add(ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.Pause), "Pause", togglePlayback));
-    } else {
-      taskbarButtons.add(ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.Play), "Play", togglePlayback));
+      // Try once again...
+      await Future.delayed(const Duration(milliseconds: ClockUtils.MillisecondsInSecond * 5));
+      await WindowsTaskbar.setThumbnailToolbar(taskbarButtons);
     }
   }
 }
