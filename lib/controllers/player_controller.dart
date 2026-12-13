@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_media_session/flutter_media_session.dart';
+import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
@@ -21,6 +22,7 @@ import 'package:idk_some_flutter_app/utils/common_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/utils/string_utils.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:windows_taskbar/windows_taskbar.dart';
 
 class PlayerController {
   // Constant
@@ -250,6 +252,7 @@ class PlayerController {
   void togglePlayback() {
     playerStateModel.isPlaying.value = !playerStateModel.isPlaying.value;
     _triggerPlayback();
+    _setupTaskbarButtons();
   }
 
   void _triggerPlayback() {
@@ -306,6 +309,8 @@ class PlayerController {
     } else {
       _userService.removeItemsFromLibrary(rpcKey, [trackUri], null);
     }
+
+    _setupTaskbarButtons();
   }
 
   void seekToPosition(double positionMs) {
@@ -581,6 +586,8 @@ class PlayerController {
 
   void _fetchPlayerData() {
     _playerService.getPlayerState(rpcKey, _handlePlayerStateResponse);
+
+    _setupTaskbarButtons();
     refreshUserQueue();
   }
 
@@ -622,5 +629,42 @@ class PlayerController {
 
     _fetchPlayerData();
     fetchAvailableDevices();
+  }
+
+  void _setupTaskbarButtons() {
+    if (!Platform.isWindows) {
+      return;
+    }
+
+    WindowsTaskbar.resetThumbnailToolbar();
+    List<ThumbnailToolbarButton> taskbarButtons = [];
+
+    // Favorite
+    if (playerStateModel.isFavorite.value) {
+      taskbarButtons.add(
+        ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.Favorite), "Unfavorite", toggleFavorite),
+      );
+    } else {
+      taskbarButtons.add(
+        ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.Unfavorite), "Favorite", toggleFavorite),
+      );
+    }
+
+    // Left
+    taskbarButtons.add(
+      ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.CaretLeft), "Previous", checkAndSkipToPreviousTrack),
+    );
+
+    // Right
+    taskbarButtons.add(
+      ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.CaretRight), "Next", skipToNextTrack),
+    );
+
+    // Playback
+    if (playerStateModel.isPlaying.value) {
+      taskbarButtons.add(ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.Pause), "Pause", togglePlayback));
+    } else {
+      taskbarButtons.add(ThumbnailToolbarButton(ThumbnailToolbarAssetIcon(AssetValues.Play), "Play", togglePlayback));
+    }
   }
 }

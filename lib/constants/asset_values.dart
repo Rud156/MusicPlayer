@@ -26,16 +26,10 @@ sealed class AssetValues {
   static const String DefaultUnknownNetworkImage64 =
       "https://fastly.picsum.photos/id/69/64/64.jpg?hmac=TlTBEQdwvgkPZUUsS463RWVQUJNbxkD8m6yZEbXquzE";
 
-  static const String FakePlayer = "assets/fake_player/index.html";
-
-  // Temporary Assets
-  static const List<String> TemporaryAssets = [
-    "assets/temp/Offset_0.json",
-    "assets/temp/Offset_5.json",
-    "assets/temp/Offset_10.json",
-    "assets/temp/Offset_15.json",
-    "assets/temp/Offset_20.json",
-    "assets/temp/Offset_25.json",
-  ];
-  static const String SearchAsset = "assets/temp/Search.json";
+  static const String CaretLeft = "assets/images/taskbar_icons/caret-left-solid-full.ico";
+  static const String CaretRight = "assets/images/taskbar_icons/caret-right-solid-full.ico";
+  static const String Play = "assets/images/taskbar_icons/play-solid-full.ico";
+  static const String Pause = "assets/images/taskbar_icons/pause-solid-full.ico";
+  static const String Favorite = "assets/images/taskbar_icons/heart-solid-full.ico";
+  static const String Unfavorite = "assets/images/taskbar_icons/heart-regular-full.ico";
 }

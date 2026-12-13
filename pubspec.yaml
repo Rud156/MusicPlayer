@@ -50,6 +50,7 @@ dependencies:
   any_date: ^1.2.0
   flutter_media_session: ^3.3.0
   path: ^1.9.0
+  windows_taskbar: ^1.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -86,6 +87,9 @@ flutter:
     - path: assets/soloist/soloist
       platforms:
         - linux
+    - path: assets/images/taskbar_icons
+      platforms:
+        - windows
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
