@@ -25,6 +25,7 @@ class MArtistAlbumItem extends StatefulWidget {
 class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
   // Constants
   static const double _AlbumTypeBadgeAlpha = 0.75;
+  static const double _AlbumTypeBadgeRightOffset = 6;
 
   // Controllers
   late final PlayerController _playerController;
@@ -151,7 +152,7 @@ class _MArtistAlbumItemState extends State<MArtistAlbumItem> {
 
                 child: Padding(
                   padding: const EdgeInsets.only(
-                    right: StyleValues.Space400 - StyleValues.Space100,
+                    right: StyleValues.Space400 - _AlbumTypeBadgeRightOffset,
                     top: StyleValues.Space100,
                   ),
 
