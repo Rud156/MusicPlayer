@@ -11,5 +11,4 @@
 https://pub.dev/packages/animations
 Maybe use later
 
-- [ ] Implement Taskbar Controls
 - [ ] Respect Spotify Restrictions
