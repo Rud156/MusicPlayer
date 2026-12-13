@@ -50,7 +50,6 @@ class PlayerController {
 
   // Data
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
-  ValueNotifier<bool> isWebPlayerSdkReady = ValueNotifier(false);
   ValueNotifier<bool> initialDataLoaded = ValueNotifier(false);
 
   // Media Session
@@ -88,7 +87,6 @@ class PlayerController {
 
   void deinitialize() {
     playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
-
     playerStateModel.dispose();
 
     isPlayingLocally.dispose();

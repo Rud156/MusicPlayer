@@ -71,7 +71,7 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _isFavorited ? 0 : 1,
-      duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
+      duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {

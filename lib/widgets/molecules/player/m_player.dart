@@ -94,12 +94,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _isPlayingAnimController = AnimationController(
       vsync: this,
       value: _playerController.playerStateModel.isPlaying.value ? 1 : 0,
-      duration: Duration(milliseconds: StyleValues.AnimDurationShort),
+      duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
     );
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _playerController.playerStateModel.isFavorite.value ? 0 : 1,
-      duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
+      duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
     _volumeOverlayLink = LayerLink();

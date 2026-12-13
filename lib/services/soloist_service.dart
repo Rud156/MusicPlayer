@@ -78,6 +78,11 @@ class SoloistService {
     await _disposeSoloistService();
 
     isInitialized.dispose();
+
+    trackChanged.dispose();
+    playbackChanged.dispose();
+    soloistVolumeChanged.dispose();
+    soloistDeviceChanged.dispose();
   }
 
   void _setupSoloistService() {

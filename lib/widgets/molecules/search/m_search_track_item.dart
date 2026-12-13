@@ -65,7 +65,7 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
     _favoriteAnimController = AnimationController(
       vsync: this,
       value: _isFavorited ? 0 : 1,
-      duration: Duration(milliseconds: StyleValues.AnimDurationMedium),
+      duration: const Duration(milliseconds: StyleValues.AnimDurationMedium),
     );
 
     _albumImageLayerLink = LayerLink();

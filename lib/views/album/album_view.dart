@@ -78,7 +78,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
     _isPlayingAnimController = AnimationController(
       vsync: this,
       value: 1,
-      duration: Duration(milliseconds: StyleValues.AnimDurationShort),
+      duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
