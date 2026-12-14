@@ -4,6 +4,17 @@
 > This is my first project in Flutter so there could be a lot of things I could do better but I think this is in a pretty usable state.
 > The square aspect ratio was inspired by iPod Classic.
 
+### Screenshots
+![Player View](./app_images/PlayerView.png)
+<br />
+![Album View](./app_images/AlbumView.png)
+<br />
+![Artist View](./app_images/ArtistView.png)
+<br />
+![Search View](./app_images/SearchView.png)
+<br />
+![User Queue](./app_images/UserQueue.png)
+
 #### Requirement of Spotify to use the WebPlayback API you need to have Spotify Premium
 
 ### Things supported by the Player:
@@ -19,6 +30,9 @@
 
 ### Why this project was made:
 For some reason Spotify on my PC consumes about 1 GB of memory and also takes a decent time to long to boot from a cold boot. Since I don't really use all the features of Spotify I wanted to see if I can build a viable alternative using the public API that is available to users.
+As for memory usage for my app usually it sits between 80 to 90. I have seen it go down all the way to 60 sometimes as well after using for a long time.
+<img width="1042" height="36" alt="image" src="https://github.com/user-attachments/assets/53e63c31-8dc5-4708-a904-55f7fb87ab69" />
+
 
 I wanted to make something that uses as minimal memory and non existent CPU usage
 
@@ -48,18 +62,6 @@ Ended up with Flutter
 - The only other case I used AI was to let it go ham on my codebase and report me back the bugs it found. There was a lot of false positives but it did provide some good points as well!
 - There are 2 functions in `soloist_service.dart` that were generated using AI since I have 0 idea of powershell and process on Linux
   - I do understand what those functions do and how they do it but its not my code
-
-
-### Screenshots
-![Player View](./app_images/PlayerView.png)
-<br />
-![Album View](./app_images/AlbumView.png)
-<br />
-![Artist View](./app_images/ArtistView.png)
-<br />
-![Search View](./app_images/SearchView.png)
-<br />
-![User Queue](./app_images/UserQueue.png)
 
 
 ### How to run:
