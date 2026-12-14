@@ -188,6 +188,8 @@ class PlayerController {
     } else {
       _toastService.queueToast(ToastData(type: ToastType.Error, title: "Failed to fetch Player State!"));
     }
+
+    _setupTaskbarButtons();
   }
 
   void _handlePlaybackTimerUpdated(_) {
@@ -246,6 +248,8 @@ class PlayerController {
 
     final List<dynamic> isFavorite = response!.data;
     playerStateModel.isFavorite.value = isFavorite.isNotEmpty ? isFavorite[0] as bool : false;
+
+    _setupTaskbarButtons();
   }
 
   void togglePlayback() {
