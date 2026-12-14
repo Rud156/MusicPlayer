@@ -52,9 +52,9 @@ Ended up with Flutter
 ![User Queue](./app_images/USerQueue.png)
 
 
-### Hwo to run:
-- You will need an .env with the following:
-  - Put this in the root of the directory
+### How to run:
+- You will need an `.env` with the following:
+  - Put it in the root of the directory
   - Definitely can cut down some of the SPOTIFY_SCOPE requirements. I need to remove some LOL
 ```
 SPOTIFY_CLIENT_ID="<your_client_id>"
