@@ -1,6 +1,6 @@
 # Music Player
 
-> Just wanted to make a music player while learning Flutter
+> Just wanted to make a music player while learning Flutter.
 > This is my first project in Flutter so there could be a lot of things I could do better but I think this is in a pretty usable state.
 > The square aspect ratio was inspired by iPod Classic.
 
@@ -23,9 +23,9 @@ For some reason Spotify on my PC consumes about 1 GB of memory and also takes a 
 I wanted to make something that uses as minimal memory and non existent CPU usage
 
 > Why not Rust, C++ or something low level?
-> I actually was debating quite a bit to use D Lang but then their autocomplete never worked on any of my machines after a lot of trial. I gave up LMAO
-> I am a game dev by profession so I use C++ all day. Kinda wanted something else
-> Rust. I don't really like the language. To me it seems more convoluted than it needs to be
+> I actually was debating quite a bit to use D Lang but then their autocomplete never worked on any of my machines after a lot of trial. I gave up LMAO.
+> I am a game dev by profession so I use C++ all day. Kinda wanted something else.
+> Rust I don't really like the language. To me it seems more convoluted than it needs to be
 
 I did not really care much about choosing which framework but it needed to satisfy certain requirements:
 - Has to relatively memory efficient
@@ -36,14 +36,14 @@ I did not really care much about choosing which framework but it needed to satis
 - Has to be cross platform (Atleast Windows and Linux). Don't use Mac don't care
 - Finally a blank app should not use too much memory
 <br />
-Frameworks considered: DLangUI, Raylib, .dotnet MAUI, Kotlin Multiplatform, QT, FLutter, Electron with Vue/SolidJS, Rust UGUI. So basically nothing was off the table but I was less tending towards C++ and Rust.
+Frameworks considered: DLangUI, Raylib, .dotnet MAUI, Kotlin Multiplatform, QT, Flutter, Electron with Vue/SolidJS, Rust GPUI. So basically nothing was off the table but I was less tending towards C++ and Rust.
 <br />
 Ended up with Flutter
 
 
 ### How AI was used in the project
 - AI in this project was mostly used as a Google Search
-- I don't really like the concept of GenAI since to me it has yet to produce code that I consider good/performant
+- I don't really like GenAI since it is completely built on the concept of Theft and Copyright Infringement... Along with that I have yet to see LLMs produce good code that is not verbose...
 - All of the code written in the project is by me
 - The only other case I used AI was to let it go ham on my codebase and report me back the bugs it found. There was a lot of false positives but it did provide some good points as well!
 - There are 2 functions in `soloist_service.dart` that were generated using AI since I have 0 idea of powershell and process on Linux
@@ -76,6 +76,7 @@ SPOTIFY_REDIRECT_URI="http://127.0.0.1:3000/spotify_login"
 - The soloist executable is already there in the `assets` folder but idk if it works with another account
   - If it does not work follow the steps here https://developer.spotify.com/personal/documentation/soloist
 
+### Made with ❤️ By Rud156
 
 ### TODOs: (Maybe I'll find time to finish)
 https://pub.dev/packages/animations
