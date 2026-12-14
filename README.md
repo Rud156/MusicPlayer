@@ -1,13 +1,69 @@
 # Music Player
 
 > Just wanted to make a music player while learning Flutter
+> <br />
+> This is my first project in Flutter so there could be a lot of things I could do better but I think this is in a pretty usable state.
+> <br />
+> The square aspect ratio was inspired by iPod Classic.
 
+### Why this project was made:
+For some reason Spotify on my PC consumes about 1 GB of memory and also takes a decent time to long to boot from a cold boot. Since I don't really use all the features of Spotify I wanted to see if I can build a viable alternative using the public API that is available to users.
+
+I wanted to make something that uses as minimal memory and non existent CPU usage
+
+> Why not Rust, C++ or something low level?
+> <br />
+> I actually was debating quite a bit to use D Lang but then their autocomplete never worked on any of my machines after a lot of trial. I gave up LMAO
+> <br />
+> I am a game dev by profession so I use C++ all day. Kinda wanted something else
+> <br />
+> Rust. I don't really like the language. To me it seems more convoluted than it needs to be
+
+I did not really care much about choosing which framework but it needed to satisfy certain requirements:
+- Has to relatively memory efficient
+- Has to be a framework/language I have NOT used before
+- Preferably compiles to native code
+- Good/Ok Dev Exp
+- Should be able to animate and stuff like that
+- Has to be cross platform (Atleast Windows and Linux). Don't use Mac don't care
+- Finally a blank app should not use too much memory
+Ended up with Flutter
+
+
+### How AI was used in the project
+- All of the code written in the project is by me
+- There are 2 functions in `soloist_service.dart` that were generated using AI since I have 0 idea of powershell and process on Linux
+  - I do understand what those functions do and how they do it but its not my code
+
+
+### Screenshots
+![Player View](./app_images/PlayerView.png)
+<br />
 ![Album View](./app_images/AlbumView.png)
 <br />
 ![Artist View](./app_images/ArtistView.png)
 <br />
-![Player View](./app_images/PlayerView.png)
+![Search View](./app_images/SearchView.png)
+<br />
+![User Queue](./app_images/USerQueue.png)
 
+
+### Hwo to run:
+- You will need an .env with the following:
+  - Put this in the root of the directory
+  - Definitely can cut down some of the SPOTIFY_SCOPE requirements. I need to remove some LOL
+```
+SPOTIFY_CLIENT_ID="<your_client_id>"
+SPOTIFY_CLIENT_SECRET="<your_client_secret>"
+SPOTIFY_SCOPE="ugc-image-upload user-read-playback-state user-modify-playback-state user-read-currently-playing streaming playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public user-follow-modify user-follow-read user-read-playback-position user-top-read user-read-recently-played user-library-modify user-library-read user-read-email user-read-private"
+SPOTIFY_SOLOIST_KEY="<your_soloist_key>"
+SPOTIFY_REDIRECT_URI="http://127.0.0.1:3000/spotify_login"
+```
+- The soloist executable is already there in the `assets` folder but idk if it works with another account
+  - If it does not work follow the steps here https://developer.spotify.com/personal/documentation/soloist
+
+
+### TODOs: (Maybe I'll find time to finish)
 https://pub.dev/packages/animations
 Maybe use later
 
