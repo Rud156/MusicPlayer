@@ -59,7 +59,7 @@ Ended up with Flutter
 <br />
 ![Search View](./app_images/SearchView.png)
 <br />
-![User Queue](./app_images/USerQueue.png)
+![User Queue](./app_images/UserQueue.png)
 
 
 ### How to run:
