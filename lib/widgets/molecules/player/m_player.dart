@@ -6,6 +6,7 @@ import 'package:idk_some_flutter_app/controllers/artist_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
@@ -438,6 +439,21 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   void _handleSoloistPressed() {
     _playerController.transferPlayback(SpotifyItemTypesDef.AppName, DeviceType.Speaker);
     _closeAdditionalActionsOverlay();
+  }
+
+  void _handleCopyLinkButtonPressed() {
+    if (_playerController.playerStateModel.playerStateDef == null) {
+      return;
+    }
+
+    final TrackDef track = _playerController.playerStateModel.playerStateDef!.track!;
+    final String trackLink = track.externalUrls[SpotifyItemTypesDef.Spotify]!;
+
+    Clipboard.setData(ClipboardData(text: trackLink));
+    ToastService().queueToast(
+      ToastData(type: ToastType.Success, title: "Track link copied to clipboard")
+        ..toastDuration = 5 * ClockUtils.MillisecondsInSecond,
+    );
   }
 
   @override
@@ -882,6 +898,14 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Share Button
+                    AIconOnlyButton(
+                      iconSize: StyleValues.GoogleFontIconSizeTiny,
+                      iconColor: ColorValues.OffWhite,
+                      icon: Icon(Icons.link, color: ColorValues.OffWhite),
+                      onPressed: _handleCopyLinkButtonPressed,
+                    ),
+
                     // Device Button
                     ListenableBuilder(
                       listenable: Listenable.merge([
