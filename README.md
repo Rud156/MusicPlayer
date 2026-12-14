@@ -36,7 +36,7 @@ I did not really care much about choosing which framework but it needed to satis
 - Has to be cross platform (Atleast Windows and Linux). Don't use Mac don't care
 - Finally a blank app should not use too much memory
 <br />
-Frameworks considered: DLangUI, Raylib, .dotnet MAUI, Kotlin Multiplatform, QT, FLutter, Electron with Vue/SolidJS, Rust UGUI. So basically nothing was off the table but I was less tending towards C++ and Rust.
+Frameworks considered: DLangUI, Raylib, .dotnet MAUI, Kotlin Multiplatform, QT, Flutter, Electron with Vue/SolidJS, Rust GPUI. So basically nothing was off the table but I was less tending towards C++ and Rust.
 <br />
 Ended up with Flutter
 
