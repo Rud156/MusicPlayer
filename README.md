@@ -43,7 +43,7 @@ Ended up with Flutter
 
 ### How AI was used in the project
 - AI in this project was mostly used as a Google Search
-- I don't really like the concept of GenAI since to me it has yet to produce code that I consider good/performant. And also the whole concept of GenAI is built on theft/copyright infrigment...
+- I don't really like GenAI since it is completely built on the concept of Theft and Copyright Infringement... Along with that I have yet to see LLMs produce good code that is not verbose...
 - All of the code written in the project is by me
 - The only other case I used AI was to let it go ham on my codebase and report me back the bugs it found. There was a lot of false positives but it did provide some good points as well!
 - There are 2 functions in `soloist_service.dart` that were generated using AI since I have 0 idea of powershell and process on Linux
