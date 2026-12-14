@@ -27,6 +27,7 @@ I did not really care much about choosing which framework but it needed to satis
 - Should be able to animate and stuff like that
 - Has to be cross platform (Atleast Windows and Linux). Don't use Mac don't care
 - Finally a blank app should not use too much memory
+<br />
 Ended up with Flutter
 
 
