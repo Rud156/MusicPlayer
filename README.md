@@ -1,6 +1,6 @@
 # Music Player
 
-> Just wanted to make a music player while learning Flutter
+> Just wanted to make a music player while learning Flutter.
 > This is my first project in Flutter so there could be a lot of things I could do better but I think this is in a pretty usable state.
 > The square aspect ratio was inspired by iPod Classic.
 
@@ -23,9 +23,9 @@ For some reason Spotify on my PC consumes about 1 GB of memory and also takes a 
 I wanted to make something that uses as minimal memory and non existent CPU usage
 
 > Why not Rust, C++ or something low level?
-> I actually was debating quite a bit to use D Lang but then their autocomplete never worked on any of my machines after a lot of trial. I gave up LMAO
-> I am a game dev by profession so I use C++ all day. Kinda wanted something else
-> Rust. I don't really like the language. To me it seems more convoluted than it needs to be
+> I actually was debating quite a bit to use D Lang but then their autocomplete never worked on any of my machines after a lot of trial. I gave up LMAO.
+> I am a game dev by profession so I use C++ all day. Kinda wanted something else.
+> Rust I don't really like the language. To me it seems more convoluted than it needs to be
 
 I did not really care much about choosing which framework but it needed to satisfy certain requirements:
 - Has to relatively memory efficient
