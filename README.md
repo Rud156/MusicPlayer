@@ -1,10 +1,21 @@
 # Music Player
 
 > Just wanted to make a music player while learning Flutter
-> <br />
 > This is my first project in Flutter so there could be a lot of things I could do better but I think this is in a pretty usable state.
-> <br />
 > The square aspect ratio was inspired by iPod Classic.
+
+#### Requirement of Spotify to use the WebPlayback API you need to have Spotify Premium
+
+### Things supported by the Player:
+- Playing Music (Has to be)
+- Album, Artist, Searching
+- Adding to Queue (Spotify does NOT provide remove Queue)
+- Adding Favorites/Saving Albums/Saving Artists
+- Switching devices
+- OS integration (So can control with keyboard play/pause or with the OS provided buttons in the Notification Panel)
+- Support for Taskbar buttons on Windows
+- Support Mouse Back and Forward buttons for History
+- Support for SpaceBar for Play/Pause
 
 ### Why this project was made:
 For some reason Spotify on my PC consumes about 1 GB of memory and also takes a decent time to long to boot from a cold boot. Since I don't really use all the features of Spotify I wanted to see if I can build a viable alternative using the public API that is available to users.
@@ -12,11 +23,8 @@ For some reason Spotify on my PC consumes about 1 GB of memory and also takes a 
 I wanted to make something that uses as minimal memory and non existent CPU usage
 
 > Why not Rust, C++ or something low level?
-> <br />
 > I actually was debating quite a bit to use D Lang but then their autocomplete never worked on any of my machines after a lot of trial. I gave up LMAO
-> <br />
 > I am a game dev by profession so I use C++ all day. Kinda wanted something else
-> <br />
 > Rust. I don't really like the language. To me it seems more convoluted than it needs to be
 
 I did not really care much about choosing which framework but it needed to satisfy certain requirements:
@@ -27,6 +35,8 @@ I did not really care much about choosing which framework but it needed to satis
 - Should be able to animate and stuff like that
 - Has to be cross platform (Atleast Windows and Linux). Don't use Mac don't care
 - Finally a blank app should not use too much memory
+<br />
+Frameworks considered: DLangUI, Raylib, .dotnet MAUI, Kotlin Multiplatform, QT, FLutter, Electron with Vue/SolidJS, Rust UGUI. So basically nothing was off the table but I was less tending towards C++ and Rust.
 <br />
 Ended up with Flutter
 
