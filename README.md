@@ -80,10 +80,11 @@ SPOTIFY_REDIRECT_URI="http://127.0.0.1:3000/spotify_login"
 - The soloist executable is already there in the `assets` folder but idk if it works with another account
   - If it does not work follow the steps here https://developer.spotify.com/personal/documentation/soloist
 
-### Made with ❤️ By Rud156
-
 ### TODOs: (Maybe I'll find time to finish)
 https://pub.dev/packages/animations
 Maybe use later
 
 - [ ] Respect Spotify Restrictions
+
+
+### Made with ❤️ By Rud156
