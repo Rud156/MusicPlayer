@@ -228,15 +228,15 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                 ),
               ),
 
-              Align(
-                alignment: Alignment.centerLeft,
+              Padding(
+                padding: const EdgeInsets.all(StyleValues.Space200),
 
-                child: Padding(
-                  padding: const EdgeInsets.all(StyleValues.Space200),
+                child: Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
 
-                  child: Stack(
-                    children: [
-                      Row(
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.start,
                         mainAxisSize: MainAxisSize.max,
@@ -267,7 +267,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
 
                                     child: Padding(
                                       padding: const EdgeInsets.only(
-                                        right: StyleValues.Space400 - StyleValues.Space100,
+                                        right: StyleValues.Space400 - StyleValues.Space300,
                                         top: StyleValues.Space100,
                                       ),
 
@@ -362,37 +362,37 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                           ),
                         ],
                       ),
+                    ),
 
-                      Align(
-                        alignment: Alignment.centerRight,
+                    Align(
+                      alignment: Alignment.centerRight,
 
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: StyleValues.Space200,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: StyleValues.Space200,
 
-                          children: [
-                            AIconOnlyButton(
-                              iconSize: StyleValues.GoogleFontIconSizeTiny,
-                              onPressed: _handleSaveToLibraryPressed,
-                              iconColor: _isSavedToLibrary ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                        children: [
+                          AIconOnlyButton(
+                            iconSize: StyleValues.GoogleFontIconSizeTiny,
+                            onPressed: _handleSaveToLibraryPressed,
+                            iconColor: _isSavedToLibrary ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
 
-                              icon: Icon(
-                                _isSavedToLibrary ? Icons.check_circle : Icons.add_circle,
-                                color: _isSavedToLibrary ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                              ),
+                            icon: Icon(
+                              _isSavedToLibrary ? Icons.check_circle : Icons.add_circle,
+                              color: _isSavedToLibrary ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                             ),
+                          ),
 
-                            AIconOnlyButton(
-                              icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
-                              onPressed: _handleAlbumCopyLinkPressed,
-                            ),
-                          ],
-                        ),
+                          AIconOnlyButton(
+                            icon: FaIcon(FontAwesomeIcons.link, color: ColorValues.OffWhite),
+                            onPressed: _handleAlbumCopyLinkPressed,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
