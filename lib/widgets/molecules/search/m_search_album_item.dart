@@ -293,7 +293,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.end,
                             mainAxisSize: MainAxisSize.min,
-                            spacing: StyleValues.Space50,
+                            spacing: StyleValues.Space100,
 
                             children: [
                               // Album Name
@@ -365,7 +365,7 @@ class _MSearchAlbumItemState extends State<MSearchAlbumItem> {
                     ),
 
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: Alignment.bottomRight,
 
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
