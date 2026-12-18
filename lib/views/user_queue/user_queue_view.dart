@@ -327,94 +327,98 @@ class _UserQueueViewState extends State<UserQueueView> {
                                       height: StyleValues.Size500,
                                       child: Stack(
                                         children: [
-                                          Column(
-                                            spacing: StyleValues.Space200,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            mainAxisSize: MainAxisSize.min,
+                                          Align(
+                                            alignment: Alignment.centerLeft,
 
-                                            children: [
-                                              Text(
-                                                "Currently Playing!",
-                                                style: GoogleFonts.nunito(
-                                                  fontWeight: FontWeight.w300,
-                                                  fontSize: FontValues.TextSize25,
-                                                  color: ColorValues.OffWhite,
-                                                ),
-                                              ),
+                                            child: Column(
+                                              spacing: StyleValues.Space200,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
 
-                                              Row(
-                                                spacing: StyleValues.Space400,
-                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                mainAxisSize: MainAxisSize.min,
-
-                                                children: [
-                                                  ClipRRect(
-                                                    borderRadius: BorderRadius.all(
-                                                      Radius.circular(StyleValues.BorderRadiusDefault),
-                                                    ),
-                                                    child: RepaintBoundary(
-                                                      child: ACachedCusImage(
-                                                        imageWidth: StyleValues.Size350,
-                                                        imageHeight: StyleValues.Size350,
-                                                        imageUrl: currentPlayingTrack.album.images.getBestImage().url,
-                                                        memCacheWidth: StyleValues.Size350,
-                                                        memCacheHeight: StyleValues.Size350,
-                                                      ),
-                                                    ),
+                                              children: [
+                                                Text(
+                                                  "Currently Playing!",
+                                                  style: GoogleFonts.nunito(
+                                                    fontWeight: FontWeight.w300,
+                                                    fontSize: FontValues.TextSize25,
+                                                    color: ColorValues.OffWhite,
                                                   ),
+                                                ),
 
-                                                  Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    mainAxisAlignment: MainAxisAlignment.end,
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    spacing: StyleValues.Space200,
+                                                Row(
+                                                  spacing: StyleValues.Space400,
+                                                  mainAxisAlignment: MainAxisAlignment.start,
+                                                  mainAxisSize: MainAxisSize.min,
 
-                                                    children: [
-                                                      // Track Name
-                                                      SizedBox(
-                                                        width: StyleValues.Size800,
-                                                        child: Text(
-                                                          currentPlayingTrack.name,
-                                                          overflow: TextOverflow.ellipsis,
-                                                          maxLines: 1,
-                                                          style: GoogleFonts.nunito(
-                                                            fontWeight: FontWeight.w600,
-                                                            fontSize: FontValues.TextSize50,
-                                                            color: ColorValues.OffWhite,
-                                                          ),
+                                                  children: [
+                                                    ClipRRect(
+                                                      borderRadius: BorderRadius.all(
+                                                        Radius.circular(StyleValues.BorderRadiusDefault),
+                                                      ),
+                                                      child: RepaintBoundary(
+                                                        child: ACachedCusImage(
+                                                          imageWidth: StyleValues.Size350,
+                                                          imageHeight: StyleValues.Size350,
+                                                          imageUrl: currentPlayingTrack.album.images.getBestImage().url,
+                                                          memCacheWidth: StyleValues.Size350,
+                                                          memCacheHeight: StyleValues.Size350,
                                                         ),
                                                       ),
+                                                    ),
 
-                                                      // Track Length
-                                                      ValueListenableBuilder<int>(
-                                                        valueListenable:
-                                                            _playerController.playerStateModel.trackProgress,
-                                                        builder: (_, int trackProgress, _) {
-                                                          return Text(
-                                                            "Duration: ${trackProgress.durationMillisToString()} / ${currentPlayingTrack.durationMs.durationMillisToString()}",
+                                                    Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      mainAxisAlignment: MainAxisAlignment.end,
+                                                      mainAxisSize: MainAxisSize.min,
+                                                      spacing: StyleValues.Space200,
+
+                                                      children: [
+                                                        // Track Name
+                                                        SizedBox(
+                                                          width: StyleValues.Size800,
+                                                          child: Text(
+                                                            currentPlayingTrack.name,
+                                                            overflow: TextOverflow.ellipsis,
+                                                            maxLines: 1,
                                                             style: GoogleFonts.nunito(
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: FontValues.TextSize_25,
-                                                              color: ColorValues.Grey,
+                                                              fontWeight: FontWeight.w600,
+                                                              fontSize: FontValues.TextSize50,
+                                                              color: ColorValues.OffWhite,
                                                             ),
-                                                          );
-                                                        },
-                                                      ),
+                                                          ),
+                                                        ),
 
-                                                      // Artist Names
-                                                      Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                                        mainAxisAlignment: MainAxisAlignment.start,
-                                                        mainAxisSize: MainAxisSize.min,
-                                                        spacing: StyleValues.Space200,
-                                                        children: artistTexts,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
+                                                        // Track Length
+                                                        ValueListenableBuilder<int>(
+                                                          valueListenable:
+                                                              _playerController.playerStateModel.trackProgress,
+                                                          builder: (_, int trackProgress, _) {
+                                                            return Text(
+                                                              "Duration: ${trackProgress.durationMillisToString()} / ${currentPlayingTrack.durationMs.durationMillisToString()}",
+                                                              style: GoogleFonts.nunito(
+                                                                fontWeight: FontWeight.w400,
+                                                                fontSize: FontValues.TextSize_25,
+                                                                color: ColorValues.Grey,
+                                                              ),
+                                                            );
+                                                          },
+                                                        ),
+
+                                                        // Artist Names
+                                                        Row(
+                                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                                          mainAxisAlignment: MainAxisAlignment.start,
+                                                          mainAxisSize: MainAxisSize.min,
+                                                          spacing: StyleValues.Space200,
+                                                          children: artistTexts,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
 
                                           Align(
