@@ -85,6 +85,13 @@ https://pub.dev/packages/animations
 Maybe use later
 
 - [ ] Respect Spotify Restrictions
+- [ ] Currently the Soloist executable leaks memory when running on Windows 11. Find a way to track this and restart the process when it hits threshold
+- [ ] Add support for searching and displaying Playlists in the Search View
+- [ ] Make it work with Plasma Music Toolbar for Linux
+- [ ] Increase Windows window height since the height also encompasses the Title Bar
+- [ ] Better handle 403 so that we don't get kicked out
+- [ ] Better handle Spotify invalid error response so that the app does not freeze or crash when invalid data is received
+- [ ] See if I can reduce memory and improve performance even more
 
 
 ### Made with ❤️ By Rud156
