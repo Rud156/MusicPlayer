@@ -53,6 +53,7 @@ class _SearchViewState extends State<SearchView> {
   bool _isTracksSelected = true;
   bool _isAlbumsSelected = true;
   bool _isArtistsSelected = true;
+  bool _isPlaylistsSelected = true;
 
   // Additional Actions Overlay
   bool _isAdditionalActionsOverlayVisible = false;
@@ -114,6 +115,12 @@ class _SearchViewState extends State<SearchView> {
   void _handleArtistsPressed(bool value) {
     setState(() {
       _isArtistsSelected = value;
+    });
+  }
+
+  void _handlePlaylistsPressed(bool value) {
+    setState(() {
+      _isPlaylistsSelected = value;
     });
   }
 
@@ -217,6 +224,9 @@ class _SearchViewState extends State<SearchView> {
     }
     if (_isArtistsSelected) {
       itemFilters.add(SpotifyItemTypesDef.Artist);
+    }
+    if (_isPlaylistsSelected) {
+      itemFilters.add(SpotifyItemTypesDef.Playlist);
     }
 
     return itemFilters;
@@ -398,11 +408,14 @@ class _SearchViewState extends State<SearchView> {
                         alignment: Alignment.centerLeft,
 
                         child: Padding(
-                          padding: const EdgeInsets.only(left: StyleValues.Space200 + StyleValues.Space800),
+                          padding: const EdgeInsets.only(
+                            left: StyleValues.Space200 + StyleValues.Space800,
+                            right: StyleValues.Space200 + StyleValues.Space800,
+                          ),
 
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            mainAxisSize: MainAxisSize.max,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             spacing: StyleValues.Space200,
 
@@ -498,18 +511,18 @@ class _SearchViewState extends State<SearchView> {
                                   ),
                                   mouseCursor: SystemMouseCursors.click,
                                   side: BorderSide(
-                                    color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
                                     width: StyleValues.StrokeWidth,
                                   ),
-                                  selected: _isArtistsSelected,
-                                  onSelected: _handleArtistsPressed,
+                                  selected: _isPlaylistsSelected,
+                                  onSelected: _handlePlaylistsPressed,
 
                                   label: Text(
                                     "Playlists",
                                     style: GoogleFonts.nunito(
                                       fontWeight: FontWeight.w400,
                                       fontSize: FontValues.TextSize_25,
-                                      color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                      color: _isPlaylistsSelected ? displayColor : ColorValues.SpotifyMainGray,
                                     ),
                                   ),
                                 ),
