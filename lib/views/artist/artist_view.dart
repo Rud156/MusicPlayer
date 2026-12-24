@@ -249,26 +249,26 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
               // Based on the Filters will the rest of the content change...
               if (_isDisplayingCategories) {
                 // Display individual categories of albums (Singles, Albums, Compilations)...
-                List<AlbumLiteDef> singleAlbums = _artistController.artistAlbums
-                    .where((album) => album.albumType == AlbumType.Single)
-                    .toList();
                 List<AlbumLiteDef> albumAlbums = _artistController.artistAlbums
                     .where((album) => album.albumType == AlbumType.Album)
+                    .toList();
+                List<AlbumLiteDef> singleAlbums = _artistController.artistAlbums
+                    .where((album) => album.albumType == AlbumType.Single)
                     .toList();
                 List<AlbumLiteDef> compilationAlbums = _artistController.artistAlbums
                     .where((album) => album.albumType == AlbumType.Compilation)
                     .toList();
 
-                if (singleAlbums.isNotEmpty) {
-                  artistViewSections.add(MapEntry(ArtistViewSection.CategoryHeader, "Singles and EPs"));
-                  artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space100));
-                  artistViewSections.add(MapEntry(ArtistViewSection.CategoryAlbums, singleAlbums));
-                  artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
-                }
                 if (albumAlbums.isNotEmpty) {
                   artistViewSections.add(MapEntry(ArtistViewSection.CategoryHeader, "Albums"));
                   artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space100));
                   artistViewSections.add(MapEntry(ArtistViewSection.CategoryAlbums, albumAlbums));
+                  artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
+                }
+                if (singleAlbums.isNotEmpty) {
+                  artistViewSections.add(MapEntry(ArtistViewSection.CategoryHeader, "Singles and EPs"));
+                  artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space100));
+                  artistViewSections.add(MapEntry(ArtistViewSection.CategoryAlbums, singleAlbums));
                   artistViewSections.add(MapEntry(ArtistViewSection.Spacer, StyleValues.Space200));
                 }
                 if (compilationAlbums.isNotEmpty) {
