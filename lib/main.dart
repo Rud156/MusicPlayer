@@ -25,11 +25,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (Platform.isWindows) {
-    await FlutterMediaSession().setAppId(
-      SpotifyItemTypesDef.AppId,
-      displayName: SpotifyItemTypesDef.AppName,
-      iconPath: AssetValues.LogoPath,
-    );
+    await FlutterMediaSession().setAppId(SpotifyItemTypesDef.AppId);
+
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
+      FlutterMediaSession().setAppId(
+        SpotifyItemTypesDef.AppId,
+        displayName: SpotifyItemTypesDef.AppName,
+        iconPath: AssetValues.LogoPath,
+      );
+    });
   }
 
   // Load Environment File
