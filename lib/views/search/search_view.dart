@@ -487,6 +487,33 @@ class _SearchViewState extends State<SearchView> {
                                   ),
                                 ),
                               ),
+
+                              // Playlists
+                              Theme(
+                                data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+
+                                child: ChoiceChip(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(StyleValues.BorderRadiusDefault),
+                                  ),
+                                  mouseCursor: SystemMouseCursors.click,
+                                  side: BorderSide(
+                                    color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    width: StyleValues.StrokeWidth,
+                                  ),
+                                  selected: _isArtistsSelected,
+                                  onSelected: _handleArtistsPressed,
+
+                                  label: Text(
+                                    "Playlists",
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize_25,
+                                      color: _isArtistsSelected ? displayColor : ColorValues.SpotifyMainGray,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),

@@ -32,6 +32,7 @@ import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
+import 'package:palette_generator_master/palette_generator_master.dart';
 
 class MPlayer extends StatefulWidget {
   const MPlayer({super.key});
@@ -330,11 +331,11 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   }
 
   void _handleAlbumArtUpdated() async {
-    final ColorScheme albumColorScheme = await ColorUtils.getColorSchemeFromImage(
+    final PaletteGeneratorMaster albumColorPalette = await ColorUtils.getPaletteFromImage(
       _playerController.playerStateModel.albumArt.value,
     );
 
-    _playerController.albumPrimaryColor.value = albumColorScheme.primaryContainer;
+    _playerController.albumPrimaryColor.value = albumColorPalette.dominantColor!.color;
     _playerController.albumContrastingColor.value = ColorUtils.getContrastingTextColor(
       _playerController.albumPrimaryColor.value!,
     );

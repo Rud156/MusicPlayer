@@ -25,6 +25,7 @@ import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dar
 import 'package:idk_some_flutter_app/widgets/molecules/album/m_artist_album_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_outline_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:palette_generator_master/palette_generator_master.dart';
 
 class ArtistView extends StatefulWidget {
   final String artistId;
@@ -173,13 +174,13 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
       return;
     }
 
-    final ColorScheme albumColorScheme = await ColorUtils.getColorSchemeFromImage(
+    final PaletteGeneratorMaster albumColorPalette = await ColorUtils.getPaletteFromImage(
       _artistController.artistDef.value!.images.getBestImage().url,
     );
 
     if (mounted) {
       setState(() {
-        _artistPrimaryColor = albumColorScheme.primaryContainer;
+        _artistPrimaryColor = albumColorPalette.dominantColor!.color;
       });
     }
   }
