@@ -56,6 +56,8 @@ static void my_application_activate(GApplication* application) {
   gtk_window_set_resizable(window, FALSE);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
+  // Impeller's startup work delays the first frame by ~100ms compared to Skia.
+  fl_dart_project_set_enable_impeller(project, FALSE);
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
