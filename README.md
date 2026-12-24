@@ -94,6 +94,7 @@ Maybe use later
 - [ ] Better handle Spotify invalid error response so that the app does not freeze or crash when invalid data is received
 - [ ] See if I can reduce memory and improve performance even more
 - [ ] After the player is paused for a while the Soloist service dies. Find a way to detect that and restart the service when needed
+- [ ] Add per route rate limiting
 
 
 ### Made with ❤️ By Rud156
