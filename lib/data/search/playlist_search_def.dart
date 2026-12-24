@@ -11,8 +11,8 @@ class PlaylistSearchDef {
   String nextPageAdditionalPlaylistDetailsUrl = "";
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalPlaylistDetailsUrl = "";
-  @JsonKey(name: "items", required: true)
-  final List<PlaylistLiteDef?> playlist;
+  @JsonKey(name: "items", required: true, fromJson: _playlistsFromJson)
+  final List<PlaylistLiteDef> playlist;
 
   PlaylistSearchDef({required this.additionalPlaylistDetailsUrl, required this.playlist});
 
@@ -21,4 +21,15 @@ class PlaylistSearchDef {
   Map<String, dynamic> toJson() => _$PlaylistSearchDefToJson(this);
 
   static const Map<String, Object> jsonSchema = _$PlaylistSearchDefJsonSchema;
+
+  static List<PlaylistLiteDef> _playlistsFromJson(List<dynamic> json) {
+    List<PlaylistLiteDef> playlists = [];
+
+    for (var item in json) {
+      if (item != null) {
+        playlists.add(PlaylistLiteDef.fromJson(item as Map<String, dynamic>));
+      }
+    }
+    return playlists;
+  }
 }

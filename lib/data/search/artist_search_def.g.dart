@@ -10,9 +10,7 @@ ArtistSearchDef _$ArtistSearchDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return ArtistSearchDef(
       additionalArtistDetailsUrl: json['href'] as String,
-      artists: (json['items'] as List<dynamic>)
-          .map((e) => e == null ? null : ArtistDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      artists: ArtistSearchDef._artistsFromJson(json['items'] as List),
     )
     ..nextPageAdditionalArtistDetailsUrl = json['next'] as String? ?? ''
     ..previousPageAdditionalArtistDetailsUrl = json['previous'] as String? ?? '';

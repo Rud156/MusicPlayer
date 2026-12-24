@@ -11,8 +11,8 @@ class TrackSearchDef {
   String nextPageAdditionalTrackDetailsUrl = "";
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalTrackDetailsUrl = "";
-  @JsonKey(name: "items", required: true)
-  final List<TrackDef?> tracks;
+  @JsonKey(name: "items", required: true, fromJson: _tracksFromJson)
+  final List<TrackDef> tracks;
 
   TrackSearchDef({required this.additionalTrackDetailsUrl, required this.tracks});
 
@@ -21,4 +21,15 @@ class TrackSearchDef {
   Map<String, dynamic> toJson() => _$TrackSearchDefToJson(this);
 
   static const Map<String, dynamic> jsonSchema = _$TrackSearchDefJsonSchema;
+
+  static List<TrackDef> _tracksFromJson(List<dynamic> json) {
+    List<TrackDef> tracks = [];
+
+    for (var item in json) {
+      if (item != null) {
+        tracks.add(TrackDef.fromJson(item as Map<String, dynamic>));
+      }
+    }
+    return tracks;
+  }
 }

@@ -10,6 +10,7 @@ import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
+import 'package:idk_some_flutter_app/data/playlist/playlist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
@@ -23,6 +24,7 @@ import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dar
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_album_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_artist_item.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_playlist_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/search/m_search_track_item.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -561,6 +563,13 @@ class _SearchViewState extends State<SearchView> {
                               mostSearchItems = _searchController.searchData.value!.artists!.artists.length;
                             }
                           }
+                          // Add Playlists
+                          if (_searchController.searchData.value!.playlists != null) {
+                            if (_searchController.searchData.value!.playlists!.playlist.isNotEmpty &&
+                                _searchController.searchData.value!.playlists!.playlist.length > mostSearchItems) {
+                              mostSearchItems = _searchController.searchData.value!.playlists!.playlist.length;
+                            }
+                          }
 
                           for (int i = 0; i < mostSearchItems; i += _MaxItemsPerSection) {
                             if (_isTracksSelected &&
@@ -569,14 +578,12 @@ class _SearchViewState extends State<SearchView> {
                               final int tracksLength = _searchController.searchData.value!.tracks!.tracks.length;
 
                               for (int j = i; j < i + _MaxItemsPerSection && j < tracksLength; j++) {
-                                if (_searchController.searchData.value!.tracks!.tracks[j] != null) {
-                                  searchViewSections.add(
-                                    MapEntry(
-                                      SearchViewSection.Track,
-                                      _searchController.searchData.value!.tracks!.tracks[j],
-                                    ),
-                                  );
-                                }
+                                searchViewSections.add(
+                                  MapEntry(
+                                    SearchViewSection.Track,
+                                    _searchController.searchData.value!.tracks!.tracks[j],
+                                  ),
+                                );
                               }
                             }
 
@@ -586,14 +593,12 @@ class _SearchViewState extends State<SearchView> {
                               final int albumsLength = _searchController.searchData.value!.albums!.albums.length;
 
                               for (int j = i; j < i + _MaxItemsPerSection && j < albumsLength; j++) {
-                                if (_searchController.searchData.value!.albums!.albums[j] != null) {
-                                  searchViewSections.add(
-                                    MapEntry(
-                                      SearchViewSection.Album,
-                                      _searchController.searchData.value!.albums!.albums[j],
-                                    ),
-                                  );
-                                }
+                                searchViewSections.add(
+                                  MapEntry(
+                                    SearchViewSection.Album,
+                                    _searchController.searchData.value!.albums!.albums[j],
+                                  ),
+                                );
                               }
                             }
 
@@ -603,14 +608,28 @@ class _SearchViewState extends State<SearchView> {
                               final int artistsLength = _searchController.searchData.value!.artists!.artists.length;
 
                               for (int j = i; j < i + _MaxItemsPerSection && j < artistsLength; j++) {
-                                if (_searchController.searchData.value!.artists!.artists[j] != null) {
-                                  searchViewSections.add(
-                                    MapEntry(
-                                      SearchViewSection.Artist,
-                                      _searchController.searchData.value!.artists!.artists[j],
-                                    ),
-                                  );
-                                }
+                                searchViewSections.add(
+                                  MapEntry(
+                                    SearchViewSection.Artist,
+                                    _searchController.searchData.value!.artists!.artists[j],
+                                  ),
+                                );
+                              }
+                            }
+
+                            if (_isPlaylistsSelected &&
+                                _searchController.searchData.value!.playlists != null &&
+                                i < _searchController.searchData.value!.playlists!.playlist.length) {
+                              final int playlistsLength =
+                                  _searchController.searchData.value!.playlists!.playlist.length;
+
+                              for (int j = i; j < i + _MaxItemsPerSection && j < playlistsLength; j++) {
+                                searchViewSections.add(
+                                  MapEntry(
+                                    SearchViewSection.Playlist,
+                                    _searchController.searchData.value!.playlists!.playlist[j],
+                                  ),
+                                );
                               }
                             }
                           }
@@ -670,6 +689,16 @@ class _SearchViewState extends State<SearchView> {
                                     );
                                   }
 
+                                case SearchViewSection.Playlist:
+                                  {
+                                    final PlaylistLiteDef playlist = item.value;
+                                    return MSearchPlaylistItem(
+                                      key: ValueKey(playlist.id),
+                                      playlistLiteDef: playlist,
+                                      searchController: _searchController,
+                                    );
+                                  }
+
                                 case SearchViewSection.Loader:
                                   {
                                     return Center(
@@ -716,6 +745,6 @@ class _SearchViewState extends State<SearchView> {
   }
 }
 
-enum SearchViewSection { Track, Album, Artist, Loader, Spacer }
+enum SearchViewSection { Track, Album, Artist, Playlist, Loader, Spacer }
 
 enum SearchAdditionalActionsType { Track, AdditionalArtists }

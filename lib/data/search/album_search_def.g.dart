@@ -10,9 +10,7 @@ AlbumSearchDef _$AlbumSearchDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return AlbumSearchDef(
       additionalAlbumDetailsUrl: json['href'] as String,
-      albums: (json['items'] as List<dynamic>)
-          .map((e) => e == null ? null : AlbumLiteDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      albums: AlbumSearchDef._albumsFromJson(json['items'] as List),
     )
     ..nextPageAdditionalAlbumDetailsUrl = json['next'] as String? ?? ''
     ..previousPageAdditionalAlbumDetailsUrl = json['previous'] as String? ?? '';

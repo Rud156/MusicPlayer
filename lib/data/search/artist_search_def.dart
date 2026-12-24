@@ -11,8 +11,8 @@ class ArtistSearchDef {
   String nextPageAdditionalArtistDetailsUrl = "";
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalArtistDetailsUrl = "";
-  @JsonKey(name: "items", required: true)
-  final List<ArtistDef?> artists;
+  @JsonKey(name: "items", required: true, fromJson: _artistsFromJson)
+  final List<ArtistDef> artists;
 
   ArtistSearchDef({required this.additionalArtistDetailsUrl, required this.artists});
 
@@ -21,4 +21,15 @@ class ArtistSearchDef {
   Map<String, dynamic> toJson() => _$ArtistSearchDefToJson(this);
 
   static const Map<String, dynamic> jsonSchema = _$ArtistSearchDefJsonSchema;
+
+  static List<ArtistDef> _artistsFromJson(List<dynamic> json) {
+    List<ArtistDef> artists = [];
+
+    for (var item in json) {
+      if (item != null) {
+        artists.add(ArtistDef.fromJson(item as Map<String, dynamic>));
+      }
+    }
+    return artists;
+  }
 }

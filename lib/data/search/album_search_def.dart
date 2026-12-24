@@ -11,8 +11,8 @@ class AlbumSearchDef {
   String nextPageAdditionalAlbumDetailsUrl = "";
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalAlbumDetailsUrl = "";
-  @JsonKey(name: "items", required: true)
-  final List<AlbumLiteDef?> albums;
+  @JsonKey(name: "items", required: true, fromJson: _albumsFromJson)
+  final List<AlbumLiteDef> albums;
 
   AlbumSearchDef({required this.additionalAlbumDetailsUrl, required this.albums});
 
@@ -21,4 +21,15 @@ class AlbumSearchDef {
   Map<String, dynamic> toJson() => _$AlbumSearchDefToJson(this);
 
   static const Map<String, Object> jsonSchema = _$AlbumSearchDefJsonSchema;
+
+  static List<AlbumLiteDef> _albumsFromJson(List<dynamic> json) {
+    List<AlbumLiteDef> albums = [];
+
+    for (var item in json) {
+      if (item != null) {
+        albums.add(AlbumLiteDef.fromJson(item as Map<String, dynamic>));
+      }
+    }
+    return albums;
+  }
 }

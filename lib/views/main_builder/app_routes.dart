@@ -2,7 +2,9 @@ import 'package:flutter/gestures.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
+import 'package:idk_some_flutter_app/data/playlist/playlist_lite_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
+import 'package:idk_some_flutter_app/views/playlist/playlist_view.dart';
 import 'package:idk_some_flutter_app/views/user_queue/user_queue_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +25,7 @@ sealed class AppRoutes {
   static const String Home = "home";
   static const String Album = "album";
   static const String Artist = "artist";
+  static const String Playlist = "playlist";
   static const String Search = "search";
   static const String UserQueue = "queue";
 
@@ -137,6 +140,23 @@ sealed class AppRoutes {
                   }
 
                   return ArtistView(artistId: id, artistDef: artistDef, artistLiteDef: artistLiteDef);
+                },
+              ),
+
+              GoRoute(
+                path: "$Playlist/:id",
+                name: Playlist,
+                builder: (BuildContext _, GoRouterState state) {
+                  final String id = state.pathParameters["id"]!;
+                  PlaylistLiteDef playlistLiteDef;
+
+                  if (state.extra is PlaylistLiteDef) {
+                    playlistLiteDef = state.extra as PlaylistLiteDef;
+                  } else {
+                    playlistLiteDef = PlaylistLiteDef.fromJson(state.extra as Map<String, dynamic>);
+                  }
+
+                  return PlaylistView(playlistId: id, playlistLiteDef: playlistLiteDef);
                 },
               ),
 

@@ -10,9 +10,7 @@ PlaylistSearchDef _$PlaylistSearchDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return PlaylistSearchDef(
       additionalPlaylistDetailsUrl: json['href'] as String,
-      playlist: (json['items'] as List<dynamic>)
-          .map((e) => e == null ? null : PlaylistLiteDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      playlist: PlaylistSearchDef._playlistsFromJson(json['items'] as List),
     )
     ..nextPageAdditionalPlaylistDetailsUrl = json['next'] as String? ?? ''
     ..previousPageAdditionalPlaylistDetailsUrl = json['previous'] as String? ?? '';

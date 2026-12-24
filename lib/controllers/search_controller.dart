@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_error_def.dart';
+import 'package:idk_some_flutter_app/data/playlist/playlist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/search/search_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/rpc_service.dart';
@@ -100,7 +101,8 @@ class SSearchController {
     final int totalTracks = searchData.value!.tracks != null ? searchData.value!.tracks!.tracks.length : 0;
     final int totalArtists = searchData.value!.artists != null ? searchData.value!.artists!.artists.length : 0;
     final int totalAlbums = searchData.value!.albums != null ? searchData.value!.albums!.albums.length : 0;
-    final int totalItems = totalTracks + totalArtists + totalAlbums;
+    final int totalPlaylists = searchData.value!.playlists != null ? searchData.value!.playlists!.playlist.length : 0;
+    final int totalItems = totalTracks + totalArtists + totalAlbums + totalPlaylists;
     assert(
       totalItems <= UserService.MaxFavoritesInBatch,
       "Total items exceed the maximum allowed favorites in a batch...",
@@ -109,22 +111,29 @@ class SSearchController {
     final List<String> uris = [];
     if (searchData.value!.tracks != null) {
       for (int i = 0; i < searchData.value!.tracks!.tracks.length; i++) {
-        final TrackDef track = searchData.value!.tracks!.tracks[i]!;
+        final TrackDef track = searchData.value!.tracks!.tracks[i];
         uris.add(track.uri);
       }
     }
 
     if (searchData.value!.artists != null) {
       for (int i = 0; i < searchData.value!.artists!.artists.length; i++) {
-        final ArtistDef artist = searchData.value!.artists!.artists[i]!;
+        final ArtistDef artist = searchData.value!.artists!.artists[i];
         uris.add(artist.uri);
       }
     }
 
     if (searchData.value!.albums != null) {
       for (int i = 0; i < searchData.value!.albums!.albums.length; i++) {
-        final AlbumLiteDef album = searchData.value!.albums!.albums[i]!;
+        final AlbumLiteDef album = searchData.value!.albums!.albums[i];
         uris.add(album.uri);
+      }
+    }
+
+    if (searchData.value!.playlists != null) {
+      for (int i = 0; i < searchData.value!.playlists!.playlist.length; i++) {
+        final PlaylistLiteDef playlist = searchData.value!.playlists!.playlist[i];
+        uris.add(playlist.uri);
       }
     }
 
@@ -142,22 +151,29 @@ class SSearchController {
 
     if (searchData.value!.tracks != null) {
       for (int i = 0; i < searchData.value!.tracks!.tracks.length; i++) {
-        final TrackDef track = searchData.value!.tracks!.tracks[i]!;
+        final TrackDef track = searchData.value!.tracks!.tracks[i];
         searchItemFavorites[track.uri] = isFavorite[index++] as bool;
       }
     }
 
     if (searchData.value!.albums != null) {
       for (int i = 0; i < searchData.value!.albums!.albums.length; i++) {
-        final AlbumLiteDef album = searchData.value!.albums!.albums[i]!;
+        final AlbumLiteDef album = searchData.value!.albums!.albums[i];
         searchItemFavorites[album.uri] = isFavorite[index++] as bool;
       }
     }
 
     if (searchData.value!.artists != null) {
       for (int i = 0; i < searchData.value!.artists!.artists.length; i++) {
-        final ArtistDef artist = searchData.value!.artists!.artists[i]!;
+        final ArtistDef artist = searchData.value!.artists!.artists[i];
         searchItemFavorites[artist.uri] = isFavorite[index++] as bool;
+      }
+    }
+
+    if (searchData.value!.playlists != null) {
+      for (int i = 0; i < searchData.value!.playlists!.playlist.length; i++) {
+        final PlaylistLiteDef playlist = searchData.value!.playlists!.playlist[i];
+        searchItemFavorites[playlist.uri] = isFavorite[index++] as bool;
       }
     }
 

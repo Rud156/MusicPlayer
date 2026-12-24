@@ -476,6 +476,15 @@ class PlayerController {
     return playerStateModel.playerStateDef!.context!.uri == artistUri;
   }
 
+  bool isPlaylistContext(String playlistUri) {
+    final bool hasContext = _hasContext();
+    if (!hasContext) {
+      return false;
+    }
+
+    return playerStateModel.playerStateDef!.context!.uri == playlistUri;
+  }
+
   bool _hasValidTrack() {
     if (playerStateModel.playerStateDef == null) {
       return false;
