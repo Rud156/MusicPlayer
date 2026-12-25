@@ -38,10 +38,17 @@ sealed class ColorUtils {
 
 extension PalletGeneratorMasterExtension on PaletteGeneratorMaster {
   Color getLightColor() {
-    return lightVibrantColor?.color ??
+    Color finalColor =
+        lightVibrantColor?.color ??
         lightMutedColor?.color ??
         vibrantColor?.color ??
         dominantColor?.color ??
         ColorValues.OffWhite;
+
+    if (finalColor.computeLuminance() < 0.179) {
+      return ColorValues.OffWhite;
+    }
+
+    return finalColor;
   }
 }
