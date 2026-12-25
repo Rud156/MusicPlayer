@@ -101,7 +101,7 @@ class AlbumController {
       _playerController.togglePlayback();
     } else {
       final String albumUri = albumDef.value!.uri;
-      final String trackUri = albumDef.value!.tracks.tracks[0].uri;
+      final String trackUri = albumDef.value!.tracks.tracks.first.uri;
       _playerController.startAlbumPlayback(albumUri, trackUri);
     }
   }
@@ -112,7 +112,6 @@ class AlbumController {
     }
 
     isAlbumSavedToLibrary.value = !isAlbumSavedToLibrary.value;
-
     if (isAlbumSavedToLibrary.value) {
       _userService.saveItemsToLibrary(rpcKey, [albumDef.value!.uri], null);
     } else {
@@ -157,7 +156,7 @@ class AlbumController {
 
     final AlbumDef album = AlbumDef.fromJson(response!.data);
     albumDef.value = album;
-    albumTracksCount.value = 0;
+    albumTracksCount.value = album.tracks.tracks.length;
     albumTrackFavorites = [];
     albumFavoritesUpdated.value = !albumFavoritesUpdated.value;
 
@@ -165,7 +164,6 @@ class AlbumController {
 
     albumTrackNextPageUrl = albumDef.value!.tracks.nextPageAdditionalTrackDetailsUrl;
     _recursivelyFetchAllAlbumTracks();
-
     _recursivelyFetchAllAlbumFavorites();
   }
 
@@ -174,9 +172,9 @@ class AlbumController {
       return;
     }
 
-    final List<dynamic> isFavorite = response!.data;
-    if (isFavorite.isNotEmpty) {
-      isAlbumSavedToLibrary.value = isFavorite[0] as bool;
+    final List<dynamic> isInLibrary = response!.data;
+    if (isInLibrary.isNotEmpty) {
+      isAlbumSavedToLibrary.value = isInLibrary[0] as bool;
     }
   }
 
