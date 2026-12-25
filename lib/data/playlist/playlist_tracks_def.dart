@@ -27,8 +27,13 @@ class PlaylistTracksDef {
   static List<PlaylistTrackDef> _playlistTracksFromJson(List<dynamic> items) {
     final List<PlaylistTrackDef> playlistTracks = [];
 
-    for (final Map<String, dynamic> item in items) {
-      final Map<String, dynamic> trackJson = item["item"] as Map<String, dynamic>;
+    for (final dynamic item in items) {
+      if (item == null) {
+        continue;
+      }
+
+      Map<String, dynamic> itemMap = item as Map<String, dynamic>;
+      final Map<String, dynamic> trackJson = itemMap["item"] as Map<String, dynamic>;
 
       if (trackJson["type"] == SpotifyItemTypesDef.Track && trackJson["id"] != null) {
         playlistTracks.add(PlaylistTrackDef.fromJson(item));
@@ -52,7 +57,7 @@ class PlaylistTrackDef {
     toJson: _addedAtDateDateTimeToString,
   )
   DateTime? addedAt;
-  @JsonKey(name: "added_by", defaultValue: "")
+  @JsonKey(name: "added_by", defaultValue: "", fromJson: _addedByIdFromJson)
   String addedById = "";
   @JsonKey(name: "is_local", defaultValue: false)
   bool isLocal = false;
@@ -79,5 +84,13 @@ class PlaylistTrackDef {
     }
 
     return dateTime.toIso8601String();
+  }
+
+  static String _addedByIdFromJson(Map<String, dynamic>? addedByJson) {
+    if (addedByJson == null) {
+      return "";
+    }
+
+    return addedByJson["id"] ?? "";
   }
 }

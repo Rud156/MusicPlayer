@@ -180,7 +180,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
 
     if (mounted) {
       setState(() {
-        _artistPrimaryColor = albumColorPalette.dominantColor!.color;
+        _artistPrimaryColor = albumColorPalette.getLightColor();
       });
     }
   }

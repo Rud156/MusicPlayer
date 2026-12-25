@@ -335,7 +335,7 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
       _playerController.playerStateModel.albumArt.value,
     );
 
-    _playerController.albumPrimaryColor.value = albumColorPalette.dominantColor!.color;
+    _playerController.albumPrimaryColor.value = albumColorPalette.getLightColor();
     _playerController.albumContrastingColor.value = ColorUtils.getContrastingTextColor(
       _playerController.albumPrimaryColor.value!,
     );

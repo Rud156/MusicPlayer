@@ -167,6 +167,21 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
     _closeAdditionalActionsOverlay();
   }
 
+  void _handleTrackGoToAlbumPressed() {
+    if (_trackForAdditionalActions != null) {
+      final albumId = _trackForAdditionalActions!.album.id;
+
+      HistoryService().pushNamed(
+        context,
+        AppRoutes.Album,
+        pathParameters: {"id": albumId},
+        extra: _trackForAdditionalActions!.album,
+      );
+    }
+
+    _closeAdditionalActionsOverlay();
+  }
+
   void _handleAddTrackToQueuePressed() {
     if (_trackForAdditionalActions == null) {
       return;
@@ -251,6 +266,23 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
         {
           if (_trackForAdditionalActions != null) {
             additionalActions = [
+              ContextActionData(
+                actionText: "Go to Album",
+                onPressed: _handleTrackGoToAlbumPressed,
+                actionIcon: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                  child: RepaintBoundary(
+                    child: ACachedCusImage(
+                      imageUrl: _trackForAdditionalActions!.album.images.getSmallestImage().url,
+                      imageWidth: StyleValues.GoogleFontIconSizeTiny,
+                      imageHeight: StyleValues.GoogleFontIconSizeTiny,
+                      memCacheWidth: StyleValues.GoogleFontIconSizeTiny,
+                      memCacheHeight: StyleValues.GoogleFontIconSizeTiny,
+                    ),
+                  ),
+                ),
+              ),
+
               ContextActionData(
                 actionText: "Add To Queue",
                 onPressed: _handleAddTrackToQueuePressed,

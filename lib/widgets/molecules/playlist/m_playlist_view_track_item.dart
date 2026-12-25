@@ -264,7 +264,7 @@ class _MPlaylistViewTrackItemState extends State<MPlaylistViewTrackItem> with Si
                                 opacity: !_isCurrentTrack && !_isHovered ? 1.0 : 0.0,
 
                                 child: Text(
-                                  widget._track.trackNumber.toString(),
+                                  (widget._trackIndex + 1).toString(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.nunito(

@@ -145,7 +145,9 @@ PlaylistTrackDef _$PlaylistTrackDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['item']);
   return PlaylistTrackDef(track: TrackDef.fromJson(json['item'] as Map<String, dynamic>))
     ..addedAt = PlaylistTrackDef._addedAtDateStringToDateTime(json['added_at'] as String?)
-    ..addedById = json['added_by'] as String? ?? ''
+    ..addedById = json['added_by'] == null
+        ? ''
+        : PlaylistTrackDef._addedByIdFromJson(json['added_by'] as Map<String, dynamic>?)
     ..isLocal = json['is_local'] as bool? ?? false;
 }
 
