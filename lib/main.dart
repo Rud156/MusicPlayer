@@ -5,6 +5,7 @@ import 'package:idk_some_flutter_app/constants/asset_values.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/services/custom_image_cache_service.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
+import 'package:idk_some_flutter_app/services/playlist_service.dart';
 import 'package:idk_some_flutter_app/services/soloist_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -50,6 +51,7 @@ Future<void> main() async {
   final LoginServerService loginServerService = LoginServerService();
   final AlbumService albumService = AlbumService();
   final ArtistService artistService = ArtistService();
+  final PlaylistService playlistService = PlaylistService();
   final PlayerService playerService = PlayerService();
   final SearchService searchService = SearchService();
   final SoloistService soloistService = SoloistService();
@@ -67,6 +69,7 @@ Future<void> main() async {
   loginServerService.initialize(tokenService: tokenService);
   albumService.initialize(rpcService: rpcService);
   artistService.initialize(rpcService: rpcService);
+  playlistService.initialize(rpcService: rpcService);
   playerService.initialize(rpcService: rpcService, tokenService: tokenService);
   searchService.initialize(rpcService: rpcService);
   soloistService.initialize(toastService: toastService, tokenService: tokenService);
@@ -81,6 +84,7 @@ Future<void> main() async {
         searchService.deinitialize();
         await playerService.deinitialize();
         artistService.deinitialize();
+        playlistService.deinitialize();
         albumService.deinitialize();
         loginServerService.deinitialize();
         tokenService.deinitialize();
