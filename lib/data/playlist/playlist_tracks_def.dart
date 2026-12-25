@@ -1,5 +1,6 @@
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
+import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'playlist_tracks_def.g.dart';
@@ -12,7 +13,7 @@ class PlaylistTracksDef {
   String nextPageAdditionalTrackDetailsUrl = "";
   @JsonKey(name: "previous", defaultValue: "")
   String previousPageAdditionalTrackDetailsUrl = "";
-  @JsonKey(name: "items", required: true)
+  @JsonKey(name: "items", required: true, fromJson: _playlistTracksFromJson)
   final List<PlaylistTrackDef> tracks;
 
   PlaylistTracksDef({required this.additionalTrackDetailsUrl, required this.tracks});
@@ -22,15 +23,34 @@ class PlaylistTracksDef {
   Map<String, dynamic> toJson() => _$PlaylistTracksDefToJson(this);
 
   static const Map<String, Object> jsonSchema = _$PlaylistTracksDefJsonSchema;
+
+  static List<PlaylistTrackDef> _playlistTracksFromJson(List<dynamic> items) {
+    final List<PlaylistTrackDef> playlistTracks = [];
+
+    for (final Map<String, dynamic> item in items) {
+      final Map<String, dynamic> trackJson = item["item"] as Map<String, dynamic>;
+
+      if (trackJson["type"] == SpotifyItemTypesDef.Track && trackJson["id"] != null) {
+        playlistTracks.add(PlaylistTrackDef.fromJson(item));
+      }
+    }
+
+    return playlistTracks;
+  }
 }
 
 @JsonSerializable(createJsonSchema: true)
 class PlaylistTrackDef {
-  @JsonKey(name: "item", fromJson: playlistItemFromJson, toJson: playlistItemToJson)
+  @JsonKey(name: "item", required: true)
   TrackDef track;
 
   // Track Addition Details
-  @JsonKey(name: "added_at", defaultValue: null)
+  @JsonKey(
+    name: "added_at",
+    defaultValue: null,
+    fromJson: _addedAtDateStringToDateTime,
+    toJson: _addedAtDateDateTimeToString,
+  )
   DateTime? addedAt;
   @JsonKey(name: "added_by", defaultValue: "")
   String addedById = "";
@@ -45,14 +65,19 @@ class PlaylistTrackDef {
 
   static const Map<String, Object> jsonSchema = _$PlaylistTrackDefJsonSchema;
 
-  // Custom Json Parsers
-  static TrackDef playlistItemFromJson(Map<String, dynamic> json) {
-    if (json["type"] == SpotifyItemTypesDef.Track) {
-      return TrackDef.fromJson(json);
+  static DateTime? _addedAtDateStringToDateTime(String? releaseDateString) {
+    if (releaseDateString == null) {
+      return null;
     }
 
-    throw FormatException("Invalid JSON format for PlaylistTrackDef");
+    return DateUtils.parsePartialDate(releaseDateString);
   }
 
-  static Map<String, dynamic>? playlistItemToJson(TrackDef item) => item.toJson();
+  static String? _addedAtDateDateTimeToString(DateTime? dateTime) {
+    if (dateTime == null) {
+      return null;
+    }
+
+    return dateTime.toIso8601String();
+  }
 }

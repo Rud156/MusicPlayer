@@ -3,10 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
-import 'package:idk_some_flutter_app/controllers/album_controller.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
+import 'package:idk_some_flutter_app/controllers/playlist_controller.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
-import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
+import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/utils/math_utils.dart';
@@ -18,32 +18,32 @@ import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_favorite_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MAlbumViewTrackItem extends StatefulWidget {
-  final TrackLiteDef _track;
+class MPlaylistViewTrackItem extends StatefulWidget {
+  final TrackDef _track;
   final int _trackIndex;
-  final AlbumController _albumController;
-  final bool _isAlbumContext;
+  final PlaylistController _playlistController;
+  final bool _isPlaylistContext;
 
   final void Function(List<ArtistLiteDef>, Offset) _handleAdditionalArtistsPressed;
-  final void Function(TrackLiteDef, Offset) _handleAdditionalActionsPressed;
+  final void Function(TrackDef, Offset) _handleAdditionalActionsPressed;
 
-  const MAlbumViewTrackItem({
+  const MPlaylistViewTrackItem({
     super.key,
     required this._track,
     required this._trackIndex,
-    required this._albumController,
+    required this._playlistController,
 
-    this._isAlbumContext = false,
+    this._isPlaylistContext = false,
 
     required this._handleAdditionalArtistsPressed,
     required this._handleAdditionalActionsPressed,
   });
 
   @override
-  State<MAlbumViewTrackItem> createState() => _MPlaylistViewTrackItemState();
+  State<MPlaylistViewTrackItem> createState() => _MPlaylistViewTrackItemState();
 }
 
-class _MPlaylistViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTickerProviderStateMixin {
+class _MPlaylistViewTrackItemState extends State<MPlaylistViewTrackItem> with SingleTickerProviderStateMixin {
   // Constants
   static const int _MaxAdditionalArtists = 2;
 
@@ -66,7 +66,7 @@ class _MPlaylistViewTrackItemState extends State<MAlbumViewTrackItem> with Singl
     _trackNumberLayerLink = LayerLink();
     _playerController = PlayerService().playerController;
 
-    _isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
+    _isFavorited = widget._playlistController.isTrackFavorited(widget._trackIndex);
 
     _favoriteAnimController = AnimationController(
       vsync: this,
@@ -78,10 +78,10 @@ class _MPlaylistViewTrackItemState extends State<MAlbumViewTrackItem> with Singl
       if (!mounted) return;
 
       _playerController.playerStateModel.trackUri.addListener(_handleTrackUriUpdated);
-      widget._albumController.albumFavoritesUpdated.addListener(_handleAlbumFavoritesUpdated);
+      widget._playlistController.playlistFavoriteUpdated.addListener(_handlePlaylistFavoritesUpdated);
 
       _handleTrackUriUpdated();
-      _handleAlbumFavoritesUpdated();
+      _handlePlaylistFavoritesUpdated();
     });
   }
 
@@ -90,17 +90,17 @@ class _MPlaylistViewTrackItemState extends State<MAlbumViewTrackItem> with Singl
     _favoriteAnimController.dispose();
 
     _playerController.playerStateModel.trackUri.removeListener(_handleTrackUriUpdated);
-    widget._albumController.albumFavoritesUpdated.removeListener(_handleAlbumFavoritesUpdated);
+    widget._playlistController.playlistFavoriteUpdated.removeListener(_handlePlaylistFavoritesUpdated);
 
     super.dispose();
   }
 
   void _handleFavoritePressed() {
-    widget._albumController.toggleTrackFavorite(widget._trackIndex);
+    widget._playlistController.togglePlaylistTrackFavorite(widget._trackIndex);
   }
 
-  void _handleAlbumFavoritesUpdated() {
-    final bool isFavorited = widget._albumController.isTrackFavorited(widget._trackIndex);
+  void _handlePlaylistFavoritesUpdated() {
+    final bool isFavorited = widget._playlistController.isTrackFavorited(widget._trackIndex);
     if (_isFavorited == isFavorited) {
       return;
     }
@@ -143,7 +143,7 @@ class _MPlaylistViewTrackItemState extends State<MAlbumViewTrackItem> with Singl
   }
 
   void _handleDoubleTapped() {
-    widget._albumController.playAlbumFromTrack(widget._track.uri);
+    widget._playlistController.playPlaylistFromTrack(widget._track.uri);
   }
 
   void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
@@ -370,7 +370,9 @@ class _MPlaylistViewTrackItemState extends State<MAlbumViewTrackItem> with Singl
                           builder: (_, bool isPlaying, _) {
                             return ARotatingIcon(
                               isRotating: _isCurrentTrack && isPlaying,
-                              iconColor: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                              iconColor: widget._isPlaylistContext
+                                  ? ColorValues.SpotifyMainColor
+                                  : ColorValues.OffWhite,
                             );
                           },
                         ),
@@ -391,7 +393,7 @@ class _MPlaylistViewTrackItemState extends State<MAlbumViewTrackItem> with Singl
                           builder: (_, bool isPlaying, _) {
                             bool showPlayIcon = true;
                             final bool isAlbumContext = _playerController.isAlbumContext(
-                              widget._albumController.albumDef.value!.uri,
+                              widget._playlistController.playlistDef.value!.uri,
                             );
 
                             if (_isCurrentTrack && isPlaying && isAlbumContext) {

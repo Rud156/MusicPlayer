@@ -10,9 +10,7 @@ PlaylistTracksDef _$PlaylistTracksDefFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['href', 'items']);
   return PlaylistTracksDef(
       additionalTrackDetailsUrl: json['href'] as String,
-      tracks: (json['items'] as List<dynamic>)
-          .map((e) => PlaylistTrackDef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      tracks: PlaylistTracksDef._playlistTracksFromJson(json['items'] as List),
     )
     ..nextPageAdditionalTrackDetailsUrl = json['next'] as String? ?? ''
     ..previousPageAdditionalTrackDetailsUrl = json['previous'] as String? ?? '';
@@ -143,15 +141,17 @@ const _$PlaylistTracksDefJsonSchema = {
   },
 };
 
-PlaylistTrackDef _$PlaylistTrackDefFromJson(Map<String, dynamic> json) =>
-    PlaylistTrackDef(track: PlaylistTrackDef.playlistItemFromJson(json['item'] as Map<String, dynamic>))
-      ..addedAt = json['added_at'] == null ? null : DateTime.parse(json['added_at'] as String)
-      ..addedById = json['added_by'] as String? ?? ''
-      ..isLocal = json['is_local'] as bool? ?? false;
+PlaylistTrackDef _$PlaylistTrackDefFromJson(Map<String, dynamic> json) {
+  $checkKeys(json, requiredKeys: const ['item']);
+  return PlaylistTrackDef(track: TrackDef.fromJson(json['item'] as Map<String, dynamic>))
+    ..addedAt = PlaylistTrackDef._addedAtDateStringToDateTime(json['added_at'] as String?)
+    ..addedById = json['added_by'] as String? ?? ''
+    ..isLocal = json['is_local'] as bool? ?? false;
+}
 
 Map<String, dynamic> _$PlaylistTrackDefToJson(PlaylistTrackDef instance) => <String, dynamic>{
-  'item': PlaylistTrackDef.playlistItemToJson(instance.track),
-  'added_at': instance.addedAt?.toIso8601String(),
+  'item': instance.track,
+  'added_at': PlaylistTrackDef._addedAtDateDateTimeToString(instance.addedAt),
   'added_by': instance.addedById,
   'is_local': instance.isLocal,
 };

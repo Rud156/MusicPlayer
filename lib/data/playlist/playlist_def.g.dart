@@ -7,7 +7,7 @@ part of 'playlist_def.dart';
 // **************************************************************************
 
 PlaylistDef _$PlaylistDefFromJson(Map<String, dynamic> json) {
-  $checkKeys(json, requiredKeys: const ['id', 'name', 'owner', 'items']);
+  $checkKeys(json, requiredKeys: const ['id', 'name', 'images', 'owner', 'items']);
   return PlaylistDef(
       id: json['id'] as String,
       name: json['name'] as String,

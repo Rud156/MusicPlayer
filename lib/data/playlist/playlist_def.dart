@@ -15,6 +15,7 @@ class PlaylistDef {
   final String name;
   @JsonKey(name: "description", defaultValue: "")
   String description = "";
+  @JsonKey(name: "images", required: true)
   final List<ImageDef> images;
 
   // Playlist Settings

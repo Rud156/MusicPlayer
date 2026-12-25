@@ -4,31 +4,25 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idk_some_flutter_app/constants/color_values.dart';
 import 'package:idk_some_flutter_app/constants/font_values.dart';
 import 'package:idk_some_flutter_app/constants/style_values.dart';
-import 'package:idk_some_flutter_app/controllers/album_controller.dart';
 import 'package:idk_some_flutter_app/controllers/player_controller.dart';
 import 'package:idk_some_flutter_app/controllers/playlist_controller.dart';
-import 'package:idk_some_flutter_app/data/album/album_def.dart';
-import 'package:idk_some_flutter_app/data/album/album_lite_def.dart';
 import 'package:idk_some_flutter_app/data/artist/artist_lite_def.dart';
-import 'package:idk_some_flutter_app/data/common/copyright_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
+import 'package:idk_some_flutter_app/data/playlist/playlist_def.dart';
 import 'package:idk_some_flutter_app/data/playlist/playlist_lite_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
-import 'package:idk_some_flutter_app/data/track/track_lite_def.dart';
 import 'package:idk_some_flutter_app/services/history_service.dart';
 import 'package:idk_some_flutter_app/services/player_service.dart';
 import 'package:idk_some_flutter_app/services/toast_service.dart';
 import 'package:idk_some_flutter_app/utils/clock_utils.dart';
 import 'package:idk_some_flutter_app/utils/list_utils.dart';
 import 'package:idk_some_flutter_app/views/main_builder/app_routes.dart';
-import 'package:idk_some_flutter_app/widgets/atoms/misc/a_rotating_icon.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_context_action_button_list.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/buttons/a_icon_only_button.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_blur_image.dart';
 import 'package:idk_some_flutter_app/widgets/atoms/images/a_cached_cus_image.dart';
-import 'package:idk_some_flutter_app/widgets/atoms/labels/a_underline_animated_text.dart';
-import 'package:idk_some_flutter_app/widgets/molecules/album/m_album_view_track_item.dart';
 import 'package:idk_some_flutter_app/widgets/molecules/buttons/m_outline_button.dart';
+import 'package:idk_some_flutter_app/widgets/molecules/playlist/m_playlist_view_track_item.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PlaylistView extends StatefulWidget {
@@ -60,7 +54,8 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
   double _additionalActionsPositionY = 0;
   // Actions Data
   PlaylistAdditionalActionsType _additionalActionsType = PlaylistAdditionalActionsType.Playlist;
-  TrackLiteDef? _trackForAdditionalActions;
+  TrackDef? _trackForAdditionalActions;
+  List<ArtistLiteDef> _additionalArtistsForActions = [];
 
   @override
   void initState() {
@@ -145,7 +140,7 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
     _closeAdditionalActionsOverlay();
   }
 
-  void _handleTrackAdditionalActionsPressed(TrackLiteDef track, Offset offset) {
+  void _handleTrackAdditionalActionsPressed(TrackDef track, Offset offset) {
     setState(() {
       _additionalActionsPositionX = offset.dx;
       _additionalActionsPositionY = offset.dy;
@@ -153,6 +148,17 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
       _isAdditionalActionsOverlayVisible = true;
       _additionalActionsType = PlaylistAdditionalActionsType.Track;
       _trackForAdditionalActions = track;
+    });
+  }
+
+  void _handleAdditionalArtistsPressed(List<ArtistLiteDef> additionalArtists, Offset offset) {
+    setState(() {
+      _additionalActionsPositionX = offset.dx;
+      _additionalActionsPositionY = offset.dy;
+
+      _isAdditionalActionsOverlayVisible = true;
+      _additionalActionsType = PlaylistAdditionalActionsType.AdditionalArtists;
+      _additionalArtistsForActions = additionalArtists;
     });
   }
 
@@ -267,6 +273,21 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
             ];
           }
         }
+
+      case PlaylistAdditionalActionsType.AdditionalArtists:
+        {
+          additionalActions = [];
+
+          for (final ArtistLiteDef artist in _additionalArtistsForActions) {
+            additionalActions.add(
+              ContextActionData(
+                actionText: artist.name,
+                onPressed: () => _handleArtistNamePressed(artist),
+                actionIcon: FaIcon(FontAwesomeIcons.music, size: StyleValues.IconSizeTiny, color: ColorValues.OffWhite),
+              ),
+            );
+          }
+        }
     }
 
     return Scaffold(
@@ -297,91 +318,47 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
                   // Initially populate with AlbumLiteDef data...
                   String playlistArt = widget.playlistLiteDef.images.getBestImage().url;
                   String playlistName = widget.playlistLiteDef.name;
-                  
-                  List<dynamic> artistDetails = [];
-                  List<ArtistLiteDef> additionalArtists = [];
-                  for (int i = 0; i < widget.playlistLiteDef.artists.length && i < _MaxArtistDetails; i++) {
-                    artistDetails.add(widget.playlistLiteDef.artists[i]);
-                  }
-                  if (widget.playlistLiteDef.artists.length > _MaxArtistDetails) {
-                    artistDetails.add("+ ${widget.playlistLiteDef.artists.length - _MaxArtistDetails} more");
-                    additionalArtists = widget.playlistLiteDef.artists.sublist(_MaxArtistDetails);
-                  }
-
+                  String trackCount = "";
                   String totalAlbumLength = "";
+                  String ownerName = "";
 
-                  List<MapEntry<PlaylistViewSection, dynamic>> albumViewSections = [];
-                  albumViewSections.add(MapEntry(PlaylistViewSection.Header, null));
-                  albumViewSections.add(MapEntry(PlaylistViewSection.ArtistNameNControls, null));
+                  List<MapEntry<PlaylistViewSection, dynamic>> playlistViewSections = [];
+                  playlistViewSections.add(MapEntry(PlaylistViewSection.Header, null));
+                  playlistViewSections.add(MapEntry(PlaylistViewSection.OwnerNameNControls, null));
 
                   // Update with actual data when we have it...
-                  final AlbumDef? albumDef = _playlistController.albumDef.value;
-                  if (albumDef != null) {
-                    albumViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
+                  final PlaylistDef? playlistDef = _playlistController.playlistDef.value;
+                  if (playlistDef != null) {
+                    final int totalTracks = playlistDef.tracks.tracks.length;
+                    trackCount = "$totalTracks Track${totalTracks == 1 ? "" : "s"}";
+                    playlistViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
 
                     int totalDuration = 0;
-                    int currentDiscNumber = -1;
-                    int nowPlayingDiscNumber = -1;
+                    for (int i = 0; i < playlistDef.tracks.tracks.length; i++) {
+                      final TrackDef track = playlistDef.tracks.tracks[i].track;
+                      playlistViewSections.add(MapEntry(PlaylistViewSection.Track, MapEntry(i, track)));
 
-                    if (_playerController.playerStateModel.playerStateDef != null) {
-                      if (_playerController.playerStateModel.playerStateDef!.track != null) {
-                        final TrackDef nowPlayingTrack = _playerController.playerStateModel.playerStateDef!.track!;
-                        nowPlayingDiscNumber = nowPlayingTrack.discNumber;
-                      }
-                    }
-
-                    for (int i = 0; i < albumDef.tracks.tracks.length; i++) {
-                      final TrackLiteDef track = albumDef.tracks.tracks[i];
-
-                      if (track.discNumber != currentDiscNumber) {
-                        currentDiscNumber = track.discNumber;
-
-                        final bool isInAlbum = _playerController.isPlayingAlbum(albumDef.uri);
-                        final bool isTrackInCurrentDisk = isInAlbum && nowPlayingDiscNumber == currentDiscNumber;
-                        final bool isCurrentDiskContext = isInAlbum && _isPlaylistContext && isTrackInCurrentDisk;
-
-                        albumViewSections.add(
-                          MapEntry(PlaylistViewSection.Disc, {
-                            _DiskNumberKey: currentDiscNumber,
-                            _IsCurrentDiskContextKey: isCurrentDiskContext,
-                            _IsDiskSpinning: isTrackInCurrentDisk,
-                          }),
-                        );
-                        albumViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
-                      }
-
-                      albumViewSections.add(MapEntry(PlaylistViewSection.Track, MapEntry(i, track)));
                       totalDuration += track.durationMs;
                     }
                     totalAlbumLength = "Length: ${Duration(milliseconds: totalDuration).toTimeString()}";
 
-                    albumViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
+                    ownerName = playlistDef.owner.displayName;
+
+                    playlistViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
                   }
 
-                  if (_playlistController.albumDef.value == null || _playlistController.isFetchingAlbumTracks.value) {
-                    albumViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
-                    albumViewSections.add(MapEntry(PlaylistViewSection.Loader, null));
-                    albumViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
+                  if (_playlistController.playlistDef.value == null ||
+                      _playlistController.isFetchingPlaylistTracks.value) {
+                    playlistViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
+                    playlistViewSections.add(MapEntry(PlaylistViewSection.Loader, null));
+                    playlistViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
                   }
 
-                  if (_playlistController.albumTrackNextPageUrl.isNotEmpty &&
-                      !_playlistController.isFetchingAlbumTracks.value) {
-                    albumViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
-                    albumViewSections.add(MapEntry(PlaylistViewSection.LoadMore, null));
-                    albumViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
-                  }
-
-                  if (albumDef != null) {
-                    for (var copyRight in albumDef.copyrights) {
-                      switch (copyRight.copyrightType) {
-                        case CopyRightType.CopyRight:
-                          albumViewSections.add(MapEntry(PlaylistViewSection.Footer, copyRight.copyrightDetails));
-                          break;
-                        case CopyRightType.Performance:
-                          albumViewSections.add(MapEntry(PlaylistViewSection.Footer, copyRight.copyrightDetails));
-                          break;
-                      }
-                    }
+                  if (_playlistController.playlistNextPageUrl.isNotEmpty &&
+                      !_playlistController.isFetchingPlaylistTracks.value) {
+                    playlistViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
+                    playlistViewSections.add(MapEntry(PlaylistViewSection.LoadMore, null));
+                    playlistViewSections.add(MapEntry(PlaylistViewSection.Spacer, StyleValues.Space200));
                   }
 
                   return ScrollConfiguration(
@@ -393,11 +370,11 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
                         left: StyleValues.Space200 + StyleValues.Space800,
                         right: StyleValues.Space200 + StyleValues.Space800,
                       ),
-                      itemCount: albumViewSections.length,
+                      itemCount: playlistViewSections.length,
                       scrollDirection: Axis.vertical,
 
                       itemBuilder: (_, index) {
-                        final MapEntry<PlaylistViewSection, dynamic> item = albumViewSections[index];
+                        final MapEntry<PlaylistViewSection, dynamic> item = playlistViewSections[index];
                         switch (item.key) {
                           case PlaylistViewSection.Header:
                             {
@@ -411,7 +388,7 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
                                   spacing: StyleValues.Space400,
 
                                   children: [
-                                    // Album Art
+                                    // Playlist Art
                                     ClipRRect(
                                       borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
                                       child: RepaintBoundary(
@@ -425,7 +402,7 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
                                       ),
                                     ),
 
-                                    // Album Name, Album Artist, and other details...
+                                    // Playlist Name, Playlist Owner, and other details...
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisAlignment: MainAxisAlignment.end,
@@ -433,7 +410,7 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
                                       spacing: StyleValues.Space200,
 
                                       children: [
-                                        // Album Name
+                                        // Playlist Name
                                         SizedBox(
                                           width: StyleValues.Size800,
                                           child: Text(
@@ -448,7 +425,7 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
                                           ),
                                         ),
 
-                                        // Total Album Length
+                                        // Total Playlist Length
                                         Text(
                                           totalAlbumLength,
                                           style: GoogleFonts.nunito(
@@ -458,43 +435,14 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
                                           ),
                                         ),
 
-                                        // Release Date, Track Count
-                                        Row(
-                                          spacing: StyleValues.Space200,
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-
-                                          children: [
-                                            // Release Date
-                                            Text(
-                                              releaseDate,
-                                              style: GoogleFonts.nunito(
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: FontValues.TextSize_25,
-                                                color: ColorValues.Grey,
-                                              ),
-                                            ),
-
-                                            Text(
-                                              "／",
-                                              style: GoogleFonts.nunito(
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: FontValues.TextSize_25,
-                                                color: ColorValues.Grey,
-                                              ),
-                                            ),
-
-                                            // Track Count
-                                            Text(
-                                              trackCount,
-                                              style: GoogleFonts.nunito(
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: FontValues.TextSize_25,
-                                                color: ColorValues.Grey,
-                                              ),
-                                            ),
-                                          ],
+                                        // Track Count
+                                        Text(
+                                          trackCount,
+                                          style: GoogleFonts.nunito(
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: FontValues.TextSize_25,
+                                            color: ColorValues.Grey,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -550,7 +498,7 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
 
                                             // Add To Library
                                             ValueListenableBuilder<bool>(
-                                              valueListenable: _playlistController.isAlbumSavedToLibrary,
+                                              valueListenable: _playlistController.isPlaylistSavedToLibrary,
                                               builder: (_, bool isSavedToLibrary, _) {
                                                 return Padding(
                                                   padding: const EdgeInsets.only(left: StyleValues.Space200),
@@ -585,51 +533,17 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
                                         ),
                                       ),
 
-                                      // Artists
+                                      // Owner
                                       Align(
                                         alignment: Alignment.centerRight,
-                                        child: Row(
-                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                          mainAxisAlignment: MainAxisAlignment.end,
-                                          mainAxisSize: MainAxisSize.min,
-                                          spacing: StyleValues.Space200,
+                                        child: Text(
+                                          ownerName,
 
-                                          children: artistDetails.map((dynamic data) {
-                                            if (data is ArtistLiteDef) {
-                                              final ArtistLiteDef artist = data;
-                                              return AUnderlineAnimatedText(
-                                                maxWidth: StyleValues.Size400,
-                                                text: artist.name,
-                                                style: GoogleFonts.nunito(
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: FontValues.TextSize25,
-                                                  color: ColorValues.OffWhite,
-                                                ),
-                                                onPressed: () => _handleArtistNamePressed(artist),
-                                              );
-                                            } else {
-                                              final String text = data as String;
-                                              return Builder(
-                                                builder: (animatedLineContext) {
-                                                  return AUnderlineAnimatedText(
-                                                    text: text,
-
-                                                    style: GoogleFonts.nunito(
-                                                      fontWeight: FontWeight.w400,
-                                                      fontSize: FontValues.TextSize_100,
-                                                      color: ColorValues.Grey,
-                                                    ),
-                                                    onPressed: () {
-                                                      final RenderBox renderBox =
-                                                          animatedLineContext.findRenderObject() as RenderBox;
-                                                      final Offset offset = renderBox.localToGlobal(Offset.zero);
-                                                      _handleAdditionalArtistsPressed(additionalArtists, offset);
-                                                    },
-                                                  );
-                                                },
-                                              );
-                                            }
-                                          }).toList(),
+                                          style: GoogleFonts.nunito(
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: FontValues.TextSize_100,
+                                            color: ColorValues.Grey,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -640,15 +554,15 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
 
                           case PlaylistViewSection.Track:
                             {
-                              final MapEntry<int, TrackLiteDef> trackData =
-                                  albumViewSections[index].value as MapEntry<int, TrackLiteDef>;
+                              final MapEntry<int, TrackDef> trackData =
+                                  playlistViewSections[index].value as MapEntry<int, TrackDef>;
 
-                              return MAlbumViewTrackItem(
+                              return MPlaylistViewTrackItem(
                                 key: ValueKey(trackData.value.id),
                                 track: trackData.value,
                                 trackIndex: trackData.key,
-                                albumController: _playlistController,
-                                isAlbumContext: _isPlaylistContext,
+                                playlistController: _playlistController,
+                                isPlaylistContext: _isPlaylistContext,
                                 handleAdditionalActionsPressed: _handleTrackAdditionalActionsPressed,
                                 handleAdditionalArtistsPressed: _handleAdditionalArtistsPressed,
                               );
@@ -656,7 +570,7 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
 
                           case PlaylistViewSection.Spacer:
                             {
-                              final double spacerHeight = albumViewSections[index].value as double;
+                              final double spacerHeight = playlistViewSections[index].value as double;
                               return SizedBox(width: double.infinity, height: spacerHeight);
                             }
 
@@ -704,4 +618,4 @@ class _PlaylistViewState extends State<PlaylistView> with SingleTickerProviderSt
 
 enum PlaylistViewSection { Header, OwnerNameNControls, Track, Spacer, Loader, LoadMore }
 
-enum PlaylistAdditionalActionsType { Playlist, Track }
+enum PlaylistAdditionalActionsType { Playlist, Track, AdditionalArtists }

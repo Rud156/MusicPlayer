@@ -327,7 +327,7 @@ class _AlbumViewState extends State<AlbumView> with SingleTickerProviderStateMix
                   String albumName = widget.albumLiteDef.name;
                   String releaseDate = widget.albumLiteDef.releaseDate.toDateString();
                   String trackCount =
-                      "${widget.albumLiteDef.trackCount.toString()} Track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
+                      "${widget.albumLiteDef.trackCount} Track${widget.albumLiteDef.trackCount == 1 ? "" : "s"}";
                   List<dynamic> artistDetails = [];
                   List<ArtistLiteDef> additionalArtists = [];
                   for (int i = 0; i < widget.albumLiteDef.artists.length && i < _MaxArtistDetails; i++) {
