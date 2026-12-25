@@ -29,7 +29,7 @@ class PlayerStateDef {
   SpotifyContextDef? context;
 
   // Allowed Actions
-  @JsonKey(name: "actions", required: true)
+  @JsonKey(name: "actions", required: true, fromJson: _playerStateActionsFromJson)
   final PlayerActionDef actions;
 
   PlayerStateDef({
@@ -64,6 +64,11 @@ class PlayerStateDef {
   }
 
   static Map<String, dynamic>? _playerStateTrackToJson(TrackDef? item) => item?.toJson();
+
+  static PlayerActionDef _playerStateActionsFromJson(Map<String, dynamic> json) {
+    Map<String, dynamic> actionsJson = json["disallows"];
+    return PlayerActionDef.fromJson(actionsJson);
+  }
 }
 
 @JsonEnum(valueField: "repeatState")

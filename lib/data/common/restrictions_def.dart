@@ -21,7 +21,9 @@ enum RestrictionReasonType {
   None("none"),
   Market("market"),
   Product("product"),
-  Explicit("explicit");
+  Explicit("explicit"),
+  AgeVerificationRequired("age_verification_required"),
+  PaymentRequired("payment_required");
 
   final String restrictedReason;
 

@@ -22,7 +22,7 @@ const _$RestrictionsDefJsonSchema = {
   'type': 'object',
   'properties': {
     'reason': {
-      'enum': ['none', 'market', 'product', 'explicit'],
+      'enum': ['none', 'market', 'product', 'explicit', 'age_verification_required', 'payment_required'],
       'default': 'none',
     },
   },
@@ -34,4 +34,6 @@ const _$RestrictionReasonTypeEnumMap = {
   RestrictionReasonType.Market: 'market',
   RestrictionReasonType.Product: 'product',
   RestrictionReasonType.Explicit: 'explicit',
+  RestrictionReasonType.AgeVerificationRequired: 'age_verification_required',
+  RestrictionReasonType.PaymentRequired: 'payment_required',
 };

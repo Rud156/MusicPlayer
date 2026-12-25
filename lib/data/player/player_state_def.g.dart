@@ -14,7 +14,7 @@ PlayerStateDef _$PlayerStateDefFromJson(Map<String, dynamic> json) {
       shuffle: json['shuffle_state'] as bool,
       progressMs: (json['progress_ms'] as num?)?.toInt() ?? 0,
       isPlaying: json['is_playing'] as bool,
-      actions: PlayerActionDef.fromJson(json['actions'] as Map<String, dynamic>),
+      actions: PlayerStateDef._playerStateActionsFromJson(json['actions'] as Map<String, dynamic>),
     )
     ..track = PlayerStateDef._playerStateTrackFromJson(json['item'] as Map<String, dynamic>?)
     ..context = json['context'] == null ? null : SpotifyContextDef.fromJson(json['context'] as Map<String, dynamic>);
@@ -103,7 +103,7 @@ const _$PlayerStateDefJsonSchema = {
       'type': 'object',
       'properties': {
         'reason': {
-          'enum': ['none', 'market', 'product', 'explicit'],
+          'enum': ['none', 'market', 'product', 'explicit', 'age_verification_required', 'payment_required'],
           'default': 'none',
         },
       },

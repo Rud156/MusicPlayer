@@ -56,7 +56,7 @@ const _$AlbumTracksDefJsonSchema = {
       'type': 'object',
       'properties': {
         'reason': {
-          'enum': ['none', 'market', 'product', 'explicit'],
+          'enum': ['none', 'market', 'product', 'explicit', 'age_verification_required', 'payment_required'],
           'default': 'none',
         },
       },
