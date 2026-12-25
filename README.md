@@ -86,7 +86,7 @@ Maybe use later
 
 - [ ] Respect Spotify Restrictions
 - [ ] Currently the Soloist executable leaks memory when running on Windows 11. Find a way to track this and restart the process when it hits threshold
-- [ ] Add support for searching and displaying Playlists in the Search View
+- [x] Add support for searching and displaying Playlists in the Search View
 - [x] For Artist View swap Albums to the top
 - [ ] Make it work with Plasma Music Toolbar for Linux
 - [x] Increase Windows window height since the height also encompasses the Title Bar
