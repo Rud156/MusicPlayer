@@ -2,7 +2,7 @@ import 'package:flutter_media_session/flutter_media_session.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_context_def.dart';
 import 'package:idk_some_flutter_app/data/common/spotify_item_types_def.dart';
 import 'package:idk_some_flutter_app/data/player/device_def.dart';
-import 'package:idk_some_flutter_app/data/player/player_action_def.dart';
+import 'package:idk_some_flutter_app/data/player/player_disallowed_action_def.dart';
 import 'package:idk_some_flutter_app/data/track/track_def.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -30,7 +30,7 @@ class PlayerStateDef {
 
   // Allowed Actions
   @JsonKey(name: "actions", required: true, fromJson: _playerStateActionsFromJson)
-  final PlayerActionDef actions;
+  final PlayerDisallowedActionDef actions;
 
   PlayerStateDef({
     required this.device,
@@ -65,9 +65,9 @@ class PlayerStateDef {
 
   static Map<String, dynamic>? _playerStateTrackToJson(TrackDef? item) => item?.toJson();
 
-  static PlayerActionDef _playerStateActionsFromJson(Map<String, dynamic> json) {
+  static PlayerDisallowedActionDef _playerStateActionsFromJson(Map<String, dynamic> json) {
     Map<String, dynamic> actionsJson = json["disallows"];
-    return PlayerActionDef.fromJson(actionsJson);
+    return PlayerDisallowedActionDef.fromJson(actionsJson);
   }
 }
 
