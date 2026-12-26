@@ -768,22 +768,34 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         // Shuffle Button
-                        ValueListenableBuilder<bool>(
-                          valueListenable: _playerController.playerStateModel.isShuffleActive,
-                          builder: (_, bool isShuffleActive, _) {
-                            return AIconOnlyButton(
-                              icon: const FaIcon(FontAwesomeIcons.shuffle),
-                              onPressed: _handleShufflePressed,
-                              iconColor: isShuffleActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                            );
-                          },
+                        Opacity(
+                          opacity: canShuffle ? StyleValues.ItemDefaultOpacity : StyleValues.ItemRestrictedOpacity,
+
+                          child: ValueListenableBuilder<bool>(
+                            valueListenable: _playerController.playerStateModel.isShuffleActive,
+                            builder: (_, bool isShuffleActive, _) {
+                              return AIconOnlyButton(
+                                icon: const FaIcon(FontAwesomeIcons.shuffle),
+                                onPressed: _handleShufflePressed,
+                                iconColor: isShuffleActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                              );
+                            },
+                          ),
                         ),
 
                         // Seek Left Button
-                        AIconOnlyButton(
-                          icon: FaIcon(FontAwesomeIcons.caretLeft),
-                          iconSize: StyleValues.IconSizeSmall,
-                          onPressed: _handleSkipToPreviousPressed,
+                        Opacity(
+                          opacity: canSeekPrevious ? StyleValues.ItemDefaultOpacity : StyleValues.ItemRestrictedOpacity,
+
+                          child: AIconOnlyButton(
+                            icon: FaIcon(FontAwesomeIcons.caretLeft),
+                            iconSize: StyleValues.IconSizeSmall,
+                            onPressed: () {
+                              if (canSeekPrevious) {
+                                _handleSkipToPreviousPressed();
+                              }
+                            },
+                          ),
                         ),
 
                         // Play/Pause Button
@@ -802,10 +814,18 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         ),
 
                         // Seek Right Button
-                        AIconOnlyButton(
-                          icon: FaIcon(FontAwesomeIcons.caretRight),
-                          iconSize: StyleValues.IconSizeSmall,
-                          onPressed: _handleSkipToNextPressed,
+                        Opacity(
+                          opacity: canSeekNext ? StyleValues.ItemDefaultOpacity : StyleValues.ItemRestrictedOpacity,
+
+                          child: AIconOnlyButton(
+                            icon: FaIcon(FontAwesomeIcons.caretRight),
+                            iconSize: StyleValues.IconSizeSmall,
+                            onPressed: () {
+                              if (canSeekNext) {
+                                _handleSkipToNextPressed();
+                              }
+                            },
+                          ),
                         ),
 
                         // Repeat Button
@@ -914,15 +934,30 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         _playerController.isPlayingLocally,
                       ]),
                       builder: (BuildContext context, _) {
-                        return AIconOnlyButton(
-                          iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
-                          icon: Icon(
-                            PlayerUtils.resolveDeviceIcon(_playerController.playerStateModel.deviceType.value),
-                            color: _playerController.isPlayingLocally.value
-                                ? ColorValues.SpotifyMainColor
-                                : ColorValues.OffWhite,
+                        bool isDeviceTransferable = true;
+                        if (_playerController.playerStateModel.playerStateDef != null) {
+                          bool? isTransferPlaybackNotAllowed =
+                              _playerController.playerStateModel.playerStateDef!.actions.transferPlayback;
+                          isDeviceTransferable = isTransferPlaybackNotAllowed == null || !isTransferPlaybackNotAllowed;
+                        }
+
+                        return Opacity(
+                          opacity: isDeviceTransferable
+                              ? StyleValues.ItemDefaultOpacity
+                              : StyleValues.ItemRestrictedOpacity,
+
+                          child: AIconOnlyButton(
+                            iconSize: StyleValues.IconSizeTiny + StyleValues.Space100,
+                            icon: Icon(
+                              PlayerUtils.resolveDeviceIcon(_playerController.playerStateModel.deviceType.value),
+                              color: _playerController.isPlayingLocally.value
+                                  ? ColorValues.SpotifyMainColor
+                                  : ColorValues.OffWhite,
+                            ),
+                            onPressed: () => {
+                              if (isDeviceTransferable) {_handleDevicesPressed(context)},
+                            },
                           ),
-                          onPressed: () => _handleDevicesPressed(context),
                         );
                       },
                     ),

@@ -141,8 +141,8 @@ class _MUserQueueTrackItemState extends State<MUserQueueTrackItem> {
 
           child: Opacity(
             opacity: widget._track.restrictions != null
-                ? StyleValues.TrackRestrictedOpacity
-                : StyleValues.TrackDefaultOpacity,
+                ? StyleValues.ItemRestrictedOpacity
+                : StyleValues.ItemDefaultOpacity,
 
             child: Stack(
               children: [

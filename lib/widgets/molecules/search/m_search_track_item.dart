@@ -252,8 +252,8 @@ class _MSearchTrackItemState extends State<MSearchTrackItem> with SingleTickerPr
 
           child: Opacity(
             opacity: widget._track.restrictions != null
-                ? StyleValues.TrackRestrictedOpacity
-                : StyleValues.TrackDefaultOpacity,
+                ? StyleValues.ItemRestrictedOpacity
+                : StyleValues.ItemDefaultOpacity,
 
             child: Stack(
               children: [
