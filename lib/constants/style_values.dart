@@ -86,4 +86,8 @@ sealed class StyleValues {
   static const double PlayerHeight = Size400;
   static const double PlayerImageSize = ListItemHeightDefault;
   static const double PlayerSliderThumbSize = 6;
+
+  // Display Opacity
+  static const double TrackRestrictedOpacity = 0.25;
+  static const double TrackDefaultOpacity = 1.0;
 }

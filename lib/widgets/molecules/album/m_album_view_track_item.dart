@@ -96,6 +96,10 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
   }
 
   void _handleFavoritePressed() {
+    if (widget._track.restrictions != null) {
+      return;
+    }
+
     widget._albumController.toggleTrackFavorite(widget._trackIndex);
   }
 
@@ -143,16 +147,28 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
   }
 
   void _handleDoubleTapped() {
+    if (widget._track.restrictions != null) {
+      return;
+    }
+
     widget._albumController.playAlbumFromTrack(widget._track.uri);
   }
 
   void _handleTrackAdditionalActionsPressed(BuildContext additionalActionsContext) {
+    if (widget._track.restrictions != null) {
+      return;
+    }
+
     final RenderBox renderBox = additionalActionsContext.findRenderObject() as RenderBox;
     final Offset offset = renderBox.localToGlobal(Offset.zero);
     widget._handleAdditionalActionsPressed(widget._track, offset);
   }
 
   void _handleTrackSecondaryPressed(TapDownDetails tapDetails) {
+    if (widget._track.restrictions != null) {
+      return;
+    }
+
     final Offset offset = tapDetails.globalPosition;
     widget._handleAdditionalActionsPressed(widget._track, offset);
   }
@@ -223,194 +239,200 @@ class _MAlbumViewTrackItemState extends State<MAlbumViewTrackItem> with SingleTi
           onExit: _handleMouseExit,
           cursor: SystemMouseCursors.click,
 
-          child: Stack(
-            children: [
-              AnimatedOpacity(
-                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                opacity: _isHovered ? 1.0 : 0.0,
+          child: Opacity(
+            opacity: widget._track.restrictions != null
+                ? StyleValues.TrackRestrictedOpacity
+                : StyleValues.TrackDefaultOpacity,
 
-                child: ClipRRect(
-                  borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
-                  child: SizedBox.expand(
-                    child: ColoredBox(
-                      color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
+            child: Stack(
+              children: [
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                  opacity: _isHovered ? 1.0 : 0.0,
+
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.all(Radius.circular(StyleValues.BorderRadiusDefault)),
+                    child: SizedBox.expand(
+                      child: ColoredBox(
+                        color: ColorValues.SpotifyMainGray.withValues(alpha: ColorValues.DefaultHoverAlpha),
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              Padding(
-                padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
-                child: Stack(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: StyleValues.Space300,
+                Padding(
+                  padding: const EdgeInsets.only(left: StyleValues.Space200, right: StyleValues.Space200),
+                  child: Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: StyleValues.Space300,
 
-                        children: [
-                          // Number
-                          CompositedTransformTarget(
-                            link: _trackNumberLayerLink,
+                          children: [
+                            // Number
+                            CompositedTransformTarget(
+                              link: _trackNumberLayerLink,
 
-                            child: SizedBox(
-                              width: StyleValues.GoogleFontIconSizeTiny,
+                              child: SizedBox(
+                                width: StyleValues.GoogleFontIconSizeTiny,
 
-                              child: AnimatedOpacity(
-                                duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                                opacity: !_isCurrentTrack && !_isHovered ? 1.0 : 0.0,
+                                child: AnimatedOpacity(
+                                  duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                                  opacity: !_isCurrentTrack && !_isHovered ? 1.0 : 0.0,
 
-                                child: Text(
-                                  widget._track.trackNumber.toString(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize_50,
-                                    color: ColorValues.OffWhite,
+                                  child: Text(
+                                    widget._track.trackNumber.toString(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize_50,
+                                      color: ColorValues.OffWhite,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          // Track Name, Artist Name
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
+                            // Track Name, Artist Name
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
 
-                            children: [
-                              // Track Name
-                              SizedBox(
-                                width: StyleValues.Size700 - StyleValues.Space300,
-                                height: StyleValues.Size50,
-                                child: Text(
-                                  widget._track.name,
-                                  overflow: TextOverflow.ellipsis,
-                                  softWrap: false,
-                                  style: GoogleFonts.nunito(
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: FontValues.TextSize25,
-                                    color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                              children: [
+                                // Track Name
+                                SizedBox(
+                                  width: StyleValues.Size700 - StyleValues.Space300,
+                                  height: StyleValues.Size50,
+                                  child: Text(
+                                    widget._track.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    softWrap: false,
+                                    style: GoogleFonts.nunito(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: FontValues.TextSize25,
+                                      color: _isCurrentTrack ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
+                                    ),
                                   ),
                                 ),
-                              ),
 
-                              // Artist Name
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: StyleValues.Space200,
-                                children: artistTexts,
-                              ),
-                            ],
-                          ),
-                        ],
+                                // Artist Name
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  spacing: StyleValues.Space200,
+                                  children: artistTexts,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: StyleValues.Space200,
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: StyleValues.Space200,
 
-                        children: [
-                          // Duration
-                          Text(
-                            widget._track.durationMs.durationMillisToString(),
-                            style: GoogleFonts.nunito(
-                              fontWeight: FontWeight.w400,
-                              fontSize: FontValues.TextSize25,
-                              color: ColorValues.Grey,
+                          children: [
+                            // Duration
+                            Text(
+                              widget._track.durationMs.durationMillisToString(),
+                              style: GoogleFonts.nunito(
+                                fontWeight: FontWeight.w400,
+                                fontSize: FontValues.TextSize25,
+                                color: ColorValues.Grey,
+                              ),
                             ),
-                          ),
 
-                          // Favorites Button
-                          MFavoriteButton(
-                            favAnimController: _favoriteAnimController,
-                            isFavorite: _isFavorited,
-                            onPressed: _handleFavoritePressed,
-                            iconSize: StyleValues.IconSizeXXSTiny,
-                          ),
+                            // Favorites Button
+                            MFavoriteButton(
+                              favAnimController: _favoriteAnimController,
+                              isFavorite: _isFavorited,
+                              onPressed: _handleFavoritePressed,
+                              iconSize: StyleValues.IconSizeXXSTiny,
+                            ),
 
-                          // Additional Actions
-                          Builder(
-                            builder: (BuildContext additionalActionsContext) {
-                              return AIconOnlyButton(
-                                iconColor: ColorValues.Grey,
-                                icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
-                                onPressed: () => _handleTrackAdditionalActionsPressed(additionalActionsContext),
-                                iconSize: StyleValues.IconSizeXXSTiny,
+                            // Additional Actions
+                            Builder(
+                              builder: (BuildContext additionalActionsContext) {
+                                return AIconOnlyButton(
+                                  iconColor: ColorValues.Grey,
+                                  icon: FaIcon(FontAwesomeIcons.ellipsis, color: ColorValues.Grey),
+                                  onPressed: () => _handleTrackAdditionalActionsPressed(additionalActionsContext),
+                                  iconSize: StyleValues.IconSizeXXSTiny,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      CompositedTransformFollower(
+                        link: _trackNumberLayerLink,
+                        followerAnchor: Alignment.center,
+                        targetAnchor: Alignment.center,
+
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                          opacity: _isCurrentTrack && !_isHovered ? 1.0 : 0.0,
+
+                          child: ValueListenableBuilder<bool>(
+                            valueListenable: _playerController.playerStateModel.isPlaying,
+                            builder: (_, bool isPlaying, _) {
+                              return ARotatingIcon(
+                                isRotating: _isCurrentTrack && isPlaying,
+                                iconColor: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                               );
                             },
                           ),
-                        ],
-                      ),
-                    ),
-
-                    CompositedTransformFollower(
-                      link: _trackNumberLayerLink,
-                      followerAnchor: Alignment.center,
-                      targetAnchor: Alignment.center,
-
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                        opacity: _isCurrentTrack && !_isHovered ? 1.0 : 0.0,
-
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: _playerController.playerStateModel.isPlaying,
-                          builder: (_, bool isPlaying, _) {
-                            return ARotatingIcon(
-                              isRotating: _isCurrentTrack && isPlaying,
-                              iconColor: widget._isAlbumContext ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
-                            );
-                          },
                         ),
                       ),
-                    ),
 
-                    CompositedTransformFollower(
-                      link: _trackNumberLayerLink,
-                      targetAnchor: Alignment.center,
-                      followerAnchor: Alignment.center,
+                      CompositedTransformFollower(
+                        link: _trackNumberLayerLink,
+                        targetAnchor: Alignment.center,
+                        followerAnchor: Alignment.center,
 
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
-                        opacity: _isHovered ? 1.0 : 0.0,
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: StyleValues.AnimDurationShort),
+                          opacity: _isHovered ? 1.0 : 0.0,
 
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: _playerController.playerStateModel.isPlaying,
-                          builder: (_, bool isPlaying, _) {
-                            bool showPlayIcon = true;
-                            final bool isAlbumContext = _playerController.isAlbumContext(
-                              widget._albumController.albumDef.value!.uri,
-                            );
+                          child: ValueListenableBuilder<bool>(
+                            valueListenable: _playerController.playerStateModel.isPlaying,
+                            builder: (_, bool isPlaying, _) {
+                              bool showPlayIcon = true;
+                              final bool isAlbumContext = _playerController.isAlbumContext(
+                                widget._albumController.albumDef.value!.uri,
+                              );
 
-                            if (_isCurrentTrack && isPlaying && isAlbumContext) {
-                              showPlayIcon = false;
-                            }
+                              if (_isCurrentTrack && isPlaying && isAlbumContext) {
+                                showPlayIcon = false;
+                              }
 
-                            return FaIcon(
-                              showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
-                              color: ColorValues.OffWhite,
-                              size: StyleValues.IconSizeTiny,
-                            );
-                          },
+                              return FaIcon(
+                                showPlayIcon ? FontAwesomeIcons.play : FontAwesomeIcons.pause,
+                                color: ColorValues.OffWhite,
+                                size: StyleValues.IconSizeTiny,
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
