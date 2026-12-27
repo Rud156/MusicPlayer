@@ -84,7 +84,7 @@ SPOTIFY_REDIRECT_URI="http://127.0.0.1:3000/spotify_login"
 https://pub.dev/packages/animations
 Maybe use later
 
-- [ ] Respect Spotify Restrictions
+- [x] Respect Spotify Restrictions
 - [ ] Currently the Soloist executable leaks memory when running on Windows 11. Find a way to track this and restart the process when it hits threshold
 - [x] Add support for searching and displaying Playlists in the Search View
 - [x] For Artist View swap Albums to the top

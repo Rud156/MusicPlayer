@@ -51,6 +51,7 @@ class PlayerController {
   // Data
   ValueNotifier<bool> isPlayingLocally = ValueNotifier(false);
   ValueNotifier<bool> initialDataLoaded = ValueNotifier(false);
+  List<RepeatState> _lastAllowedRepeatStates = [];
 
   // Media Session
   late final FlutterMediaSession _mediaSession;
@@ -149,7 +150,9 @@ class PlayerController {
       onSkipToNext: skipToNextTrack,
       onSkipToPrevious: checkAndSkipToPreviousTrack,
       onShuffle: toggleShuffle,
-      onRepeat: incrementRepeat,
+      onRepeat: () {
+        incrementRepeat(_lastAllowedRepeatStates);
+      },
       onSeekTo: (Duration duration) {
         if (playerStateModel.playerStateDef == null) {
           return;
@@ -384,25 +387,18 @@ class PlayerController {
     playerStateModel.isShuffleActive.value = isShuffleActive;
   }
 
-  void incrementRepeat() {
+  void incrementRepeat(List<RepeatState> allowedRepeatStates) {
+    _lastAllowedRepeatStates = allowedRepeatStates;
+
     if (playerStateModel.playerStateDef == null) {
       return;
     }
 
     final RepeatState currentRepeatState = playerStateModel.repeatState.value;
-    final RepeatState newRepeatState;
+    int currentRepeatIndex = currentRepeatState.index;
+    currentRepeatIndex = (currentRepeatIndex + 1) % allowedRepeatStates.length;
+    final RepeatState newRepeatState = RepeatState.values[currentRepeatIndex];
 
-    switch (currentRepeatState) {
-      case RepeatState.Off:
-        newRepeatState = RepeatState.Context;
-        break;
-      case RepeatState.Context:
-        newRepeatState = RepeatState.Track;
-        break;
-      case RepeatState.Track:
-        newRepeatState = RepeatState.Off;
-        break;
-    }
     _playerService.setRepeatMode(rpcKey: rpcKey, repeatState: newRepeatState);
     playerStateModel.repeatState.value = newRepeatState;
   }

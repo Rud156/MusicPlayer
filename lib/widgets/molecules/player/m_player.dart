@@ -305,8 +305,12 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
     _playerController.checkAndSkipToPreviousTrack();
   }
 
-  void _handleRepeatPressed() {
-    _playerController.incrementRepeat();
+  void _handleRepeatPressed(List<RepeatState> allowedRepeatStates) {
+    if (allowedRepeatStates.length <= 1) {
+      return;
+    }
+
+    _playerController.incrementRepeat(allowedRepeatStates);
   }
 
   void _handleArtistNamePressed(ArtistDef? artist) {
@@ -460,6 +464,40 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     List<ContextActionData> additionalContextActions = [];
+
+    bool canSkipPrevious = true;
+    bool canSkipNext = true;
+    bool canTransferPlayback = true;
+    bool canShuffle = true;
+    bool canSeek = true;
+    List<RepeatState> repeatStates = RepeatState.values.toList();
+
+    if (_playerController.playerStateModel.playerStateDef != null) {
+      bool? isSkipPreviousNotAllowed =
+          _playerController.playerStateModel.playerStateDef!.disallowedActions.skipPrevious;
+      bool? isSkipNextNotAllowed = _playerController.playerStateModel.playerStateDef!.disallowedActions.skipNext;
+      bool? isTransferPlaybackNotAllowed =
+          _playerController.playerStateModel.playerStateDef!.disallowedActions.transferPlayback;
+      bool? isShuffleNotAllowed = _playerController.playerStateModel.playerStateDef!.disallowedActions.shuffle;
+      bool? isSeekNotAllowed = _playerController.playerStateModel.playerStateDef!.disallowedActions.seek;
+
+      bool? isRepeatContextNotAllowed =
+          _playerController.playerStateModel.playerStateDef!.disallowedActions.repeatContext;
+      bool? isRepeatTrackNotAllowed = _playerController.playerStateModel.playerStateDef!.disallowedActions.repeatTrack;
+
+      canSkipPrevious = isSkipPreviousNotAllowed == null || !isSkipPreviousNotAllowed;
+      canSkipNext = isSkipNextNotAllowed == null || !isSkipNextNotAllowed;
+      canTransferPlayback = isTransferPlaybackNotAllowed == null || !isTransferPlaybackNotAllowed;
+      canShuffle = isShuffleNotAllowed == null || !isShuffleNotAllowed;
+      canSeek = isSeekNotAllowed == null || !isSeekNotAllowed;
+
+      if (isRepeatContextNotAllowed != null && isRepeatContextNotAllowed) {
+        repeatStates.remove(RepeatState.Context);
+      }
+      if (isRepeatTrackNotAllowed != null && isRepeatTrackNotAllowed) {
+        repeatStates.remove(RepeatState.Track);
+      }
+    }
 
     switch (_additionalActionsType) {
       case PlayerAdditionalActionsType.AdditionalArtists:
@@ -719,27 +757,41 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         SizedBox(
                           width: StyleValues.SizeColumn3,
                           height: StyleValues.IconSizeTiny,
-                          child: SliderTheme(
-                            data: SliderThemeData(
-                              // Colors
-                              thumbColor: _albumPrimaryColor,
-                              activeTrackColor: _albumPrimaryColor,
-                              inactiveTrackColor: ColorValues.SpotifyMainGray,
+                          child: Opacity(
+                            opacity: canSeek ? StyleValues.ItemDefaultOpacity : StyleValues.ItemRestrictedOpacity,
 
-                              // Size
-                              thumbShape: RoundSliderThumbShape(enabledThumbRadius: StyleValues.PlayerSliderThumbSize),
-                            ),
-                            child: ValueListenableBuilder<int>(
-                              valueListenable: _playerController.playerStateModel.trackProgress,
-                              builder: (_, int value, _) {
-                                return Slider(
-                                  value: value.toDouble(),
-                                  min: 0,
-                                  max: _playerController.playerStateModel.trackLengthMs.value.toDouble(),
-                                  onChanged: _handleTrackPositionChanged,
-                                  onChangeEnd: _handleTrackPositionChangeEnd,
-                                );
-                              },
+                            child: SliderTheme(
+                              data: SliderThemeData(
+                                // Colors
+                                thumbColor: _albumPrimaryColor,
+                                activeTrackColor: _albumPrimaryColor,
+                                inactiveTrackColor: ColorValues.SpotifyMainGray,
+
+                                // Size
+                                thumbShape: RoundSliderThumbShape(
+                                  enabledThumbRadius: StyleValues.PlayerSliderThumbSize,
+                                ),
+                              ),
+                              child: ValueListenableBuilder<int>(
+                                valueListenable: _playerController.playerStateModel.trackProgress,
+                                builder: (_, int value, _) {
+                                  return Slider(
+                                    value: value.toDouble(),
+                                    min: 0,
+                                    max: _playerController.playerStateModel.trackLengthMs.value.toDouble(),
+                                    onChanged: (double changeValue) {
+                                      if (canSeek) {
+                                        _handleTrackPositionChanged(changeValue);
+                                      }
+                                    },
+                                    onChangeEnd: (double changeValue) {
+                                      if (canSeek) {
+                                        _handleTrackPositionChangeEnd(changeValue);
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -776,7 +828,11 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                             builder: (_, bool isShuffleActive, _) {
                               return AIconOnlyButton(
                                 icon: const FaIcon(FontAwesomeIcons.shuffle),
-                                onPressed: _handleShufflePressed,
+                                onPressed: () {
+                                  if (canShuffle) {
+                                    _handleShufflePressed();
+                                  }
+                                },
                                 iconColor: isShuffleActive ? ColorValues.SpotifyMainColor : ColorValues.OffWhite,
                               );
                             },
@@ -785,13 +841,13 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                         // Seek Left Button
                         Opacity(
-                          opacity: canSeekPrevious ? StyleValues.ItemDefaultOpacity : StyleValues.ItemRestrictedOpacity,
+                          opacity: canSkipPrevious ? StyleValues.ItemDefaultOpacity : StyleValues.ItemRestrictedOpacity,
 
                           child: AIconOnlyButton(
                             icon: FaIcon(FontAwesomeIcons.caretLeft),
                             iconSize: StyleValues.IconSizeSmall,
                             onPressed: () {
-                              if (canSeekPrevious) {
+                              if (canSkipPrevious) {
                                 _handleSkipToPreviousPressed();
                               }
                             },
@@ -815,13 +871,13 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
 
                         // Seek Right Button
                         Opacity(
-                          opacity: canSeekNext ? StyleValues.ItemDefaultOpacity : StyleValues.ItemRestrictedOpacity,
+                          opacity: canSkipNext ? StyleValues.ItemDefaultOpacity : StyleValues.ItemRestrictedOpacity,
 
                           child: AIconOnlyButton(
                             icon: FaIcon(FontAwesomeIcons.caretRight),
                             iconSize: StyleValues.IconSizeSmall,
                             onPressed: () {
-                              if (canSeekNext) {
+                              if (canSkipNext) {
                                 _handleSkipToNextPressed();
                               }
                             },
@@ -829,19 +885,27 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         ),
 
                         // Repeat Button
-                        AIconOnlyButton(
-                          iconSize: StyleValues.GoogleFontIconSizeTiny,
-                          icon: ValueListenableBuilder<RepeatState>(
-                            valueListenable: _playerController.playerStateModel.repeatState,
-                            builder: (_, RepeatState repeatState, _) {
-                              return Icon(
-                                PlayerUtils.resolveRepeatIcon(repeatState),
-                                color: PlayerUtils.resolveRepeatColor(repeatState),
-                                fontWeight: FontWeight.w900,
-                              );
+                        Opacity(
+                          opacity: repeatStates.length > 1
+                              ? StyleValues.ItemDefaultOpacity
+                              : StyleValues.ItemRestrictedOpacity,
+
+                          child: AIconOnlyButton(
+                            iconSize: StyleValues.GoogleFontIconSizeTiny,
+                            icon: ValueListenableBuilder<RepeatState>(
+                              valueListenable: _playerController.playerStateModel.repeatState,
+                              builder: (_, RepeatState repeatState, _) {
+                                return Icon(
+                                  PlayerUtils.resolveRepeatIcon(repeatState),
+                                  color: PlayerUtils.resolveRepeatColor(repeatState),
+                                  fontWeight: FontWeight.w900,
+                                );
+                              },
+                            ),
+                            onPressed: () {
+                              _handleRepeatPressed(repeatStates);
                             },
                           ),
-                          onPressed: _handleRepeatPressed,
                         ),
                       ],
                     ),
@@ -934,15 +998,8 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                         _playerController.isPlayingLocally,
                       ]),
                       builder: (BuildContext context, _) {
-                        bool isDeviceTransferable = true;
-                        if (_playerController.playerStateModel.playerStateDef != null) {
-                          bool? isTransferPlaybackNotAllowed =
-                              _playerController.playerStateModel.playerStateDef!.actions.transferPlayback;
-                          isDeviceTransferable = isTransferPlaybackNotAllowed == null || !isTransferPlaybackNotAllowed;
-                        }
-
                         return Opacity(
-                          opacity: isDeviceTransferable
+                          opacity: canTransferPlayback
                               ? StyleValues.ItemDefaultOpacity
                               : StyleValues.ItemRestrictedOpacity,
 
@@ -954,8 +1011,10 @@ class _MPlayerState extends State<MPlayer> with TickerProviderStateMixin {
                                   ? ColorValues.SpotifyMainColor
                                   : ColorValues.OffWhite,
                             ),
-                            onPressed: () => {
-                              if (isDeviceTransferable) {_handleDevicesPressed(context)},
+                            onPressed: () {
+                              if (canTransferPlayback) {
+                                _handleDevicesPressed(context);
+                              }
                             },
                           ),
                         );

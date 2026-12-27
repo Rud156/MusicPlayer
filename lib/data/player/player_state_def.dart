@@ -28,9 +28,9 @@ class PlayerStateDef {
   @JsonKey(name: "context")
   SpotifyContextDef? context;
 
-  // Allowed Actions
+  // Dis-Allowed Actions
   @JsonKey(name: "actions", required: true, fromJson: _playerStateActionsFromJson)
-  final PlayerDisallowedActionDef actions;
+  final PlayerDisallowedActionDef disallowedActions;
 
   PlayerStateDef({
     required this.device,
@@ -38,7 +38,7 @@ class PlayerStateDef {
     required this.shuffle,
     required this.progressMs,
     required this.isPlaying,
-    required this.actions,
+    required this.disallowedActions,
   });
 
   factory PlayerStateDef.fromJson(Map<String, dynamic> json) => _$PlayerStateDefFromJson(json);
