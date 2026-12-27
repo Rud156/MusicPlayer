@@ -33,7 +33,10 @@ class PlaylistTracksDef {
       }
 
       Map<String, dynamic> itemMap = item as Map<String, dynamic>;
-      final Map<String, dynamic> trackJson = itemMap["item"] as Map<String, dynamic>;
+      final Map<String, dynamic>? trackJson = itemMap["item"] as Map<String, dynamic>?;
+      if (trackJson == null) {
+        continue;
+      }
 
       if (trackJson["type"] == SpotifyItemTypesDef.Track && trackJson["id"] != null) {
         playlistTracks.add(PlaylistTrackDef.fromJson(item));

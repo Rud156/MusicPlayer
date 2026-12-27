@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 class PlaylistController {
   // Constants
   static const String _PlaylistControllerRpcKey = "PlaylistControllerRpc";
-  static const int _MaxPlaylistTrackRedirects = 4;
+  static const int _MaxPlaylistTrackRedirects = 1;
 
   // Controllers
   late final PlayerController _playerController;
