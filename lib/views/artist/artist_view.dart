@@ -214,6 +214,7 @@ class _ArtistViewState extends State<ArtistView> with SingleTickerProviderStateM
               _artistController.artistDef,
               _artistController.artistAlbumsUpdated,
               _artistController.isFollowingArtist,
+              _artistController.isFetchingArtistAlbums,
             ]),
 
             builder: (BuildContext context, Widget? child) {
